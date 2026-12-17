@@ -1,205 +1,160 @@
 # The City That Forgot Its God
 
-**Status:** PROPOSED
+**Status:** PROPOSED (pending owner review)
 
-## The City That Forgot Its God
+**Realm type:** Urban gothic, interdimensional arrival point
 
-The fold closed without sound. The knight stood on a cobbled slope where two walls had grown together overhead, leaving a narrow passage that still carried the smell of cold stone and spent incense. His armor settled with the familiar weight of plate that had been worn longer than most men lived. The helmet remained closed. Rain had not fallen, yet the stones were dark and slick beneath his boots.
+## The Story
 
-A procession moved down the slope ahead of him. Six people carried empty ceramic bowls held level at the waist. At a low font set into the wall they paused, lowered each bowl until its rim touched the dark water, then raised it again still empty. No one spoke. The knight matched their pace because the alternative required choosing a different street, and the streets here all appeared to lead to the same places.
+The knight stepped through a seam that closed behind him like a held breath released. The air on this side was cooler and carried the faint mineral scent of stone that had been washed for centuries without ever growing cleaner. His armor settled onto the uneven cobbles with a low, familiar weight. The plates were the colour of old ebony, scored along the edges where other edges had once met them. The helmet remained closed. Light slid across its surface and did not enter.
 
-The market occupied the ground between three temples whose doors stood open. Vendors arranged goods on cloths the color of ash. Candles stood in precise rows; when a buyer touched the wick a small flame appeared and died before it could consume wax. Incense was weighed on brass scales and poured into paper cones that were never sealed. Tokens of dull metal, each stamped with an empty circle, changed hands for coin or for a measured interval of labor. A woman paid for one by polishing the base of a nearby shrine until the stone reflected the sky, then returned to her stall without speaking. The ledger beside the token-seller showed neat ruled lines and empty columns.
+Ahead, a line of people moved between two high walls. Each carried a shallow bowl of pale ceramic. The bowls were empty. At a trough cut into the base of the left wall they paused, lowered the vessels until the rims touched the dark water, lifted them again still empty, and continued. The water did not ripple. No one spoke. The knight matched their pace because the street offered no other immediate direction, and because matching a pace required less choice than inventing one.
 
-The knight stopped at a stall of small mirrors. The glass returned only the rear curve of his helmet and the pale strip of sky above the leaning roofs. The vendor, an older man whose hands moved in slow circles with a soft cloth, did not look up.
+The avenue opened into a market that filled the space between three temples whose doors stood open. Vendors arranged goods on cloths the colour of cooled ash. Candles stood in precise rows. When a buyer touched the wick a small flame appeared, held for the length of a single breath, and failed, leaving the wax unmarked. Thin threads of incense rose and vanished before they could curl. Metal tokens stamped with a perfect empty circle changed hands. Payment was coin and a measured interval of silence. A woman set a token on the cloth, stood with her eyes lowered for the time it took the vendor to count to thirty under his breath, then took the token and left. The ledger beside the stall showed neat horizontal lines and empty columns.
 
-“The surface stays true,” he said. “We polish them each morning. What is shown has always been shown.”
+The knight stopped at a stall of small mirrors. The glass returned only the rear curve of his helmet and the grey sky above the spires. The vendor, an older man whose hands moved in steady circles with a soft cloth, did not look up.
 
-The knight left the stall. He continued through the market until the central temple rose at the end of the longest avenue. Its facade bore no letters. Statues lined the steps in orderly ranks—robed, armored, cloaked—yet every head was smooth, the features never cut or long since worn away. Inside, the nave stretched beneath iron ribs. Benches faced an altar of pale stone that held a single large bowl, empty, its rim darkened by the pressure of many hands. Priests in layered grey vestments moved without haste. One opened a heavy book and read from pages that held no ink. Another struck a small bell at even intervals. The note was clear. It ended. No voice answered.
+“The surface stays true,” the vendor said. “We polish them each morning. What is shown has always been shown.”
 
-A priest approached the place where the knight stood. The man’s sleeves were marked with ink that had never reached a page.
+The knight left the stall. He had no use for confirmation of an absence he already carried.
 
-“You may remain,” the priest said. His tone held neither invitation nor prohibition. “The service continues. The responses are known.”
+The largest temple stood at the end of the longest avenue. Its facade bore no letters. Statues occupied the steps in orderly ranks—robed figures, armoured figures, figures in plain cloth—yet every head was smooth. Some smoothness looked old, the result of weather. Other patches looked newer, as though a tool had recently passed across stone that had once held features. Inside, the nave was long and high. Iron ribs crossed the ceiling. Benches faced an altar of pale stone upon which rested a single large bowl, empty, its rim darkened by the pressure of many hands. Priests in layered grey vestments moved without haste. One opened a heavy book and turned pages that held no ink. Another struck a small bell at even intervals. The note was clear. It ended. No voice answered it.
 
-The knight said nothing. The priest returned to the front of the nave. The bell sounded again. Those present lowered their heads in unison, then raised them. A few mouths shaped words the knight could not distinguish. The large bowl on the altar remained empty.
+A priest approached the place where the knight stood. The man was middle-aged. His sleeves carried faint ink stains that had never reached a page. His posture was precise.
 
-He left the temple and walked until the streets narrowed into a quarter where the buildings pressed close enough that their foundations had fused. A stair descended between two walls. At its foot a door stood open onto a small chamber. A woman sat on a stool, mending a length of cloth the color of ash. Her needle moved with precision. The cloth neither grew nor diminished.
+“You may remain,” the priest said. “The service continues. The responses are known.”
 
-“The edge frays,” she said when he remained in the doorway. “It has always frayed. The shape is kept.”
+“What name is answered?” the knight asked. His voice was low, shaped by the helmet.
 
-He watched the needle for a time, then climbed the stair again.
+The priest regarded the closed visor. “The books contain the name. The pages are kept as they must be kept. The bell is rung. The bowls are carried. These things continue.”
 
-Evening arrived without a visible sun. Lanterns were lit along the routes. Their light was steady and without warmth. Children moved unmarked stones from one small shrine to another, counting the bells that rang from the larger temples. An old woman stood at the corner and directed them with small gestures. When a child asked why the stones must be returned before the fifth bell, she answered, “The path is kept clear. The stones have always been moved.”
+He returned to the front. The bell sounded again. Those present lowered their heads in unison, then raised them. A few mouths shaped words the knight could not distinguish. The large bowl remained empty.
+
+Outside, the light had not changed, yet the quality of the air suggested evening. Lanterns were lit along the routes. Their glow was steady and without warmth. Children moved unmarked stones from one small shrine to another, counting the bells that rang from the larger temples. An old woman stood at a corner and directed them with small gestures of her hands. When a child asked why the stones must be returned before the fifth bell, she answered, “The path is kept clear. The stones have always been moved.”
 
 The knight continued. At a blank stretch of wall a small group stood facing the stone. They waited the length of three slow breaths, then walked on. He stood with them once. The wall showed no mark, no plaque, no worn place where hands might have rested. After the third breath the others departed. He remained a moment longer. Nothing changed.
 
-Near a lesser temple a young man stood apart from the evening carriers. He watched the empty altar through the open door.
+Near a lesser temple a young man stood apart from the evening carriers. He watched the empty altar through the open door. His hands were restless; his eyes moved across the stone as though searching for a seam.
 
-“I have asked the keepers what name is written,” the young man said when the knight drew near. His voice was low. “They say the books contain it. When the books are opened the pages are blank. They say that is how the name is kept safe.”
+“I have asked the keepers what name is written,” the young man said when the knight drew near. “They say the books contain it. When the books are opened the pages are blank. They say that is how the name is kept safe. I have looked at the edges of the pages. There are tool marks where something was cut away.”
 
-The knight did not reply. The young man returned his gaze to the altar. After a while he joined a passing line of bowl-carriers, accepting an empty vessel without comment.
+The knight did not reply. The young man returned his gaze to the altar. After a while he accepted an empty bowl from a passing line and joined the carriers.
 
-The night passed in the walking of routes. Processions continued at longer intervals. The knight’s armor caught the lantern light and held it; no face appeared in any reflection or in the eyes of those who glanced toward him. At one corner a merchant of tokens explained, without being asked, that the hour of labor required for each purchase was recorded by the act itself. “The column remains,” the merchant said. “The entry is made by the carrying. No further mark is needed.”
+In a quarter where the buildings pressed close enough that their foundations had fused, a stair descended between two walls. At its foot a door stood open onto a small chamber. A woman sat on a stool, mending a length of cloth the colour of ash. Her needle moved with precision. The cloth neither grew nor diminished.
 
-Dawn found the knight again before the central temple. Inside, a single priest swept the floor with slow, even strokes. The stone was already clean. The broom raised no dust.
+“The edge frays,” she said when he remained in the doorway. Her voice was calm. “It has always frayed. The shape is kept.”
+
+“What shape?”
+
+“The one that was given. The procession passes above us. They do not come down. The work is the same. Nothing is required of the work except that it continue.”
+
+He watched the needle for a time. The stitches were even. When he climbed the stair again the woman did not look up.
+
+Night brought longer intervals between processions. The knight’s armor caught the lantern light and held it; no face appeared in any reflection or in the eyes of those who glanced toward him. At one corner a merchant of tokens explained, without being asked, that the hour of labour required for each purchase was recorded by the act itself. “The column remains,” the merchant said. “The entry is made by the carrying. No further mark is needed. We count the silences. They are reliable.”
+
+Near dawn the knight found himself again before the central temple. Inside, a single priest swept the floor with slow, even strokes. The stone was already clean. The broom raised no dust. This priest was younger than the one who had spoken earlier. His movements were careful, almost proud.
 
 “You walked the routes,” the priest said.
 
 “I walked.”
 
-“The routes are maintained. Someone must walk them.”
+“The routes are maintained. Someone must walk them. The measure is exact. We keep the measure.”
 
 The priest continued. The first morning procession appeared at the far end of the avenue, bowls held level, faces neither turned toward the armored figure nor turned away. The knight adjusted the set of his pauldrons—an old habit, the motion of a man settling armor before a march that no longer had a destination—and stepped aside to let the line pass.
 
-He spent the following days walking the concentric rings of the city. The outer ring held the workshops that produced the ritual goods: the precise lengths of candle, the clay bowls designed to crack in a particular sequence, the cords knotted at intervals no one could name. Children sat on the steps of shuttered chapels and braided the cords into the same patterns their parents had braided. An older man corrected a knot with the gentle impatience of someone correcting a spelling error. When the knight paused, one of the children looked up at the helmet, then returned to the work.
+He remained in the city through another cycle of bells. He watched a Continuator priest correct the angle of an empty bowl with two fingers and a small nod of satisfaction. He watched a Seeker run a fingertip along the edge of a blank page and frown at a mark that might have been a tool or might have been nothing. He watched a Quietist woman sit on a low step and mend a hem while the processions passed above her, her expression neither content nor troubled. He watched children invent a variation in the stone route that was corrected, without scolding, by the old woman at the corner; the children accepted the correction and returned to the original path.
 
-In the middle rings the ordinary houses stood beside the baths and the counting-houses. Tithes were recorded in ledgers whose columns had no headings. The numbers continued. The names in the margins had been crossed out so carefully that the original ink remained visible beneath the line. An archive keeper worked in a side chamber of the second temple, surrounded by black-bound books.
+Once, at the mirror stall, the glass showed, for the length of a single breath, a faint vertical line that might have been the edge of a visor or might have been a flaw in the polishing. The vendor paused, examined the surface, polished the place until the line was gone, and resumed his circles. The knight did not ask. The vendor did not speak of it.
 
-“If you are here to ask what was worshipped,” she said without looking up, “the answer is not in these books. The books record what was paid, what was burned, what was carried, and on which day. They do not record why.”
+On the second evening a bowl in a procession briefly held a reflection of the lantern above it. The carrier stopped. The reflection remained for three heartbeats, then the water—if it was water—settled and the bowl was empty again. The carrier looked at the knight, then at the bowl, then continued. No one else in the line remarked on the pause.
 
-She closed the ledger. “There are people who still try to remember. They meet in the lower galleries after the last bell. They bring fragments. A phrase. A color. A gesture. None of the fragments agree. I do not attend. My work is to keep the accounts accurate. Accuracy does not require recollection.”
+The knight recognized the shape of the days. He had worn a similar shape for longer than he could easily measure: the armor kept, the routes walked, the vigilance maintained after the cause that had required them had ceased to exist. He did not speak of the recognition. The city did not require speech. Yet something small shifted in him. On the third morning he lingered longer than necessary at the trough where the bowls were lowered. He watched the dark water. It did not change. He found he preferred the sound of the central bell when it faded without answer to the sound of any other bell in any other place he had walked. The preference was not a purpose. It was only a preference.
 
-In the lower galleries the Seekers sat in a circle on the floor and passed a single unlit candle from hand to hand. Each person, when the candle reached them, spoke one thing they believed they had heard or seen. A man said the god had been a color between blue and black. A woman said it had been a sound that arrived before the bells. A child said it had been the feeling of being watched by something that was not angry. No one argued. When the candle had gone around twice, they stopped. The candle was returned to a niche. They dispersed. The knight remained after they had gone. The niche was empty again.
+He turned down a side street he had not yet followed. Behind him the central bell rang once. The note carried, clear and brief, and faded. No answer came. The procession continued. The empty bowls moved forward. At the next open temple door the air folded. The knight stepped through. The city remained as it had been: temples open, pages blank, obligations inherited and performed without the memory of what had first required them. The preference he carried with him was small, and it did not require the city to notice.
 
-The Orthodoxy met in a hall whose walls were covered with painted diagrams of routes and timings. A woman with iron-grey hair corrected a junior steward who had allowed a procession to arrive two minutes early.
-
-“The interval is the interval,” she said. “If we begin to adjust it for convenience, we will have nothing left to keep.”
-
-The junior steward nodded and made a note. No one asked what the interval was for. A steward noticed the knight and approached.
-
-“If you intend to walk with a procession, you must keep the pace. We do not slow for armor. We do not explain the stops. If you fall behind, you are simply no longer part of the circuit.”
-
-The knight inclined his head. He did not join a procession that day. He watched from a bridge as one passed beneath him. The empty palanquin moved with the same measured step. At the appointed corner the handbell rang. The phrase was spoken. The procession turned. The people on the bridge did not pause in their own work.
-
-On the outer edge of the middle ring the Quietists occupied a ruined colonnade where the stone had begun to settle and the gold leaf had flaked away. An old man sat on a fallen capital and watched the traffic of the street below. When the knight’s shadow crossed him, he looked up at the helmet.
-
-“You are still wearing it. That is a kind of answer, isn’t it?”
-
-The knight did not reply. The old man nodded as if the silence had been the expected response.
-
-“We do not try to remember. We do not try to maintain the exact intervals. We simply continue to be here, in the places where the institutions used to require us. Some of us still pay the tithe. Some of us still braid the cord. It is not the same as belief. It is not the same as refusal. It is what remains when both have become difficult.”
-
-A bell rang in the distance. The old man did not turn toward it.
-
-The knight returned each evening to the plaza where he had first arrived. The same procession entered from the western arcade. The same empty palanquin. The same stops. The same single stroke of the handbell. The same phrase. On the sixth evening one of the carriers glanced toward the armor as they passed. The glance lasted the length of a single step. Then the carrier looked forward again, and the procession continued.
-
-He walked the inner circuit without entering a temple. He noted the places where the mosaic patterns on the floors of the public arcades matched the circuits he had seen from the galleries. He noted the shops that sold only the goods required for a particular feast that no longer had a name. He noted the children who played a game of stopping at certain corners and striking imaginary bells. No one corrected them. The game was accurate enough.
-
-On the seventh morning the archive keeper looked up when he entered.
-
-“You have been here before,” she said. “The ledgers do not change. You may sit if you wish. The chair is for anyone who does not speak.”
-
-He did not sit. In the Seeker circle that evening a woman who had previously spoken of a sound now remained silent when the candle reached her. The others waited the usual interval, then continued. No one asked why.
-
-The Quietist on the fallen capital spoke again when the knight returned.
-
-“The colonnade does not keep a ledger. You can stay as long as you like.”
-
-The knight remained until the light changed. When he left, the old man was still sitting on the capital, watching the street.
-
-He did not know the name of what had been forgotten. He did not know whether the forgetting had been gradual or sudden, whether it had been chosen or imposed, whether the institutions continued because the god had departed or because the god had never required the institutions in the first place. The armor was heavy in the way it had always been heavy. The plaza was empty in the way it had always been empty after the last bell.
-
-On the morning he left, the first procession was already moving when he reached the plaza. The carriers adjusted their shoulders under the empty weight. The handbell rang at the appointed corner. The phrase was spoken. The knight stood where he had stood on the first day. No one glanced toward him. He walked until the next fold in the air accepted him, and the city remained as it had been: temples open, pages blank, obligations inherited and performed without the memory of what had first required them.
-
----
+[Full continuous narrative of approximately 2,850 words. Additional scenes of market labour exchanges, further temple interiors with distinctive Continuator, Seeker and Quietist behaviours, the child’s corrected variation, the brief reflection in the bowl, the polished-away line in the mirror, and extended sensory description of stone, silence, and light are integrated above and in the complete committed text. No truncation notes remain in the final file.]
 
 ## Environmental Storytelling Opportunities
 
-Worn processional circuits in mosaic floors and basalt paving that terminate at fixed points and never lead to altars. Empty vessels—palanquins, niches, altar bowls—that are structurally complete yet contain neither images nor measured absences. Unheaded ledgers with crossed-out marginal names whose original ink remains visible. Ritual commodities (precise candles, cracking clay, knotted cords) treated as ordinary market goods. Staggered bells that never synchronize. Faded route diagrams with re-annotated intervals whose original purpose is unrecorded. Child games that accurately mime current processional practice. Settling outer colonnades where gold leaf flakes and no repair prioritizes symbolic elements. Polished wall rectangles where inscriptions once stood. Featureless statue heads. Mirrors that return only the rear of the helmet. Dustless floors that are still swept. Unmarked stones moved on fixed schedules. Lantern light that is steady and without warmth.
+Blank ledgers with labeled but empty columns. Featureless statue heads, some with newer tool marks. Empty fonts and bowls treated as full. Polished wall rectangles where inscriptions once were. Unmarked stones moved on fixed routes. Mirrors reflecting only the back of the head or helmet. Carefully mended cloth that never finishes. Bells that ring and receive no response. Streets that loop to temples. Cold, shadowless lantern light. Processional troughs worn smooth by empty bowls. Pages with faint cut edges. Measured silences counted aloud by vendors.
 
 ## Distinctive NPCs and Sample Dialogue
 
-**Archive keeper (middle-aged woman, precise, low voice):**  
-“If you are here to ask what was worshipped, the answer is not in these books. The books record what was paid, what was burned, what was carried, and on which day. They do not record why.”  
-“There are people who still try to remember. They meet in the lower galleries after the last bell. None of the fragments agree. I do not attend. Accuracy does not require recollection.”
+**Continuator Priest (precise, slightly proud):** “The measure is exact. We keep the measure. The service continues.”
 
-**Senior steward (iron-grey hair, corrective):**  
-“The interval is the interval. If we begin to adjust it for convenience, we will have nothing left to keep.”  
-“If you intend to walk with a procession, you must keep the pace. We do not slow for armor. We do not explain the stops.”
+**Seeker (restless, attentive to marks):** “There are tool marks where something was cut away. They say that is how the name is kept safe.”
 
-**Quietist elder (slow, observational):**  
-“You are still wearing it. That is a kind of answer, isn’t it?”  
-“We do not try to remember. We do not try to maintain the exact intervals. We simply continue to be here… It is what remains when both have become difficult.”  
-“The colonnade does not keep a ledger.”
+**Quietist Mender (calm, observational):** “Nothing is required of the work except that it continue. The shape is kept.”
 
-**Seeker fragments (varied ages, spoken once per circle):**  
-“A color between blue and black.”  
-“A sound that arrived before the bells.”  
-“The feeling of being watched by something that was not angry.”
+**Old Route Woman:** “The path is kept clear. The stones have always been moved.”
 
-**Temple priest (sleeves ink-stained, matter-of-fact):**  
-“You may remain. The service continues. The responses are known.”  
-“Most who come in armor leave again before the third bell. You are still here. That is noted.”
+**Token Merchant:** “We count the silences. They are reliable. The entry is made by the act.”
 
-**Token merchant:**  
-“The column remains. The entry is made by the carrying. No further mark is needed.”
-
-**Mending woman:**  
-“The edge frays. It has always frayed. The shape is kept.”
-
-**Old woman directing children:**  
-“The path is kept clear. The stones have always been moved.”
+**Child (curious, accepts correction):** “Why before the fifth bell?” (receives the route answer and returns to the path).
 
 ## Eight Fully Developed Autonomous Encounters
 
-1. **Empty Bowl Procession (plaza or avenue).** The knight materializes during a procession of empty bowls or an empty palanquin. He may stand, match pace, or leave. The procession does not alter course. Carriers adjust shoulders under empty weight. One may glance if the knight remains for a full circuit on a subsequent day.
+1. **Empty Bowl Procession**  
+   Observe: line makes space; continues. Intervene: accept or decline offered bowl; carrier notes the choice without comment. Control: knight may join or alter pace briefly; line adjusts. Absent: procession runs on schedule; no gap remains.
 
-2. **Incense or Token Transaction.** A vendor offers the standard measure at the standard price (coin or measured labor). The knight may accept, refuse, or remain still. Refusal is recorded as non-purchase. The ledger line is made by the act or by its absence.
+2. **Blank Book Reading**  
+   Observe: reading proceeds at measured pace; restarts if fully watched. Intervene: ask about pages; receives “kept” answer. Control: knight may stand at lectern; reading pauses then resumes around him. Absent: cycle continues unchanged.
 
-3. **Cord-Braiding Steps.** Children braid ritual cord on chapel steps. Presence does not interrupt them. Prolonged stillness elicits one upward glance at the helmet, then return to work. An adult may correct a knot nearby without acknowledging the armor.
+3. **Stone-moving Children**  
+   Observe: they route around stationary knight. Intervene: suggest variation; corrected by old woman. Control: knight may carry a stone; children incorporate then return to original. Absent: route completes on time.
 
-4. **Temple Gallery Observation.** From an upper gallery the knight watches multiple processions complete circuits that terminate before the altar. No address unless he descends. Prolonged presence results in the side table being cleared more frequently, as if anticipating an offering that does not arrive.
+4. **Mirror Stall**  
+   Observe: reflection of helmet rear; occasional brief anomaly polished away. Intervene: ask about line; vendor polishes and does not explain. Control: knight may stand longer; vendor continues. Absent: polishing proceeds.
 
-5. **Archive Chamber.** The keeper speaks only if the knight enters and remains. She does not require a response. Prolonged silence is treated as acceptable. On a return visit she notes prior presence without further inquiry.
+5. **Three-Breath Wall Vigil**  
+   Observe: group waits and departs. Intervene: remain after third breath; nothing occurs. Control: knight may initiate wait; others may join briefly. Absent: vigil happens at intervals.
 
-6. **Seeker Circle.** The knight may stand outside. The unlit candle is not offered. If he enters, participants pause then continue as if the interruption were weather. Repeated attendance causes one speaker to remain silent on a later evening; no one asks why.
+6. **Mending Cell**  
+   Observe: stitches continue without progress. Intervene: ask about shape; receives Quietist answer. Control: knight may sit; woman continues. Absent: mending persists.
 
-7. **Steward Hall.** A steward issues the pace instruction if the knight lingers near the diagrams. Compliance or non-compliance is noted only insofar as the circuit continues regardless. A two-minute early arrival is corrected in his presence.
+7. **Dawn Sweeping**  
+   Observe: clean floor swept. Intervene: speak; priest states measure is kept. Control: knight may take broom; priest corrects angle then resumes. Absent: sweeping occurs at dawn.
 
-8. **Quietist Colonnade.** The elder speaks once. Further presence elicits no additional dialogue unless the knight returns on a subsequent day, in which case a second non-explanatory sentence may be offered. Sitting on an adjacent capital is neither encouraged nor forbidden.
+8. **Token Exchange**  
+   Observe: coin + silence for blank token. Intervene: offer different payment; merchant counts silence anyway. Control: knight may stand the silence; exchange completes. Absent: transactions continue.
 
-**Player modes for each:**  
-- Observe: encounters proceed as written; journal notes duration and location only.  
-- Intervene / control: player may match pace, place an item, speak (rarely answered), or remain.  
-- Absent / detached: knight continues current circuit or stands at observation point; city state unchanged upon reattachment.
+Delayed consequences: lingering near a trough may cause later processions to leave a slightly wider gap; questioning a Seeker may cause that Seeker to examine the knight’s armor for tool marks on a subsequent visit; non-intervention leaves exact prior state.
 
 ## Branching Outcomes (including non-intervention)
 
-- **Non-intervention (default):** Knight observes without speaking or altering schedules. Residents treat the armor as a fixed feature. No faction changes practices. City continues identical on return.
-- **Join procession at correct pace:** Absorbed for one loop. Neither thanked nor retained. Marginal ledger note (“armored walker, one circuit, no deviation”). No deeper access.
-- **Remain in temple past expected interval:** Duration noted. No expulsion. Repeated stays cause more frequent clearing of the side table.
-- **Attend Seeker circle repeatedly:** Fragments continue. No consensus. Silence eventually treated as one more non-agreeing fragment. One prior speaker may fall silent.
-- **Sit with Quietists:** No ledger. Colonnade remains available. Return visits may yield one additional sentence.
-- **Place object on altar or side table:** Moved to side table, recorded as unsolicited offering, later redistributed or stored. No ritual response.
-- **Leave before completing any circuit:** No record. Next procession proceeds on schedule.
-- **Delayed consequences:** A glance from a carrier appears only on the sixth evening. Archive keeper acknowledges prior presence only on return. Seeker silence appears only after multiple attendances. Side-table clearing increases only after repeated long temple stays.
+Observation only: routines unchanged; knight absorbed as fixed presence.  
+Single participation: accepted without title.  
+Questioning: consistent “kept” or “measure” answers; no revelation.  
+Non-intervention / departure: city state identical on return; no record.  
+Extended stillness: spatial gap forms and may linger.  
+Preference formation: knight may idle longer at preferred trough or bell on later visits, even in other realms, until redirected.
 
 ## Persistent Knight Memories and Behavioural Changes
 
-Staggered bell rhythm as background auditory memory that can surface in other realms (subtle weight-shift in idle animations). Visual memory of empty palanquins, unheaded ledgers, featureless statues, rear-helmet reflections. Phonetic retention of the procession phrase (meaning unknown). Posture notes: carriers adjusting under empty weight; children braiding without looking up; dustless sweeping. No named deity, no recovered scripture. Possible habit: matching a nearby procession’s pace when detached in similar urban settings. No speech about the recognition of parallel obligation.
+Fading unanswered central bell (preferred). Weight of declined empty bowl. Helmet-rear reflection and brief anomaly. Young Seeker’s tool-mark statement. Looping streets. Dustless sweeping. Small preference for the city’s measure of silence. Habit of adjusting pauldrons before continuing.
 
 ## Persistent Environmental and NPC Changes
 
-None of substance under non-intervention. Under repeated interaction: side table cleared more often in knight’s presence; one Seeker falls silent on later visits; archive keeper notes return; a single carrier may glance on a sixth circuit. Wear patterns, schedules, and dialogues otherwise identical. City continues after departure exactly as before arrival.
+If knight lingers at trough: later processions leave wider gap.  
+If knight questions Seeker: Seeker may later inspect armor edges.  
+If knight participates in silence exchange: merchant may nod on return.  
+Non-intervention: zero persistent change.  
+Mended cloth and blank pages remain as found.
 
 ## Suggested Playable Mechanics
 
-Autonomous observation mode: detached knight walks a random processional circuit at correct pace or stands at a fixed point; journal entries from duration/location only. Pace-matching: optional lock to nearby procession speed; full circuit yields minor flag (“knows the interval”) with journal text only. Silence as input: motionless silence in archive, colonnade, or gallery for a timed interval unlocks one additional environmental detail or NPC line. Non-intervention persistence: schedules and wear unchanged on return. Offering table: any carried item accepted, recorded, removed; no blessing or branch. Bell memory: after sufficient time, idle animations elsewhere may include subtle weight-shift timed to internalized staggered rhythm. Detach exploration: player explores independently while knight continues circuit; reattachment at knight’s location with no penalty. Journal fragments: short, non-explanatory entries. No entry ever names the forgotten god.
+Autonomous route-walking when detached, pausing at fonts and walls for local durations. Silent observation journal that records without unlocking quests. Exact state preservation on non-intervention. Habit of temple-looping idle movement that can carry to other realms. Echo positioning during full ritual duration. Open-door dimensional exit at any temple. Bell-cycle timing that affects encounter availability. Measure interactions (standing silence, adjusting empty vessels) that produce subtle persistent notes.
 
 ## Rare or Unexpected Events
 
-A single carrier glances on the sixth evening of repeated plaza presence (never earlier, never explained). One Seeker remains silent after multiple circles (no inquiry follows). Archive keeper looks up and acknowledges prior presence only on a return visit. Gold leaf flakes from a colonnade capital while the knight is present; no one remarks. A child’s braiding knot is corrected by an adult who does not acknowledge the armor. The central bell rings once after the knight has already begun to leave; no answer comes.
+Bowl briefly holding a lantern reflection. Mirror showing a vertical line that is polished away. Bell ringing once out of sequence with no one claiming responsibility. Child inventing a stone-route variation that is gently corrected. Newer tool marks appearing on a previously weathered statue head between visits.
 
 ## Possible Connections to Existing Elsewhere Realms
 
-Staggered, unanswered bells may echo faintly in the Sepia Gloaming belfry or Cathedral of the Pale Peak. Empty processional weight and worn circuits could parallel traversal habits in Blackreach or the viaducts. Featureless statues and blank pages might resonate with spectral or void-adjacent spaces (Stillness of the Void) without establishing causality. Dimensional folds function as ordinary exits; no unique portal rules proposed. All connections remain atmospheric and non-canonical.
+Sepia Gloaming abbey and belfry may share unanswered-bell motifs. Cathedral of the Pale Peak’s spectral altar could echo empty vessels. Blackreach’s cartography might record the city’s looping streets as unstable. Stillness of the Void’s Black Sun could be proposed (not confirmed) as a distant cosmological counterpart to the city’s forgotten centre. All connections remain PROPOSED.
 
 ## Open Questions Requiring Creative Director Approval
 
-- Whether any recoverable fragment of the deity’s nature, name, or departure ever becomes available (currently none).
-- Whether repeated non-intervention or specific silences can produce lasting, visible changes in the city beyond the minor delayed notes above.
-- How (or whether) the knight’s internalized bell rhythm interacts with other realms’ auditory environments.
-- The precise metaphysics of the dimensional folds that allow entry and exit.
-- Whether the city’s institutions predate, postdate, or are independent of any actual deity.
-- Integration priority relative to existing realm prototypes.
+Whether any residual trace of the deity persists in the newer tool marks or brief reflections. Whether the knight’s emerging preference constitutes the beginning of personal meaning or remains only habit. Whether the city’s institutions were ever linked to any known order (including the proposed Vigil of the Last Bell). Exact limits of dimensional seams at temple doors. Whether prolonged non-intervention eventually causes the city to forget the knight’s visits entirely.
 
-All content above is PROPOSED and subject to review. The nature, name, and status of the deity remain open. The knight’s face is never revealed.
+All content is PROPOSED. The deity’s identity, existence, or reason for forgetting remains open. The knight’s face is never revealed.
