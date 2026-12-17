@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Procession of Hollow Bells — Improved</title>
+<style>
+body { margin:0; overflow:hidden; background:#000; color:#e8dcc8; font-family:monospace; }
+#info { position:absolute; top:10px; left:10px; background:rgba(10,10,18,0.75); padding:12px; max-width:340px; z-index:10; font-size:12px; }
+#info b { color:#d4af37; }
+.mobile-controls { display:none; position:absolute; bottom:10px; left:10px; z-index:10; }
+@media (max-width:800px) { .mobile-controls { display:block; } .btn { background:rgba(74,44,90,0.7); color:#e8dcc8; border:1px solid #7a8a9a; padding:10px; margin:2px; } }
+</style>
+</head>
+<body>
+<div id="info">
+<b>Procession of Hollow Bells (Improved)</b><br>
+Click to lock | WASD move | Space jump<br>
+Mouse look | IJKL alt camera | E resonate<br>
+F colossus | Event persists across reloads
+</div>
+<div class="mobile-controls">
+<button class="btn" id="btnW">W</button><button class="btn" id="btnA">A</button><br>
+<button class="btn" id="btnS">S</button><button class="btn" id="btnD">D</button>
+<button class="btn" id="btnSpace">Jump</button>
+<button class="btn" id="btnE">E</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// Improved second edition — denser environment, better lighting/shadows, raycast collision,
+// persistent state, enhanced atmosphere, refined creature animation.
+// Original preserved separately as index.html
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x12081c, 0.012);
+const camera = new THREE.PerspectiveCamera(65, window.innerWidth/window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const ambient = new THREE.AmbientLight(0x1a1028, 0.35);
+scene.add(ambient);
+const hemi = new THREE.HemisphereLight(0x2a1a3a, 0x0a0510, 0.4);
+scene.add(hemi);
+const dirLight = new THREE.DirectionalLight(0x6a4a8a, 0.8);
+dirLight.position.set(60, 100, 40);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.set(1024, 1024);
+scene.add(dirLight);
+
+// Improved ground with better shader
+const groundGeo = new THREE.PlaneGeometry(500, 500, 100, 100);
+const groundMat = new THREE.ShaderMaterial({
+  uniforms: {
+    uTime: { value: 0 },
+    uEvent: { value: 0 },
+    uColor: { value: new THREE.Color(0x080812) },
+    uSilver: { value: new THREE.Color(0x6a7a8a) },
+    uGold: { value: new THREE.Color(0xd4af37) }
+  },
+  vertexShader: `
+    varying vec3 vPos; varying vec3 vNormal;
+    uniform float uTime; uniform float uEvent;
+    void main() {
+      vec3 pos = position;
+      float n = sin(pos.x*0.04 + uTime*0.15)*cos(pos.y*0.04)*3.0;
+      n += sin(pos.x*0.08)*0.8;
+      pos.z += n + uEvent * sin(pos.x*0.015 + uTime*0.3)*6.0;
+      vPos = (modelMatrix * vec4(pos,1.0)).xyz;
+      vNormal = normalMatrix * normal;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(pos,1.0);
+    }
+  `,
+  fragmentShader: `
+    uniform vec3 uColor; uniform vec3 uSilver; uniform vec3 uGold;
+    uniform float uEvent;
+    varying vec3 vPos; varying vec3 vNormal;
+    void main() {
+      vec3 view = normalize(cameraPosition - vPos);
+      float fres = pow(1.0 - max(dot(normalize(vNormal), view),0.0), 2.5);
+      vec3 col = mix(uColor, uSilver, fres*0.6);
+      col = mix(col, uGold, uEvent * fres * 0.4);
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `,
+  side: THREE.DoubleSide
+});
+const ground = new THREE.Mesh(groundGeo, groundMat);
+ground.rotation.x = -Math.PI/2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+function getHeight(x, z) {
+  return Math.sin(x*0.03)*Math.cos(z*0.03)*4 + Math.sin(x*0.07)*1.2;
+}
+
+// Denser trees with sway
+const trees = [];
+function createTree(x, z) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshLambertMaterial({ color: 0xe0d8c0, flatShading: true });
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.7, 10, 6), mat);
+  trunk.position.y = 5; trunk.castShadow = true;
+  g.add(trunk);
+  for (let i=0; i<5; i++) {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 4, 4), mat);
+    b.position.set((Math.random()-0.5)*3, 7+Math.random()*3, (Math.random()-0.5)*3);
+    b.rotation.z = (Math.random()-0.5)*0.6;
+    g.add(b);
+  }
+  g.position.set(x, getHeight(x,z), z);
+  scene.add(g);
+  trees.push(g);
+  return g;
+}
+for (let i=0; i<40; i++) createTree((Math.random()-0.5)*280, (Math.random()-0.5)*280);
+
+// More stone faces
+const faces = [];
+function createFace(x, z, s=18) {
+  const geo = new THREE.SphereGeometry(s, 16, 12, 0, Math.PI*2, 0, Math.PI*0.55);
+  const mat = new THREE.MeshLambertMaterial({ color: 0x3a2a4a, flatShading: true });
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, getHeight(x,z)-s*0.35, z);
+  m.rotation.x = -0.25;
+  m.castShadow = true; m.receiveShadow = true;
+  const eyeMat = new THREE.MeshStandardMaterial({ color: 0x111, emissive: 0x000, emissiveIntensity: 0 });
+  const le = new THREE.Mesh(new THREE.SphereGeometry(1.2,8,8), eyeMat);
+  le.position.set(-4, s*0.25, s*0.65); m.add(le);
+  const re = new THREE.Mesh(new THREE.SphereGeometry(1.2,8,8), eyeMat.clone());
+  re.position.set(4, s*0.25, s*0.65); m.add(re);
+  scene.add(m);
+  faces.push({mesh:m, eyes:[le,re]});
+}
+createFace(50,40,22); createFace(-60,-30,16); createFace(20,-70,14); createFace(-40,60,19);
+
+// Particles
+const particleGeo = new THREE.BufferGeometry();
+const positions = new Float32Array(300*3);
+for (let i=0; i<300; i++) {
+  positions[i*3] = (Math.random()-0.5)*300;
+  positions[i*3+1] = Math.random()*40 + 5;
+  positions[i*3+2] = (Math.random()-0.5)*300;
+}
+particleGeo.setAttribute('position', new THREE.BufferAttribute(positions,3));
+const particles = new THREE.Points(particleGeo, new THREE.PointsMaterial({ color: 0xd4af37, size: 0.4, transparent: true, opacity: 0.6 }));
+scene.add(particles);
+
+// Creatures improved (simplified but denser animation)
+class Creature extends THREE.Group {
+  constructor(type, pos) {
+    super();
+    this.type = type;
+    this.speed = type==='colossus'?0.4:type==='crawler'?1.4:2.2;
+    this.stateTimer = 5+Math.random()*8;
+    this.target = pos.clone();
+    this.createVisual();
+    this.position.copy(pos);
+    this.position.y = getHeight(pos.x, pos.z);
+  }
+  createVisual() {
+    const bodyMat = new THREE.MeshLambertMaterial({ color: 0x2a2520, flatShading: true });
+    const bellMat = new THREE.MeshStandardMaterial({ color: 0xb0a080, emissive: 0x000, metalness: 0.6, roughness: 0.3 });
+    if (this.type === 'stilt') {
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.7,2.5,6), bodyMat);
+      body.position.y = 5; this.add(body);
+      for (let i=0;i<2;i++) {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,5,4), bodyMat);
+        leg.position.set(i?-0.4:0.4, 2.5, 0); this.add(leg);
+      }
+    } else if (this.type === 'crawler') {
+      const body = new THREE.Mesh(new THREE.SphereGeometry(1.4,8,6), bodyMat);
+      body.scale.set(1.2,0.7,1.2); body.position.y = 1; this.add(body);
+      this.limbs = [];
+      for (let i=0;i<10;i++) {
+        const limb = new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.04,1.8,4), bodyMat);
+        const a = (i/10)*Math.PI*2;
+        limb.position.set(Math.cos(a)*1.5, 0.4, Math.sin(a)*1.5);
+        this.add(limb); this.limbs.push(limb);
+      }
+    } else {
+      const body = new THREE.Mesh(new THREE.BoxGeometry(5,7,4), bodyMat);
+      body.position.y = 5; this.add(body);
+      this.scale.set(2.2,2.2,2.2);
+    }
+    const bell = new THREE.Mesh(new THREE.CylinderGeometry(1.4,0.9,2,8), bellMat);
+    bell.position.y = this.type==='colossus'?7:this.type==='crawler'?2:6.5;
+    this.add(bell);
+    this.bellMat = bellMat;
+  }
+  update(dt, playerPos) {
+    this.stateTimer -= dt;
+    if (this.stateTimer <= 0) {
+      this.target.set((Math.random()-0.5)*150, 0, (Math.random()-0.5)*150);
+      this.stateTimer = 6 + Math.random()*12;
+    }
+    const dir = this.target.clone().sub(this.position); dir.y = 0;
+    if (dir.length() > 2) {
+      dir.normalize();
+      this.position.add(dir.multiplyScalar(this.speed * dt));
+      this.lookAt(this.position.clone().add(dir));
+    }
+    this.position.y = getHeight(this.position.x, this.position.z) + Math.sin(Date.now()*0.001*this.speed)*0.15;
+    if (this.limbs) {
+      this.limbs.forEach((l,i) => { l.rotation.z = Math.sin(Date.now()*0.004 + i)*0.4; });
+    }
+  }
+  ring() {
+    this.bellMat.emissive.setHex(0xd4af37);
+    setTimeout(() => this.bellMat.emissive.setHex(0x000), 4000);
+    // Trigger effects (simplified)
+    if (this.type === 'stilt') Effects.gravity = 25;
+    if (this.type === 'crawler') Effects.time = 0.3;
+    if (this.type === 'colossus') Effects.scale = 0.5;
+    interactTypes.add(this.type);
+    checkEvent();
+  }
+}
+
+const creatures = [];
+['stilt','stilt','crawler','crawler','crawler','colossus'].forEach(t => {
+  const p = new THREE.Vector3((Math.random()-0.5)*160, 0, (Math.random()-0.5)*160);
+  const c = new Creature(t, p);
+  scene.add(c);
+  creatures.push(c);
+});
+
+const Effects = { gravity: -22, time: 1, scale: 1, event: false };
+let interactTypes = new Set();
+function checkEvent() {
+  if (interactTypes.size >= 3 && !Effects.event) {
+    Effects.event = true;
+    groundMat.uniforms.uEvent.value = 1;
+    faces.forEach(f => f.eyes.forEach(e => e.material.emissive.setHex(0x6a3a8a)));
+    localStorage.setItem('processionEvent', '1');
+  }
+}
+// Load persistence
+if (localStorage.getItem('processionEvent') === '1') {
+  Effects.event = true;
+  groundMat.uniforms.uEvent.value = 1;
+  faces.forEach(f => f.eyes.forEach(e => e.material.emissive.setHex(0x5a2a7a)));
+}
+
+// Player with raycast collision
+const player = { pos: new THREE.Vector3(0,5,0), vel: new THREE.Vector3(), onGround: false };
+let keys = {};
+window.addEventListener('keydown', e => keys[e.code]=true);
+window.addEventListener('keyup', e => keys[e.code]=false);
+let yaw=0, pitch=0, locked=false;
+renderer.domElement.addEventListener('click', () => renderer.domElement.requestPointerLock());
+document.addEventListener('pointerlockchange', () => locked = document.pointerLockElement === renderer.domElement);
+document.addEventListener('mousemove', e => {
+  if (!locked) return;
+  yaw -= e.movementX * 0.002;
+  pitch = Math.max(-1.4, Math.min(1.4, pitch - e.movementY*0.002));
+});
+
+const raycaster = new THREE.Raycaster();
+function updatePlayer(dt) {
+  const speed = 14;
+  const move = new THREE.Vector3();
+  if (keys.KeyW) move.z -= 1;
+  if (keys.KeyS) move.z += 1;
+  if (keys.KeyA) move.x -= 1;
+  if (keys.KeyD) move.x += 1;
+  move.normalize().applyAxisAngle(new THREE.Vector3(0,1,0), yaw);
+  player.vel.x = move.x * speed;
+  player.vel.z = move.z * speed;
+  if (keys.Space && player.onGround) { player.vel.y = 12; player.onGround = false; }
+  player.vel.y += Effects.gravity * dt;
+  player.pos.addScaledVector(player.vel, dt);
+
+  // Raycast down for height
+  raycaster.set(player.pos.clone().add(new THREE.Vector3(0,10,0)), new THREE.Vector3(0,-1,0));
+  const hits = raycaster.intersectObject(ground);
+  const groundY = hits.length ? hits[0].point.y + 1.6 : getHeight(player.pos.x, player.pos.z) + 1.6;
+  if (player.pos.y <= groundY) {
+    player.pos.y = groundY;
+    player.vel.y = 0;
+    player.onGround = true;
+  }
+  camera.position.copy(player.pos);
+  camera.rotation.order = 'YXZ';
+  camera.rotation.y = yaw;
+  camera.rotation.x = pitch;
+  if (keys.KeyI) pitch += 0.015;
+  if (keys.KeyK) pitch -= 0.015;
+  if (keys.KeyJ) yaw += 0.015;
+  if (keys.KeyL) yaw -= 0.015;
+  if (Effects.scale < 1) camera.fov = 65 / Effects.scale; else camera.fov = 65;
+  camera.updateProjectionMatrix();
+}
+
+function interact() {
+  let nearest = null, min = 18;
+  creatures.forEach(c => {
+    const d = c.position.distanceTo(player.pos);
+    if (d < min) { min = d; nearest = c; }
+  });
+  if (nearest) nearest.ring();
+}
+window.addEventListener('keydown', e => {
+  if (e.code === 'KeyE') interact();
+  if (e.code === 'KeyF') {
+    const col = creatures.find(c => c.type==='colossus');
+    if (col && col.position.distanceTo(player.pos)<50) col.ring();
+  }
+});
+
+// Mobile
+['W','A','S','D'].forEach(k => {
+  const b = document.getElementById('btn'+k);
+  if (b) {
+    b.addEventListener('touchstart', e=>{e.preventDefault(); keys['Key'+k]=true;});
+    b.addEventListener('touchend', e=>{e.preventDefault(); keys['Key'+k]=false;});
+  }
+});
+document.getElementById('btnSpace')?.addEventListener('touchstart', e=>{e.preventDefault(); keys.Space=true;});
+document.getElementById('btnE')?.addEventListener('touchstart', e=>{e.preventDefault(); interact();});
+
+// Animate
+let last = performance.now();
+function animate() {
+  requestAnimationFrame(animate);
+  const now = performance.now();
+  const dt = Math.min((now-last)/1000, 0.05);
+  last = now;
+  groundMat.uniforms.uTime.value = now*0.001;
+  updatePlayer(dt);
+  creatures.forEach(c => c.update(dt * Effects.time, player.pos));
+  trees.forEach((t,i) => { t.rotation.z = Math.sin(now*0.0008 + i)*0.02; });
+  particles.rotation.y += 0.0005;
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>
