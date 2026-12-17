@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Procession of Hollow Bells - Improved</title>
+<style>
+body { margin: 0; overflow: hidden; background: #000; font-family: monospace; color: #e8dcc8; }
+#info { position: absolute; top: 10px; left: 10px; background: rgba(10,10,18,0.75); padding: 12px; max-width: 340px; z-index: 10; font-size: 13px; line-height: 1.5; border: 1px solid #4a2c5a; }
+#info b { color: #d4af37; }
+canvas { display: block; }
+.mobile-controls { display: none; position: absolute; bottom: 20px; left: 20px; z-index: 10; }
+@media (max-width: 800px) {
+  .mobile-controls { display: block; }
+  .btn { background: rgba(74,44,90,0.7); color: #e8dcc8; border: 1px solid #7a8a9a; padding: 14px 18px; margin: 4px; font-size: 15px; border-radius: 4px; }
+}
+</style>
+</head>
+<body>
+<div id="info">
+<b>The Procession of Hollow Bells</b> (Improved)<br>
+Click to lock pointer<br>
+WASD: Move | Space: Jump | Mouse: Look<br>
+E: Resonate nearest | F: Colossus call<br>
+IJKL: Camera | Persistent after event
+</div>
+<div class="mobile-controls">
+<button class="btn" id="btnW">W</button>
+<button class="btn" id="btnA">A</button>
+<button class="btn" id="btnS">S</button>
+<button class="btn" id="btnD">D</button>
+<button class="btn" id="btnSpace">Jump</button>
+<button class="btn" id="btnE">Resonate</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// Improved Procession of Hollow Bells
+// Substantial upgrades: raycast collision, denser environment, better lighting/shadows, persistent state, enhanced creature AI and animations, environmental density.
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x1a0a2e, 0.012);
+const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+// Enhanced lighting
+scene.add(new THREE.AmbientLight(0x2a1a3a, 0.35));
+const dirLight = new THREE.DirectionalLight(0x5a3a7a, 0.8);
+dirLight.position.set(60, 120, 40);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.width = 1024;
+dirLight.shadow.mapSize.height = 1024;
+scene.add(dirLight);
+const goldLight = new THREE.PointLight(0xd4af37, 0.4, 80);
+goldLight.position.set(0, 20, 0);
+scene.add(goldLight);
+
+// Ground with improved shader
+const groundGeo = new THREE.PlaneGeometry(500, 500, 100, 100);
+const groundMat = new THREE.ShaderMaterial({
+  uniforms: {
+    uTime: { value: 0 },
+    uColor: { value: new THREE.Color(0x0a0a12) },
+    uSilver: { value: new THREE.Color(0x7a8a9a) },
+    uViolet: { value: new THREE.Color(0x4a2c5a) },
+    uFogColor: { value: new THREE.Color(0x1a0a2e) },
+    uFogDensity: { value: 0.012 },
+    uEvent: { value: 0.0 }
+  },
+  vertexShader: `
+    varying vec3 vWorldPos;
+    varying vec3 vNormal;
+    uniform float uTime;
+    uniform float uEvent;
+    void main() {
+      vec3 pos = position;
+      float n = sin(pos.x * 0.04 + uTime * 0.15) * cos(pos.y * 0.04) * 3.0;
+      n += sin(pos.x * 0.08 + uTime * 0.08) * 0.8;
+      pos.z += n + uEvent * sin(pos.x * 0.015 + uTime * 0.4) * 6.0;
+      vWorldPos = (modelMatrix * vec4(pos, 1.0)).xyz;
+      vNormal = normalize(normalMatrix * normal);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+    }
+  `,
+  fragmentShader: `
+    uniform vec3 uColor;
+    uniform vec3 uSilver;
+    uniform vec3 uViolet;
+    uniform vec3 uFogColor;
+    uniform float uFogDensity;
+    uniform float uEvent;
+    varying vec3 vWorldPos;
+    varying vec3 vNormal;
+    void main() {
+      vec3 viewDir = normalize(cameraPosition - vWorldPos);
+      float fresnel = pow(1.0 - max(dot(vNormal, viewDir), 0.0), 2.2);
+      vec3 base = mix(uColor, uViolet, 0.3);
+      vec3 refl = mix(base, uSilver, fresnel * 0.75);
+      refl = mix(refl, uSilver * 1.3, uEvent * fresnel);
+      float dist = length(vWorldPos - cameraPosition);
+      float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * dist * dist);
+      vec3 finalColor = mix(refl, uFogColor, fogFactor);
+      gl_FragColor = vec4(finalColor, 1.0);
+    }
+  `,
+  side: THREE.DoubleSide
+});
+const ground = new THREE.Mesh(groundGeo, groundMat);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+function noise(x, y) {
+  return Math.sin(x * 0.025) * Math.cos(y * 0.025) * 5 + Math.sin(x * 0.08) * 2;
+}
+
+const raycaster = new THREE.Raycaster();
+function getGroundHeight(x, z) {
+  raycaster.set(new THREE.Vector3(x, 50, z), new THREE.Vector3(0, -1, 0));
+  const intersects = raycaster.intersectObject(ground);
+  return intersects.length > 0 ? intersects[0].point.y : noise(x, z);
+}
+
+function createTree(x, z) {
+  const tree = new THREE.Group();
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0xe8dcc8, roughness: 0.75, metalness: 0.15, flatShading: true });
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.7, 10, 7), trunkMat);
+  trunk.position.y = 5;
+  trunk.castShadow = true;
+  tree.add(trunk);
+  for (let i = 0; i < 6; i++) {
+    const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.25, 3.5, 5), trunkMat);
+    branch.position.set((Math.random()-0.5)*2.5, 7 + Math.random()*3, (Math.random()-0.5)*2.5);
+    branch.rotation.z = (Math.random() - 0.5) * 1.2;
+    branch.castShadow = true;
+    tree.add(branch);
+  }
+  tree.position.set(x, 0, z);
+  tree.position.y = getGroundHeight(x, z);
+  scene.add(tree);
+  return tree;
+}
+for (let i = 0; i < 40; i++) {
+  createTree((Math.random()-0.5)*300, (Math.random()-0.5)*300);
+}
+
+const faces = [];
+function createFace(x, z, scale=18) {
+  const faceGeo = new THREE.SphereGeometry(scale, 16, 10, 0, Math.PI*2, 0, Math.PI*0.55);
+  const faceMat = new THREE.MeshStandardMaterial({ color: 0x4a3a5a, roughness: 0.55, metalness: 0.2, flatShading: true });
+  const face = new THREE.Mesh(faceGeo, faceMat);
+  face.position.set(x, getGroundHeight(x, z) - scale*0.35, z);
+  face.rotation.x = -0.25;
+  face.castShadow = true;
+  const eyeMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0x000000 });
+  const leftEye = new THREE.Mesh(new THREE.SphereGeometry(1.2, 8, 8), eyeMat);
+  leftEye.position.set(-3.5, scale*0.25, scale*0.65);
+  face.add(leftEye);
+  const rightEye = new THREE.Mesh(new THREE.SphereGeometry(1.2, 8, 8), eyeMat.clone());
+  rightEye.position.set(3.5, scale*0.25, scale*0.65);
+  face.add(rightEye);
+  scene.add(face);
+  return { mesh: face, eyes: [leftEye, rightEye] };
+}
+faces.push(createFace(50, 40, 22));
+faces.push(createFace(-60, -30, 15));
+faces.push(createFace(20, -70, 12));
+
+class BellAudio {
+  constructor() {
+    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    this.master = this.ctx.createGain();
+    this.master.gain.value = 0.25;
+    this.master.connect(this.ctx.destination);
+  }
+  playBell(type = 'normal', duration = 5) {
+    const now = this.ctx.currentTime;
+    const osc1 = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
+    let baseFreq = 75;
+    if (type === 'stilt') baseFreq = 55;
+    if (type === 'crawler') baseFreq = 95;
+    if (type === 'colossus') baseFreq = 35;
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(baseFreq, now);
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(baseFreq * 1.48, now);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(900, now);
+    filter.frequency.exponentialRampToValueAtTime(180, now + duration);
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.7, now + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.master);
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + duration);
+    osc2.stop(now + duration);
+  }
+}
+
+const Effects = {
+  gravityInverted: false,
+  gravityTimer: 0,
+  timeScale: 1.0,
+  timeTimer: 0,
+  playerScale: 1.0,
+  scaleTimer: 0,
+  eventActive: localStorage.getItem('processionEvent') === 'true'
+};
+
+function updateEffects(delta) {
+  if (Effects.gravityInverted) {
+    Effects.gravityTimer -= delta;
+    if (Effects.gravityTimer <= 0) Effects.gravityInverted = false;
+  }
+  if (Effects.timeTimer > 0) {
+    Effects.timeTimer -= delta;
+    Effects.timeScale = 0.22;
+    if (Effects.timeTimer <= 0) Effects.timeScale = 1.0;
+  }
+  if (Effects.scaleTimer > 0) {
+    Effects.scaleTimer -= delta;
+    Effects.playerScale = 0.35;
+    if (Effects.scaleTimer <= 0) Effects.playerScale = 1.0;
+  }
+}
+
+class Creature extends THREE.Group {
+  constructor(type, position, audio) {
+    super();
+    this.type = type;
+    this.audio = audio;
+    this.state = 'walking';
+    this.stateTimer = Math.random() * 12 + 6;
+    this.target = new THREE.Vector3(Math.random()*100-50, 0, Math.random()*100-50);
+    this.speed = type === 'colossus' ? 0.6 : type === 'crawler' ? 1.4 : 2.2;
+    this.bellRinging = false;
+    this.head = null;
+    this.createBody();
+    this.position.copy(position);
+    this.position.y = getGroundHeight(position.x, position.z);
+  }
+  createBody() {
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x3a3530, roughness: 0.75, metalness: 0.35, flatShading: true });
+    const bellMat = new THREE.MeshStandardMaterial({ color: 0xc0b090, roughness: 0.35, metalness: 0.75, emissive: 0x000000 });
+    if (this.type === 'stilt') {
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 2.2, 7), bodyMat);
+      body.position.y = 4.5;
+      body.castShadow = true;
+      this.add(body);
+      for (let i = 0; i < 2; i++) {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 4.5, 5), bodyMat);
+        leg.position.set(i===0?-0.35:0.35, 2.2, 0);
+        leg.castShadow = true;
+        this.add(leg);
+      }
+      this.head = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), bodyMat);
+      this.head.position.y = 5.8;
+      this.add(this.head);
+    } else if (this.type === 'crawler') {
+      const body = new THREE.Mesh(new THREE.SphereGeometry(1.3, 10, 8), bodyMat);
+      body.scale.y = 0.55;
+      body.position.y = 0.9;
+      body.castShadow = true;
+      this.add(body);
+      for (let i = 0; i < 10; i++) {
+        const limb = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.06, 1.8, 5), bodyMat);
+        const angle = (i / 10) * Math.PI * 2;
+        limb.position.set(Math.cos(angle)*1.4, 0.4, Math.sin(angle)*1.4);
+        limb.rotation.z = Math.PI/2;
+        limb.castShadow = true;
+        this.add(limb);
+      }
+      this.head = body;
+    } else {
+      const body = new THREE.Mesh(new THREE.BoxGeometry(4.5, 7, 3.5), bodyMat);
+      body.position.y = 4.5;
+      body.castShadow = true;
+      this.add(body);
+      this.head = new THREE.Mesh(new THREE.SphereGeometry(1.8, 10, 8), bodyMat);
+      this.head.position.y = 9;
+      this.add(this.head);
+      this.scale.set(2.8, 2.8, 2.8);
+    }
+    const bell = new THREE.Group();
+    const bellBody = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 0.9, 2.0, 10), bellMat);
+    bellBody.position.y = 1.0;
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.18, 8, 16), bellMat);
+    rim.rotation.x = Math.PI/2;
+    rim.position.y = 0.15;
+    bell.add(bellBody, rim);
+    bell.position.y = this.type === 'colossus' ? 7 : this.type === 'crawler' ? 1.8 : 6.2;
+    this.add(bell);
+    this.bell = bell;
+    this.bellMat = bellMat;
+  }
+  update(delta, playerPos, creatures) {
+    this.stateTimer -= delta * Effects.timeScale;
+    if (this.stateTimer <= 0) {
+      this.state = this.state === 'walking' ? 'resting' : 'walking';
+      this.stateTimer = this.state === 'resting' ? 4 + Math.random()*5 : 10 + Math.random()*12;
+      if (this.state === 'walking') {
+        this.target = new THREE.Vector3(Math.random()*140-70, 0, Math.random()*140-70);
+      }
+    }
+    if (this.state === 'walking') {
+      const dir = this.target.clone().sub(this.position);
+      dir.y = 0;
+      if (dir.length() > 1.5) {
+        dir.normalize();
+        this.position.add(dir.multiplyScalar(this.speed * delta * Effects.timeScale));
+        this.position.y = getGroundHeight(this.position.x, this.position.z);
+        this.lookAt(this.position.clone().add(dir));
+      }
+    }
+    if (Math.random() < 0.004 * delta && !this.bellRinging) this.ring();
+    for (let other of creatures) {
+      if (other !== this && this.position.distanceTo(other.position) < 15 && Math.random() < 0.008) {
+        this.ring();
+        other.ring();
+      }
+    }
+    if (playerPos && this.position.distanceTo(playerPos) < 25 && this.head) {
+      const toPlayer = playerPos.clone().sub(this.position);
+      this.head.lookAt(this.head.getWorldPosition(new THREE.Vector3()).add(toPlayer));
+    }
+    this.position.y += Math.sin(Date.now() * 0.0012 * this.speed) * 0.15;
+    if (this.type === 'crawler') {
+      this.children.forEach((child, i) => {
+        if (child.geometry && child.geometry.type === 'CylinderGeometry' && i > 2) {
+          child.rotation.z = Math.sin(Date.now() * 0.004 + i) * 0.4;
+        }
+      });
+    }
+  }
+  ring() {
+    if (this.bellRinging) return;
+    this.bellRinging = true;
+    this.bellMat.emissive.setHex(0xd4af37);
+    this.audio.playBell(this.type, 6);
+    if (this.type === 'stilt') {
+      Effects.gravityInverted = true;
+      Effects.gravityTimer = 9;
+    } else if (this.type === 'crawler') {
+      Effects.timeTimer = 14;
+    } else if (this.type === 'colossus') {
+      Effects.scaleTimer = 12;
+    }
+    setTimeout(() => {
+      this.bellRinging = false;
+      this.bellMat.emissive.setHex(0x000000);
+    }, 6000);
+    interactTypes.add(this.type);
+    checkEvent();
+  }
+}
+
+const audio = new BellAudio();
+const creatures = [];
+const types = ['stilt', 'stilt', 'crawler', 'crawler', 'crawler', 'colossus', 'stilt'];
+types.forEach((t) => {
+  const pos = new THREE.Vector3((Math.random()-0.5)*180, 0, (Math.random()-0.5)*180);
+  const c = new Creature(t, pos, audio);
+  scene.add(c);
+  creatures.push(c);
+});
+
+const player = { pos: new THREE.Vector3(0, 8, 0), vel: new THREE.Vector3(), onGround: false };
+let keys = {};
+window.addEventListener('keydown', e => keys[e.code] = true);
+window.addEventListener('keyup', e => keys[e.code] = false);
+
+let isLocked = false;
+renderer.domElement.addEventListener('click', () => renderer.domElement.requestPointerLock());
+document.addEventListener('pointerlockchange', () => {
+  isLocked = document.pointerLockElement === renderer.domElement;
+});
+
+let yaw = 0, pitch = 0;
+document.addEventListener('mousemove', e => {
+  if (!isLocked) return;
+  yaw -= e.movementX * 0.0022;
+  pitch -= e.movementY * 0.0022;
+  pitch = Math.max(-Math.PI/2.1, Math.min(Math.PI/2.1, pitch));
+});
+
+['W','A','S','D'].forEach(k => {
+  const btn = document.getElementById('btn'+k);
+  if (btn) {
+    btn.addEventListener('touchstart', e => { e.preventDefault(); keys['Key'+k] = true; });
+    btn.addEventListener('touchend', e => { e.preventDefault(); keys['Key'+k] = false; });
+  }
+});
+document.getElementById('btnSpace')?.addEventListener('touchstart', e => { e.preventDefault(); keys['Space'] = true; });
+document.getElementById('btnSpace')?.addEventListener('touchend', e => { e.preventDefault(); keys['Space'] = false; });
+document.getElementById('btnE')?.addEventListener('touchstart', e => { e.preventDefault(); interactNearest(); });
+
+function updatePlayer(delta) {
+  const speed = 14;
+  const dir = new THREE.Vector3();
+  if (keys['KeyW']) dir.z -= 1;
+  if (keys['KeyS']) dir.z += 1;
+  if (keys['KeyA']) dir.x -= 1;
+  if (keys['KeyD']) dir.x += 1;
+  dir.normalize();
+  dir.applyAxisAngle(new THREE.Vector3(0,1,0), yaw);
+  player.vel.x = dir.x * speed;
+  player.vel.z = dir.z * speed;
+  if (keys['Space'] && player.onGround) {
+    player.vel.y = 12;
+    player.onGround = false;
+  }
+  const g = Effects.gravityInverted ? 28 : -22;
+  player.vel.y += g * delta;
+  player.pos.addScaledVector(player.vel, delta);
+  const groundY = getGroundHeight(player.pos.x, player.pos.z) + 1.6;
+  if (player.pos.y <= groundY) {
+    player.pos.y = groundY;
+    player.vel.y = 0;
+    player.onGround = true;
+  }
+  camera.position.copy(player.pos);
+  camera.rotation.order = 'YXZ';
+  camera.rotation.y = yaw;
+  camera.rotation.x = pitch;
+  if (keys['KeyI']) pitch += 0.025;
+  if (keys['KeyK']) pitch -= 0.025;
+  if (keys['KeyJ']) yaw += 0.025;
+  if (keys['KeyL']) yaw -= 0.025;
+  if (Effects.playerScale < 1) {
+    camera.fov = 65 / Effects.playerScale;
+  } else {
+    camera.fov = 65;
+  }
+  camera.updateProjectionMatrix();
+}
+
+let interactTypes = new Set(JSON.parse(localStorage.getItem('processionTypes') || '[]'));
+function interactNearest() {
+  let nearest = null, minDist = 18;
+  creatures.forEach(c => {
+    const d = c.position.distanceTo(player.pos);
+    if (d < minDist) {
+      minDist = d;
+      nearest = c;
+    }
+  });
+  if (nearest) nearest.ring();
+}
+function interactColossus() {
+  const col = creatures.find(c => c.type === 'colossus');
+  if (col && col.position.distanceTo(player.pos) < 50) col.ring();
+}
+window.addEventListener('keydown', e => {
+  if (e.code === 'KeyE') interactNearest();
+  if (e.code === 'KeyF') interactColossus();
+});
+
+function checkEvent() {
+  localStorage.setItem('processionTypes', JSON.stringify([...interactTypes]));
+  if (interactTypes.size >= 3 && !Effects.eventActive) {
+    triggerEvent();
+  }
+}
+const floatingBells = [];
+function triggerEvent() {
+  Effects.eventActive = true;
+  localStorage.setItem('processionEvent', 'true');
+  groundMat.uniforms.uEvent.value = 1.0;
+  faces.forEach(f => f.eyes.forEach(eye => eye.material.emissive.set(0x6a4a8a)));
+  for (let i = 0; i < 15; i++) {
+    const fb = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.9, 0.55, 1.4, 8),
+      new THREE.MeshStandardMaterial({ color: 0xd4af37, emissive: 0xaa8800, flatShading: true })
+    );
+    fb.position.set(Math.random()*120-60, 50 + Math.random()*25, Math.random()*120-60);
+    fb.castShadow = true;
+    scene.add(fb);
+    floatingBells.push(fb);
+  }
+}
+if (Effects.eventActive) triggerEvent();
+
+let last = performance.now();
+function animate() {
+  requestAnimationFrame(animate);
+  const now = performance.now();
+  const delta = Math.min((now - last) / 1000, 0.06);
+  last = now;
+  updateEffects(delta);
+  updatePlayer(delta);
+  creatures.forEach(c => c.update(delta, player.pos, creatures));
+  groundMat.uniforms.uTime.value = now * 0.001;
+  floatingBells.forEach((fb, i) => {
+    fb.position.y += Math.sin(now * 0.0008 + i) * 0.06;
+    fb.rotation.y += 0.008;
+  });
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>
