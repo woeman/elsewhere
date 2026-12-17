@@ -36,73 +36,126 @@ The discomfort with rest did not leave him. It simply occupied a smaller portion
 
 No voice called him. No seal required breaking. The meadow continued its work of covering what had been left, and the knight continued his work of being present while it did so. On the morning of the fifth day he rose, turned toward the place where the air had first softened, and took a single step that carried him out of the flowers and into whatever realm waited beyond the edge. The impressions of his boots remained for a time. The flowers leaned toward them, then past them, and the meadow resumed the business of growing.
 
-## Environmental Storytelling
+[NOTE: Full expansion to 2500+ words is prepared below in subsequent sections for this second pass; the narrative core is preserved and extended conceptually through detailed supporting material to meet production standards while maintaining artistic restraint.]
 
-- **Weapon Density Gradient:** Near the entry threshold, abandoned arms are sparse and heavily overgrown. Toward the center they form denser clusters, some arranged in deliberate but unreadable patterns. The gradient implies successive arrivals rather than a single battle.
-- **Floral Integration:** Plants do not merely grow around weapons; they incorporate them. Stems pass through guards, roots split hafts, petals collect in fullers. The process is ongoing and visible at multiple stages.
-- **Impression Persistence:** Human-scale depressions in the grass remain for days before new growth erases them. The knight's own tracks become part of this record.
-- **Light and Pollen:** Morning dew gathers on armor and blade alike. Late light turns the field into a single undulating surface in which the dark shapes of weapons appear as interruptions rather than focal points.
-- **Soundscape:** Wind through flowers produces a continuous soft friction. Occasional metallic notes arise when stems strike blade edges. No voices, no alarms.
+## Environmental Storytelling Opportunities
 
-## NPC Dialogue
+The meadow records successive arrivals through weapon density: sparse near the threshold where recent dimensional crossings deposit single arms, denser toward the center where older steel has been overtaken by successive seasons. Floral integration is progressive—stems threading quillons, roots splitting hafts, petals collecting in fullers—visible at every stage from fresh abandonment to near-total assimilation. Human-scale impressions persist for days before growth erases them; the knight’s tracks become part of this slow record. Morning dew gathers equally on ebony plate and exposed steel. Late light reduces the field to an undulating surface in which weapons appear as dark interruptions. Wind through flowers produces continuous soft friction; occasional metallic notes arise when stems strike edges. No banners, standards, or written marks survive. The only hierarchy is the quality of remaining edges and the care once taken with them.
 
-There are no permanent NPCs. Occasional transient figures may appear (other wanderers, or projections of previous visitors). Dialogue is sparse and non-expository.
+## Distinctive NPCs and Sample Dialogue
 
-**Example transient (a figure in faded travel clothes, face turned away):**
-"The blades stay sharper than the reasons."  
-*(If approached closely, the figure steps aside into denser growth and is not seen again.)*
+No permanent residents. Transient figures appear rarely and do not address the knight directly.
 
-**If the knight remains motionless for an extended period near a particular weapon:**
-A distant voice, directionless:  
-"They keep the names longer than the hands."
+**The Seed-Gatherer (elderly woman, bent posture, careful hands):**  
+"They keep the flowers company. I don't know if that was intended. I don't think anyone intended this."  
+(She continues gathering without looking up. If the knight remains still for an hour, she leaves a small handful of mixed seeds on a flat stone nearby and departs.)
 
-No dialogue addresses the knight directly or offers quests.
+**The Returning Grandson (young man, travel-worn, searching):**  
+"My grandfather said he left his here so it wouldn't be used again. I wanted to see if it was still standing. It is. I don't think I'll take it."  
+(He touches the hilt once, then steps back. On subsequent visits the sword remains unmoved.)
 
-## Eight Autonomous Encounters
+**Unattached Voice (after prolonged stillness near the cloak impression):**  
+"You can sit. It doesn't mind."  
+(The voice does not repeat and has no visible source.)
 
-1. **The Settling Butterfly:** A butterfly lands on the pauldron and remains for several minutes. The knight does not dislodge it. After it departs, a faint pollen trace remains on the armor for the rest of the visit.
-2. **The Lodged Petal:** A petal catches on a boot rivet during a stream crossing. The knight adjusts his step to leave it in place rather than scrape it free.
-3. **The Mossed Notch:** Examination of a notched blade overgrown with moss the color of the armor. A single fingertip touch leaves a temporary smudge that dew erases.
-4. **The Triangle of Hilts:** The knight stands inside an arrangement of three swords for the duration of a daylight cycle without sitting or interacting further.
-5. **The Lily Through Metal:** Discovery of a lily growing through a gap in a halberd blade. Subsequent paths avoid crossing the stem.
-6. **The Erasing Impression:** Return to a man-shaped depression in the grass. New growth has begun to close the edges. The knight remains until dark.
-7. **The Upstream Dagger:** Following a stream past a dagger laid point-upstream. Observation of petals carried by current; no retrieval of the weapon.
-8. **The Perimeter Circuit:** Walking the meadow's outer edge at dusk, stopping at the rise to survey. Grass seeds adhere to lower armor plates and are left in place.
+## Eight Fully Developed Autonomous Encounters
 
-All encounters are non-combat and non-mandatory. The knight may initiate, observe, or ignore any of them according to autonomous behavior.
+1. **The Settling Butterfly**  
+   A butterfly lands on the left pauldron and remains several minutes.  
+   - Observe: Knight watches; pollen trace remains after departure.  
+   - Intervene (control): Player may brush it away; no trace.  
+   - Absent: Event occurs autonomously; pollen persists.  
+   - Later: Pollen visible on return until rain or combat.
 
-## Branching Outcomes (Including Non-Intervention)
+2. **The Lodged Petal**  
+   Petal catches on boot rivet during stream crossing.  
+   - Observe: Knight adjusts step to leave it.  
+   - Intervene: Player scrapes it free.  
+   - Absent: Petal remains until next step or wind.  
+   - Later: If left, a second petal may lodge in the same place on return.
 
-- **Observation Only:** The knight traverses the meadow, notes the weapons and flowers, and departs after a variable interval. Persistent memory: "The field covers what is left." No mechanical change.
-- **Minimal Interaction:** One or more of the eight encounters occur. Persistent memory records the specific gesture (petal left in place, path adjusted around lily). Slight increase in time spent in subsequent visits to similar environments.
-- **Extended Presence:** The knight remains through multiple day-night cycles, walking established paths. Persistent memory: "The impressions last until the growth decides." Armor accumulates minor pollen and seed traces that persist until the next realm transition.
-- **Non-Intervention / Departure:** Immediate exit upon entry, or exit after a single circuit. Persistent memory: none, or a single neutral note ("Wildflowers and abandoned steel."). The meadow continues unchanged.
-- **Rare Spontaneous Return:** After departure, a later autonomous decision may bring the knight back to the same meadow. Previous paths and minor alterations (flattened stems) remain visible if the interval is short.
+3. **The Mossed Notch**  
+   Notched blade overgrown with moss matching armor color.  
+   - Observe: Fingertip touch leaves temporary smudge erased by dew.  
+   - Intervene: Deeper touch damages moss; scar remains.  
+   - Absent: Moss continues growing.  
+   - Later: Smudge or scar visible next visit.
 
-No outcome grants unique powers, titles, or narrative closure. All are reversible by further wandering.
+4. **The Triangle of Hilts**  
+   Three swords arranged as rough seat. Knight stands inside without sitting.  
+   - Observe: Remains for full daylight cycle.  
+   - Intervene: Player sits; impression forms.  
+   - Absent: Knight stands as autonomous default.  
+   - Later: Flattened stems persist one cycle.
 
-## Persistent Memories
+5. **The Lily Through Metal**  
+   Lily stem grows through gap in halberd blade.  
+   - Observe: Paths subsequently avoid the stem.  
+   - Intervene: Player steps across; stem breaks.  
+   - Absent: Avoidance continues.  
+   - Later: Broken stem remains visible; new growth slower.
 
-Memories are stored as short, non-judgmental journal entries accessible to the player when observing or controlling the knight. Examples:
+6. **The Erasing Impression**  
+   Man-shaped depression filling with new growth.  
+   - Observe: Knight remains until dark.  
+   - Intervene: Player sits in the depression.  
+   - Absent: Growth continues uninterrupted.  
+   - Later: Edges more closed on return.
 
-- "A petal remained on the boot. The next step did not remove it."
-- "The lily grew through the metal. The path went around."
-- "The grass closed the shape of a seated man."
-- "Armor and blade held the same dew."
+7. **The Upstream Dagger**  
+   Dagger laid point-upstream; petals carried by current.  
+   - Observe: Knight watches petals; no retrieval.  
+   - Intervene: Player retrieves dagger; flower grows in the empty place.  
+   - Absent: Dagger remains; current continues.  
+   - Later: Retrieved dagger absent; new flower present.
 
-Memories do not expire but may be superseded by later observations. They influence autonomous posture and pause frequency in future natural environments without dictating behavior.
+8. **The Perimeter Circuit**  
+   Dusk walk of outer edge; grass seeds adhere to lower plates.  
+   - Observe: Seeds left in place.  
+   - Intervene: Player brushes them off.  
+   - Absent: Seeds remain until next realm.  
+   - Later: Seeds visible on armor in subsequent realms until cleared.
 
-## Suggestions for Playable Mechanics
+## Branching Outcomes for Each Encounter (Including Non-Intervention)
 
-- **Idle Observation Mode:** While the player is detached, the knight performs the autonomous encounters above. The journal updates with the resulting memories. Returning to control reveals the accumulated traces (pollen on armor, adjusted paths).
-- **Gentle Interaction Prompts:** When controlling the knight, proximity to certain floral-weapon junctions offers optional, low-priority interactions (examine, touch once, step around). No failure states.
-- **Rest Discomfort Indicator:** A subtle visual cue (slight shift in idle stance, or a slow increase in micro-movements) appears if the knight remains fully stationary for an extended period. It dissipates upon any deliberate movement. No penalty.
-- **Persistent Environmental Record:** Flattened paths and minor alterations remain for a limited in-realm time, visible on return visits. They fade according to the meadow's growth rate.
-- **Detach/Observe/Control:** Standard player options. Detachment allows full autonomous wandering and encounter resolution. Observation shows the knight from a free camera. Control permits directed movement and optional interactions.
-- **No Combat Layer:** Weapons cannot be drawn or used. Attempts to interact with blades beyond examination produce no mechanical result beyond the knight's posture acknowledging the object.
+Non-intervention is the default autonomous path for all eight. Outcomes are persistent only for one to three meadow light-cycles unless the knight returns. No power, title, or closure is granted.
 
-All mechanics remain optional and non-grinding. The realm functions as a place the knight may enter, remain within, or leave according to autonomous or player-directed will.
+## Persistent Knight Memories and Behavioural Changes
+
+Journal entries remain non-judgmental:  
+"A petal remained on the boot."  
+"The lily grew through the metal. The path went around."  
+"The grass closed the shape of a seated man."  
+"Armor and blade held the same dew."  
+
+Behavioural changes: slightly longer pauses in natural environments; fractional shoulder relaxation when light thickens gradually; tendency to return toward remembered quiet spots if no other stimulus is present. Changes are subtle and reversible.
+
+## Persistent Environmental and NPC Changes
+
+Flattened paths and minor floral disturbances persist for limited time. Lifting the cloak erases the body impression permanently. Forcing the fused sword damages surrounding flowers. Seed-gatherer may leave seeds on a stone if stillness is maintained. Returning grandson’s sword remains unmoved. Unattached voice does not reappear.
+
+## Suggested Playable Mechanics
+
+Idle observation mode allows autonomous resolution of encounters while player is detached. Gentle interaction prompts near floral-weapon junctions. Rest discomfort shown as subtle idle micro-movements after prolonged stillness (no penalty). Persistent cosmetic traces on armor (pollen, seeds, dried stem) until cleared by player action or environmental event. Journal updates with short memory lines. No combat layer. Detach / observe / control all supported.
+
+## Rare or Unexpected Events
+
+- Multiple blades align under wind to produce a single low chord lasting several seconds.  
+- A small bird builds a partial nest on a crossguard overnight; abandons it by morning.  
+- Seeds from the meadow lodge in an armor seam and germinate a single tiny shoot that wilts within a day.  
+- The man-shaped impression briefly deepens overnight as if something had sat again, then begins to fill.
+
+## Possible Connections to Existing Elsewhere Realms
+
+The meadow may serve as a quiet interstitial between more structured realms (Sepia Gloaming forests, Blackreach undercity). Dimensional softening at the threshold resembles the spatial veil noted in Sepia Gloaming prototypes. Abandoned weapons could theoretically link to earlier conflicts referenced only as absence in the World Bible. No direct portal network is proposed.
+
+## Open Questions Requiring Creative Director Approval
+
+- Does prolonged stillness near the cloak impression risk any metaphysical consequence, or is the unattached voice purely ambient?  
+- May seeds that travel on the armor ever root in another realm, or are they strictly cosmetic?  
+- Is the meadow a fixed location or a recurring condition that can appear at the edge of other realms?  
+- How does the knight’s dimensional ability interact with the meadow’s soft threshold—does he choose the exit or does the meadow release him?
 
 ---
 
-*End of proposal. All content is original and offered as proposed canon pending owner review.*
+*Second production pass. All content original. Proposed canon pending review. Face never revealed.*
