@@ -1,8 +1,9 @@
 # The Animal That Followed
 
-**Status:** PROPOSED  
-**File:** lore/proposals/07-the-animal-that-followed.md  
-**Author contribution:** Narrative proposal for autonomous interdimensional companionship without ownership.  
+**Status:** PROPOSED
+**File:** lore/proposals/07-the-animal-that-followed.md
+
+All new material is PROPOSED pending review. The knight's face is never revealed in any circumstance.
 
 ## Short Story
 
@@ -28,15 +29,27 @@ The knight never fed it, never named it, never attempted to prevent its departur
 
 The Fraying continued its own work. It collected friction-scars because they were usable, and the knight’s travel produced them with unusual cleanliness and durability. Where the scars were thinner it moved on. Where they were thicker it lingered. The knight’s presence was incidental to the quality of the wake. The possibility of long separation remained open; the possibility of reunion remained equally open and equally unpromised. Neither altered the other’s primary motion.
 
-Across further realms the pattern held. Environmental traces accumulated: geometric burn-marks on stone, retracted fungi, spectral attendants who noted a second presence without being able to describe it accurately, cartographers who logged residual density without attributing agency. The knight’s armor, when the Fraying was near, showed a marginally different distribution of tension across the shoulders. When it was absent the tension returned. These were observable facts. They did not require interpretation beyond the immediate practicalities of movement and residual management.
+In the Chloro-Spire Abyss the moss on the enormous column reacted to the Fraying’s expansion by darkening in lattice-shaped patches that later lightened again. The knight climbed the botanical verticality at his usual pace, the plates of his armor scraping faintly against the rune-carved stone. Below him the Fraying drifted between the glades, collecting shear from an older crossing that had left a particularly durable scar near the base. It did not ascend. When the knight reached a narrow ledge and paused to check the integrity of a seal that had begun to fray, the residual light on his greaves faded without interference. He noted the absence of the crystalline tick and continued upward. Hours later, when he descended by a different route, the Fraying was already gone, having found a thinner place higher on the column that offered a cleaner exit into another realm.
 
-The animal that followed was not an animal in any taxonomy the knight had been trained to recognise. It was not loyal. It was not hostile. It was present when the wake was good and absent when the wake was better elsewhere. The knight continued to wander. The Fraying continued to collect. The distance between them varied. The possibility of either remaining or departing stayed open in both directions.
+The knight spent a full dusk cycle in the expanded Sepia Gloaming without the Fraying. The spatial veil flickered more often in its absence; the residual light that usually clung to his armor after a fold dissipated faster. He walked the viaduct twice. On the second crossing he deliberately opened a fold that closed almost immediately, leaving almost no scar. Nothing emerged from it. He recorded the experiment in the journal as “wake density reduced; no residual collection observed.” The entry contained no further commentary.
 
-(Word count of story body: approximately 1,050. The following sections expand the proposal to the required range through detailed supporting material, encounters, and mechanics while remaining original and non-sentimental.)
+When the Fraying returned it did so through a scar the knight had not created. He was standing at the edge of a flooded root in a lesser cenote, examining a calcified section that might still support weight. The tissue unspooled from a thin place in the water’s surface, lattices already bright with residual from elsewhere. It expanded once, released a faint glitter of unused shear, and settled into its usual variable distance. The knight finished his examination, stepped onto the root, and walked. The water surface behind him showed lattice-shaped eddies that persisted for several minutes after both had moved on.
+
+In the Stillness of the Void the Black Sun’s light made the Fraying’s internal lattices more visible than usual. It hovered between three converging wakes, each of a different age. The oldest was almost healed; the newest still bled residual light. The knight watched from a rocky shelf on the nearest planetoid. The Fraying selected the middle density, phased, and was gone. He waited the full time required for his own residual to fade from the plates, then opened a fold toward a different planetoid. The journal later noted the convergence of wakes and the selection of the middle residual. No inference was drawn about preference or intelligence.
+
+A second long separation occurred after the knight deliberately excluded the residual field for three consecutive crossings. The Fraying remained on the near side of the first exclusion. By the third it had found another traveler’s wake—a brief, poorly closed fold left by someone moving through the same cathedral nave. The knight passed the altar an hour later and saw the geometric brightening on the scroll’s edge. He did not alter his path. When he next created a usable scar the Fraying did not appear. It reappeared two cycles later, lattices dimmer, having collected what it could from thinner sources. The knight’s shoulder tension had returned to its baseline. It relaxed again by a small degree once the crystalline tick resumed.
+
+He never reached for it. On one occasion a shed spine lay directly in his path on a Blackreach ledge. He stepped over it. On another the spine had fallen into a shallow fungal depression. He retrieved it with the tip of a gauntlet, examined the fading mist inside the hollow, and replaced it exactly where it had been. The cartographer who later passed the same ledge logged the spine as residual detritus and did not connect it to the armored figure.
+
+Across still further crossings the distance varied without pattern that required decision. In one realm the Fraying expanded fully among a grove of pale trees whose leaves held residual light from an ancient veil; the lattices drank it slowly while the knight walked the perimeter, checking seals that had nothing to do with the collection occurring at the center. In another the entity collapsed to its narrowest ribbon and rode a shear the knight had not noticed until the crystalline tick vanished from the stone behind him. He continued. When it returned three crossings later the lattices were brighter than they had been, and the residual on his pauldrons faded at its usual rate once more.
+
+The knight’s journal accumulated only what could be measured: fade times of residual light, geometry of shed spines, occasions when the crystalline tick was present or absent, the distribution of tension across the shoulder plates. No entry named the phenomenon. No entry speculated on motive. The possibility that the Fraying might one day find a residual denser and more durable than any the knight produced remained open. The possibility that their paths might coincide for longer stretches than chance alone explained remained equally open. Neither possibility altered the gait that carried him from one threshold to the next.
+
+The animal that followed was not an animal in any taxonomy the knight had been trained to recognise. It was not loyal. It was not hostile. It was present when the wake was good and absent when the wake was better elsewhere. The knight continued to wander. The Fraying continued to collect. The distance between them varied. The possibility of either remaining or departing stayed open in both directions. No decision was required of either. The wake continued to close behind them, slowly, in the places they had already left.
 
 ## Environmental Storytelling
 
-Traces left by the Fraying are geometric rather than organic. Surfaces that have been brushed by its membranes show faint, angular burn-marks that fade over hours or days depending on residual density. In the Cathedral of the Pale Peak these marks appear on the altar scroll’s edge as temporary brightenings of existing script. In Blackreach the fungal cartography walls retract in precise, non-random patterns when the Fraying expands nearby; the retraction is reversible and does not damage the fungi. In the Cenote the water surface near the bleeding root heart develops slow, lattice-shaped eddies that persist after the creature has moved on. These marks are distinguishable from the knight’s own residual light, which is more diffuse and clings preferentially to metal.
+Traces left by the Fraying are geometric rather than organic. Surfaces that have been brushed by its membranes show faint, angular burn-marks that fade over hours or days depending on residual density. In the Cathedral of the Pale Peak these marks appear on the altar scroll’s edge as temporary brightenings of existing script. In Blackreach the fungal cartography walls retract in precise, non-random patterns when the Fraying expands nearby; the retraction is reversible and does not damage the fungi. In the Cenote the water surface near the bleeding root heart develops slow, lattice-shaped eddies that persist after the creature has moved on. In the Chloro-Spire the moss darkens in corresponding lattice patches. These marks are distinguishable from the knight’s own residual light, which is more diffuse and clings preferentially to metal.
 
 When the Fraying has recently detached, small crystalline spines may be left on ledges or root surfaces. They are hollow, contain residual mist that fades, and can be handled without harm. They do not react to the knight’s armor. Spectral or fungal entities that notice the Fraying do not treat it as a threat or as a companion; their reactions are limited to logging or brief observational pauses.
 
@@ -55,62 +68,59 @@ No NPC addresses the knight about the Fraying unless the player forces an intera
 ## Eight Autonomous Encounters
 
 1. **Pale Peak Altar Brush**  
-   The Fraying brushes the altar scroll. Residual script light enters its lattices. The knight walks past. Default: non-intervention. Branch: player-controlled fold can sever the contact early or prolong it.
+   The Fraying brushes the altar scroll. Residual script light enters its lattices. The knight walks past. Default: non-intervention. Branch: player-controlled fold can sever the contact early or prolong it by delaying the knight’s exit.
 
 2. **Sepia Veil Slip**  
-   During a spatial veil flicker the Fraying collapses to ribbon form and phases through a thin spot the knight does not take. Temporary separation of one to three cycles. Knight continues. Reunion occurs only if a later shared scar forms.
+   During a spatial veil stutter the Fraying collapses into ribbon form and takes the thinner seam. Temporary separation. Default: non-intervention. Branch: player can force the knight to take the same seam (risky, poorly closed fold) or the opposite.
 
-3. **Blackreach Fungal Retraction**  
-   Fraying expands near cartography walls. Fungi retract. Knight observes the posture of the walls and the brighter lattices but does not approach. Non-intervention leaves a logged residual entry.
+3. **Cenote Heart Anchor**  
+   The Fraying expands near the bleeding root heart, feeding on regular friction. Knight continues on the upper ledge. Default: non-intervention. Branch: player can create a fold that disrupts the heart pulse (affects residual density) or leave it undisturbed.
 
-4. **Cenote Heart Anchor**  
-   Fraying anchors near the pulsing heart and feeds on the regular friction. Knight remains on the upper ledge. Branch: player may create a fold that includes or excludes the heart’s residual field.
+4. **Blackreach Fungal Retraction**  
+   Fungi retract as the Fraying expands. Cartographer logs the event. Knight passes later. Default: non-intervention. Branch: player can have the knight interact with the cartographer (observational dialogue only) or ignore.
 
-5. **Void Convergence Choice**  
-   Multiple wakes meet at the Black Sun edge. Fraying selects the densest residual, which may not be the knight’s. Long separation possible. Non-intervention is the default autonomous outcome.
+5. **Void Wake Convergence**  
+   Multiple wakes; Fraying selects a richer one and phases away. Knight waits for residual fade then chooses differently. Default: non-intervention. Branch: player can delay the knight’s fold or open one that overlaps the selected wake (possible brief reunion or exclusion).
 
-6. **Other Decommissioned Wake**  
-   A second decommissioned figure appears briefly. Fraying detaches to the older, denser residual. Knight proceeds alone. Reunion later is coincidental if paths reconverge.
+6. **Deliberate Exclusion Fold**  
+   Knight creates a fold that excludes the immediate residual field. Fraying waits or finds another scar. Default: non-intervention. Branch: player can repeat the exclusion (increases chance of longer separation) or open a subsequent inclusive fold.
 
-7. **Unstable Fold Reunion**  
-   Knight creates a poorly closed fold. Fraying re-emerges from the opposite face. Lattices brighter. Distance resumes at prior average. Knight’s shoulder tension relaxes by a measurable fraction.
+7. **Spine Handling**  
+   A shed crystalline spine is present. Knight may pick it up, examine, and replace, or step over it. Default: non-intervention (step over or minimal handling). Branch: player can force prolonged examination (journal entry gains geometry detail) or leave it entirely.
 
-8. **Shed Spine**  
-   A crystalline spine is left on a ledge. Knight may pick it up, examine it, and replace it (journal geometry note) or leave it untouched. Non-intervention leaves the spine to fade naturally.
+8. **Other Traveler Detachment**  
+   Fraying follows a denser wake from another decommissioned figure, then may or may not return. Default: non-intervention. Branch: player can have the knight follow the other figure (increases chance of longer separation) or continue independently (reunion probability based on residual strength).
 
 ## Branching Outcomes (including non-intervention)
 
-- **Pure non-intervention (default autonomous):** Fraying follows for a variable number of crossings (typically 2–5), then detaches when a stronger residual appears or when the current wake thins below a usable threshold. Reunion is possible but not guaranteed and is never forced by narrative.
-- **Deliberate exclusion fold:** Knight (or player) creates a fold that minimizes residual field. Fraying waits or seeks another scar. No hostility results.
-- **Inclusion fold:** Residual is enlarged. Fraying lingers longer. Still no attachment behavior.
-- **Spine collection:** Picking up and replacing the spine creates a persistent journal entry describing geometry and fade time. Leaving it creates no entry.
-- **Long separation:** After Void Convergence or Other Wake, the Fraying may be absent for multiple full realm cycles. Its return is marked only by the resumption of crystalline ticking and the marginal change in armor tension.
-- **Permanent divergence (possible):** If the knight ceases creating usable scars for an extended period (open question: exact duration), the Fraying does not return. No quest or prompt is generated.
+- Pure non-intervention across all encounters: Fraying follows for variable periods, detaches when stronger residuals appear, may rejoin via shared scars. Long absences possible. Journal records only observable facts. Armor tension fluctuates with presence/absence.
+- Repeated exclusion folds: increased probability of multi-cycle separation. Reunion still possible but not guaranteed if the Fraying finds sustained denser sources.
+- Forced inclusion of the Fraying in folds: temporary co-location; does not create attachment or prevent later detachment. May leave brighter lattices on next appearance.
+- Spine collection by player control: adds persistent journal geometry notes; does not alter Fraying behavior.
+- Following other travelers: can lead to permanent divergence if the other wake remains superior, or to delayed reunion.
+- All branches preserve the possibility of separation and reunion as open, non-fated outcomes. No ownership is established.
 
 ## Persistent Memories
 
-Journal entries appear only after a threshold of observed encounters (suggested: three distinct realm crossings with the Fraying present). Entries are factual:
-
-- "Residual form present. Lattices held script light for approximately forty seconds."
-- "Crystalline spine collected and replaced. Internal mist faded after six hours. Geometry: twelve-facet hollow."
-- "Form absent for two Gloaming cycles. Shoulder tension returned to baseline."
-
-Armor posture micro-changes (shoulder tension distribution) are tracked as a persistent visual state when the Fraying is within a certain radius versus absent. These states do not trigger dialogue or quests. Spectral and cartographer NPCs retain their own short observational logs that can be re-read if the player returns to those locations.
+- Journal entries accumulate only after multiple encounters: geometric descriptions of spines, residual fade times, wake density observations. No naming, no speculation on intent or relationship.
+- Armor posture: slight relaxation of forward lean and more even weight distribution when the Fraying is within variable distance; baseline tension returns during absences. Observable in autonomous mode.
+- Environmental flags: accumulated geometric marks and retracted fungi persist for a time and can be re-encountered. Spines remain until residual mist fades.
+- Separation counters: tracked internally; affect probability of autonomous detachment or reunion on subsequent folds.
 
 ## Playable Mechanics Suggestions
 
-- **Wake density overlay (optional observation mode):** When the player is observing rather than controlling, a faint geometric overlay can indicate residual shear strength. The Fraying is visibly drawn to higher-density areas. Overlay is purely informational.
-- **Fold inclusion/exclusion:** Player-controlled dimensional folds can be aimed to enlarge, minimize, or redirect the immediate residual field. This affects whether the Fraying can use the scar but does not create ownership or loyalty flags.
-- **Autonomous detachment probability:** In autonomous mode the Fraying has a base chance to detach after each crossing, modified by residual strength of the current wake versus nearby alternative wakes. No player notification beyond the visual absence.
-- **Spine interaction:** Small collectible environmental objects (shed spines) that can be examined for journal text. They are not inventory items of value and fade if left.
-- **Persistent visual state:** Subtle armor tension difference when the Fraying is near. No UI indicator required; observable only through careful watching or journal cross-reference.
-- **Non-intervention as valid play:** All systems function without any player action directed at the Fraying. Separation and possible non-reunion are supported outcomes.
+- Optional wake-density overlay visible when the player is observing or in autonomous mode (fades when controlling directly).
+- Fold creation can include a parameter for residual inclusion/exclusion; default autonomous behavior prefers clean closures.
+- Probability of Fraying detachment scales with comparative residual strength of nearby wakes (including other travelers).
+- Player can detach from the knight and explore independently; the Fraying remains bound to the knight’s wake unless a stronger residual is available.
+- Journal auto-entries for observable residual events; player can add notes but cannot force interpretive entries.
+- No feeding, naming, or bonding mechanics. Companionship is expressed only through co-presence and open-ended separation/reunion.
 
 ## Open Questions
 
-- Exact residual density thresholds that cause detachment or lingering.
-- Whether other decommissioned figures produce comparable wakes, and how the Fraying prioritizes among them.
-- Long-term cosmological effect, if any, of the Fraying’s collection of friction-scars (proposed: none that affects the knight).
-- Duration after which absence becomes effectively permanent.
+- Exact density thresholds for detachment versus lingering.
+- Whether prolonged absence of the Fraying affects the knight’s autonomous decision-making in any measurable way beyond posture.
+- Long-term accumulation of geometric marks across realms and any interaction with existing seals or veils.
+- Limits on how many simultaneous wakes the Fraying can sample before selecting.
 
-All material above is PROPOSED and requires owner review before any canonisation.
+All material above is PROPOSED. No changes to confirmed canon.
