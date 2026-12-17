@@ -1,11 +1,11 @@
 # Elsewhere — shared AI development instructions
 
-Read this file and docs/CANON.md before making changes.
+Read this file, docs/CANON.md, canon/WORLD_BIBLE.md, canon/KNIGHT.md, canon/REALMS.md and protocols/CONTRIBUTING.md before making changes.
 
-- Preserve all seven original realm HTML files verbatim in `realms/original/`; never overwrite an original with a refactor.
-- Canon is explicitly separated from proposals. No assistant may independently canonize new lore.
-- Build the first playable vertical slice around the later Sepia Gloaming prototype, with autonomous knight, journal, persistent state, and seamless player takeover.
-- Prioritize dark, credible, non-cartoon gothic fantasy, mobile performance, and accessibility.
-- Use feature branches and pull requests for substantive changes. Record design decisions in docs/DECISIONS.md.
-- Realm integration requires a manifest covering scene lifecycle, movement, collision, camera, controls, transitions, assets, and performance.
-- Never claim an autonomous offline simulation runs continuously on GitHub Pages: use timestamp-based catch-up when returning.
+- GitHub is the durable source of truth; distinguish confirmed canon, proposals and open questions.
+- Preserve original realm HTML files verbatim in `realms/original/`; never overwrite originals with refactors.
+- The knight's face must NEVER be revealed.
+- Build first playable slice around the later Sepia Gloaming prototype: autonomous knight, journal, persistence and player takeover.
+- Gemini: realm generation; Grok: narrative proposals; Claude: integration; ChatGPT: architecture and creative coordination. All agents must follow the same protocol.
+- Use branches and PRs for significant changes. No assistant may independently canonise lore or merge substantial gameplay changes without approval.
+- Provide a manifest for each new realm and document tested behaviour versus assumptions.
