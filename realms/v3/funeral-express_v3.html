@@ -1,0 +1,3439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>The Funeral Express v3 — Gothic Realism &amp; Fairy Scale</title>
+<style>
+  :root {
+    --ink-bg: rgba(12, 14, 17, 0.78);
+    --bronze-border: rgba(138, 118, 88, 0.38);
+    --parchment: #d8d2c7;
+    --ash-muted: #938e84;
+    --accent-spore: #6fc2b6;
+    --accent-amber: #c99d66;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0a0c0e;
+    color: var(--parchment);
+    font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+    touch-action: none;
+  }
+
+  #canvas-wrap {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  #gl-canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  /* Subtle cinematic film vignette */
+  #film-vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    background: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0) 46%, rgba(5, 6, 8, 0.64) 100%);
+  }
+
+  /* Portrait Gothic Boarding Card */
+  #boarding-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at 50% 45%, rgba(10, 12, 15, 0.18) 0%, rgba(6, 7, 9, 0.62) 100%);
+    transition: opacity 0.65s ease;
+  }
+
+  #boarding-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .arch-card {
+    width: 100%;
+    max-width: 390px;
+    background: linear-gradient(180deg, rgba(19, 21, 24, 0.88) 0%, rgba(11, 12, 14, 0.94) 100%);
+    border: 1px solid var(--bronze-border);
+    border-radius: 185px 185px 20px 20px;
+    padding: 44px 24px 26px 24px;
+    text-align: center;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.82), 0 0 1px 1px rgba(255, 255, 255, 0.04) inset;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .spore-pip {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-spore);
+    box-shadow: 0 0 12px var(--accent-spore);
+    margin-bottom: 10px;
+  }
+
+  .kicker {
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--ash-muted);
+    margin-bottom: 6px;
+  }
+
+  h1.title {
+    margin: 0 0 10px 0;
+    font-size: clamp(23px, 6.2vw, 32px);
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--parchment);
+  }
+
+  .blurb {
+    margin: 0 auto 18px auto;
+    font-size: 13px;
+    line-height: 1.56;
+    color: #bab4a8;
+  }
+
+  .guide-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 20px;
+    font-size: 11.5px;
+    color: var(--ash-muted);
+  }
+
+  .guide-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(138, 118, 88, 0.22);
+    border-radius: 999px;
+    padding: 6px 13px;
+  }
+
+  .guide-item strong {
+    color: var(--parchment);
+    font-weight: 600;
+  }
+
+  .start-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: linear-gradient(180deg, #323c3b 0%, #1d2424 100%);
+    color: #ece7dc;
+    border: 1px solid rgba(154, 184, 177, 0.48);
+    border-radius: 999px;
+    padding: 11px 25px;
+    font-family: inherit;
+    font-size: 12.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    transition: transform 0.15s ease, border-color 0.2s ease;
+  }
+
+  .btn-primary:hover, .btn-primary:active {
+    transform: translateY(-1px);
+    border-color: var(--accent-spore);
+  }
+
+  .btn-secondary {
+    background: rgba(18, 20, 23, 0.82);
+    color: var(--parchment);
+    border: 1px solid var(--bronze-border);
+    border-radius: 999px;
+    padding: 11px 18px;
+    font-family: inherit;
+    font-size: 11.5px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  /* Minimal Portrait-First HUD */
+  #hud-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 14;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+
+  #hud-layer.hidden {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  #hud-layer.hidden * {
+    pointer-events: none !important;
+  }
+
+  .top-bar {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    left: 12px;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--ink-bg);
+    border: 1px solid var(--bronze-border);
+    border-radius: 999px;
+    padding: 6px 15px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    max-width: 100%;
+    pointer-events: auto;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-spore);
+    box-shadow: 0 0 8px var(--accent-spore);
+    flex-shrink: 0;
+  }
+
+  #hud-place {
+    font-size: 11.5px;
+    letter-spacing: 0.07em;
+    color: var(--parchment);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sep-char {
+    color: rgba(147, 142, 132, 0.45);
+    font-size: 10px;
+  }
+
+  #hud-realm {
+    font-size: 11px;
+    color: var(--accent-amber);
+    white-space: nowrap;
+  }
+
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    pointer-events: auto;
+  }
+
+  .hud-btn {
+    background: var(--ink-bg);
+    color: var(--parchment);
+    border: 1px solid rgba(138, 118, 88, 0.34);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-family: inherit;
+    font-size: 10.5px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: background 0.18s, border-color 0.18s;
+  }
+
+  .hud-btn:hover {
+    background: rgba(46, 56, 55, 0.72);
+    border-color: var(--accent-spore);
+  }
+
+  .bottom-bar {
+    position: absolute;
+    bottom: max(15px, env(safe-area-inset-bottom));
+    left: 14px;
+    right: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+  }
+
+  #perch-badge {
+    background: rgba(16, 22, 22, 0.85);
+    border: 1px solid rgba(111, 194, 182, 0.5);
+    color: #d6ebe7;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    display: none;
+  }
+
+  #whisper-line {
+    font-style: italic;
+    font-size: 12.5px;
+    color: #d5cab8;
+    text-align: center;
+    text-shadow: 0 2px 10px #000;
+    max-width: 430px;
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+
+  .micro-hint {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(185, 180, 170, 0.62);
+    background: rgba(10, 12, 14, 0.58);
+    border: 1px solid rgba(138, 118, 88, 0.2);
+    border-radius: 999px;
+    padding: 4px 12px;
+    text-align: center;
+  }
+
+  #thumb-ring {
+    position: fixed;
+    width: 62px;
+    height: 62px;
+    margin-left: -31px;
+    margin-top: -31px;
+    border-radius: 50%;
+    border: 1px solid rgba(111, 194, 182, 0.45);
+    background: radial-gradient(circle, rgba(111, 194, 182, 0.14) 0%, rgba(0, 0, 0, 0) 72%);
+    pointer-events: none;
+    z-index: 12;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  #thumb-ring.active {
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+  <div id="canvas-wrap">
+    <canvas id="gl-canvas"></canvas>
+  </div>
+  <div id="film-vignette"></div>
+  <div id="thumb-ring"></div>
+
+  <!-- Boarding Screen -->
+  <div id="boarding-overlay">
+    <div class="arch-card">
+      <div class="spore-pip"></div>
+      <div class="kicker">The Funeral Express · v3</div>
+      <h1 class="title">Moorland Viaduct</h1>
+      <p class="blurb">
+        You are a tiny nocturnal moth-fairy skimming through colossal grass blades, boulder-sized dew drops, and towering gill-mushrooms along a rain-slicked iron cathedral train hurtling across drowned dimensional moors.
+      </p>
+      <div class="guide-list">
+        <div class="guide-item"><strong>Phone:</strong> Drag one thumb to steer · Hold to rise</div>
+        <div class="guide-item"><strong>Alight:</strong> Release near lanterns, mushrooms or wet roofs</div>
+        <div class="guide-item"><strong>View:</strong> One tap hides HUD · Postcard glides 6 views</div>
+      </div>
+      <div class="start-actions">
+        <button id="btn-take-wing" class="btn-primary" type="button">Take Wing</button>
+        <button id="btn-start-postcard" class="btn-secondary" type="button">Postcard Mode</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Portrait HUD -->
+  <div id="hud-layer">
+    <div class="top-bar">
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span id="hud-place">Cathedral Nave Airspace</span>
+        <span class="sep-char">·</span>
+        <span id="hud-realm">Rain-Slicked Peat Moor</span>
+      </div>
+      <div class="action-row">
+        <button id="btn-postcard" class="hud-btn" type="button">Postcard</button>
+        <button id="btn-realm" class="hud-btn" type="button">Shift Weather</button>
+        <button id="btn-sister" class="hud-btn" type="button">Sister Train</button>
+        <button id="btn-sound" class="hud-btn" type="button">Sound: On</button>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <div id="perch-badge">Alighted — Hold or Steer to Take Wing</div>
+      <div id="whisper-line"></div>
+      <div class="micro-hint">Hold &amp; Drag 1 Thumb to Rise &amp; Steer · Tap Sky to Hide HUD</div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+  (function() {
+    'use strict';
+
+    // =========================================================================
+    // 1. MUTED DESATURATED CINEMATIC WEATHER / ASTRAL REALMS
+    // =========================================================================
+    const REALMS = [
+      {
+        name: 'Rain-Slicked Peat Moor',
+        skyTop: 0x0b0e12,
+        skyMid: 0x1a2128,
+        skyHor: 0x2c3538,
+        fog: 0x12161a,
+        fogDensity: 0.0095,
+        keyColor: 0xc2b8a3,
+        keyIntensity: 1.55,
+        keyPos: [-95, 22, -55],
+        hemiSky: 0x56646e,
+        hemiGround: 0x171512,
+        rimColor: 0x5c7572
+      },
+      {
+        name: 'Smouldering Ash Eclipse',
+        skyTop: 0x0d0b0c,
+        skyMid: 0x221a18,
+        skyHor: 0x3b2a22,
+        fog: 0x171210,
+        fogDensity: 0.0102,
+        keyColor: 0xd49a6a,
+        keyIntensity: 1.65,
+        keyPos: [-105, 17, -40],
+        hemiSky: 0x635348,
+        hemiGround: 0x17110e,
+        rimColor: 0x786352
+      },
+      {
+        name: 'Drowned Reliquary Fen',
+        skyTop: 0x080d10,
+        skyMid: 0x142024,
+        skyHor: 0x233436,
+        fog: 0x0e1618,
+        fogDensity: 0.0108,
+        keyColor: 0x9cb8b5,
+        keyIntensity: 1.4,
+        keyPos: [92, 19, -60],
+        hemiSky: 0x4b6363,
+        hemiGround: 0x101413,
+        rimColor: 0x5c8580
+      },
+      {
+        name: 'Weathered Bone Estuary',
+        skyTop: 0x0c0d10,
+        skyMid: 0x1f2124,
+        skyHor: 0x383632,
+        fog: 0x161616,
+        fogDensity: 0.0092,
+        keyColor: 0xcfc5b4,
+        keyIntensity: 1.5,
+        keyPos: [-88, 24, 48],
+        hemiSky: 0x666560,
+        hemiGround: 0x181613,
+        rimColor: 0x6e7378
+      },
+      {
+        name: 'Winter Slate Squall',
+        skyTop: 0x07090d,
+        skyMid: 0x131922,
+        skyHor: 0x242e38,
+        fog: 0x0d1117,
+        fogDensity: 0.0112,
+        keyColor: 0x9bb0c4,
+        keyIntensity: 1.38,
+        keyPos: [-98, 16, -70],
+        hemiSky: 0x48586b,
+        hemiGround: 0x0d1014,
+        rimColor: 0x567487
+      },
+      {
+        name: 'Pale Spore Gloaming',
+        skyTop: 0x0a0b11,
+        skyMid: 0x1b1d26,
+        skyHor: 0x2d3336,
+        fog: 0x12141a,
+        fogDensity: 0.0098,
+        keyColor: 0xb8b5c4,
+        keyIntensity: 1.45,
+        keyPos: [85, 20, -50],
+        hemiSky: 0x575b6b,
+        hemiGround: 0x141613,
+        rimColor: 0x60827d
+      }
+    ];
+
+    const CARRIAGE_NAMES = [
+      'Candlelit Dining Hall',
+      'Rotting Oak Library',
+      'Overgrown Moss Conservatory',
+      'Vault of Corroded Knights',
+      'Tattered Velvet Ballroom'
+    ];
+
+    // 6 Slow-Gliding Postcard Views showcasing fairy micro-scale & wet Gothic realism
+    const POSTCARD_VIEWS = [
+      {
+        duration: 11.0,
+        fromPos: [-8.2, 6.2, -52.0],
+        toPos: [-9.8, 8.8, -19.0],
+        fromLook: [0, 5.4, -36.0],
+        toLook: [0, 7.6, -18.0]
+      },
+      {
+        duration: 11.0,
+        fromPos: [-5.1, 9.7, -2.0],
+        toPos: [4.8, 10.1, 44.0],
+        fromLook: [0.4, 8.6, 16.0],
+        toLook: [-0.4, 8.5, 72.0]
+      },
+      {
+        duration: 11.0,
+        fromPos: [6.4, 4.2, 56.0],
+        toPos: [5.4, 6.6, 80.0],
+        fromLook: [0, 4.8, 66.0],
+        toLook: [0, 5.2, 71.0]
+      },
+      {
+        duration: 11.0,
+        fromPos: [-7.2, 0.8, 12.0],
+        toPos: [-8.6, -0.4, 46.0],
+        fromLook: [0, 3.2, 24.0],
+        toLook: [0, 2.5, 58.0]
+      },
+      {
+        duration: 11.5,
+        summonSister: true,
+        fromPos: [7.6, 8.8, 88.0],
+        toPos: [8.0, 9.6, 10.0],
+        fromLook: [8.4, 6.4, 44.0],
+        toLook: [7.2, 6.8, -20.0]
+      },
+      {
+        duration: 11.5,
+        fromPos: [-6.6, 5.6, 118.0],
+        toPos: [-6.0, 6.3, 144.0],
+        fromLook: [0, 4.6, 129.0],
+        toLook: [0, 4.9, 136.0]
+      }
+    ];
+
+    // =========================================================================
+    // 2. DETERMINISTIC HASH / FBM NOISE & GEOMETRY MERGE UTILITIES
+    // =========================================================================
+    const PERM = new Uint8Array(512);
+    (function initPerm() {
+      let seed = 1337;
+      const p = new Uint8Array(256);
+      for (let i = 0; i < 256; i++) p[i] = i;
+      for (let i = 255; i > 0; i--) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const j = seed % (i + 1);
+        const tmp = p[i]; p[i] = p[j]; p[j] = tmp;
+      }
+      for (let i = 0; i < 512; i++) PERM[i] = p[i & 255];
+    })();
+
+    function fract(x) { return x - Math.floor(x); }
+    function hash2(x, y) {
+      const ix = (Math.floor(x * 17.0) & 255);
+      const iy = (Math.floor(y * 31.0) & 255);
+      return PERM[ix + PERM[iy]] / 255.0;
+    }
+    function periodicNoise(x, y, period) {
+      const p = Math.max(1, period | 0);
+      const fxFloor = Math.floor(x), fyFloor = Math.floor(y);
+      const fx = x - fxFloor, fy = y - fyFloor;
+      const ix0 = ((fxFloor % p) + p) % p;
+      const iy0 = ((fyFloor % p) + p) % p;
+      const ix1 = (ix0 + 1) % p;
+      const iy1 = (iy0 + 1) % p;
+      const ux = fx * fx * (3 - 2 * fx);
+      const uy = fy * fy * (3 - 2 * fy);
+      const a = PERM[(ix0 & 255) + PERM[iy0 & 255]] / 255.0;
+      const b = PERM[(ix1 & 255) + PERM[iy0 & 255]] / 255.0;
+      const c = PERM[(ix0 & 255) + PERM[iy1 & 255]] / 255.0;
+      const d = PERM[(ix1 & 255) + PERM[iy1 & 255]] / 255.0;
+      return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+    }
+    function fbm(x, y, octaves) {
+      let val = 0, amp = 0.5, freq = 1;
+      for (let i = 0; i < octaves; i++) {
+        val += amp * periodicNoise(x * freq, y * freq, 64 * freq);
+        freq *= 2;
+        amp *= 0.5;
+      }
+      return val;
+    }
+
+    // Fast static BufferGeometry merger to keep total scene draw calls < 85!
+    function mergeBufferGeometries(geos) {
+      let totalVerts = 0;
+      const nonIndexed = geos.map((g) => {
+        const gi = g.index ? g.toNonIndexed() : g.clone();
+        if (!gi.attributes.normal) gi.computeVertexNormals();
+        totalVerts += gi.attributes.position.count;
+        return gi;
+      });
+
+      const pos = new Float32Array(totalVerts * 3);
+      const norm = new Float32Array(totalVerts * 3);
+      const uv = new Float32Array(totalVerts * 2);
+
+      let offset = 0;
+      for (let i = 0; i < nonIndexed.length; i++) {
+        const g = nonIndexed[i];
+        const p = g.attributes.position.array;
+        const n = g.attributes.normal.array;
+        const u = g.attributes.uv ? g.attributes.uv.array : null;
+        const count = g.attributes.position.count;
+
+        pos.set(p, offset * 3);
+        norm.set(n, offset * 3);
+        if (u) {
+          uv.set(u, offset * 2);
+        }
+        offset += count;
+      }
+
+      const out = new THREE.BufferGeometry();
+      out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      out.setAttribute('normal', new THREE.BufferAttribute(norm, 3));
+      out.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      return out;
+    }
+
+    // =========================================================================
+    // 3. STATE & WEB AUDIO SOUNDSCAPE
+    // =========================================================================
+    const state = {
+      started: false,
+      hudHidden: false,
+      postcardMode: false,
+      postcardIdx: 0,
+      postcardElapsed: 0,
+      muted: false,
+
+      time: 0,
+      trainSpeed: 42.0,
+      trackScroll: 0,
+
+      realmIdx: 0,
+      realmTimer: 0,
+      realmInterval: 34.0,
+
+      sister: {
+        active: false,
+        timer: 15.0,
+        phase: 'idle',
+        zOffset: 190,
+        alongsideTime: 0,
+        xCenter: 16.0
+      },
+
+      // Tiny Moth-Fairy (~0.13m wingspan!)
+      fairy: {
+        x: -6.1,
+        y: 9.35,
+        z: 7.2,
+        vy: 0,
+        yaw: -0.32,
+        pitch: -0.05,
+        bank: 0,
+        speed: 6.2,
+        wingPhase: 0,
+        perched: false,
+        perchTarget: null,
+        perchCooldown: 0
+      },
+
+      cam: {
+        x: -6.5,
+        y: 9.65,
+        z: 8.1,
+        lookX: -4.0,
+        lookY: 9.2,
+        lookZ: 2.0
+      },
+
+      touch: {
+        active: false,
+        id: null,
+        startX: 0,
+        startY: 0,
+        currX: 0,
+        currY: 0,
+        startTime: 0,
+        moved: false
+      }
+    };
+
+    const audio = {
+      ctx: null,
+      master: null,
+      windFilter: null,
+      nextChug: 0,
+      nextClack: 0,
+      clackStage: 0,
+
+      init() {
+        if (this.ctx) {
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          return;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        this.ctx = ctx;
+
+        const master = ctx.createGain();
+        master.gain.value = state.muted ? 0 : 0.32;
+        master.connect(ctx.destination);
+        this.master = master;
+
+        const len = ctx.sampleRate * 2;
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          last = (last + 0.035 * w) / 1.035;
+          d[i] = last * 2.4 + w * 0.06;
+        }
+        this.noiseBuf = buf;
+
+        // Damp moorland wind
+        const wind = ctx.createBufferSource();
+        wind.buffer = buf;
+        wind.loop = true;
+        const wf = ctx.createBiquadFilter();
+        wf.type = 'bandpass';
+        wf.frequency.value = 280;
+        wf.Q.value = 0.75;
+        const wg = ctx.createGain();
+        wg.gain.value = 0.24;
+        wind.connect(wf);
+        wf.connect(wg);
+        wg.connect(master);
+        wind.start();
+        this.windFilter = wf;
+
+        // Low somber cello/harmonium drone
+        const droneFilter = ctx.createBiquadFilter();
+        droneFilter.type = 'lowpass';
+        droneFilter.frequency.value = 280;
+        const droneGain = ctx.createGain();
+        droneGain.gain.value = 0.055;
+        droneFilter.connect(droneGain);
+        droneGain.connect(master);
+
+        [73.42, 110.0, 146.83, 220.0].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          osc.type = idx < 2 ? 'sawtooth' : 'triangle';
+          osc.frequency.value = freq;
+          osc.detune.value = (idx - 1.5) * 3;
+          osc.connect(droneFilter);
+          osc.start();
+        });
+      },
+
+      setMuted(m) {
+        state.muted = m;
+        if (this.master && this.ctx) {
+          this.master.gain.setTargetAtTime(m ? 0 : 0.32, this.ctx.currentTime, 0.08);
+        }
+      },
+
+      playAlightBell(high) {
+        if (!this.ctx || state.muted) return;
+        const t = this.ctx.currentTime;
+        const freqs = high ? [587.33, 880.0] : [440.0, 659.25];
+        freqs.forEach((f, i) => {
+          const osc = this.createBellOsc(f, t + i * 0.05);
+          osc.start(t + i * 0.05);
+          osc.stop(t + i * 0.05 + 0.75);
+        });
+      },
+
+      createBellOsc(freq, startT) {
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, startT);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.0005, startT);
+        g.gain.linearRampToValueAtTime(0.055, startT + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0005, startT + 0.7);
+        osc.connect(g);
+        g.connect(this.master);
+        return osc;
+      },
+
+      playDistantHorn() {
+        if (!this.ctx || state.muted) return;
+        const t = this.ctx.currentTime;
+        [110.0, 130.81, 164.81].forEach((f) => {
+          const osc = this.ctx.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(f * 0.985, t);
+          osc.frequency.linearRampToValueAtTime(f, t + 0.35);
+          osc.frequency.linearRampToValueAtTime(f * 0.96, t + 2.4);
+          const flt = this.ctx.createBiquadFilter();
+          flt.type = 'lowpass';
+          flt.frequency.value = 390;
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(0.095, t + 0.32);
+          g.gain.exponentialRampToValueAtTime(0.0008, t + 2.45);
+          osc.connect(flt);
+          flt.connect(g);
+          g.connect(this.master);
+          osc.start(t);
+          osc.stop(t + 2.5);
+        });
+      },
+
+      update(dt) {
+        if (!this.ctx || state.muted) return;
+        const t = this.ctx.currentTime;
+        if (this.windFilter) {
+          this.windFilter.frequency.setTargetAtTime(state.fairy.perched ? 190 : (270 + state.fairy.speed * 16), t, 0.12);
+        }
+
+        this.nextChug -= dt;
+        if (this.nextChug <= 0) {
+          this.nextChug = 0.17;
+          const dist = Math.hypot(state.fairy.x, state.fairy.z + 32);
+          const amp = Math.max(0.018, Math.min(0.13, 5.0 / (16 + dist * 0.45)));
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuf;
+          const flt = this.ctx.createBiquadFilter();
+          flt.type = 'lowpass';
+          flt.frequency.value = 195;
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(amp, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+          src.connect(flt);
+          flt.connect(g);
+          g.connect(this.master);
+          src.start(t, Math.random(), 0.16);
+        }
+
+        this.nextClack -= dt;
+        if (this.nextClack <= 0) {
+          this.clackStage = (this.clackStage + 1) % 2;
+          this.nextClack = this.clackStage === 1 ? 0.13 : 0.56;
+          const osc = this.ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(108, t);
+          osc.frequency.exponentialRampToValueAtTime(38, t + 0.055);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.048, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+          osc.connect(g);
+          g.connect(this.master);
+          osc.start(t);
+          osc.stop(t + 0.065);
+        }
+      }
+    };
+
+    // =========================================================================
+    // 4. PBR RENDERER (ACESFilmic, sRGB, PCFSoftShadowMap) & SUBTLE GPU BLOOM
+    // =========================================================================
+    const canvas = document.getElementById('gl-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(REALMS[0].fog, REALMS[0].fogDensity);
+
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.08, 1200);
+
+    function handleResize() {
+      const w = Math.max(2, window.innerWidth);
+      const h = Math.max(2, window.innerHeight);
+      const aspect = w / h;
+      camera.aspect = aspect;
+      camera.fov = aspect < 1.0 ? Math.min(82, 60 / Math.pow(aspect, 0.26)) : 60;
+      camera.updateProjectionMatrix();
+
+      const pr = Math.min(window.devicePixelRatio || 1, 1.75);
+      renderer.setPixelRatio(pr);
+      renderer.setSize(w, h, false);
+    }
+    window.addEventListener('resize', handleResize);
+    handleResize();
+
+    // Cinematic 3-Light Setup: 1 Low Key Light with Soft Shadows, 1 Hemisphere Fill, 1 Subtle Rim Light
+    const hemiFill = new THREE.HemisphereLight(REALMS[0].hemiSky, REALMS[0].hemiGround, 0.62);
+    scene.add(hemiFill);
+
+    const keyLight = new THREE.DirectionalLight(REALMS[0].keyColor, REALMS[0].keyIntensity);
+    keyLight.position.set(REALMS[0].keyPos[0], REALMS[0].keyPos[1], REALMS[0].keyPos[2]);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 1024;
+    keyLight.shadow.mapSize.height = 1024;
+    keyLight.shadow.camera.near = 10;
+    keyLight.shadow.camera.far = 260;
+    keyLight.shadow.camera.left = -75;
+    keyLight.shadow.camera.right = 75;
+    keyLight.shadow.camera.top = 42;
+    keyLight.shadow.camera.bottom = -28;
+    keyLight.shadow.bias = -0.0008;
+    keyLight.shadow.radius = 3.2;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(REALMS[0].rimColor, 0.45);
+    rimLight.position.set(78, 26, 85);
+    scene.add(rimLight);
+
+    // =========================================================================
+    // 5. PROCEDURAL PBR TEXTURES + SOBEL NORMAL & ROUGHNESS MAPS
+    //    (Wet Stone, Rotting Wood, Moss, Rust Iron, Bark, Cloth, Water)
+    // =========================================================================
+    const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy() || 1);
+
+    function buildPBRTextureSet(size, repX, repY, evalPixelFn, normalStrength) {
+      const albCanvas = document.createElement('canvas');
+      const rghCanvas = document.createElement('canvas');
+      const nrmCanvas = document.createElement('canvas');
+      albCanvas.width = rghCanvas.width = nrmCanvas.width = size;
+      albCanvas.height = rghCanvas.height = nrmCanvas.height = size;
+
+      const albCtx = albCanvas.getContext('2d');
+      const rghCtx = rghCanvas.getContext('2d');
+      const nrmCtx = nrmCanvas.getContext('2d');
+
+      const albImg = albCtx.createImageData(size, size);
+      const rghImg = rghCtx.createImageData(size, size);
+      const nrmImg = nrmCtx.createImageData(size, size);
+      const heights = new Float32Array(size * size);
+
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const u = x / size;
+          const v = y / size;
+          // Seamless periodic coordinates via 2-axis wrap blend
+          const res = evalPixelFn(u, v, size);
+          const idx = (y * size + x) * 4;
+          albImg.data[idx] = Math.max(0, Math.min(255, res.r));
+          albImg.data[idx + 1] = Math.max(0, Math.min(255, res.g));
+          albImg.data[idx + 2] = Math.max(0, Math.min(255, res.b));
+          albImg.data[idx + 3] = 255;
+
+          const rv = Math.max(0, Math.min(255, Math.round(res.rough * 255)));
+          rghImg.data[idx] = rghImg.data[idx + 1] = rghImg.data[idx + 2] = rv;
+          rghImg.data[idx + 3] = 255;
+
+          heights[y * size + x] = res.h;
+        }
+      }
+
+      // Compute tangent-space normal map via wrapped central differences
+      const str = normalStrength || 2.5;
+      for (let y = 0; y < size; y++) {
+        const ym = (y - 1 + size) % size;
+        const yp = (y + 1) % size;
+        for (let x = 0; x < size; x++) {
+          const xm = (x - 1 + size) % size;
+          const xp = (x + 1) % size;
+          const dx = (heights[y * size + xp] - heights[y * size + xm]) * str;
+          const dy = (heights[yp * size + x] - heights[ym * size + x]) * str;
+          let nx = -dx, ny = -dy, nz = 1.0;
+          const inv = 1.0 / Math.hypot(nx, ny, nz);
+          nx *= inv; ny *= inv; nz *= inv;
+          const idx = (y * size + x) * 4;
+          nrmImg.data[idx] = Math.round((nx * 0.5 + 0.5) * 255);
+          nrmImg.data[idx + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+          nrmImg.data[idx + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+          nrmImg.data[idx + 3] = 255;
+        }
+      }
+
+      albCtx.putImageData(albImg, 0, 0);
+      rghCtx.putImageData(rghImg, 0, 0);
+      nrmCtx.putImageData(nrmImg, 0, 0);
+
+      function wrapTex(cv, isSRGB) {
+        const t = new THREE.CanvasTexture(cv);
+        t.wrapS = THREE.RepeatWrapping;
+        t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(repX, repY);
+        t.anisotropy = maxAniso;
+        if (isSRGB) t.encoding = THREE.sRGBEncoding;
+        return t;
+      }
+
+      return {
+        map: wrapTex(albCanvas, true),
+        roughnessMap: wrapTex(rghCanvas, false),
+        normalMap: wrapTex(nrmCanvas, false)
+      };
+    }
+
+    // Fast seamless periodic 2D FBM helper (exact integer wrap, zero seams)
+    function tileNoise(u, v, scale) {
+      const baseP = Math.max(2, Math.round(scale));
+      let val = 0, amp = 0.5, mult = 1;
+      for (let o = 0; o < 4; o++) {
+        const per = baseP * mult;
+        val += amp * periodicNoise(u * per, v * per, per);
+        mult *= 2;
+        amp *= 0.5;
+      }
+      return val;
+    }
+
+    // 1. Wet Stone (Rain-slicked Gothic ashlar & damp basalt pores)
+    const SET_WET_STONE = buildPBRTextureSet(192, 4, 4, (u, v) => {
+      const n = tileNoise(u, v, 9.0);
+      const fine = tileNoise(u, v, 26.0);
+      // Subtle weathered coursed masonry joints
+      const row = Math.floor(v * 6);
+      const jointY = Math.abs(fract(v * 6) - 0.5) > 0.46 ? 1 : 0;
+      const jointX = Math.abs(fract(u * 3 + (row % 2) * 0.5) - 0.5) > 0.47 ? 1 : 0;
+      const mortar = Math.max(jointY, jointX);
+      const mossCreep = Math.max(0, n - 0.58) * 1.8;
+      const damp = Math.max(0, 0.55 - n);
+      const base = 36 + n * 34 + fine * 14 - mortar * 16;
+      return {
+        r: base * (1 - mossCreep * 0.2) + mossCreep * 28,
+        g: (base + 2) * (1 - mossCreep * 0.1) + mossCreep * 42,
+        b: (base + 5) * (1 - mossCreep * 0.3) + mossCreep * 24,
+        rough: mortar ? 0.88 : (0.28 + n * 0.42 - damp * 0.18),
+        h: mortar ? 0.15 : (0.5 + n * 0.35 + fine * 0.18)
+      };
+    }, 3.6);
+
+    // 2. Rotting Wood (Split dark bog-oak grain & damp decay)
+    const SET_ROT_WOOD = buildPBRTextureSet(192, 3, 6, (u, v) => {
+      const grain = tileNoise(u * 3.5, v * 0.35, 14.0);
+      const fibers = Math.sin((u * 26.0 + grain * 5.0) * Math.PI * 2) * 0.5 + 0.5;
+      const rot = tileNoise(u, v, 7.0);
+      const split = fibers < 0.12 ? 1 : 0;
+      const lum = 32 + fibers * 22 + rot * 16 - split * 18;
+      return {
+        r: lum + 8 - rot * 6,
+        g: lum + 2 + (rot > 0.62 ? 8 : 0),
+        b: lum - 4,
+        rough: 0.72 + rot * 0.22 - (1 - rot) * 0.1,
+        h: 0.4 + fibers * 0.35 - split * 0.3 + rot * 0.15
+      };
+    }, 3.8);
+
+    // 3. Damp Velvet Moss & Peat
+    const SET_MOSS = buildPBRTextureSet(192, 5, 5, (u, v) => {
+      const tuft = tileNoise(u, v, 16.0);
+      const micro = tileNoise(u, v, 36.0);
+      const peat = tuft < 0.38 ? (0.38 - tuft) * 2.2 : 0;
+      return {
+        r: 26 + tuft * 24 + micro * 10 + peat * 14,
+        g: 38 + tuft * 38 + micro * 14 - peat * 10,
+        b: 24 + tuft * 18 + micro * 8,
+        rough: 0.82 + micro * 0.15 - peat * 0.25,
+        h: 0.3 + tuft * 0.48 + micro * 0.24
+      };
+    }, 4.2);
+
+    // 4. Corroded Rust & Sooted Wrought Iron
+    const SET_RUST_IRON = buildPBRTextureSet(192, 4, 4, (u, v) => {
+      const pit = tileNoise(u, v, 12.0);
+      const fine = tileNoise(u, v, 30.0);
+      const rustMask = Math.max(0, Math.min(1, (pit - 0.5) * 3.4));
+      const base = 24 + fine * 20;
+      return {
+        r: base * (1 - rustMask) + (78 + fine * 28) * rustMask,
+        g: (base + 2) * (1 - rustMask) + (44 + fine * 16) * rustMask,
+        b: (base + 5) * (1 - rustMask) + (30 + fine * 10) * rustMask,
+        rough: 0.38 + rustMask * 0.5 + fine * 0.1,
+        h: 0.55 - rustMask * 0.28 + fine * 0.2
+      };
+    }, 3.4);
+
+    // 5. Tarnished Weathered Bronze / Antique Brass
+    const SET_TARNISHED_BRASS = buildPBRTextureSet(128, 3, 3, (u, v) => {
+      const pat = tileNoise(u, v, 10.0);
+      const scratch = tileNoise(u * 0.5, v * 2.5, 24.0);
+      const verdigris = Math.max(0, (pat - 0.62) * 2.5);
+      return {
+        r: (96 + scratch * 38) * (1 - verdigris * 0.45) + verdigris * 48,
+        g: (78 + scratch * 30) * (1 - verdigris * 0.2) + verdigris * 74,
+        b: (50 + scratch * 18) * (1 - verdigris * 0.2) + verdigris * 66,
+        rough: 0.32 + verdigris * 0.45 + pat * 0.16,
+        h: 0.5 + scratch * 0.24 - verdigris * 0.18
+      };
+    }, 2.6);
+
+    // 6. Gnarled Ancient Root & Mushroom Stem Bark
+    const SET_BARK = buildPBRTextureSet(192, 2, 5, (u, v) => {
+      const ridge = Math.sin((u * 14.0 + tileNoise(u, v * 0.4, 8.0) * 3.5) * Math.PI * 2) * 0.5 + 0.5;
+      const crag = tileNoise(u, v, 18.0);
+      const lum = 34 + ridge * 30 + crag * 14;
+      return {
+        r: lum + 7,
+        g: lum + 2,
+        b: lum - 4,
+        rough: 0.84 + crag * 0.14,
+        h: 0.2 + Math.pow(ridge, 1.4) * 0.65 + crag * 0.15
+      };
+    }, 4.8);
+
+    // 7. Faded Weathered Cloth & Tattered Velvet
+    const SET_CLOTH = buildPBRTextureSet(128, 6, 6, (u, v) => {
+      const weaveX = Math.sin(u * 64 * Math.PI) * 0.5 + 0.5;
+      const weaveY = Math.sin(v * 64 * Math.PI) * 0.5 + 0.5;
+      const weave = (weaveX + weaveY) * 0.5;
+      const stain = tileNoise(u, v, 6.0);
+      return {
+        r: 58 + weave * 14 - stain * 18,
+        g: 34 + weave * 10 - stain * 10,
+        b: 39 + weave * 12 - stain * 10,
+        rough: 0.86 + weave * 0.1,
+        h: 0.4 + weave * 0.3 + stain * 0.12
+      };
+    }, 2.2);
+
+    // 8. Rippled Moorland Water Normal Set
+    const SET_WATER = buildPBRTextureSet(128, 8, 8, (u, v) => {
+      const w1 = tileNoise(u, v, 10.0);
+      const w2 = tileNoise(u + 0.3, v + 0.7, 22.0);
+      return {
+        r: 16, g: 22, b: 24,
+        rough: 0.06 + w2 * 0.04,
+        h: w1 * 0.6 + w2 * 0.4
+      };
+    }, 2.0);
+
+    // Core PBR Materials (STRICTLY MeshStandardMaterial & MeshPhysicalMaterial!)
+    const MAT = {
+      wetStone: new THREE.MeshPhysicalMaterial({
+        map: SET_WET_STONE.map,
+        normalMap: SET_WET_STONE.normalMap,
+        roughnessMap: SET_WET_STONE.roughnessMap,
+        roughness: 0.68,
+        metalness: 0.06,
+        clearcoat: 0.38,
+        clearcoatRoughness: 0.28
+      }),
+      rotWood: new THREE.MeshStandardMaterial({
+        map: SET_ROT_WOOD.map,
+        normalMap: SET_ROT_WOOD.normalMap,
+        roughnessMap: SET_ROT_WOOD.roughnessMap,
+        roughness: 0.88,
+        metalness: 0.04
+      }),
+      moss: new THREE.MeshStandardMaterial({
+        map: SET_MOSS.map,
+        normalMap: SET_MOSS.normalMap,
+        roughnessMap: SET_MOSS.roughnessMap,
+        roughness: 0.94,
+        metalness: 0.02
+      }),
+      rustIron: new THREE.MeshStandardMaterial({
+        map: SET_RUST_IRON.map,
+        normalMap: SET_RUST_IRON.normalMap,
+        roughnessMap: SET_RUST_IRON.roughnessMap,
+        roughness: 0.56,
+        metalness: 0.78
+      }),
+      tarnishedBrass: new THREE.MeshStandardMaterial({
+        map: SET_TARNISHED_BRASS.map,
+        normalMap: SET_TARNISHED_BRASS.normalMap,
+        roughnessMap: SET_TARNISHED_BRASS.roughnessMap,
+        roughness: 0.42,
+        metalness: 0.84
+      }),
+      bark: new THREE.MeshStandardMaterial({
+        map: SET_BARK.map,
+        normalMap: SET_BARK.normalMap,
+        roughnessMap: SET_BARK.roughnessMap,
+        roughness: 0.9,
+        metalness: 0.02
+      }),
+      mushroomCap: new THREE.MeshPhysicalMaterial({
+        color: 0x5c4b3e,
+        map: SET_BARK.map,
+        normalMap: SET_MOSS.normalMap,
+        roughness: 0.52,
+        metalness: 0.04,
+        clearcoat: 0.45,
+        clearcoatRoughness: 0.32,
+        emissive: 0x163632,
+        emissiveIntensity: 0.32
+      }),
+      cloth: new THREE.MeshStandardMaterial({
+        map: SET_CLOTH.map,
+        normalMap: SET_CLOTH.normalMap,
+        roughnessMap: SET_CLOTH.roughnessMap,
+        roughness: 0.9,
+        metalness: 0.03
+      }),
+      ghostCloth: new THREE.MeshStandardMaterial({
+        color: 0x7c8784,
+        map: SET_CLOTH.map,
+        normalMap: SET_CLOTH.normalMap,
+        roughness: 0.78,
+        metalness: 0.05,
+        emissive: 0x223b38,
+        emissiveIntensity: 0.35,
+        transparent: true,
+        opacity: 0.62
+      }),
+      stainedGlass: new THREE.MeshPhysicalMaterial({
+        color: 0x4b5e5c,
+        normalMap: SET_WET_STONE.normalMap,
+        normalScale: new THREE.Vector2(0.3, 0.3),
+        roughness: 0.18,
+        metalness: 0.1,
+        clearcoat: 0.9,
+        emissive: 0x7a5c3c,
+        emissiveIntensity: 0.85,
+        transparent: true,
+        opacity: 0.86,
+        side: THREE.DoubleSide
+      }),
+      conservatoryGlass: new THREE.MeshPhysicalMaterial({
+        color: 0x566966,
+        normalMap: SET_WATER.normalMap,
+        normalScale: new THREE.Vector2(0.2, 0.2),
+        roughness: 0.14,
+        metalness: 0.08,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.12,
+        transparent: true,
+        opacity: 0.36,
+        side: THREE.DoubleSide
+      }),
+      dewBoulder: new THREE.MeshPhysicalMaterial({
+        color: 0xd8ebe8,
+        normalMap: SET_WATER.normalMap,
+        normalScale: new THREE.Vector2(0.12, 0.12),
+        roughness: 0.03,
+        metalness: 0.02,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.02,
+        reflectivity: 0.98,
+        transparent: true,
+        opacity: 0.58
+      }),
+      sporeRuneAccent: new THREE.MeshStandardMaterial({
+        color: 0x8de8dc,
+        emissive: 0x5cd6c6,
+        emissiveIntensity: 2.1,
+        roughness: 0.25,
+        metalness: 0.1
+      }),
+      warmFlameAccent: new THREE.MeshStandardMaterial({
+        color: 0xffdfb0,
+        emissive: 0xe89648,
+        emissiveIntensity: 2.3,
+        roughness: 0.3,
+        metalness: 0.05
+      })
+    };
+
+    // Soft radial sprite textures for mist, steam & subtle lantern breath (LinearFilter)
+    function createSoftRadialTex(c0, c1, c2) {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(64, 64, 1, 64, 64, 64);
+      g.addColorStop(0.0, c0);
+      g.addColorStop(0.45, c1);
+      g.addColorStop(1.0, c2);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      const t = new THREE.CanvasTexture(c);
+      t.encoding = THREE.sRGBEncoding;
+      return t;
+    }
+
+    const TEX_MIST = createSoftRadialTex('rgba(155,166,172,0.24)', 'rgba(96,108,114,0.11)', 'rgba(18,22,26,0)');
+    const TEX_SPORE = createSoftRadialTex('rgba(210,255,246,0.95)', 'rgba(92,205,190,0.34)', 'rgba(20,50,48,0)');
+    const TEX_WARM_BLOOM = createSoftRadialTex('rgba(255,225,175,0.65)', 'rgba(215,140,70,0.18)', 'rgba(30,18,10,0)');
+
+    function makeSubtleBloomSprite(isSpore, radius, opacity) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: isSpore ? TEX_SPORE : TEX_WARM_BLOOM,
+        transparent: true,
+        opacity: opacity,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      }));
+      sp.scale.set(radius, radius, 1);
+      return sp;
+    }
+
+    // =========================================================================
+    // 6. CINEMATIC OVERCAST SKY DOME & VOLUMETRIC-LOOKING LIGHT SHAFTS
+    // =========================================================================
+    const skyUniforms = {
+      uTime: { value: 0 },
+      uTop: { value: new THREE.Color(REALMS[0].skyTop) },
+      uMid: { value: new THREE.Color(REALMS[0].skyMid) },
+      uHor: { value: new THREE.Color(REALMS[0].skyHor) }
+    };
+
+    function buildRealisticSky() {
+      const geo = new THREE.SphereGeometry(900, 32, 20);
+      const mat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: skyUniforms,
+        vertexShader: `
+          varying vec3 vDir;
+          void main() {
+            vDir = normalize(position);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform vec3 uTop;
+          uniform vec3 uMid;
+          uniform vec3 uHor;
+          varying vec3 vDir;
+
+          float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          float noise(vec2 p) {
+            vec2 i = floor(p), f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                       mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+          }
+          float fbmCloud(vec2 p) {
+            float v = 0.0, a = 0.5;
+            for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.05; a *= 0.5; }
+            return v;
+          }
+
+          void main() {
+            vec3 d = normalize(vDir);
+            float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);
+            vec3 col = mix(uTop * 0.65, uHor, smoothstep(0.32, 0.52, h));
+            col = mix(col, uMid, smoothstep(0.50, 0.72, h));
+            col = mix(col, uTop, smoothstep(0.70, 1.0, h));
+
+            // Layered brooding storm-cloud Deck
+            if (d.y > -0.08) {
+              vec2 cuv = d.xz / (max(0.14, d.y + 0.18)) * 1.4;
+              float cl = fbmCloud(cuv + vec2(uTime * 0.015, uTime * 0.025));
+              float cl2 = fbmCloud(cuv * 2.3 - vec2(uTime * 0.02, 0.0));
+              float cloudMask = smoothstep(0.38, 0.82, cl * 0.7 + cl2 * 0.3) * smoothstep(0.48, 0.65, h);
+              col = mix(col, uHor * 1.22, cloudMask * 0.45);
+            }
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+      scene.add(new THREE.Mesh(geo, mat));
+    }
+
+    const shaftUniforms = { uTime: { value: 0 } };
+
+    function createSoftShaftMaterial(hexColor, baseAlpha) {
+      return new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        uniforms: {
+          uColor: { value: new THREE.Color(hexColor) },
+          uAlpha: { value: baseAlpha },
+          uTime: shaftUniforms.uTime
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          varying vec3 vN;
+          varying vec3 vV;
+          void main() {
+            vUv = uv;
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            vN = normalize(normalMatrix * normal);
+            vV = normalize(-mv.xyz);
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform float uAlpha;
+          uniform float uTime;
+          varying vec2 vUv;
+          varying vec3 vN;
+          varying vec3 vV;
+          void main() {
+            float fresnel = pow(abs(dot(vN, vV)), 1.9);
+            float longFade = smoothstep(0.0, 0.24, vUv.y) * (1.0 - smoothstep(0.35, 1.0, vUv.y));
+            float dust = 0.88 + 0.12 * sin(vUv.y * 14.0 - uTime * 1.2 + vUv.x * 6.28);
+            gl_FragColor = vec4(uColor, fresnel * longFade * uAlpha * dust);
+          }
+        `
+      });
+    }
+
+    // =========================================================================
+    // 7. SMOOTH HIGH-SEGMENT NOISE-DISPLACED MOORLAND TERRAIN & PUDDLES
+    //    (Hills, Erosion Channels, Snaking Root Ridges & Reflective Puddles — 2 Draw Calls!)
+    // =========================================================================
+    const terrainScrollUniform = { value: 0 };
+
+    function buildContinuousMoorlandTerrain() {
+      // High-segment 160x160 continuous mesh displaced smoothly on GPU via layered FBM noise
+      // Zero steps, zero tiles, receives soft shadows, wet normal-mapped peat & moss!
+      const geo = new THREE.PlaneGeometry(240, 360, 150, 180);
+      geo.rotateX(-Math.PI / 2);
+
+      const terrainMat = new THREE.MeshPhysicalMaterial({
+        map: SET_MOSS.map,
+        normalMap: SET_WET_STONE.normalMap,
+        roughnessMap: SET_MOSS.roughnessMap,
+        roughness: 0.84,
+        metalness: 0.04,
+        clearcoat: 0.35,
+        clearcoatRoughness: 0.25
+      });
+
+      terrainMat.onBeforeCompile = (shader) => {
+        shader.uniforms.uScrollZ = terrainScrollUniform;
+        shader.vertexShader = `
+          uniform float uScrollZ;
+          varying float vTerrainH;
+          float hHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          float hNoise(vec2 p) {
+            vec2 i = floor(p), f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(hHash(i), hHash(i + vec2(1.0, 0.0)), f.x),
+                       mix(hHash(i + vec2(0.0, 1.0)), hHash(i + vec2(1.0, 1.0)), f.x), f.y);
+          }
+          float terrainHeight(vec2 wp) {
+            // Smooth valley trough beneath the viaduct (|x| < 9) rising into rolling eroded moorland hills
+            float bank = smoothstep(5.5, 38.0, abs(wp.x));
+            float hills = hNoise(wp * 0.028) * 8.5 + hNoise(wp * 0.075) * 3.2;
+            // Ridged erosion gullies
+            float erosion = 1.0 - abs(hNoise(wp * 0.11) * 2.0 - 1.0);
+            // Snaking surface root veins
+            float roots = pow(1.0 - abs(hNoise(vec2(wp.x * 0.32, wp.y * 0.16)) * 2.0 - 1.0), 4.0) * 0.95;
+            float base = -6.2 + bank * (hills - erosion * 2.1) + roots;
+            return base;
+          }
+        ` + shader.vertexShader;
+
+        shader.vertexShader = shader.vertexShader.replace(
+          '#include <beginnormal_vertex>',
+          `
+          #include <beginnormal_vertex>
+          vec2 sampleP = vec2(position.x, position.z - uScrollZ);
+          float eps = 0.65;
+          float hc = terrainHeight(sampleP);
+          float hx = terrainHeight(sampleP + vec2(eps, 0.0));
+          float hz = terrainHeight(sampleP + vec2(0.0, eps));
+          objectNormal = normalize(vec3(hc - hx, eps, hc - hz));
+          `
+        );
+
+        shader.vertexShader = shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          `
+          #include <begin_vertex>
+          transformed.y += hc;
+          vTerrainH = hc;
+          `
+        );
+
+        // Scroll UVs smoothly with terrain & darken/slick low puddle basins
+        shader.fragmentShader = `
+          varying float vTerrainH;
+        ` + shader.fragmentShader;
+
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <roughnessmap_fragment>',
+          `
+          #include <roughnessmap_fragment>
+          float puddleMask = 1.0 - smoothstep(-5.35, -4.75, vTerrainH);
+          roughnessFactor = mix(roughnessFactor, 0.05, puddleMask);
+          `
+        );
+
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <color_fragment>',
+          `
+          #include <color_fragment>
+          float wetDarken = 1.0 - smoothstep(-5.4, -4.1, vTerrainH) * 0.45;
+          diffuseColor.rgb *= mix(0.42, 0.95, 1.0 - (1.0 - smoothstep(-5.4, -3.8, vTerrainH)));
+          `
+        );
+      };
+
+      const terrainMesh = new THREE.Mesh(geo, terrainMat);
+      terrainMesh.position.set(0, 0, 50);
+      terrainMesh.receiveShadow = true;
+      scene.add(terrainMesh);
+
+      // Smooth Mirror-Dark Moorland Puddle Sheet intersecting the lowest erosion basins (Y = -4.95)
+      const waterGeo = new THREE.PlaneGeometry(220, 340, 1, 1);
+      waterGeo.rotateX(-Math.PI / 2);
+      const waterMat = new THREE.MeshPhysicalMaterial({
+        color: 0x0c1214,
+        normalMap: SET_WATER.normalMap,
+        normalScale: new THREE.Vector2(0.45, 0.45),
+        roughness: 0.04,
+        metalness: 0.12,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.03,
+        reflectivity: 0.96,
+        transparent: true,
+        opacity: 0.86
+      });
+      const waterPlane = new THREE.Mesh(waterGeo, waterMat);
+      waterPlane.position.set(0, -4.95, 50);
+      waterPlane.receiveShadow = true;
+      scene.add(waterPlane);
+    }
+
+    // =========================================================================
+    // 8. ORGANIC BEVELLED ARCHITECTURAL HELPERS (SLENDER REALISTIC PROPORTIONS)
+    // =========================================================================
+    function makeBevelledGothicArchGeo(halfSpan, springH, apexH, mouldThick, depth) {
+      const s = new THREE.Shape();
+      const ow = halfSpan + mouldThick;
+      const oa = apexH + mouldThick * 1.28;
+
+      s.moveTo(-ow, 0);
+      s.lineTo(-ow, springH);
+      s.quadraticCurveTo(-ow * 0.9, springH + (oa - springH) * 0.66, 0, oa);
+      s.quadraticCurveTo(ow * 0.9, springH + (oa - springH) * 0.66, ow, springH);
+      s.lineTo(ow, 0);
+      s.lineTo(halfSpan, 0);
+      s.lineTo(halfSpan, springH);
+      s.quadraticCurveTo(halfSpan * 0.88, springH + (apexH - springH) * 0.64, 0, apexH);
+      s.quadraticCurveTo(-halfSpan * 0.88, springH + (apexH - springH) * 0.64, -halfSpan, springH);
+      s.lineTo(-halfSpan, 0);
+      s.closePath();
+
+      const g = new THREE.ExtrudeGeometry(s, {
+        depth: depth,
+        bevelEnabled: true,
+        bevelSegments: 3,
+        steps: 1,
+        bevelSize: Math.min(0.08, mouldThick * 0.24),
+        bevelThickness: Math.min(0.08, depth * 0.22),
+        curveSegments: 16
+      });
+      g.translate(0, 0, -depth * 0.5);
+      g.computeVertexNormals();
+      return g;
+    }
+
+    function makeLancetGlassGeo(halfSpan, springH, apexH, depth) {
+      const s = new THREE.Shape();
+      s.moveTo(-halfSpan, 0);
+      s.lineTo(-halfSpan, springH);
+      s.quadraticCurveTo(-halfSpan * 0.88, springH + (apexH - springH) * 0.64, 0, apexH);
+      s.quadraticCurveTo(halfSpan * 0.88, springH + (apexH - springH) * 0.64, halfSpan, springH);
+      s.lineTo(halfSpan, 0);
+      s.closePath();
+      const g = new THREE.ExtrudeGeometry(s, { depth: depth, bevelEnabled: false, curveSegments: 14 });
+      g.translate(0, 0, -depth * 0.5);
+      g.computeVertexNormals();
+      return g;
+    }
+
+    // =========================================================================
+    // 9. WET STONE VIADUCT, ROTTING SLEEPERS & GNARLED ROOTS (INSTANCED!)
+    // =========================================================================
+    const SLEEPER_COUNT = 160;
+    const VIADUCT_ARCH_COUNT = 26;
+    let sleeperInst, viaductPierInst;
+    const dummy = new THREE.Object3D();
+
+    function buildStoneViaduct() {
+      // Twin Rusted Steel Cylindrical Rails + Wet Stone Parapet Kerbs (merged into 2 static meshes)
+      const railL = new THREE.CylinderGeometry(0.11, 0.13, 620, 12);
+      railL.rotateX(Math.PI / 2);
+      railL.translate(-1.72, 0.14, 110);
+      const railR = new THREE.CylinderGeometry(0.11, 0.13, 620, 12);
+      railR.rotateX(Math.PI / 2);
+      railR.translate(1.72, 0.14, 110);
+      const railsMesh = new THREE.Mesh(mergeBufferGeometries([railL, railR]), MAT.rustIron);
+      railsMesh.receiveShadow = true;
+      scene.add(railsMesh);
+
+      const kerbShape = new THREE.Shape();
+      kerbShape.moveTo(-3.4, -0.75);
+      kerbShape.quadraticCurveTo(-3.7, -0.2, -3.25, 0.02);
+      kerbShape.lineTo(3.25, 0.02);
+      kerbShape.quadraticCurveTo(3.7, -0.2, 3.4, -0.75);
+      kerbShape.closePath();
+      const deckStoneGeo = new THREE.ExtrudeGeometry(kerbShape, { depth: 620, bevelEnabled: true, bevelSegments: 2, bevelSize: 0.08, bevelThickness: 0.08 });
+      deckStoneGeo.translate(0, 0, -200);
+      const deckStone = new THREE.Mesh(deckStoneGeo, MAT.wetStone);
+      deckStone.receiveShadow = true;
+      scene.add(deckStone);
+
+      // Bevelled Rotting Bog-Oak Sleepers (chamfered organic logs with slight random variation in update!)
+      const slGeo = new THREE.CylinderGeometry(0.19, 0.23, 5.4, 10);
+      slGeo.rotateZ(Math.PI / 2);
+      slGeo.scale(1.0, 0.58, 1.15);
+      sleeperInst = new THREE.InstancedMesh(slGeo, MAT.rotWood, SLEEPER_COUNT);
+      sleeperInst.receiveShadow = true;
+      scene.add(sleeperInst);
+
+      // Wet Stone Gothic Viaduct Arches plunging down into the moorland puddles
+      const archGeo = makeBevelledGothicArchGeo(4.8, 3.6, 7.1, 0.85, 2.4);
+      archGeo.rotateY(Math.PI / 2);
+      viaductPierInst = new THREE.InstancedMesh(archGeo, MAT.wetStone, VIADUCT_ARCH_COUNT);
+      viaductPierInst.castShadow = true;
+      viaductPierInst.receiveShadow = true;
+      scene.add(viaductPierInst);
+    }
+
+    function updateViaduct(scroll) {
+      const sStep = 2.4;
+      const sMod = scroll % sStep;
+      for (let i = 0; i < SLEEPER_COUNT; i++) {
+        const z = -120 + i * sStep + sMod;
+        const seed = Math.floor((scroll / sStep) - i);
+        const h1 = hash2(seed, 3.1);
+        dummy.position.set((h1 - 0.5) * 0.14, -0.02 + (h1 - 0.5) * 0.03, z);
+        dummy.rotation.set((h1 - 0.5) * 0.04, (hash2(seed, 9.7) - 0.5) * 0.05, 0);
+        dummy.scale.set(0.95 + h1 * 0.1, 1.0, 0.92 + hash2(seed, 5.3) * 0.18);
+        dummy.updateMatrix();
+        sleeperInst.setMatrixAt(i, dummy.matrix);
+      }
+      sleeperInst.instanceMatrix.needsUpdate = true;
+
+      const pStep = 14.5;
+      const pMod = scroll % pStep;
+      for (let i = 0; i < VIADUCT_ARCH_COUNT; i++) {
+        const z = -135 + i * pStep + pMod;
+        dummy.position.set(0, -7.45, z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        viaductPierInst.setMatrixAt(i, dummy.matrix);
+      }
+      viaductPierInst.instanceMatrix.needsUpdate = true;
+    }
+
+    // =========================================================================
+    // 10. PERCHES & SWINGING WROUGHT-IRON LANTERNS
+    // =========================================================================
+    const perches = [];
+    const swingingLanterns = [];
+
+    const lanternBodyGeo = new THREE.LatheGeometry([
+      new THREE.Vector2(0.01, 0.44),
+      new THREE.Vector2(0.11, 0.34),
+      new THREE.Vector2(0.24, 0.24),
+      new THREE.Vector2(0.19, 0.06),
+      new THREE.Vector2(0.04, -0.06)
+    ], 14);
+    const lanternCoreGeo = new THREE.SphereGeometry(0.11, 12, 10);
+
+    function addSwingingLantern(parent, x, y, z, isSporeTint, label) {
+      const bracketCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(x * 0.85, y + 0.08, z),
+        new THREE.Vector3(x * 0.94, y + 0.36, z),
+        new THREE.Vector3(x, y + 0.24, z)
+      ]);
+      const bracket = new THREE.Mesh(new THREE.TubeGeometry(bracketCurve, 12, 0.032, 8, false), MAT.rustIron);
+      parent.add(bracket);
+
+      const pivot = new THREE.Group();
+      pivot.position.set(x, y + 0.22, z);
+
+      const hood = new THREE.Mesh(lanternBodyGeo, MAT.tarnishedBrass);
+      hood.position.y = -0.32;
+      hood.castShadow = true;
+
+      const flame = new THREE.Mesh(lanternCoreGeo, isSporeTint ? MAT.sporeRuneAccent : MAT.warmFlameAccent);
+      flame.scale.set(0.85, 1.35, 0.85);
+      flame.position.y = -0.22;
+
+      const bloom = makeSubtleBloomSprite(isSporeTint, 1.35, 0.42);
+      bloom.position.y = -0.22;
+      pivot.add(hood, flame, bloom);
+      parent.add(pivot);
+      swingingLanterns.push({ pivot, phase: z * 0.37 + x });
+
+      if (label) {
+        const wp = new THREE.Vector3();
+        perches.push({
+          label,
+          radius: 1.25,
+          getPos(out) {
+            pivot.getWorldPosition(wp);
+            return out.set(wp.x, wp.y + 0.14, wp.z);
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // 11. GOTHIC CATHEDRAL LOCOMOTIVE (MERGED BY PBR MATERIAL FOR LOW DRAW CALLS!)
+    // =========================================================================
+    const trainRoot = new THREE.Group();
+    scene.add(trainRoot);
+
+    const locoGroup = new THREE.Group();
+    trainRoot.add(locoGroup);
+
+    const wheelMeshes = [];
+    const rodMeshes = [];
+
+    function buildCathedralLocomotive() {
+      const ironGeos = [];
+      const brassGeos = [];
+      const stoneGeos = [];
+      const glassGeos = [];
+      const runeGeos = [];
+
+      // Fluted Cylindrical Boiler & Tapered Smokebox (-49.5 to -25)
+      const boiler = new THREE.CylinderGeometry(3.25, 3.55, 24.5, 24);
+      boiler.rotateX(Math.PI / 2);
+      boiler.translate(0, 5.25, -37.2);
+      ironGeos.push(boiler);
+
+      // Moulded Wet-Stone & Iron Undercarriage Saddle
+      const saddle = new THREE.CylinderGeometry(4.1, 3.4, 36.5, 16);
+      saddle.rotateX(Math.PI / 2);
+      saddle.scale(1.04, 0.32, 1.0);
+      saddle.translate(0, 1.68, -32.2);
+      ironGeos.push(saddle);
+
+      // Swept Curved Rib Cowcatcher Prow
+      for (let r = -4; r <= 4; r++) {
+        const c = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(r * 0.35, 3.4, -49.2),
+          new THREE.Vector3(r * 0.85, 1.9, -52.0),
+          new THREE.Vector3(r * 1.12, 0.52, -54.5)
+        ]);
+        ironGeos.push(new THREE.TubeGeometry(c, 12, 0.095, 8, false));
+      }
+
+      // Slender Brass Boiler Bands & Gothic Flying Buttresses
+      for (let bz = -47.0; bz <= -27.0; bz += 5.0) {
+        const band = new THREE.TorusGeometry(3.52, 0.095, 10, 28);
+        band.translate(0, 5.25, bz);
+        brassGeos.push(band);
+
+        const fArch = makeBevelledGothicArchGeo(3.85, 3.2, 7.35, 0.32, 0.44);
+        fArch.translate(0, 2.05, bz);
+        stoneGeos.push(fArch);
+
+        // Slender organic crocket spires flanking buttresses (slightly varied scale/tilt!)
+        [-4.1, 4.1].forEach((bx, sIdx) => {
+          const hScale = 0.94 + hash2(bz, sIdx) * 0.16;
+          const pin = new THREE.LatheGeometry([
+            new THREE.Vector2(0.34, 0),
+            new THREE.Vector2(0.26, 0.8),
+            new THREE.Vector2(0.14, 2.1 * hScale),
+            new THREE.Vector2(0.015, 3.1 * hScale)
+          ], 12);
+          pin.rotateZ((hash2(sIdx, bz) - 0.5) * 0.04);
+          pin.translate(bx, 8.2, bz);
+          brassGeos.push(pin);
+        });
+      }
+
+      // 3 Slender Victorian Bell-Mouthed Chimneys
+      [-45.5, -39.5, -33.5].forEach((cz, idx) => {
+        const sc = idx === 0 ? 1.08 : (idx === 1 ? 0.96 : 0.91);
+        const stack = new THREE.LatheGeometry([
+          new THREE.Vector2(0.56 * sc, 0),
+          new THREE.Vector2(0.44 * sc, 2.4),
+          new THREE.Vector2(0.49 * sc, 4.1),
+          new THREE.Vector2(0.78 * sc, 4.85),
+          new THREE.Vector2(0.64 * sc, 5.1)
+        ], 18);
+        stack.translate(0, 8.35, cz);
+        ironGeos.push(stack);
+
+        const lip = new THREE.TorusGeometry(0.76 * sc, 0.06, 8, 20);
+        lip.rotateX(Math.PI / 2);
+        lip.translate(0, 8.35 + 4.85, cz);
+        brassGeos.push(lip);
+      });
+
+      // Front & Rear Rose Window Tracery + Stained Glass
+      [[-49.55, 5.3, 2.55], [-14.0, 9.4, 1.95]].forEach(([rz, ry, rad]) => {
+        const rim = new THREE.TorusGeometry(rad, 0.12, 10, 28);
+        rim.translate(0, ry, rz);
+        stoneGeos.push(rim);
+
+        const pane = new THREE.CircleGeometry(rad * 0.94, 24);
+        if (rz < -30) pane.rotateY(Math.PI);
+        pane.translate(0, ry, rz);
+        glassGeos.push(pane);
+
+        for (let p = 0; p < 8; p++) {
+          const a = (p / 8) * Math.PI * 2;
+          const foil = new THREE.TorusGeometry(rad * 0.34, 0.045, 8, 16);
+          foil.translate(Math.cos(a) * rad * 0.48, ry + Math.sin(a) * rad * 0.48, rz + (rz < -30 ? -0.04 : 0.04));
+          brassGeos.push(foil);
+        }
+      });
+
+      // Vaulted Wet-Stone & Iron Cathedral Cab Nave (-25 to -14)
+      const cabVault = makeBevelledGothicArchGeo(4.25, 4.9, 10.1, 0.55, 11.0);
+      cabVault.translate(0, 2.0, -19.5);
+      stoneGeos.push(cabVault);
+
+      // Cab Side Stained-Glass Lancets
+      [-4.5, 4.5].forEach((sx) => {
+        [-22.0, -17.0].forEach((sz) => {
+          const frame = makeBevelledGothicArchGeo(1.25, 3.0, 5.4, 0.2, 0.28);
+          frame.rotateY(Math.PI / 2);
+          frame.translate(sx, 3.2, sz);
+          ironGeos.push(frame);
+
+          const pane = makeLancetGlassGeo(1.22, 3.0, 5.35, 0.08);
+          pane.rotateY(Math.PI / 2);
+          pane.translate(sx, 3.2, sz);
+          glassGeos.push(pane);
+        });
+      });
+
+      // Slender Organic Cathedral Spires atop Cab + Etched Tiny Glowing Rune Accents
+      const spireCoords = [[-4.3, -24.0, 0.92], [4.3, -24.0, 1.04], [-4.3, -14.8, 0.98], [4.3, -14.8, 0.95], [0, -17.5, 1.55]];
+      spireCoords.forEach(([sx, sz, sc], idx) => {
+        const baseY = idx === 4 ? 11.4 : 9.1;
+        const spire = new THREE.LatheGeometry([
+          new THREE.Vector2(0.68 * sc, 0),
+          new THREE.Vector2(0.52 * sc, 1.3 * sc),
+          new THREE.Vector2(0.62 * sc, 1.65 * sc),
+          new THREE.Vector2(0.26 * sc, 3.9 * sc),
+          new THREE.Vector2(0.02, 6.4 * sc)
+        ], 14);
+        spire.translate(sx, baseY, sz);
+        ironGeos.push(spire);
+
+        // Tiny subtle glowing rune ring near spire tip (psychedelic glow kept strictly as small accent!)
+        const rune = new THREE.TorusGeometry(0.16 * sc, 0.028, 8, 16);
+        rune.rotateX(Math.PI / 2);
+        rune.translate(sx, baseY + 4.9 * sc, sz);
+        runeGeos.push(rune);
+
+        perches.push({
+          label: idx === 4 ? 'High Cathedral Needle' : 'Cathedral Spire Finial',
+          radius: 1.35,
+          getPos(out) { return out.set(sx, baseY + 6.42 * sc, sz); }
+        });
+      });
+
+      // Steam Cylinders
+      [-5.1, 5.1].forEach((px) => {
+        const cyl = new THREE.CylinderGeometry(0.76, 0.72, 4.2, 16);
+        cyl.rotateX(Math.PI / 2);
+        cyl.translate(px, 2.45, -47.2);
+        brassGeos.push(cyl);
+      });
+
+      const mIron = new THREE.Mesh(mergeBufferGeometries(ironGeos), MAT.rustIron);
+      const mBrass = new THREE.Mesh(mergeBufferGeometries(brassGeos), MAT.tarnishedBrass);
+      const mStone = new THREE.Mesh(mergeBufferGeometries(stoneGeos), MAT.wetStone);
+      const mGlass = new THREE.Mesh(mergeBufferGeometries(glassGeos), MAT.stainedGlass);
+      const mRune = new THREE.Mesh(mergeBufferGeometries(runeGeos), MAT.sporeRuneAccent);
+      mIron.castShadow = mIron.receiveShadow = true;
+      mBrass.castShadow = mBrass.receiveShadow = true;
+      mStone.castShadow = mStone.receiveShadow = true;
+      locoGroup.add(mIron, mBrass, mStone, mGlass, mRune);
+
+      // Furnace Core & Warm Hearth PointLight inside Cab
+      const hearth = new THREE.Mesh(new THREE.IcosahedronGeometry(1.35, 2), MAT.warmFlameAccent);
+      hearth.position.set(0, 3.9, -23.2);
+      const hearthLight = new THREE.PointLight(0xe0863c, 2.1, 20);
+      hearthLight.position.set(0, 4.5, -20.2);
+      locoGroup.add(hearth, hearthLight);
+      locoGroup.userData.hearthLight = hearthLight;
+
+      // Animated Spoked Drive Wheels & Tapered Brass Connecting Rods
+      const singleWheelParts = [
+        new THREE.TorusGeometry(1.85, 0.17, 10, 26),
+        (() => { const h = new THREE.CylinderGeometry(0.52, 0.58, 0.45, 14); h.rotateX(Math.PI / 2); return h; })()
+      ];
+      for (let s = 0; s < 6; s++) {
+        const sp = new THREE.CylinderGeometry(0.065, 0.095, 3.55, 8);
+        sp.rotateZ((s / 6) * Math.PI);
+        singleWheelParts.push(sp);
+      }
+      const mergedWheelGeo = mergeBufferGeometries(singleWheelParts);
+      mergedWheelGeo.rotateY(Math.PI / 2);
+
+      for (let i = 0; i < 4; i++) {
+        const wz = -45.2 + i * 7.6;
+        [-4.65, 4.65].forEach((wx) => {
+          const wm = new THREE.Mesh(mergedWheelGeo, MAT.rustIron);
+          wm.position.set(wx, 1.95, wz);
+          wm.castShadow = true;
+          locoGroup.add(wm);
+          wheelMeshes.push(wm);
+        });
+      }
+
+      const rodGeo = new THREE.CylinderGeometry(0.11, 0.15, 18.8, 10);
+      rodGeo.rotateX(Math.PI / 2);
+      [-5.15, 5.15].forEach((rx, idx) => {
+        const rod = new THREE.Mesh(rodGeo, MAT.tarnishedBrass);
+        rod.position.set(rx, 2.05, -36.8);
+        locoGroup.add(rod);
+        rodMeshes.push({ mesh: rod, baseZ: -36.8, baseY: 2.05, phase: idx * Math.PI });
+      });
+
+      // Soft Volumetric-Style Light Shafts pouring from Rose & Cab Lancets
+      const frontShaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.2, 7.2, 30, 18, 1, true),
+        createSoftShaftMaterial(0xd6a772, 0.13)
+      );
+      frontShaft.rotation.x = Math.PI / 2;
+      frontShaft.position.set(0, 5.1, -64.5);
+      locoGroup.add(frontShaft);
+
+      addSwingingLantern(locoGroup, -4.65, 7.3, -14.1, false, 'Cathedral Nave Lantern');
+      addSwingingLantern(locoGroup, 4.65, 7.3, -14.1, true, 'Cathedral Spore Lantern');
+    }
+
+    // =========================================================================
+    // 12. FIVE REALISTIC OVERGROWN CARRIAGES (MERGED PBR SHELLS + INTERIORS)
+    // =========================================================================
+    const carriageGroups = [];
+    const passengers = [];
+
+    function createCoachHullGeo(len) {
+      const s = new THREE.Shape();
+      s.moveTo(-3.95, 0.0);
+      s.quadraticCurveTo(-4.68, 0.55, -4.42, 1.28);
+      s.lineTo(4.42, 1.28);
+      s.quadraticCurveTo(4.68, 0.55, 3.95, 0.0);
+      s.quadraticCurveTo(0, -0.28, -3.95, 0.0);
+      const g = new THREE.ExtrudeGeometry(s, { depth: len, bevelEnabled: true, bevelSegments: 3, bevelSize: 0.1, bevelThickness: 0.12, curveSegments: 14 });
+      g.translate(0, 1.25, -len * 0.5);
+      g.computeVertexNormals();
+      return g;
+    }
+
+    function createClerestoryRoofGeo(len) {
+      const s = new THREE.Shape();
+      s.moveTo(-4.68, 0.0);
+      s.quadraticCurveTo(-3.95, 0.95, -1.55, 1.25);
+      s.quadraticCurveTo(-1.35, 1.95, 0.0, 2.18);
+      s.quadraticCurveTo(1.35, 1.95, 1.55, 1.25);
+      s.quadraticCurveTo(3.95, 0.95, 4.68, 0.0);
+      s.quadraticCurveTo(0, 0.45, -4.68, 0.0);
+      const g = new THREE.ExtrudeGeometry(s, { depth: len, bevelEnabled: true, bevelSegments: 3, bevelSize: 0.09, bevelThickness: 0.14, curveSegments: 14 });
+      g.translate(0, 7.15, -len * 0.5);
+      g.computeVertexNormals();
+      return g;
+    }
+
+    function createDrapedSpiritMesh() {
+      const robe = new THREE.LatheGeometry([
+        new THREE.Vector2(0.42, 0.0),
+        new THREE.Vector2(0.31, 0.72),
+        new THREE.Vector2(0.19, 1.38),
+        new THREE.Vector2(0.24, 1.72),
+        new THREE.Vector2(0.09, 1.96)
+      ], 14);
+      const head = new THREE.SphereGeometry(0.17, 12, 10);
+      head.translate(0, 2.18, 0);
+      return new THREE.Mesh(mergeBufferGeometries([robe, head]), MAT.ghostCloth);
+    }
+
+    function buildAllCarriages() {
+      const hullWoodGeo = createCoachHullGeo(26.2);
+      const roofIronGeo = createClerestoryRoofGeo(26.6);
+      const bogieWheelGeo = new THREE.TorusGeometry(0.88, 0.14, 8, 18);
+      bogieWheelGeo.rotateY(Math.PI / 2);
+
+      // Pre-build merged side & end Gothic arch cage for one standard carriage (only 1 draw call per carriage!)
+      const cageParts = [];
+      [-4.32, 4.32].forEach((sx) => {
+        for (let i = 0; i < 7; i++) {
+          const az = -10.5 + i * 3.5;
+          const arch = makeBevelledGothicArchGeo(1.38, 2.75, 4.72, 0.28, 0.32);
+          arch.rotateY(Math.PI / 2);
+          arch.translate(sx, 2.48, az);
+          cageParts.push(arch);
+        }
+      });
+      [-12.4, 12.4].forEach((ez) => {
+        const endPortal = makeBevelledGothicArchGeo(2.05, 3.05, 4.95, 1.85, 0.36);
+        endPortal.translate(0, 2.48, ez);
+        cageParts.push(endPortal);
+      });
+      const sharedIronCageGeo = mergeBufferGeometries(cageParts);
+
+      const shaftMatWarm = createSoftShaftMaterial(0xc9a372, 0.085);
+      const shaftMatSpore = createSoftShaftMaterial(0x6fc2b6, 0.09);
+      const warmShaftGeos = [];
+      const sporeShaftGeos = [];
+      const carriageWheelCoords = [];
+
+      for (let idx = 0; idx < 5; idx++) {
+        const zC = 4 + idx * 32;
+        const isConservatory = idx === 2;
+        const cg = new THREE.Group();
+        cg.position.set(0, 0, zC);
+
+        const deckMesh = new THREE.Mesh(hullWoodGeo, MAT.rotWood);
+        deckMesh.castShadow = deckMesh.receiveShadow = true;
+        const cageMesh = new THREE.Mesh(sharedIronCageGeo, MAT.rustIron);
+        cageMesh.castShadow = cageMesh.receiveShadow = true;
+        cg.add(deckMesh, cageMesh);
+
+        if (isConservatory) {
+          // Overgrown Curved Ribbed Glass Conservatory Vault
+          const vaultGeo = new THREE.CylinderGeometry(4.5, 4.5, 26.0, 20, 1, false, 0, Math.PI);
+          vaultGeo.rotateZ(Math.PI / 2);
+          vaultGeo.rotateY(Math.PI / 2);
+          const vault = new THREE.Mesh(vaultGeo, MAT.conservatoryGlass);
+          vault.position.set(0, 7.1, 0);
+          cg.add(vault);
+
+          const ribs = [];
+          for (let rz = -12; rz <= 12; rz += 3.0) {
+            const r = new THREE.TorusGeometry(4.54, 0.09, 8, 22, Math.PI);
+            r.translate(0, 7.1, rz);
+            ribs.push(r);
+          }
+          cg.add(new THREE.Mesh(mergeBufferGeometries(ribs), MAT.tarnishedBrass));
+        } else {
+          const roofMesh = new THREE.Mesh(roofIronGeo, MAT.rustIron);
+          roofMesh.castShadow = roofMesh.receiveShadow = true;
+          cg.add(roofMesh);
+        }
+
+        // Collect slanted volumetric-feel window light shafts for batch merge
+        [-5.2, 5.2].forEach((sz, sIdx) => {
+          const sideSign = sIdx === 0 ? -1 : 1;
+          const beamGeo = new THREE.CylinderGeometry(0.95, 3.1, 11.0, 14, 1, true);
+          beamGeo.rotateZ(sideSign * 1.18);
+          beamGeo.translate(sideSign * 8.2, 4.3, zC + sz);
+          if (isConservatory) sporeShaftGeos.push(beamGeo);
+          else warmShaftGeos.push(beamGeo);
+        });
+
+        // Register bogie wheel coordinates for single InstancedMesh
+        [-9.6, 9.6].forEach((bz) => {
+          [-2.0, 2.0].forEach((wx) => {
+            carriageWheelCoords.push({ x: wx, y: 0.92, z: zC + bz });
+          });
+        });
+
+        // Interior Storytelling Props (Merged per carriage to stay hyper-lean!)
+        if (idx === 0) {
+          // 1. Candlelit Dining Hall: Draped Cloth Tables & Flickering Tallow Flames
+          const clothTables = [];
+          const flames = [];
+          for (let tz = -7.5; tz <= 7.5; tz += 5.0) {
+            [-2.4, 2.4].forEach((tx) => {
+              const tbl = new THREE.LatheGeometry([
+                new THREE.Vector2(0.48, 0),
+                new THREE.Vector2(0.14, 0.45),
+                new THREE.Vector2(1.08, 0.92),
+                new THREE.Vector2(1.14, 0.62)
+              ], 14);
+              tbl.translate(tx, 2.52, tz);
+              clothTables.push(tbl);
+
+              const fl = new THREE.SphereGeometry(0.07, 8, 8);
+              fl.scale(0.8, 1.6, 0.8);
+              fl.translate(tx, 3.72, tz);
+              flames.push(fl);
+            });
+          }
+          cg.add(
+            new THREE.Mesh(mergeBufferGeometries(clothTables), MAT.cloth),
+            new THREE.Mesh(mergeBufferGeometries(flames), MAT.warmFlameAccent)
+          );
+          const l0 = new THREE.PointLight(0xd9944e, 1.35, 16);
+          l0.position.set(0, 5.6, 0);
+          cg.add(l0);
+        } else if (idx === 1) {
+          // 2. Rotting Oak Library: Curved Apse Book-Columns & Pacing Scholar
+          const cols = [];
+          for (let bz = -8.4; bz <= 8.4; bz += 5.6) {
+            [-2.95, 2.95].forEach((bx) => {
+              const c = new THREE.CylinderGeometry(0.76, 0.86, 4.4, 14);
+              c.translate(bx, 4.7, bz);
+              cols.push(c);
+            });
+          }
+          cg.add(new THREE.Mesh(mergeBufferGeometries(cols), MAT.rotWood));
+          const scholar = createDrapedSpiritMesh();
+          scholar.position.set(0, 2.52, 0);
+          cg.add(scholar);
+          passengers.push({ mesh: scholar, type: 'walker', zRange: 8.0, speed: 0.38, phase: 0.4 });
+        } else if (idx === 2) {
+          // 3. Overgrown Moss Conservatory: Gnarled Snaking Roots & Bioluminescent Spore Hearts
+          const rootGeos = [];
+          const sporeGeos = [];
+          for (let rz = -9; rz <= 9; rz += 3.6) {
+            [-2.6, 2.6].forEach((rx, s) => {
+              const curve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(rx * 1.2, 2.5, rz),
+                new THREE.Vector3(rx * 0.65, 4.6, rz + Math.sin(rz) * 1.1),
+                new THREE.Vector3(rx * 0.25, 6.8, rz - Math.cos(rz) * 0.9),
+                new THREE.Vector3(-rx * 0.4, 8.6, rz)
+              ]);
+              rootGeos.push(new THREE.TubeGeometry(curve, 16, 0.16 + (s * 0.04), 8, false));
+              const pod = new THREE.SphereGeometry(0.18, 10, 10);
+              pod.translate(rx * 0.65, 4.7, rz + Math.sin(rz) * 1.1);
+              sporeGeos.push(pod);
+            });
+          }
+          cg.add(
+            new THREE.Mesh(mergeBufferGeometries(rootGeos), MAT.bark),
+            new THREE.Mesh(mergeBufferGeometries(sporeGeos), MAT.sporeRuneAccent)
+          );
+          const l2 = new THREE.PointLight(0x63bfb2, 1.3, 18);
+          l2.position.set(0, 5.8, 0);
+          cg.add(l2);
+        } else if (idx === 3) {
+          // 4. Vault of Corroded Knights: Organic Plate Armour Silhouettes & Tiny Glowing Visor Eyes
+          const armourGeos = [];
+          const eyeGeos = [];
+          for (let kz = -8.4; kz <= 8.4; kz += 4.2) {
+            [-2.85, 2.85].forEach((kx, side) => {
+              const sc = 0.94 + hash2(kz, side) * 0.14;
+              const yaw = (side === 0 ? Math.PI / 2 : -Math.PI / 2) + (hash2(side, kz) - 0.5) * 0.14;
+              const torso = new THREE.LatheGeometry([
+                new THREE.Vector2(0.42 * sc, 0),
+                new THREE.Vector2(0.32 * sc, 0.9 * sc),
+                new THREE.Vector2(0.44 * sc, 1.45 * sc),
+                new THREE.Vector2(0.18 * sc, 1.85 * sc),
+                new THREE.Vector2(0.21 * sc, 2.22 * sc),
+                new THREE.Vector2(0.02, 2.48 * sc)
+              ], 12);
+              torso.rotateY(yaw);
+              torso.translate(kx, 2.52, kz);
+              armourGeos.push(torso);
+
+              // Tiny glowing visor eye-slits in deep shadow
+              const eye = new THREE.SphereGeometry(0.032, 6, 6);
+              eye.translate(kx - Math.sign(kx) * 0.19, 2.52 + 2.18 * sc, kz);
+              eyeGeos.push(eye);
+            });
+          }
+          cg.add(
+            new THREE.Mesh(mergeBufferGeometries(armourGeos), MAT.rustIron),
+            new THREE.Mesh(mergeBufferGeometries(eyeGeos), MAT.sporeRuneAccent)
+          );
+        } else if (idx === 4) {
+          // 5. Tattered Velvet Ballroom: Waltzing Spirits in Faded Cloth
+          for (let p = 0; p < 3; p++) {
+            const pair = new THREE.Group();
+            const zb = -6.0 + p * 6.0;
+            pair.position.set(0, 2.52, zb);
+            const a = createDrapedSpiritMesh();
+            a.position.x = -0.42;
+            const b = createDrapedSpiritMesh();
+            b.position.x = 0.42;
+            b.scale.set(0.94, 0.97, 0.94);
+            pair.add(a, b);
+            cg.add(pair);
+            passengers.push({ mesh: pair, type: 'waltz', zBase: zb, phase: p * 2.1 });
+          }
+          const l4 = new THREE.PointLight(0xc29b6b, 1.25, 18);
+          l4.position.set(0, 6.0, 0);
+          cg.add(l4);
+        }
+
+        // Swinging Wrought-Iron Perch Lanterns
+        addSwingingLantern(cg, -4.78, 7.1, -11.4, idx % 2 === 1, `${CARRIAGE_NAMES[idx]} Lantern`);
+        addSwingingLantern(cg, 4.78, 7.1, 11.4, idx % 2 === 0, `${CARRIAGE_NAMES[idx]} Lantern`);
+
+        trainRoot.add(cg);
+        carriageGroups.push(cg);
+      }
+
+      if (warmShaftGeos.length) trainRoot.add(new THREE.Mesh(mergeBufferGeometries(warmShaftGeos), shaftMatWarm));
+      if (sporeShaftGeos.length) trainRoot.add(new THREE.Mesh(mergeBufferGeometries(sporeShaftGeos), shaftMatSpore));
+
+      const cWheelInst = new THREE.InstancedMesh(bogieWheelGeo, MAT.rustIron, carriageWheelCoords.length);
+      trainRoot.add(cWheelInst);
+      trainRoot.userData.cWheelInst = cWheelInst;
+      trainRoot.userData.cWheelCoords = carriageWheelCoords;
+    }
+
+    // =========================================================================
+    // 13. FAIRY MICRO-SCALE ECOLOGY & ORGANIC CLUTTER (ALL INSTANCED!)
+    //     - Huge Grass Blades (wind-swaying, 2.5m–6.2m relative to 0.13m fairy!)
+    //     - Towering Gilled Forest Mushrooms (on sleepers, roofs, conservatory & banks!)
+    //     - Dew Drops Like Boulders (clearcoat physical water spheres!)
+    //     - Weathered Mossy Stones & Fallen Curled Leaves
+    // =========================================================================
+    const windTimeUniform = { value: 0 };
+
+    function buildFairyScaleEcology() {
+      // 1. HUGE SWAYING GRASS BLADES (720 blades in 1 draw call!)
+      const bladeShape = new THREE.Shape();
+      bladeShape.moveTo(-0.14, 0);
+      bladeShape.quadraticCurveTo(-0.11, 1.8, -0.04, 3.4);
+      bladeShape.quadraticCurveTo(0.0, 4.3, 0.02, 4.6);
+      bladeShape.quadraticCurveTo(0.07, 3.3, 0.11, 1.7);
+      bladeShape.quadraticCurveTo(0.14, 0.5, 0.14, 0);
+      bladeShape.closePath();
+
+      const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, { depth: 0.025, bevelEnabled: false, steps: 1, curveSegments: 8 });
+      // Gracefully arch the blade tip over like giant heavy moorland sedge
+      const bPos = bladeGeo.attributes.position;
+      for (let i = 0; i < bPos.count; i++) {
+        const y = bPos.getY(i);
+        const bend = Math.pow(y / 4.6, 2.1) * 1.15;
+        bPos.setZ(i, bPos.getZ(i) + bend);
+      }
+      bladeGeo.computeVertexNormals();
+
+      const grassMat = new THREE.MeshStandardMaterial({
+        color: 0x3a4a32,
+        map: SET_MOSS.map,
+        normalMap: SET_BARK.normalMap,
+        roughness: 0.62,
+        metalness: 0.04,
+        side: THREE.DoubleSide
+      });
+
+      grassMat.onBeforeCompile = (shader) => {
+        shader.uniforms.uWindT = windTimeUniform;
+        shader.vertexShader = `uniform float uWindT;\n` + shader.vertexShader;
+        shader.vertexShader = shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          `
+          #include <begin_vertex>
+          float hFrac = clamp(position.y / 4.6, 0.0, 1.0);
+          float instPhase = instanceMatrix[3][2] * 0.25 + instanceMatrix[3][0] * 0.4;
+          float sway = sin(uWindT * 2.1 + instPhase) * 0.55 + cos(uWindT * 3.4 + instPhase * 1.3) * 0.22;
+          transformed.x += sway * hFrac * hFrac;
+          transformed.z += sway * 0.45 * hFrac * hFrac;
+          `
+        );
+      };
+
+      const GRASS_COUNT = 720;
+      const grassInst = new THREE.InstancedMesh(bladeGeo, grassMat, GRASS_COUNT);
+      grassInst.castShadow = true;
+      grassInst.receiveShadow = true;
+
+      for (let i = 0; i < GRASS_COUNT; i++) {
+        const r1 = hash2(i, 1.7), r2 = hash2(i, 4.3), r3 = hash2(i, 8.9);
+        let gx, gy, gz, gScale;
+
+        if (i < 240) {
+          // Sprouting from damp moss gutters, roof seams & conservatory ribs right where the fairy flies!
+          const carIdx = i % 5;
+          const zC = 4 + carIdx * 32;
+          const side = (i % 2 === 0 ? -1 : 1);
+          gx = side * (3.9 + r1 * 0.78);
+          gy = (carIdx === 2 && r2 > 0.45) ? 2.55 : 7.12;
+          gz = zC + (r3 - 0.5) * 24.5;
+          gScale = 0.42 + r2 * 0.72; // 1.9m to 5.2m tall blades towering over our 0.13m fairy!
+        } else {
+          // Flanking the wet stone viaduct ledges & moorland embankment
+          const side = (i % 2 === 0 ? -1 : 1);
+          gx = side * (3.15 + Math.pow(r1, 1.5) * 22.0);
+          gy = Math.abs(gx) < 4.2 ? -0.05 : (-4.2 + Math.min(4.5, (Math.abs(gx) - 4.2) * 0.22));
+          gz = -65 + r3 * 235;
+          gScale = 0.65 + r2 * 1.05;
+        }
+
+        dummy.position.set(gx, gy, gz);
+        dummy.rotation.set((r1 - 0.5) * 0.28, r2 * Math.PI * 2, (r3 - 0.5) * 0.32);
+        dummy.scale.set(gScale * (0.8 + r1 * 0.4), gScale, gScale);
+        dummy.updateMatrix();
+        grassInst.setMatrixAt(i, dummy.matrix);
+      }
+      trainRoot.add(grassInst);
+
+      // 2. TOWERING GILLED FOREST MUSHROOMS (150 organic caps + curved stems in 2 draw calls!)
+      const capGeo = new THREE.LatheGeometry([
+        new THREE.Vector2(0.18, -0.06),
+        new THREE.Vector2(0.88, -0.12),
+        new THREE.Vector2(1.22, 0.02),
+        new THREE.Vector2(1.02, 0.28),
+        new THREE.Vector2(0.52, 0.62),
+        new THREE.Vector2(0.02, 0.76)
+      ], 18);
+      // Organic asymmetrical waviness along mushroom rim
+      const cPos = capGeo.attributes.position;
+      for (let i = 0; i < cPos.count; i++) {
+        const vx = cPos.getX(i), vy = cPos.getY(i), vz = cPos.getZ(i);
+        const ang = Math.atan2(vz, vx);
+        const rad = Math.hypot(vx, vz);
+        cPos.setY(i, vy + Math.sin(ang * 5.0) * 0.055 * rad);
+      }
+      capGeo.computeVertexNormals();
+
+      const stemCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0.16, 0.9, 0.08),
+        new THREE.Vector3(-0.08, 1.85, -0.05),
+        new THREE.Vector3(0.0, 2.55, 0.0)
+      ]);
+      const stemGeo = new THREE.TubeGeometry(stemCurve, 14, 0.16, 10, false);
+
+      const MUSH_COUNT = 150;
+      const capInst = new THREE.InstancedMesh(capGeo, MAT.mushroomCap, MUSH_COUNT);
+      const stemInst = new THREE.InstancedMesh(stemGeo, MAT.bark, MUSH_COUNT);
+      capInst.castShadow = capInst.receiveShadow = true;
+      stemInst.castShadow = stemInst.receiveShadow = true;
+
+      for (let i = 0; i < MUSH_COUNT; i++) {
+        const r1 = hash2(i, 2.1), r2 = hash2(i, 6.7), r3 = hash2(i, 11.3);
+        let mx, my, mz, mScale;
+
+        if (i < 75) {
+          // Clusters growing out of rotting coach roofs, conservatory beds & vestibule corners!
+          const carIdx = (i % 5);
+          const zC = 4 + carIdx * 32;
+          if (carIdx === 2 && i % 2 === 0) {
+            mx = (r1 < 0.5 ? -1 : 1) * (1.8 + r2 * 2.1);
+            my = 2.52;
+            mz = zC + (r3 - 0.5) * 21.0;
+            mScale = 0.65 + r2 * 1.15; // Towering 1.8m - 4.6m mushrooms inside the conservatory!
+          } else {
+            mx = (r1 < 0.5 ? -1 : 1) * (2.6 + r2 * 1.85);
+            my = 7.18;
+            mz = zC + (r3 - 0.5) * 23.5;
+            mScale = 0.35 + r2 * 0.75;
+          }
+        } else {
+          // Growing along wet stone viaduct parapets & mossy embankment
+          const side = i % 2 === 0 ? -1 : 1;
+          mx = side * (3.25 + r1 * 9.5);
+          my = Math.abs(mx) < 3.9 ? -0.08 : -4.4;
+          mz = -55 + r3 * 215;
+          mScale = 0.55 + r2 * 1.25;
+        }
+
+        const yaw = r1 * Math.PI * 2;
+        const tiltX = (r2 - 0.5) * 0.24;
+        const tiltZ = (r3 - 0.5) * 0.24;
+
+        dummy.position.set(mx, my, mz);
+        dummy.rotation.set(tiltX, yaw, tiltZ);
+        dummy.scale.set(mScale, mScale, mScale);
+        dummy.updateMatrix();
+        stemInst.setMatrixAt(i, dummy.matrix);
+
+        // Place cap atop curved stem tip + register largest mushrooms as Fairy Perches!
+        const capY = my + 2.52 * mScale;
+        dummy.position.set(mx - tiltZ * 2.2 * mScale, capY, mz + tiltX * 2.2 * mScale);
+        dummy.scale.set(mScale * (0.85 + r1 * 0.35), mScale * (0.8 + r3 * 0.4), mScale * (0.85 + r2 * 0.35));
+        dummy.updateMatrix();
+        capInst.setMatrixAt(i, dummy.matrix);
+
+        if (i < 60 && mScale > 0.62) {
+          const px = dummy.position.x, py = capY + 0.65 * mScale, pz = dummy.position.z;
+          perches.push({
+            label: 'Giant Gill-Mushroom Cap',
+            radius: 1.35,
+            getPos(out) { return out.set(px, py, pz); }
+          });
+        }
+      }
+      trainRoot.add(stemInst, capInst);
+
+      // 3. DEW DROPS LIKE BOULDERS (185 glistening clearcoat refractive droplets in 1 draw call!)
+      const dewGeo = new THREE.SphereGeometry(0.46, 18, 14);
+      // Surface-tension flattened bottom profile like a real heavy water droplet
+      const dPos = dewGeo.attributes.position;
+      for (let i = 0; i < dPos.count; i++) {
+        const y = dPos.getY(i);
+        if (y < 0) dPos.setY(i, y * 0.52);
+      }
+      dewGeo.computeVertexNormals();
+
+      const DEW_COUNT = 185;
+      const dewInst = new THREE.InstancedMesh(dewGeo, MAT.dewBoulder, DEW_COUNT);
+      for (let i = 0; i < DEW_COUNT; i++) {
+        const r1 = hash2(i, 5.5), r2 = hash2(i, 9.1), r3 = hash2(i, 13.7);
+        const carIdx = i % 5;
+        const zC = 4 + carIdx * 32;
+        let dx, dy, dz, ds;
+
+        if (i < 130) {
+          // Boulder-sized dew drops resting on curved carriage roofs, clerestory ridges & window sills
+          dx = (r1 - 0.5) * 8.4;
+          dy = Math.abs(dx) < 1.5 ? 9.28 : 7.38;
+          dz = zC + (r3 - 0.5) * 24.5;
+          ds = 0.45 + r2 * 1.25; // 0.4m to 1.5m wide water boulders next to our 0.13m fairy!
+        } else {
+          // Resting along wet stone viaduct kerbs
+          dx = (i % 2 === 0 ? -1 : 1) * (2.95 + r1 * 0.5);
+          dy = 0.12;
+          dz = -48 + r3 * 200;
+          ds = 0.55 + r2 * 1.1;
+        }
+
+        dummy.position.set(dx, dy, dz);
+        dummy.rotation.set(0, r1 * Math.PI * 2, 0);
+        dummy.scale.set(ds * (0.9 + r1 * 0.25), ds * 0.76, ds * (0.9 + r2 * 0.25));
+        dummy.updateMatrix();
+        dewInst.setMatrixAt(i, dummy.matrix);
+      }
+      trainRoot.add(dewInst);
+
+      // 4. ORGANIC CLUTTER: MOSSY STONES & FALLEN CURLED LEAVES (2 draw calls for 560 varied clutter pieces!)
+      const stoneGeo = new THREE.IcosahedronGeometry(0.42, 2);
+      const stPos = stoneGeo.attributes.position;
+      for (let i = 0; i < stPos.count; i++) {
+        const vx = stPos.getX(i), vy = stPos.getY(i), vz = stPos.getZ(i);
+        const n = 0.74 + fbm(vx * 3.1 + 4.0, vz * 3.1 + vy * 2.2, 3) * 0.55;
+        stPos.setXYZ(i, vx * n, vy * n * 0.68, vz * n);
+      }
+      stoneGeo.computeVertexNormals();
+
+      const STONE_COUNT = 280;
+      const stoneInst = new THREE.InstancedMesh(stoneGeo, MAT.wetStone, STONE_COUNT);
+      stoneInst.castShadow = stoneInst.receiveShadow = true;
+      for (let i = 0; i < STONE_COUNT; i++) {
+        const r1 = hash2(i, 3.9), r2 = hash2(i, 7.2), r3 = hash2(i, 15.1);
+        const sx = (i % 2 === 0 ? -1 : 1) * (2.1 + r1 * 14.0);
+        const sy = Math.abs(sx) < 3.6 ? 0.04 : -4.8;
+        const sz = -60 + r3 * 220;
+        const sc = 0.45 + r2 * 2.2;
+        dummy.position.set(sx, sy, sz);
+        dummy.rotation.set(r1 * 6.28, r2 * 6.28, r3 * 6.28);
+        dummy.scale.set(sc, sc * (0.6 + r1 * 0.5), sc * (0.8 + r2 * 0.5));
+        dummy.updateMatrix();
+        stoneInst.setMatrixAt(i, dummy.matrix);
+      }
+      trainRoot.add(stoneInst);
+
+      // Fallen Curled Organic Leaves scattered across wet roofs, sleepers & decks
+      const leafShape = new THREE.Shape();
+      leafShape.moveTo(0, 0);
+      leafShape.quadraticCurveTo(0.24, 0.22, 0.18, 0.62);
+      leafShape.quadraticCurveTo(0.0, 0.88, 0.0, 0.96);
+      leafShape.quadraticCurveTo(0.0, 0.88, -0.18, 0.62);
+      leafShape.quadraticCurveTo(-0.24, 0.22, 0, 0);
+      const leafGeo = new THREE.ShapeGeometry(leafShape, 8);
+      const lfPos = leafGeo.attributes.position;
+      for (let i = 0; i < lfPos.count; i++) {
+        const lx = lfPos.getX(i), ly = lfPos.getY(i);
+        lfPos.setZ(i, Math.sin(ly * Math.PI) * 0.11 + lx * lx * 0.8);
+      }
+      leafGeo.computeVertexNormals();
+
+      const LEAF_COUNT = 280;
+      const leafInst = new THREE.InstancedMesh(leafGeo, MAT.cloth, LEAF_COUNT);
+      for (let i = 0; i < LEAF_COUNT; i++) {
+        const r1 = hash2(i, 8.4), r2 = hash2(i, 12.6), r3 = hash2(i, 19.3);
+        const carIdx = i % 5;
+        const zC = 4 + carIdx * 32;
+        const lx = (r1 - 0.5) * 8.2;
+        const ly = (i % 3 === 0) ? 2.55 : 7.36;
+        const lz = zC + (r3 - 0.5) * 25.0;
+        const sc = 0.55 + r2 * 1.15;
+        dummy.position.set(lx, ly, lz);
+        dummy.rotation.set(-Math.PI / 2 + (r1 - 0.5) * 0.35, r2 * 6.28, (r3 - 0.5) * 0.4);
+        dummy.scale.setScalar(sc);
+        dummy.updateMatrix();
+        leafInst.setMatrixAt(i, dummy.matrix);
+      }
+      trainRoot.add(leafInst);
+    }
+
+    // =========================================================================
+    // 14. SERPENTINE DISTANT CARRIAGES & PARALLEL SISTER EXPRESS (LOW DRAW CALLS)
+    // =========================================================================
+    const DISTANT_COUNT = 115;
+    let distCoachInst, distWindowInst;
+
+    function buildDistantTrainAndSister() {
+      const distHull = new THREE.CylinderGeometry(4.1, 3.8, 24.0, 14);
+      distHull.rotateX(Math.PI / 2);
+      distHull.scale(1.0, 0.82, 1.0);
+      distCoachInst = new THREE.InstancedMesh(distHull, MAT.rustIron, DISTANT_COUNT);
+
+      const distGlow = new THREE.CylinderGeometry(4.2, 4.2, 17.5, 12);
+      distGlow.rotateX(Math.PI / 2);
+      distGlow.scale(1.01, 0.24, 1.0);
+      distWindowInst = new THREE.InstancedMesh(distGlow, MAT.stainedGlass, DISTANT_COUNT);
+
+      distCoachInst.frustumCulled = false;
+      distWindowInst.frustumCulled = false;
+      scene.add(distCoachInst, distWindowInst);
+    }
+
+    function updateDistantSerpent(t) {
+      for (let i = 0; i < DISTANT_COUNT; i++) {
+        const z = 164 + i * 28.0;
+        const f = i / DISTANT_COUNT;
+        const cx = Math.sin(i * 0.08 + t * 0.18) * (12 + f * 155);
+        const cy = Math.sin(i * 0.05 - t * 0.13) * (f * 18);
+        const yaw = Math.cos(i * 0.08 + t * 0.18) * (0.12 + f * 0.32);
+
+        dummy.position.set(cx, 5.0 + cy, z);
+        dummy.rotation.set(0, yaw, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        distCoachInst.setMatrixAt(i, dummy.matrix);
+        distWindowInst.setMatrixAt(i, dummy.matrix);
+      }
+      distCoachInst.instanceMatrix.needsUpdate = true;
+      distWindowInst.instanceMatrix.needsUpdate = true;
+    }
+
+    const sisterGroup = new THREE.Group();
+    sisterGroup.visible = false;
+    scene.add(sisterGroup);
+
+    function buildSisterTrain() {
+      const ironParts = [];
+      const glassParts = [];
+
+      const eng = new THREE.CylinderGeometry(3.0, 3.25, 22.0, 18);
+      eng.rotateX(Math.PI / 2);
+      eng.translate(0, 5.1, -18.0);
+      ironParts.push(eng);
+
+      const deckG = createCoachHullGeo(25.5);
+      const roofG = createClerestoryRoofGeo(25.8);
+
+      for (let i = 0; i < 4; i++) {
+        const cz = 10 + i * 30;
+        const d = deckG.clone(); d.translate(0, 0, cz);
+        const r = roofG.clone(); r.translate(0, 0, cz);
+        ironParts.push(d, r);
+
+        for (let a = -9; a <= 9; a += 4.5) {
+          const arch = makeBevelledGothicArchGeo(1.3, 2.7, 4.6, 0.25, 0.3);
+          arch.rotateY(Math.PI / 2);
+          arch.translate(-4.28, 2.48, cz + a);
+          ironParts.push(arch);
+
+          const pane = makeLancetGlassGeo(1.22, 2.65, 4.5, 0.08);
+          pane.rotateY(Math.PI / 2);
+          pane.translate(-4.28, 2.48, cz + a);
+          glassParts.push(pane);
+        }
+
+        addSwingingLantern(sisterGroup, -4.75, 7.05, cz, true, 'Sister Express Lantern');
+      }
+
+      sisterGroup.add(
+        new THREE.Mesh(mergeBufferGeometries(ironParts), MAT.rustIron),
+        new THREE.Mesh(mergeBufferGeometries(glassParts), MAT.stainedGlass)
+      );
+    }
+
+    // =========================================================================
+    // 15. BILLOWING STEAM, LOW ROLLING MIST & DRIFTING BIOLUMINESCENT SPORES
+    // =========================================================================
+    let mistInst, sporePoints;
+    const MIST_COUNT = 54;
+    const SPORE_COUNT = 240;
+    const mistData = [];
+
+    function buildAtmosphereFX() {
+      // Single-draw-call Instanced Billboard Mist & Locomotive Steam Plumes!
+      const mistPlane = new THREE.PlaneGeometry(1, 1);
+      const mistMat = new THREE.MeshStandardMaterial({
+        map: TEX_MIST,
+        transparent: true,
+        opacity: 0.58,
+        roughness: 1.0,
+        metalness: 0.0,
+        depthWrite: false
+      });
+      mistInst = new THREE.InstancedMesh(mistPlane, mistMat, MIST_COUNT);
+      mistInst.frustumCulled = false;
+
+      for (let i = 0; i < MIST_COUNT; i++) {
+        const isSteam = i < 24;
+        mistData.push({
+          isSteam,
+          age: (i % 24) / 24,
+          x: (Math.random() - 0.5) * 62,
+          y: -3.5 + Math.random() * 14,
+          z: -80 + Math.random() * 250,
+          size: isSteam ? 4.5 : (22 + Math.random() * 24)
+        });
+      }
+      scene.add(mistInst);
+
+      // Tiny Drifting Bioluminescent Spores & Floating Dust Motes
+      const pGeo = new THREE.BufferGeometry();
+      const pos = new Float32Array(SPORE_COUNT * 3);
+      const col = new Float32Array(SPORE_COUNT * 3);
+      const cA = new THREE.Color(0x7ee0d2);
+      const cB = new THREE.Color(0xd9b582);
+
+      for (let i = 0; i < SPORE_COUNT; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * 36;
+        pos[i * 3 + 1] = 0.5 + Math.random() * 16;
+        pos[i * 3 + 2] = -58 + Math.random() * 220;
+        const pick = i % 3 === 0 ? cA : cB;
+        col[i * 3] = pick.r;
+        col[i * 3 + 1] = pick.g;
+        col[i * 3 + 2] = pick.b;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      pGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+
+      sporePoints = new THREE.Points(pGeo, new THREE.PointsMaterial({
+        size: 0.28,
+        map: TEX_SPORE,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.85,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      }));
+      scene.add(sporePoints);
+    }
+
+    function updateAtmosphereFX(dt, t) {
+      const stacks = [-45.5, -39.5, -33.5];
+      for (let i = 0; i < MIST_COUNT; i++) {
+        const m = mistData[i];
+        if (m.isSteam) {
+          m.age += dt * 0.45;
+          if (m.age >= 1.0) {
+            m.age = 0;
+            m.stackZ = stacks[i % 3];
+          }
+          const sz = m.stackZ || stacks[i % 3];
+          const x = Math.sin(t * 1.5 + i) * (0.4 + m.age * 4.5);
+          const y = 13.6 + m.age * 9.5;
+          const z = sz + m.age * 78.0;
+          const sc = 2.6 + m.age * 11.5;
+          dummy.position.set(x, y, z);
+          dummy.quaternion.copy(camera.quaternion);
+          dummy.scale.set(sc * 1.25, sc, 1);
+        } else {
+          m.z += state.trainSpeed * 0.46 * dt;
+          if (m.z > 185) {
+            m.z = -95;
+            m.x = (Math.random() - 0.5) * 65;
+          }
+          dummy.position.set(m.x, m.y, m.z);
+          dummy.quaternion.copy(camera.quaternion);
+          dummy.scale.set(m.size * 1.5, m.size * 0.75, 1);
+        }
+        dummy.updateMatrix();
+        mistInst.setMatrixAt(i, dummy.matrix);
+      }
+      mistInst.instanceMatrix.needsUpdate = true;
+
+      const arr = sporePoints.geometry.attributes.position.array;
+      for (let i = 0; i < SPORE_COUNT; i++) {
+        const k = i * 3;
+        arr[k + 2] += 11.5 * dt;
+        arr[k + 1] += Math.sin(t * 2.1 + i) * 0.55 * dt;
+        arr[k] += Math.cos(t * 1.7 + i) * 0.5 * dt;
+        if (arr[k + 2] > 168) {
+          arr[k + 2] = -60;
+          arr[k] = (Math.random() - 0.5) * 34;
+          arr[k + 1] = 0.5 + Math.random() * 15;
+        }
+      }
+      sporePoints.geometry.attributes.position.needsUpdate = true;
+    }
+
+    // =========================================================================
+    // 16. TINY DELICATE MOTH-FAIRY (~0.13m SCALE!) & GOSSAMER SPORE TRAIL
+    // =========================================================================
+    const fairyGroup = new THREE.Group();
+    scene.add(fairyGroup);
+    const fairyWings = [];
+    let trailMesh;
+    const trailHistory = [];
+    const TRAIL_LEN = 38;
+
+    function buildTinyFairy() {
+      // Delicate organic moth-fairy body (0.09m tall!)
+      const bodyGeo = new THREE.LatheGeometry([
+        new THREE.Vector2(0.004, -0.045),
+        new THREE.Vector2(0.016, -0.01),
+        new THREE.Vector2(0.021, 0.025),
+        new THREE.Vector2(0.011, 0.05),
+        new THREE.Vector2(0.014, 0.068),
+        new THREE.Vector2(0.002, 0.082)
+      ], 10);
+      const body = new THREE.Mesh(bodyGeo, MAT.sporeRuneAccent);
+      fairyGroup.add(body);
+
+      const fairyLight = new THREE.PointLight(0x88dfd2, 0.95, 7.5);
+      const fairyBloom = makeSubtleBloomSprite(true, 0.52, 0.55);
+      fairyGroup.add(fairyLight, fairyBloom);
+
+      // Organic Veined Translucent Luna-Moth Wings (MeshPhysicalMaterial)
+      const wingMat = new THREE.MeshPhysicalMaterial({
+        color: 0xc2ebe4,
+        emissive: 0x3b8f84,
+        emissiveIntensity: 0.75,
+        roughness: 0.22,
+        metalness: 0.05,
+        clearcoat: 0.8,
+        transparent: true,
+        opacity: 0.76,
+        side: THREE.DoubleSide
+      });
+
+      function wingGeo(upper) {
+        const s = new THREE.Shape();
+        s.moveTo(0, 0);
+        if (upper) {
+          s.quadraticCurveTo(0.07, 0.09, 0.155, 0.075);
+          s.quadraticCurveTo(0.18, 0.02, 0.11, -0.018);
+          s.quadraticCurveTo(0.05, -0.022, 0, 0);
+        } else {
+          s.quadraticCurveTo(0.06, -0.012, 0.105, -0.065);
+          s.quadraticCurveTo(0.075, -0.125, 0.025, -0.082);
+          s.quadraticCurveTo(0.01, -0.035, 0, 0);
+        }
+        return new THREE.ShapeGeometry(s, 10);
+      }
+
+      const upG = wingGeo(true);
+      const loG = wingGeo(false);
+
+      [-1, 1].forEach((side) => {
+        const pU = new THREE.Group();
+        pU.position.set(side * 0.012, 0.032, 0);
+        const mU = new THREE.Mesh(upG, wingMat);
+        if (side < 0) mU.scale.x = -1;
+        pU.add(mU);
+
+        const pL = new THREE.Group();
+        pL.position.set(side * 0.01, 0.018, 0.01);
+        const mL = new THREE.Mesh(loG, wingMat);
+        if (side < 0) mL.scale.x = -1;
+        pL.add(mL);
+
+        fairyGroup.add(pU, pL);
+        fairyWings.push({ pivot: pU, side, amp: 0.76, off: 0 });
+        fairyWings.push({ pivot: pL, side, amp: 0.56, off: 0.35 });
+      });
+
+      // Subtle Gossamer Bioluminescent Ribbon Trail (MeshStandardMaterial with emissive!)
+      const tGeo = new THREE.BufferGeometry();
+      const tPos = new Float32Array(TRAIL_LEN * 2 * 3);
+      const tNorm = new Float32Array(TRAIL_LEN * 2 * 3);
+      const tCol = new Float32Array(TRAIL_LEN * 2 * 3);
+      for (let i = 0; i < TRAIL_LEN * 2; i++) tNorm[i * 3 + 1] = 1;
+
+      const idxArr = [];
+      for (let i = 0; i < TRAIL_LEN - 1; i++) {
+        const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+        idxArr.push(a, b, c, b, d, c);
+      }
+      tGeo.setIndex(idxArr);
+      tGeo.setAttribute('position', new THREE.BufferAttribute(tPos, 3));
+      tGeo.setAttribute('normal', new THREE.BufferAttribute(tNorm, 3));
+      tGeo.setAttribute('color', new THREE.BufferAttribute(tCol, 3));
+
+      const tMat = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        emissive: 0x62bfb3,
+        emissiveIntensity: 0.9,
+        roughness: 0.4,
+        metalness: 0.0,
+        transparent: true,
+        opacity: 0.48,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      trailMesh = new THREE.Mesh(tGeo, tMat);
+      trailMesh.frustumCulled = false;
+      scene.add(trailMesh);
+
+      for (let i = 0; i < TRAIL_LEN; i++) {
+        trailHistory.push(new THREE.Vector3(state.fairy.x, state.fairy.y, state.fairy.z + i * 0.04));
+      }
+    }
+
+    const trDir = new THREE.Vector3();
+    const trRight = new THREE.Vector3();
+    const trColor = new THREE.Color();
+
+    function updateFairyTrail() {
+      for (let i = TRAIL_LEN - 1; i > 0; i--) {
+        trailHistory[i].lerp(trailHistory[i - 1], 0.72);
+        trailHistory[i].z += 0.028;
+      }
+      trailHistory[0].set(state.fairy.x, state.fairy.y, state.fairy.z);
+
+      const pos = trailMesh.geometry.attributes.position.array;
+      const col = trailMesh.geometry.attributes.color.array;
+
+      for (let i = 0; i < TRAIL_LEN; i++) {
+        const frac = 1.0 - i / (TRAIL_LEN - 1);
+        const p = trailHistory[i];
+        const pn = trailHistory[Math.min(TRAIL_LEN - 1, i + 1)];
+        trDir.subVectors(p, pn);
+        if (trDir.lengthSq() < 0.00001) trDir.set(0, 0, -1);
+        trDir.normalize();
+        trRight.set(-trDir.z, 0.2, trDir.x).normalize();
+
+        const w = 0.055 * Math.pow(frac, 0.8) * (state.fairy.perched ? 0.2 : 1.0);
+        const k = i * 6;
+        pos[k] = p.x - trRight.x * w;
+        pos[k + 1] = p.y - trRight.y * w;
+        pos[k + 2] = p.z - trRight.z * w;
+        pos[k + 3] = p.x + trRight.x * w;
+        pos[k + 4] = p.y + trRight.y * w;
+        pos[k + 5] = p.z + trRight.z * w;
+
+        const fade = Math.pow(frac, 1.5);
+        trColor.setRGB(0.45 * fade, 0.85 * fade, 0.78 * fade);
+        col[k] = col[k + 3] = trColor.r;
+        col[k + 1] = col[k + 4] = trColor.g;
+        col[k + 2] = col[k + 5] = trColor.b;
+      }
+      trailMesh.geometry.attributes.position.needsUpdate = true;
+      trailMesh.geometry.attributes.color.needsUpdate = true;
+    }
+
+    // =========================================================================
+    // 17. CONTROLS (ONE-THUMB STEER & HOLD-TO-RISE, KEYBOARD, PERCH, POSTCARD)
+    // =========================================================================
+    const keys = Object.create(null);
+    const thumbRing = document.getElementById('thumb-ring');
+
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (e.code === 'Space') e.preventDefault();
+      if (e.code === 'KeyP') togglePostcardMode();
+      else if (e.code === 'KeyH') {
+        if (state.postcardMode) exitPostcardMode();
+        else toggleHud();
+      } else if (e.code === 'Escape' && state.postcardMode) exitPostcardMode();
+      else if (e.code === 'KeyR') shiftRealmManual();
+    });
+
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    function pointerStart(x, y, id) {
+      if (!state.started) return;
+      audio.init();
+      state.touch.active = true;
+      state.touch.id = id;
+      state.touch.startX = state.touch.currX = x;
+      state.touch.startY = state.touch.currY = y;
+      state.touch.startTime = performance.now();
+      state.touch.moved = false;
+
+      if (!state.postcardMode) {
+        thumbRing.style.left = x + 'px';
+        thumbRing.style.top = y + 'px';
+        thumbRing.classList.add('active');
+      }
+    }
+
+    function pointerMove(x, y) {
+      if (!state.touch.active) return;
+      state.touch.currX = x;
+      state.touch.currY = y;
+      if (Math.hypot(x - state.touch.startX, y - state.touch.startY) > 9) state.touch.moved = true;
+      if (!state.postcardMode) {
+        thumbRing.style.left = x + 'px';
+        thumbRing.style.top = y + 'px';
+      }
+    }
+
+    function pointerEnd() {
+      if (!state.touch.active) return;
+      const quickTap = !state.touch.moved && (performance.now() - state.touch.startTime) < 210;
+      state.touch.active = false;
+      state.touch.id = null;
+      thumbRing.classList.remove('active');
+
+      if (quickTap) {
+        if (state.postcardMode) exitPostcardMode();
+        else toggleHud();
+      }
+    }
+
+    canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      const t = e.changedTouches[0];
+      pointerStart(t.clientX, t.clientY, t.identifier);
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === state.touch.id) {
+          pointerMove(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+        }
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', (e) => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === state.touch.id) pointerEnd();
+      }
+    });
+    canvas.addEventListener('touchcancel', pointerEnd);
+
+    canvas.addEventListener('mousedown', (e) => pointerStart(e.clientX, e.clientY, 'mouse'));
+    window.addEventListener('mousemove', (e) => { if (state.touch.id === 'mouse') pointerMove(e.clientX, e.clientY); });
+    window.addEventListener('mouseup', () => { if (state.touch.id === 'mouse') pointerEnd(); });
+
+    const perchVec = new THREE.Vector3();
+
+    function checkSurfaceAlight(x, y, z) {
+      for (let i = 0; i < 5; i++) {
+        const cz = 4 + i * 32;
+        if (Math.abs(z - cz) < 12.8 && Math.abs(x) < 4.35) {
+          if (y >= 8.9) return { y: i === 2 ? 11.65 : 9.45, label: `${CARRIAGE_NAMES[i]} Roof` };
+          if (y >= 2.2 && y < 4.2) return { y: 2.66, label: CARRIAGE_NAMES[i] };
+        }
+      }
+      if (state.sister.active) {
+        const sx = x - state.sister.xCenter;
+        const sz = z - state.sister.zOffset;
+        for (let j = 0; j < 4; j++) {
+          if (Math.abs(sz - (10 + j * 30)) < 12.4 && Math.abs(sx) < 4.2 && y >= 8.8) {
+            return { y: 9.42, label: 'Sister Express Roof' };
+          }
+        }
+      }
+      return null;
+    }
+
+    function updateFairy(dt, t) {
+      const f = state.fairy;
+
+      if (state.postcardMode) {
+        f.perched = false;
+        const tx = state.cam.lookX * 0.4 + state.cam.x * 0.6 + Math.sin(t * 1.3) * 0.65;
+        const ty = state.cam.lookY * 0.42 + state.cam.y * 0.58 + Math.cos(t * 1.8) * 0.35;
+        const tz = state.cam.lookZ * 0.4 + state.cam.z * 0.6 + Math.sin(t * 1.0) * 0.7;
+        const dx = tx - f.x, dy = ty - f.y, dz = tz - f.z;
+        f.x += dx * Math.min(1, dt * 3.0);
+        f.y += dy * Math.min(1, dt * 3.0);
+        f.z += dz * Math.min(1, dt * 3.0);
+        f.yaw = Math.atan2(-dx, -dz);
+        f.pitch = Math.max(-0.45, Math.min(0.45, dy * 0.18));
+        f.bank = Math.sin(t * 1.7) * 0.28;
+        f.wingPhase += dt * 28;
+        syncFairyTransform(t);
+        updateFairyTrail();
+        return;
+      }
+
+      if (!state.started) {
+        f.x = -6.1 + Math.sin(t * 1.1) * 0.35;
+        f.y = 9.35 + Math.sin(t * 2.2) * 0.12;
+        f.z = 7.2 + Math.cos(t * 0.9) * 0.35;
+        f.yaw = -0.32 + Math.sin(t * 0.6) * 0.04;
+        f.wingPhase += dt * 26;
+        syncFairyTransform(t);
+        updateFairyTrail();
+        return;
+      }
+
+      if (f.perchCooldown > 0) f.perchCooldown -= dt;
+
+      const holdMs = state.touch.active ? (performance.now() - state.touch.startTime) : 0;
+      const thumbHeld = state.touch.active && (holdMs > 115 || state.touch.moved);
+
+      let turn = 0, rise = 0, thrust = 0;
+      if (thumbHeld) {
+        const nx = Math.max(-1, Math.min(1, (state.touch.currX - state.touch.startX) / 80));
+        const ny = Math.max(-1, Math.min(1, (state.touch.currY - state.touch.startY) / 80));
+        turn -= nx * 2.15;
+        rise += 0.65 - ny * 1.15;
+        thrust += 0.75;
+      }
+
+      if (keys['KeyA'] || keys['ArrowLeft'] || keys['KeyJ']) turn += 1.9;
+      if (keys['KeyD'] || keys['ArrowRight'] || keys['KeyL']) turn -= 1.9;
+      if (keys['KeyW'] || keys['ArrowUp']) thrust += 1.0;
+      if (keys['KeyS'] || keys['ArrowDown']) thrust -= 0.75;
+      if (keys['Space'] || keys['KeyI']) rise += 1.0;
+      if (keys['KeyC'] || keys['ControlLeft'] || keys['KeyK']) rise -= 0.95;
+
+      const wantsLaunch = thumbHeld || Math.abs(turn) > 0.1 || Math.abs(thrust) > 0.1 || rise > 0.2;
+
+      if (f.perched) {
+        if (wantsLaunch) {
+          f.perched = false;
+          f.perchTarget = null;
+          f.perchCooldown = 0.85;
+          f.vy = 2.8;
+          f.speed = 5.8;
+          document.getElementById('perch-badge').style.display = 'none';
+          audio.playAlightBell(true);
+        } else {
+          if (f.perchTarget && f.perchTarget.getPos) {
+            f.perchTarget.getPos(perchVec);
+            f.x = perchVec.x; f.y = perchVec.y; f.z = perchVec.z;
+          }
+          f.wingPhase += dt * 4.2;
+          f.bank *= 0.9; f.pitch *= 0.9;
+          syncFairyTransform(t);
+          updateFairyTrail();
+          return;
+        }
+      }
+
+      f.yaw += turn * dt;
+      f.bank += (Math.max(-0.62, Math.min(0.62, turn * 0.26)) - f.bank) * Math.min(1, dt * 6.5);
+
+      const boost = (keys['ShiftLeft'] || keys['ShiftRight']) ? 1.55 : 1.0;
+      const targetSpd = (thrust < -0.1) ? 2.0 : ((5.4 + Math.max(0, thrust) * 5.8) * boost);
+      f.speed += (targetSpd - f.speed) * Math.min(1, dt * 3.8);
+
+      const targetVy = rise !== 0 ? (rise * 6.2) : -0.95;
+      f.vy += (targetVy - f.vy) * Math.min(1, dt * 4.5);
+      f.pitch += (Math.max(-0.5, Math.min(0.5, f.vy * 0.07)) - f.pitch) * Math.min(1, dt * 6.0);
+
+      f.x += -Math.sin(f.yaw) * f.speed * dt;
+      f.z += -Math.cos(f.yaw) * f.speed * dt;
+      f.y += f.vy * dt;
+
+      // Soft moorland floor & airspace bounds
+      f.y = Math.max(-4.3, Math.min(36.0, f.y));
+      f.x = Math.max(-45.0, Math.min(48.0, f.x));
+      f.z = Math.max(-72.0, Math.min(176.0, f.z));
+
+      f.wingPhase += dt * (rise > 0.1 ? 40 : 24);
+
+      if (f.perchCooldown <= 0 && rise <= 0.12) {
+        for (let i = 0; i < perches.length; i++) {
+          const pr = perches[i];
+          pr.getPos(perchVec);
+          if (Math.hypot(f.x - perchVec.x, f.y - perchVec.y, f.z - perchVec.z) < pr.radius) {
+            f.perched = true;
+            f.perchTarget = pr;
+            f.vy = 0; f.speed = 0;
+            document.getElementById('perch-badge').textContent = `Alighted on ${pr.label} — Hold to Rise`;
+            document.getElementById('perch-badge').style.display = 'inline-block';
+            audio.playAlightBell(false);
+            showWhisper(`"Resting beside ${pr.label}..."`);
+            break;
+          }
+        }
+      }
+
+      if (!f.perched && f.perchCooldown <= 0 && rise <= 0.05 && f.vy <= 0) {
+        const surf = checkSurfaceAlight(f.x, f.y, f.z);
+        if (surf && Math.abs(f.y - surf.y) < 0.36) {
+          f.y = surf.y;
+          if (!thumbHeld && Math.abs(thrust) < 0.1) {
+            f.perched = true;
+            const lx = f.x, ly = surf.y, lz = f.z;
+            f.perchTarget = { label: surf.label, getPos(o) { return o.set(lx, ly, lz); } };
+            document.getElementById('perch-badge').textContent = `Alighted on ${surf.label} — Hold to Rise`;
+            document.getElementById('perch-badge').style.display = 'inline-block';
+            audio.playAlightBell(false);
+          }
+        }
+      }
+
+      syncFairyTransform(t);
+      updateFairyTrail();
+    }
+
+    function syncFairyTransform(t) {
+      const f = state.fairy;
+      fairyGroup.position.set(f.x, f.y + (f.perched ? 0.02 : Math.sin(t * 8) * 0.018), f.z);
+      fairyGroup.rotation.order = 'YXZ';
+      fairyGroup.rotation.y = f.yaw;
+      fairyGroup.rotation.x = f.pitch;
+      fairyGroup.rotation.z = f.bank;
+
+      fairyWings.forEach((w) => {
+        const flap = f.perched
+          ? (0.24 + Math.sin(f.wingPhase + w.off) * 0.12)
+          : (Math.sin(f.wingPhase + w.off) * w.amp);
+        w.pivot.rotation.y = -w.side * (0.22 + flap);
+      });
+    }
+
+    // =========================================================================
+    // 18. INTIMATE FAIRY-SCALE CAMERA & 6-VIEW POSTCARD DIRECTOR
+    // =========================================================================
+    function updateCamera(dt) {
+      if (state.postcardMode) {
+        const cur = POSTCARD_VIEWS[state.postcardIdx];
+        state.postcardElapsed += dt;
+        if (state.postcardElapsed >= cur.duration) {
+          state.postcardIdx = (state.postcardIdx + 1) % POSTCARD_VIEWS.length;
+          state.postcardElapsed = 0;
+          const nxt = POSTCARD_VIEWS[state.postcardIdx];
+          if (nxt.summonSister && !state.sister.active) summonSisterTrain(true);
+        }
+
+        const v = POSTCARD_VIEWS[state.postcardIdx];
+        const u = 0.5 - 0.5 * Math.cos(Math.min(1, state.postcardElapsed / v.duration) * Math.PI);
+
+        const tx = v.fromPos[0] + (v.toPos[0] - v.fromPos[0]) * u;
+        const ty = v.fromPos[1] + (v.toPos[1] - v.fromPos[1]) * u;
+        const tz = v.fromPos[2] + (v.toPos[2] - v.fromPos[2]) * u;
+
+        const lx = v.fromLook[0] + (v.toLook[0] - v.fromLook[0]) * u;
+        const ly = v.fromLook[1] + (v.toLook[1] - v.fromLook[1]) * u;
+        const lz = v.fromLook[2] + (v.toLook[2] - v.fromLook[2]) * u;
+
+        const k = state.postcardElapsed < 0.08 ? 1.0 : Math.min(1, dt * 3.0);
+        state.cam.x += (tx - state.cam.x) * k;
+        state.cam.y += (ty - state.cam.y) * k;
+        state.cam.z += (tz - state.cam.z) * k;
+        state.cam.lookX += (lx - state.cam.lookX) * k;
+        state.cam.lookY += (ly - state.cam.lookY) * k;
+        state.cam.lookZ += (lz - state.cam.lookZ) * k;
+
+        camera.position.set(state.cam.x, state.cam.y, state.cam.z);
+        camera.lookAt(state.cam.lookX, state.cam.lookY, state.cam.lookZ);
+        return;
+      }
+
+      // Close intimate ~0.78m Fairy-Scale Follow Camera so dew drops read as boulders and grass as trees!
+      const f = state.fairy;
+      const dist = camera.aspect < 1.0 ? 0.92 : 0.74;
+      const lift = f.perched ? 0.22 : 0.25;
+
+      const ix = f.x + Math.sin(f.yaw) * dist;
+      const iy = f.y + lift - Math.sin(f.pitch) * 0.36;
+      const iz = f.z + Math.cos(f.yaw) * dist;
+
+      const damp = Math.min(1, dt * 8.2);
+      state.cam.x += (ix - state.cam.x) * damp;
+      state.cam.y += (iy - state.cam.y) * damp;
+      state.cam.z += (iz - state.cam.z) * damp;
+
+      const lx = f.x - Math.sin(f.yaw) * 0.9;
+      const ly = f.y + 0.04 + Math.sin(f.pitch) * 0.7;
+      const lz = f.z - Math.cos(f.yaw) * 0.9;
+
+      state.cam.lookX += (lx - state.cam.lookX) * Math.min(1, dt * 12);
+      state.cam.lookY += (ly - state.cam.lookY) * Math.min(1, dt * 12);
+      state.cam.lookZ += (lz - state.cam.lookZ) * Math.min(1, dt * 12);
+
+      camera.position.set(state.cam.x, state.cam.y, state.cam.z);
+      camera.lookAt(state.cam.lookX, state.cam.lookY, state.cam.lookZ);
+    }
+
+    // =========================================================================
+    // 19. WORLD UPDATES, SISTER TRAIN, UI & MAIN LOOP
+    // =========================================================================
+    const tmpC = new THREE.Color();
+
+    function shiftRealmManual() {
+      state.realmIdx = (state.realmIdx + 1) % REALMS.length;
+      state.realmTimer = 0;
+      document.getElementById('hud-realm').textContent = REALMS[state.realmIdx].name;
+      audio.playAlightBell(true);
+      showWhisper(`"The moorland sky shifts into ${REALMS[state.realmIdx].name}..."`);
+    }
+
+    function updateWeatherAndTrain(dt, t) {
+      skyUniforms.uTime.value = t;
+      shaftUniforms.uTime.value = t;
+      windTimeUniform.value = t;
+
+      state.realmTimer += dt;
+      if (state.realmTimer >= state.realmInterval) {
+        state.realmTimer = 0;
+        state.realmIdx = (state.realmIdx + 1) % REALMS.length;
+        document.getElementById('hud-realm').textContent = REALMS[state.realmIdx].name;
+      }
+
+      const r = REALMS[state.realmIdx];
+      const k = Math.min(1, dt * 0.9);
+      skyUniforms.uTop.value.lerp(tmpC.setHex(r.skyTop), k);
+      skyUniforms.uMid.value.lerp(tmpC.setHex(r.skyMid), k);
+      skyUniforms.uHor.value.lerp(tmpC.setHex(r.skyHor), k);
+
+      scene.fog.color.lerp(tmpC.setHex(r.fog), k);
+      scene.fog.density += (r.fogDensity - scene.fog.density) * k;
+
+      keyLight.color.lerp(tmpC.setHex(r.keyColor), k);
+      keyLight.intensity += (r.keyIntensity - keyLight.intensity) * k;
+      keyLight.position.x += (r.keyPos[0] - keyLight.position.x) * k;
+      keyLight.position.y += (r.keyPos[1] - keyLight.position.y) * k;
+      keyLight.position.z += (r.keyPos[2] - keyLight.position.z) * k;
+
+      hemiFill.color.lerp(tmpC.setHex(r.hemiSky), k);
+      hemiFill.groundColor.lerp(tmpC.setHex(r.hemiGround), k);
+      rimLight.color.lerp(tmpC.setHex(r.rimColor), k);
+
+      // Scroll Viaduct & Continuous Noise Terrain
+      state.trackScroll += state.trainSpeed * dt;
+      terrainScrollUniform.value = state.trackScroll;
+      SET_WATER.normalMap.offset.y = -(state.trackScroll * 0.04) % 1;
+      updateViaduct(state.trackScroll);
+      updateDistantSerpent(t);
+
+      // Spin Wheels & Reciprocate Rods
+      const spin = -state.trainSpeed * 0.42 * dt;
+      for (let i = 0; i < wheelMeshes.length; i++) wheelMeshes[i].rotation.x += spin;
+      if (trainRoot.userData.cWheelInst) {
+        const cw = trainRoot.userData.cWheelInst;
+        const coords = trainRoot.userData.cWheelCoords;
+        const wAngle = -state.trackScroll * 0.42;
+        for (let i = 0; i < coords.length; i++) {
+          dummy.position.set(coords[i].x, coords[i].y, coords[i].z);
+          dummy.rotation.set(wAngle, 0, 0);
+          dummy.scale.set(1, 1, 1);
+          dummy.updateMatrix();
+          cw.setMatrixAt(i, dummy.matrix);
+        }
+        cw.instanceMatrix.needsUpdate = true;
+      }
+
+      const crank = state.trackScroll * 0.45;
+      rodMeshes.forEach((rm) => {
+        rm.mesh.position.z = rm.baseZ + Math.cos(crank + rm.phase) * 0.88;
+        rm.mesh.position.y = rm.baseY + Math.sin(crank + rm.phase) * 0.38;
+      });
+
+      // Heavy iron train roll & swinging lanterns
+      locoGroup.rotation.z = Math.sin(t * 2.3) * 0.009;
+      if (locoGroup.userData.hearthLight) {
+        locoGroup.userData.hearthLight.intensity = 2.0 + Math.sin(t * 12) * 0.3;
+      }
+      carriageGroups.forEach((cg, idx) => {
+        cg.rotation.z = Math.sin(t * 2.1 + idx * 0.8) * 0.011;
+      });
+      swingingLanterns.forEach((sl) => {
+        sl.pivot.rotation.z = Math.sin(t * 2.9 + sl.phase) * 0.1;
+        sl.pivot.rotation.x = Math.cos(t * 2.1 + sl.phase) * 0.05;
+      });
+
+      passengers.forEach((p) => {
+        if (p.type === 'waltz') {
+          p.mesh.rotation.y = t * 1.45 + p.phase;
+          p.mesh.position.x = Math.sin(t * 0.8 + p.phase) * 1.45;
+          p.mesh.position.z = p.zBase + Math.cos(t * 0.8 + p.phase) * 1.25;
+        } else if (p.type === 'walker') {
+          p.mesh.position.z = Math.sin(t * p.speed + p.phase) * p.zRange;
+          p.mesh.rotation.y = Math.cos(t * p.speed + p.phase) >= 0 ? 0 : Math.PI;
+        }
+      });
+    }
+
+    function summonSisterTrain(immediate) {
+      const s = state.sister;
+      s.active = true;
+      s.phase = immediate ? 'alongside' : 'approaching';
+      s.zOffset = immediate ? 0 : 185;
+      s.alongsideTime = 0;
+      sisterGroup.visible = true;
+      if (!state.postcardMode) {
+        audio.playDistantHorn();
+        showWhisper('"Through the moorland fog, the Sister Express pulls alongside..."');
+      }
+    }
+
+    function updateSisterTrain(dt, t) {
+      const s = state.sister;
+      if (!s.active) {
+        s.timer -= dt;
+        if (s.timer <= 0) summonSisterTrain(false);
+        return;
+      }
+      if (s.phase === 'approaching') {
+        s.zOffset -= 32 * dt;
+        if (s.zOffset <= 0) { s.zOffset = 0; s.phase = 'alongside'; s.alongsideTime = 0; }
+      } else if (s.phase === 'alongside') {
+        s.alongsideTime += dt;
+        s.zOffset = Math.sin(t * 0.6) * 1.4;
+        if (s.alongsideTime >= 26.0 && !(state.postcardMode && POSTCARD_VIEWS[state.postcardIdx].summonSister)) {
+          s.phase = 'departing';
+          audio.playDistantHorn();
+        }
+      } else if (s.phase === 'departing') {
+        s.zOffset -= 44 * dt;
+        if (s.zOffset < -190) {
+          s.active = false;
+          s.timer = 40 + Math.random() * 15;
+          sisterGroup.visible = false;
+          if (state.fairy.perched && state.fairy.x > 10) {
+            state.fairy.perched = false;
+            document.getElementById('perch-badge').style.display = 'none';
+          }
+        }
+      }
+      sisterGroup.position.set(s.xCenter, Math.sin(t * 1.7) * 0.12, s.zOffset);
+    }
+
+    let whisperTimeout = null;
+    function showWhisper(msg) {
+      if (state.postcardMode || state.hudHidden) return;
+      const el = document.getElementById('whisper-line');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      if (whisperTimeout) clearTimeout(whisperTimeout);
+      whisperTimeout = setTimeout(() => { el.style.opacity = '0'; }, 4300);
+    }
+
+    function toggleHud() {
+      state.hudHidden = !state.hudHidden;
+      document.getElementById('hud-layer').classList.toggle('hidden', state.hudHidden);
+    }
+
+    function enterPostcardMode() {
+      state.started = true;
+      state.postcardMode = true;
+      state.postcardIdx = 0;
+      state.postcardElapsed = 0;
+      document.getElementById('boarding-overlay').classList.add('hidden');
+      document.getElementById('hud-layer').classList.add('hidden');
+      thumbRing.classList.remove('active');
+    }
+
+    function exitPostcardMode() {
+      state.postcardMode = false;
+      state.hudHidden = false;
+      document.getElementById('hud-layer').classList.remove('hidden');
+      showWhisper('"Returned to moth-fairy wings — tap sky to hide HUD."');
+    }
+
+    function togglePostcardMode() {
+      if (state.postcardMode) exitPostcardMode();
+      else enterPostcardMode();
+    }
+
+    function updatePlaceHUD() {
+      if (state.hudHidden || state.postcardMode) return;
+      const f = state.fairy;
+      let label = 'Moorland Viaduct';
+      if (f.x > 10.5 && state.sister.active) label = 'The Sister Express';
+      else if (f.z < -13.5) label = 'Cathedral Locomotive';
+      else if (f.z <= 152) {
+        const idx = Math.max(0, Math.min(4, Math.round((f.z - 4) / 32)));
+        label = CARRIAGE_NAMES[idx];
+      }
+      document.getElementById('hud-place').textContent = label;
+    }
+
+    function bindUI() {
+      document.getElementById('btn-take-wing').addEventListener('click', () => {
+        state.started = true;
+        audio.init();
+        audio.playAlightBell(true);
+        document.getElementById('boarding-overlay').classList.add('hidden');
+        showWhisper('"Skim through giant dew drops and mushroom caps — hold one thumb to rise."');
+      });
+
+      document.getElementById('btn-start-postcard').addEventListener('click', () => {
+        audio.init();
+        enterPostcardMode();
+      });
+
+      document.getElementById('btn-postcard').addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.init();
+        enterPostcardMode();
+      });
+
+      document.getElementById('btn-realm').addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.init();
+        shiftRealmManual();
+      });
+
+      document.getElementById('btn-sister').addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.init();
+        if (!state.sister.active) summonSisterTrain(false);
+      });
+
+      document.getElementById('btn-sound').addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.init();
+        audio.setMuted(!state.muted);
+        document.getElementById('btn-sound').textContent = state.muted ? 'Sound: Off' : 'Sound: On';
+      });
+    }
+
+    function renderWithSubtleBloom() {
+      renderer.render(scene, camera);
+    }
+
+    let rafId = null;
+    let prevNow = performance.now();
+    let hudTimer = 0;
+
+    function animate(now) {
+      rafId = requestAnimationFrame(animate);
+      const dt = Math.min(0.05, Math.max(0.001, (now - prevNow) / 1000));
+      prevNow = now;
+      state.time += dt;
+
+      updateWeatherAndTrain(dt, state.time);
+      updateSisterTrain(dt, state.time);
+      updateAtmosphereFX(dt, state.time);
+      updateFairy(dt, state.time);
+      updateCamera(dt);
+      audio.update(dt);
+
+      hudTimer += dt;
+      if (hudTimer > 0.3) {
+        hudTimer = 0;
+        updatePlaceHUD();
+      }
+
+      renderWithSubtleBloom();
+    }
+
+    function init() {
+      if (rafId) cancelAnimationFrame(rafId);
+      buildRealisticSky();
+      buildContinuousMoorlandTerrain();
+      buildStoneViaduct();
+      buildCathedralLocomotive();
+      buildAllCarriages();
+      buildFairyScaleEcology();
+      buildDistantTrainAndSister();
+      buildSisterTrain();
+      buildAtmosphereFX();
+      buildTinyFairy();
+      bindUI();
+      prevNow = performance.now();
+      animate(prevNow);
+    }
+
+    window.addEventListener('load', init);
+  })();
+  </script>
+</body>
+</html>
