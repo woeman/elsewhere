@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151529">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Elsewhere">
+<title>Elsewhere: check in on the knight</title>
+<meta name="claude:search" content="A phone-first idle check-in for a lore-heavy fantasy game. You open it to find a helmed, silent knight resting in a painted realm, read the journal pages he wrote while you were away, sit with him and send a short reply. Painted screens, parchment journal cards, a realm atlas and a list of things found, in violet night and gold.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#151529;--mid:#343054;--acc:#E8A75E;--alt:#B593BC;--ink:#f1eadb;--soft:#c9bfd6;--parch:#eadcc0;--pink:#2a2116;--gold:#d9b46a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "EB Garamond",Georgia,"Times New Roman",serif;overflow-x:clip;transition:background .8s}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.wrap{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom));background:linear-gradient(180deg,var(--bg),var(--mid) 140%)}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+.hero{position:relative;width:100%;aspect-ratio:822/765;overflow:hidden;background:var(--mid)}
+.hero.wide{aspect-ratio:16/11}
+.hero img.main{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:breathe 26s ease-in-out infinite alternate}
+@keyframes breathe{from{transform:scale(1.02)}to{transform:scale(1.09) translateY(-1.5%)}}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 62%,var(--bg) 100%)}
+.hero header{position:absolute;top:0;left:0;right:0;padding:calc(14px + env(safe-area-inset-top)) 18px 0;text-align:center}
+.brand{font-family:"Cormorant Garamond",serif;letter-spacing:.32em;font-size:15px;color:var(--gold);font-weight:700}
+.where{font-family:"Cormorant Garamond",serif;font-size:clamp(24px,6.6vw,32px);margin-top:2px;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+.hero .med{position:absolute;inset:12% 14% 14%;display:grid;place-items:center}
+.hero .med img{width:min(78%,330px);aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px var(--gold),0 0 0 9px rgba(0,0,0,.25),0 20px 60px rgba(0,0,0,.6);animation:none}
+.hero.plain{background:radial-gradient(120% 80% at 50% 30%,var(--mid),var(--bg))}
+.motes{position:absolute;inset:0;pointer-events:none}
+.mote{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px 2px var(--acc);opacity:0;animation:drift linear infinite}
+@keyframes drift{0%{opacity:0;transform:translateY(0)}15%{opacity:.85}100%{opacity:0;transform:translate(14px,-120px)}}
+.slot{position:absolute;inset:16% 10% 18%;border:1.5px dashed color-mix(in srgb,var(--acc) 60%,transparent);border-radius:14px;display:grid;place-items:center;text-align:center;padding:18px;color:var(--soft)}
+.slot b{display:block;font-family:"Cormorant Garamond",serif;font-size:22px;color:var(--ink);margin-bottom:6px;font-weight:600}
+section{padding:0 16px}
+.since{margin:-34px 16px 0;position:relative;background:rgba(10,8,20,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:14px;padding:14px 16px}
+.since h2{font-size:22px;color:var(--gold)}
+.since ul{margin:8px 0 0;padding:0;list-style:none}
+.since li{padding:3px 0;color:var(--soft)}
+.since li b{color:var(--ink);font-weight:500}
+.btn{display:block;width:100%;min-height:48px;margin-top:12px;border:1px solid var(--gold);background:linear-gradient(180deg,color-mix(in srgb,var(--mid) 70%,#000),var(--bg));border-radius:12px;font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:600;color:var(--ink)}
+.btn.ghost{background:transparent;border-color:color-mix(in srgb,var(--ink) 30%,transparent);font-size:18px}
+.page{margin:18px 0 0;background:linear-gradient(180deg,#f1e4c8,#e2d0ad);color:#2b2118;border-radius:6px;padding:20px 20px 16px;box-shadow:0 12px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(90,60,20,.25),inset 0 0 60px rgba(120,80,30,.18);position:relative}
+.page .tag{font-size:14px;color:#6b5236;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.page .txt{margin:10px 0 0;font-size:19px;line-height:1.55}
+.page.hand .txt{font-style:italic}
+.page .txt::first-letter{font-family:"Cormorant Garamond",serif;font-size:2.4em;float:left;line-height:.9;padding:4px 6px 0 0;color:#6e1f2a;font-style:normal;font-weight:700}
+.page .src{margin-top:12px;font-size:13px;color:#7a6449;border-top:1px solid rgba(90,60,20,.25);padding-top:8px}
+.page .found{margin-top:10px;font-size:15px;color:#4a3826;background:rgba(255,255,255,.35);border-radius:6px;padding:8px 10px}
+.page .found img{display:block;width:100%;margin-top:8px;border-radius:4px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.dots i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--ink) 25%,transparent)}
+.dots i.on{background:var(--acc)}
+.sit{margin-top:22px}
+.sit h2{font-size:28px}
+.now{margin:8px 0 0;font-size:19px;color:var(--ink)}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -16px 0;padding:0 16px 6px}
+.strip img{flex:0 0 78%;height:150px;object-fit:cover;border-radius:10px;scroll-snap-align:start;border:1px solid color-mix(in srgb,var(--gold) 35%,transparent)}
+.strip img.round{flex-basis:150px;border-radius:50%;background:#fff}
+.reply h3{font-size:22px;margin-top:22px;color:var(--gold)}
+.opt{display:block;width:100%;text-align:left;min-height:48px;margin-top:8px;padding:10px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--alt) 55%,transparent);background:color-mix(in srgb,var(--mid) 55%,transparent);font-size:18px}
+.opt[disabled]{opacity:.45;cursor:default}
+.resp{margin-top:12px;padding:12px 14px;border-left:2px solid var(--acc);background:rgba(0,0,0,.22);border-radius:0 10px 10px 0;font-size:18px}
+.mood{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 10px;margin-top:20px;font-size:15px;color:var(--soft);align-items:center}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--alt),var(--acc));transition:width .8s}
+.rumour{margin-top:22px;font-size:16px;color:var(--soft);font-style:italic}
+.rumour b{font-style:normal;color:var(--gold);font-weight:500;display:block;font-family:"Cormorant Garamond",serif;font-size:19px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:rgba(8,6,16,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid color-mix(in srgb,var(--gold) 35%,transparent);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav div{display:flex;max-width:520px;width:100%}
+nav button{flex:1;min-height:60px;background:none;border:0;font-family:"Cormorant Garamond",serif;font-size:18px;font-weight:600;color:var(--soft)}
+nav button.on{color:var(--gold)}
+.view{display:none}.view.on{display:block}
+.vh{padding:calc(22px + env(safe-area-inset-top)) 16px 6px}
+.vh h1{font-size:34px}
+.vh p{margin:6px 0 0;color:var(--soft)}
+.realmhead{margin:26px 0 4px;font-family:"Cormorant Garamond",serif;font-size:24px;color:var(--gold);font-weight:600}
+.atlas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.card{border-radius:12px;overflow:hidden;background:rgba(0,0,0,.25);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);text-align:left;padding:0;display:block;width:100%}
+.card .th{aspect-ratio:4/3;background:#222 center/cover;position:relative;display:grid;place-items:center;color:var(--soft);font-size:13px;text-align:center}
+.card .th.med{background-size:contain;background-repeat:no-repeat;background-color:#f4efe6}
+.card .th.none{border-bottom:1px dashed rgba(255,255,255,.25);background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 10px,transparent 10px 20px)}
+.card .nm{padding:8px 10px 10px;font-family:"Cormorant Garamond",serif;font-size:18px;font-weight:600;line-height:1.15}
+.card .st{display:block;font-family:"EB Garamond",serif;font-weight:400;font-size:13px;color:var(--soft);margin-top:2px}
+.card.here{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.card.locked{opacity:.5}
+.flist{margin-top:12px}
+.fi{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1);align-items:flex-start}
+.fi .gl{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-family:"Cormorant Garamond",serif;font-weight:700}
+.fi b{display:block;font-weight:500}
+.fi span{color:var(--soft);font-size:15px}
+.fi img{display:block;width:100%;max-width:300px;margin-top:8px;border-radius:6px}
+.jp{margin:10px 0 0;padding:12px 14px;background:rgba(234,220,192,.08);border-radius:10px;border-left:2px solid color-mix(in srgb,var(--gold) 70%,transparent)}
+.jp.hand p{font-style:italic}
+.jp p{margin:0}
+.jp small{display:block;color:var(--soft);margin-top:6px;font-size:13px}
+.prev{margin:30px 16px 0;padding:14px;border:1px dashed rgba(255,255,255,.25);border-radius:12px;font-size:15px;color:var(--soft)}
+.prev .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.prev button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.05);font-size:15px}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--ink);min-height:32px}
+.about p,.about li{font-size:15px;color:var(--soft)}
+.about h3{font-size:20px;margin-top:16px;color:var(--ink)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .in{background:var(--bg);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));border-top:1px solid var(--gold)}
+.sheet .in img{width:100%;border-radius:10px;margin-top:10px;display:block}
+.sheet .in img.round{max-width:280px;margin:10px auto 0;border-radius:50%}
+.x{float:right;min-width:44px;min-height:44px;border:0;background:none;font-size:26px;color:var(--soft)}
+.end{margin-top:16px;color:var(--soft);font-style:italic}
+@media (prefers-reduced-motion:reduce){.hero img.main,.mote{animation:none}.mote{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div id="v-checkin" class="view on"></div>
+ <div id="v-journal" class="view"></div>
+ <div id="v-atlas" class="view"></div>
+ <div id="v-found" class="view"></div>
+ <div id="v-about" class="view"></div>
+</div>
+<nav><div>
+ <button data-v="checkin" class="on">Check in</button>
+ <button data-v="journal">Journal</button>
+ <button data-v="atlas">Atlas</button>
+ <button data-v="found">Found</button>
+ <button data-v="about">About</button>
+</div></nav>
+<div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
+<script>/* Elsewhere · lore check-in preview. Everything here is PROPOSED unless marked as quoted canon.
+   Sources: Grok realm lore (commit 461dbe2 on grok/realm-lore), Grok proposals 03, 06, 07, 08, 10,
+   ChatGPT's painted screens and mood sheets (Drive: Elsewhere). Canon kept: the knight is always helmed,
+   face and skin never shown, no name, never speaks aloud, the helm is never empty. */
+const REALMS = [
+ {id:'orchard', name:'The Drowned Orchard', pal:['#151529','#343054','#E8A75E','#B593BC'],
+  hero:'img/scene-orchard-fire.jpg', heroKind:'scene', gallery:['img/scene-orchard-hand.jpg','img/key-orchard.jpg','img/mood-orchard-a.jpg','img/mood-orchard-b.jpg','img/med-drowned-orchard.jpg'],
+  art:'ChatGPT check-in and reply screens (the knight is painted in), realm keyart, mood sheet, medallion',
+  blurb:'Black-fruited trees stand half-submerged in still water that does not reflect the sky. Broken stone paths wind between trunks whose sap runs the colour of dried blood.', blurbSrc:'Grok · realm lore atlas blurb',
+  now:'He sits by a small fire at the water\u2019s edge, cloak pulled round the plates. Out on the flood, a lamp moves where the ferry was.',
+  rum:['The apples only ripen for those who have already eaten one.','A knight once walked out of the orchard carrying a full basket and has not been seen since.','The water is not water; it is the memory of every orchard that drowned.'],
+  replies:[['stay','Stay with me a while.','He stays. The fire leans in the damp, and he feeds it one wet branch at a time until it holds.'],
+           ['ask','Ask where the ferry goes.','He lifts one gauntlet toward the lamp on the water, holds it there, and lowers it again. He does not know either.'],
+           ['go','Take the morning boat.','He looks at the water for a long time. Then he sets a stone on the bank, pointing at the landing. A reminder, perhaps, or a promise.']]},
+ {id:'sepia', name:'Sepia Gloaming', pal:['#221620','#4D2B32','#E99A43','#FFDC94'],
+  hero:'img/key-sepia.jpg', heroKind:'keyart', gallery:['img/mood-sepia-a.jpg','img/mood-sepia-b.jpg'],
+  art:'ChatGPT realm keyart and mood sheet (landscape only, no knight painted in)',
+  blurb:'A forest the colour of old paper and damp ash, crossed by a long viaduct. The low sun cuts across it; amber light shines through the veins of fallen leaves.', blurbSrc:'ChatGPT mood sheet notes, Grok proposal 07',
+  now:'He sits on the abbey steps with the viaduct behind him, gauntlets resting on his knees, watching the leaves come down in the last light.',
+  rum:[]},
+ {id:'saltwake', name:'Saltwake', pal:['#1b2024','#3c474d','#e3dccb','#9fb3bb'],
+  hero:'img/med-saltwake.jpg', heroKind:'medallion', gallery:[],
+  art:'ChatGPT medallion only (no full painting)',
+  blurb:'A pale shore of crystallised salt stretches under a sky the colour of old bone. Waves of fine salt grains move without wind.', blurbSrc:'Grok · realm lore atlas blurb',
+  now:'He stands where the salt shore meets the salt sea, watching the grains move with no wind to move them.',
+  rum:['The salt remembers every foot that has walked it and rearranges itself to match.','A ship sails the salt sea once a year and takes one passenger who never speaks.','Those who drink from the shore wake elsewhere with white hair and no memory of thirst.']},
+ {id:'cathedral', name:'Cathedral of the Pale Peak', pal:['#18283F','#495C85','#FFB8A5','#FFEDDB'],
+  hero:'img/key-cathedral.jpg', heroKind:'keyart', gallery:['img/mood-cathedral-a.jpg','img/mood-cathedral-b.jpg'],
+  art:'ChatGPT realm keyart and mood sheet (landscape only, no knight painted in)',
+  blurb:'A cathedral of pale stone above the cloud line, where the stone drinks the light until only the altar stays sharp.', blurbSrc:'Grok proposal 07, ChatGPT mood sheet',
+  now:'He sits on the cathedral steps above the cloud. The glacier light lies pale along his helm.',
+  rum:[]},
+ {id:'glass', name:'Glass Court', pal:['#131a22','#2e3b4a','#bcd7e6','#e7eef2'],
+  hero:'img/med-glass-court.jpg', heroKind:'medallion', gallery:[],
+  art:'ChatGPT medallion only (no full painting)',
+  blurb:'A hall of transparent walls and floors stands where a garden once grew. Figures move inside the glass itself, frozen mid-gesture.', blurbSrc:'Grok · realm lore atlas blurb',
+  now:'He stands before the sword frozen in its pillar, not touching it, while the cracked panes chime.',
+  rum:['The figures in the glass are not statues; they are waiting for the court to resume.','Anyone who sits the throne becomes part of the next pane.','The cracked pane speaks only to those who have already broken something elsewhere.']},
+ {id:'ashroad', name:'The Ash Road', pal:['#1a1817','#3a3532','#c9b28e','#8d8378'],
+  hero:null, heroKind:'none', gallery:[],
+  art:'No painting yet',
+  blurb:'A road of ash where the dust does not rise, running past waystations, a cold forge and a signal tower that no longer answers.', blurbSrc:'Grok proposal 03, adapted',
+  now:'He has made camp without a fire beside a broken bridge. He does not jump the gap. He sits with his back to the last good span and waits for morning.',
+  rum:[]},
+ {id:'hush', name:'Hush Gate', pal:['#1c1d1a','#3b3d35','#d8cfb0','#9a9a86'],
+  hero:'img/med-hush-gate.jpg', heroKind:'medallion', gallery:[],
+  art:'ChatGPT medallion only (no full painting)',
+  blurb:'A tall arch of pale stone stands in an empty plain, its opening filled with a silence so complete that sound dies a pace before the threshold.', blurbSrc:'Grok · realm lore atlas blurb',
+  now:'He stands three paces from the arch. He has not crossed. The fairy\u2019s wings make no sound beside him.',
+  rum:['Those who pass the gate return without their names.','The silence on the other side is not empty; it is full of every word that was never spoken.','A knight once crossed and the gate closed behind him; the plain has been quieter since.']},
+ {id:'vale', name:'Vale of the Turning Ash', pal:['#1b1a14','#3d3a2a','#d38f4c','#a9b48a'],
+  hero:null, heroKind:'none', gallery:[],
+  art:'No painting yet',
+  blurb:'A valley of mill, weavers and one great ash tree whose leaves turn copper out of season whenever the black figure stays longer than a night.', blurbSrc:'Grok proposal 10, adapted',
+  now:'He sits beneath the great ash. Its western leaves have turned copper out of season. A dog that used to bark at him sleeps a short way off.',
+  rum:[]},
+ {id:'chloro', name:'Chloro-Spire Abyss', pal:['#081F24','#0A4947','#48C6C3','#EFF49D'],
+  hero:'img/key-chloro.jpg', heroKind:'keyart', gallery:['img/mood-chloro-a.jpg','img/mood-chloro-b.jpg'],
+  art:'ChatGPT realm keyart and mood sheet (landscape only, no knight painted in)',
+  blurb:'A sunken green abyss of rune-carved columns and giant ferns. A narrow shaft of sun strikes the upper fronds; pitcher plants glow turquoise in the shade.', blurbSrc:'ChatGPT mood sheet notes, Grok proposal 07',
+  now:'He sits on a ledge halfway up the spire, the shaft of sun on his helm, fronds uncurling slowly around him.',
+  rum:[]},
+ {id:'moth', name:'Moth House', pal:['#1e1813','#43362a','#e6c78d','#b9a58a'],
+  hero:'img/med-moth-house.jpg', heroKind:'medallion', gallery:[],
+  art:'ChatGPT medallion only (no full painting)',
+  blurb:'A narrow house of weathered wood stands among tall grass, its windows covered in pale moth wings that beat slowly even when there is no wind.', blurbSrc:'Grok · realm lore atlas blurb',
+  now:'He sits on the edge of the made bed. The moths stitched in the coverlet move whenever he looks away.',
+  rum:['The moths are the house\u2019s memory; they only fly for those who have forgotten something important.','The candle has been burning since before the house was built.']},
+ {id:'shores', name:'The Impossible Shores', pal:['#121c22','#2c4150','#dcc9a2','#8fb0bf'],
+  hero:null, heroKind:'none', gallery:[],
+  art:'No painting yet',
+  blurb:'A coast that changes its mind between two steps. A cartographer kneels in the dunes, measuring not distance but the rate at which distance grows.', blurbSrc:'Grok proposal 06, adapted',
+  now:'He stands at the edge of a shore that keeps rearranging itself, watching his own footprints appear a step ahead of him.',
+  rum:[]},
+ {id:'march', name:'The Ashen March', pal:['#161616','#383838','#cdb99c','#8e8e8e'],
+  hero:null, heroKind:'none', gallery:[],
+  art:'No painting yet',
+  blurb:'Two armies with no soldiers left. Walls that repair themselves face engines that reload themselves, and the war goes on to its old schedule.', blurbSrc:'Grok proposal 08, adapted',
+  now:'He sits in the lee of a watchtower neither side claims. Below, the engines keep their schedule in the dark.',
+  rum:[]}
+];
+
+/* k: 'hand' = written in his journal (first person, written, never spoken)
+      'seen' = told by a narrator, what was seen; other people may speak, he never does
+   m: mood nudges, s=stillness c=curiosity r=resolve a=attachment */
+const PAGES = [
+ // The Drowned Orchard
+ {r:'orchard',k:'hand',t:'The water does not ripple when I step. Apples hang just above the surface, skins split. I cut one; the juice ran black down the gauntlet and did not dry. The fairy hummed once. I do not know if the fruit is meant for the living.',src:'Grok realm lore · Drowned Orchard 1',m:'c3',
+  f:{n:'A split black apple',d:'The juice ran black down his gauntlet and did not dry.',show:'He turns his left gauntlet over. The black stain from the apple is still there, along the edge of the plate.'}},
+ {r:'orchard',k:'hand',t:'A ladder leans against a trunk, its lower rungs underwater. Someone climbed it recently. The wood is soft under the gauntlet. I did not climb. The orchard feels as if it is waiting for a harvest that never finishes.',src:'Grok realm lore · Drowned Orchard 2',m:'s3'},
+ {r:'orchard',k:'hand',t:'I let the last ferry go without me. All those years I waited for orders. Today I waited for the boat to leave. Does that count as choosing?',src:'ChatGPT check-in screen concept, journal text',m:'r4 a2',
+  f:{n:'The Low Bell, No. 17',d:'The tavern paper from the sunken inn, left folded on a stump by the landing.',img:'img/paper-low-bell.jpg',show:'He nods toward the stump by the landing, where the tavern paper still lies folded.'}},
+ {r:'orchard',k:'hand',t:'I remember the hall. Rings in the walls where the banners used to hang. One officer. One paper. You are thanked. The paper turned to failing light in my gauntlet before I could fold it, and then it was not even that.',src:'Grok proposal 03 (The Last Discharge), adapted as a memory',m:'s2 r2'},
+ {r:'orchard',k:'hand',t:'I found a basket floating, half-full of black cores. Each core had a small hole drilled through it. The fairy landed on the rim and stayed. I left the basket where it was. The trees continued to drip.',src:'Grok realm lore · Drowned Orchard 3',m:'c3',
+  f:{n:'A basket of drilled cores',d:'Floating, half full. Every core has a small hole drilled through it. Left where it was.',show:'He points with two fingers toward the basket, still turning slowly on the flood where he left it.'}},
+ {r:'orchard',k:'hand',t:'Night does not fall here; the light only thins. Shadows lengthen under the water and stay. In the water I see the helm and the plate, bent by the dark. I stood until my legs ached and still the surface did not move.',src:'Grok realm lore · Drowned Orchard 4 (reflection line reworded for canon)',m:'s4'},
+ {r:'orchard',k:'hand',t:'A single white petal drifted past and sank. The trees are all black-leaved. I watched it until it vanished. The fairy followed it down, then returned. Something in the orchard prefers what is already lost.',src:'Grok realm lore · Drowned Orchard 5',m:'s2 a2'},
+ {r:'orchard',k:'hand',t:'I rested against a trunk. The bark was warm. When I moved, the print of a gauntlet remained, darker than the wood. The fairy hovered above it. I do not remember leaning there. The water stayed still.',src:'Grok realm lore · Drowned Orchard 6 (handprint made a gauntlet print for canon)',m:'c2',
+  f:{n:'A gauntlet print in warm bark',d:'Darker than the wood. He does not remember leaning there.',show:'He looks back at the trunk where his gauntlet print has darkened the bark, and holds his gauntlet up beside it, as if to compare.'}},
+ // Sepia Gloaming
+ {r:'sepia',k:'seen',t:'The fold closes behind him with the soft sound of cloth drawn through a ring. Light clings to the edges of his ebony plates for three slow breaths, then sinks into the metal and is gone. He stands on the viaduct. Below, the forest is the colour of old paper and damp ash. He rolls his left shoulder once to settle the pauldron, and walks on.',src:'Grok proposal 07 (The Animal That Followed), adapted',m:'r4'},
+ {r:'sepia',k:'seen',t:'Something unspools from the place he came through: a ribbon of ash-grey tissue no thicker than a finger, loosening into a drifting knot. Pale lattices turn slowly inside it. It has no eyes. He notes it the way he notes a change in the wind, and does not turn.',src:'Grok proposal 07, adapted',m:'c4',
+  f:{n:'A grey thing that follows',d:'Ash-grey tissue with pale lattices turning inside it. He has not named it, and will not.',show:'He tilts his helm a fraction toward the viaduct rail, where something grey drifts just above the stone.'}},
+ {r:'sepia',k:'hand',t:'Halfway across the viaduct the path became two paths of equal weight. I took the left. I have always taken the left. The grey thing slipped through the thinner seam, and when I reached the far end the ticking had stopped.',src:'Grok proposal 07, adapted into his journal',m:'r3'},
+ {r:'sepia',k:'seen',t:'The low sun cuts across the viaduct. Amber light comes through the veins of the fallen leaves, and he walks through it toward the abbey without hurrying.',src:'ChatGPT mood sheet light note, Claude wording',m:'s3'},
+ {r:'sepia',k:'hand',t:'A beetle sat on a fallen log, green as old glass, its horns raised at nothing. It did not move for me. I did not move for it. We kept the evening between us until the sun was down.',src:'Claude, written from the beetle in ChatGPT\u2019s Sepia Gloaming keyart',m:'s3 a2',
+  f:{n:'A glass-green beetle',d:'Horns raised at nothing. They kept the evening between them.',show:'He lowers one gauntlet, slowly, toward the log. The beetle stays exactly where it is.'}},
+ // Saltwake
+ {r:'saltwake',k:'hand',t:'The shore moves underfoot. Each step leaves a print that fills again before the next. I walked for a long time and the horizon did not change. The fairy circled low, wings leaving faint tracks that vanished at once.',src:'Grok realm lore · Saltwake 1',m:'r2'},
+ {r:'saltwake',k:'hand',t:'A ship of salt sits half-buried, its hull cracked. Inside, benches face a table set for one. The salt has grown over the plates. I did not sit. The air is dry enough here that the joints of the armour grate.',src:'Grok realm lore · Saltwake 2 (eye line removed for canon)',m:'c3',
+  f:{n:'A table set for one',d:'Inside a salt ship. The salt has grown over the plates.',show:'He points back along the shore to the half-buried hull, then holds up one finger. One place set.'}},
+ {r:'saltwake',k:'hand',t:'I found a boot, the leather turned white and brittle. It was my size. The fairy landed on the toe and stayed. I left it. The salt continued to shift around it like slow breath.',src:'Grok realm lore · Saltwake 3',m:'c2 s2',
+  f:{n:'A white boot, his size',d:'Leather gone white and brittle. Left in the salt.',show:'He sets one armoured boot beside the white one, heel to heel. They are the same size.'}},
+ {r:'saltwake',k:'hand',t:'There is no sun, only a pale disc that does not cast shadow. My armour casts none either. I raised a gauntlet and watched the grains settle on the metal, then slide away as if repelled.',src:'Grok realm lore · Saltwake 4',m:'c2'},
+ {r:'saltwake',k:'hand',t:'A trail of footprints leads into the salt sea and does not return. They are deeper than mine. I followed for twenty paces. The fairy hummed a note that made the grains rise. I turned back.',src:'Grok realm lore · Saltwake 5',m:'r2 a2'},
+ // Cathedral of the Pale Peak
+ {r:'cathedral',k:'seen',t:'On the Pale Peak the stone drinks the light until only the altar stays sharp. A spectral attendant pauses mid-gesture as he passes, one hand still raised, then completes the gesture and turns away. The knight walks the nave at his usual pace. His plates make their ordinary low sound on the stone.',src:'Grok proposal 07, adapted',m:'s3'},
+ {r:'cathedral',k:'seen',t:'Later the attendant reports to the empty nave, formal and clipped: \u201cThe black one walked the nave as usual. There was a second presence. It took light from the scroll and held it inside itself. The black one did not turn.\u201d',src:'Grok proposal 07, attendant\u2019s sample line',m:'c3'},
+ {r:'cathedral',k:'hand',t:'The script on the altar scroll was brighter at one edge, in a pattern like a lattice. It faded while I watched. I did not alter my path. Whatever follows me is not mine to keep.',src:'Grok proposal 07, adapted into his journal',m:'r3',
+  f:{n:'A lattice of light on the altar scroll',d:'Bright at one edge, fading while he watched.',show:'He looks back up the nave toward the altar, where one edge of the scroll is still faintly brighter than the rest.'}},
+ {r:'cathedral',k:'seen',t:'First light comes up rose and pearl over the glacier. He waits at the cathedral door until it reaches the stone, then goes down the mountain the long way.',src:'ChatGPT mood sheet (\u201cFirst light\u201d), Claude wording',m:'s3 a2'},
+ // Glass Court
+ {r:'glass',k:'hand',t:'I walked across the floor and saw my own boots from below. The glass is thick. Beneath it, roots still grow, pressing upward. The fairy landed and the pane sang. I stepped carefully after that.',src:'Grok realm lore · Glass Court 1',m:'c2'},
+ {r:'glass',k:'hand',t:'A woman in a long dress stands inside a wall, one hand raised. Her mouth is open. I placed my gauntlet near the glass; it was cold. The fairy flew through her face and returned. She did not blink.',src:'Grok realm lore · Glass Court 2',m:'c3'},
+ {r:'glass',k:'hand',t:'A throne of clear crystal sits at the far end. Someone has sat in it recently; the glass is clouded where the body would rest. I did not sit. The court feels as if the audience has only just left.',src:'Grok realm lore · Glass Court 3',m:'s2',
+  f:{n:'A clouded crystal throne',d:'Someone sat in it recently. He did not.',show:'He inclines his helm toward the far end of the hall, where the throne is still clouded.'}},
+ {r:'glass',k:'hand',t:'A pane has cracked. Through the fracture I hear distant voices, muffled. I bent the helm close to it. The fairy hummed and the voices stopped. When I drew back the crack had sealed.',src:'Grok realm lore · Glass Court 4 (ear line reworded for canon)',m:'c3'},
+ {r:'glass',k:'hand',t:'My reflection walks a half-step behind me. It wears the same armour. When I stop, it stops. I raised my right gauntlet; it raised the left. The fairy flew between us and the reflection vanished until I looked away.',src:'Grok realm lore · Glass Court 5',m:'c2'},
+ {r:'glass',k:'hand',t:'I found a sword frozen inside a pillar. The hilt is outward. The blade is clear and empty. I touched it and the glass grew warm. The fairy circled the pillar three times. I left the sword where it was.',src:'Grok realm lore · Glass Court 6',m:'r3',
+  f:{n:'A sword frozen in a pillar',d:'Hilt outward. The glass grew warm when he touched it. Left where it was.',show:'He rests his gauntlet on the pillar beside the hilt, without closing it round the grip.'}},
+ // The Ash Road
+ {r:'ashroad',k:'seen',t:'The road here is ash, and the dust does not rise when he walks. At a waystation he finds the old mark of his order cut into the post. He stands in front of it for a while, then goes on.',src:'Grok proposal 03 (The Last Discharge), adapted',m:'s2 r2'},
+ {r:'ashroad',k:'seen',t:'At a village gate a woman begins the old greeting his order was once owed, and stops halfway through it. He inclines his helm a fraction and passes on, so that she does not have to finish.',src:'Grok proposal 03, adapted',m:'a3'},
+ {r:'ashroad',k:'hand',t:'A cold forge. I found the scrape on my left pauldron again. There is no longer a place to report the damage. I polished around it and left it.',src:'Grok proposal 03, adapted into his journal',m:'s3'},
+ {r:'ashroad',k:'seen',t:'On the signal tower no answer-fires burn. He folds the signal cloth to the old dimensions and weights it with a stone the size of a fist.',src:'Grok proposal 03, adapted',m:'r3',
+  f:{n:'A folded signal cloth',d:'Folded to the old dimensions, weighted with a fist-sized stone.',show:'He points up at the signal tower. The cloth is still there, folded square under its stone.'}},
+ {r:'ashroad',k:'hand',t:'A cairn of twelve stones by the road. I added a thirteenth. I do not know whose the twelve are. The thirteenth is mine.',src:'Grok proposal 03, adapted into his journal',m:'a3',
+  f:{n:'The thirteenth stone',d:'His, on top of a cairn of twelve that belong to someone else.',show:'He touches the top of the cairn with two fingers of his gauntlet. The thirteenth stone.'}},
+ {r:'ashroad',k:'seen',t:'A net-mender on the shore talks to him while she works, the way people talk to the weather. \u201cThey took the levy three seasons ago. I still mend the nets the same way. Habit.\u201d He stays until the net is finished.',src:'Grok proposal 03, net-mender\u2019s line',m:'a3'},
+ {r:'ashroad',k:'seen',t:'A child with a wooden sword almost salutes, then remembers that no one does that any more. The child asks if he is a statue. He stays perfectly still, the way statues do, until the child laughs and runs off.',src:'Grok proposal 03, two encounters joined',m:'a4'},
+ // Hush Gate
+ {r:'hush',k:'hand',t:'I stopped three paces from the arch. My breath made no sound. The fairy\u2019s wings were silent. I took one more step and the silence pressed against the visor like cloth. I did not cross.',src:'Grok realm lore · Hush Gate 1',m:'s4'},
+ {r:'hush',k:'hand',t:'On the far side of the plain a second arch stands, smaller. Between them the grass does not bend. I walked the space. My footsteps left no mark. The fairy flew ahead and the silence followed her like a shadow.',src:'Grok realm lore · Hush Gate 2',m:'c2'},
+ {r:'hush',k:'hand',t:'A bird crossed the sky above the gate and vanished mid-wingbeat. No sound of flight, no sound of absence. I watched the place where it had been. The fairy did not follow it.',src:'Grok realm lore · Hush Gate 5',m:'s3'},
+ {r:'hush',k:'hand',t:'I laid my gauntlet flat on the stone. It was neither warm nor cold. When I drew it back the print remained, pale against the pale. The fairy traced the outline. I do not know if the gate noticed.',src:'Grok realm lore · Hush Gate 6 (hand made a gauntlet for canon)',m:'c2 r2',
+  f:{n:'A pale print on the arch',d:'His gauntlet, pale against the pale stone.',show:'He lifts his gauntlet toward the arch and holds it a finger\u2019s width from the pale print he left there.'}},
+ // Vale of the Turning Ash
+ {r:'vale',k:'seen',t:'The light on the ridge is the colour of river silt after rain. Below, the millwheel turns at the same cadence as the last time he stood here. A child with a basket of kindling sets it down and raises one hand. Not a wave, only a recognition. Then she goes home without looking back.',src:'Grok proposal 10 (A Place Worth Returning To), adapted',m:'a4'},
+ {r:'vale',k:'seen',t:'The stile he reset on an earlier visit still holds. Moss fills the cracks he left. Someone has tied a length of blue thread around the upper rail. It stirs once as he passes and goes still. He does not touch it.',src:'Grok proposal 10, adapted',m:'a3',
+  f:{n:'A blue thread on the stile',d:'Tied round the upper rail by someone in the valley.',show:'He looks toward the stile. The blue thread stirs once on the rail and goes still.'}},
+ {r:'vale',k:'seen',t:'At the millpond the channel he cut with a fallen beam still carries the overflow clear of the lowest houses. Two ducks rise at his approach, circle once, and settle when he stays still. By the time he turns away, the leaves on the great ash have begun to turn copper out of season. They always do that when he stays longer than a night.',src:'Grok proposal 10, adapted',m:'s3 a3'},
+ {r:'vale',k:'seen',t:'At dusk the miller is clearing a jam of wet branches from the wheel race. He works without looking up until the knight steps into the water beside him. Together they shift the tangle. The wheel resumes its proper turn. The miller lays the branches on the bank, aligned so the current will not take them back, and says nothing.',src:'Grok proposal 10, adapted',m:'a3 r2'},
+ {r:'vale',k:'seen',t:'One morning a fence post that had begun to lean is standing straight before the household wakes. He lifted the heavy timber into place in the dark. No one mentions it.',src:'Grok proposal 10, adapted',m:'r2 a2'},
+ {r:'vale',k:'seen',t:'The weaver\u2019s daughter leaves a length of undyed wool across a gate rail. The next morning it is gone, and a single black thread lies in its place, loose from some old repair of his gauntlet. Neither of them speaks of it.',src:'Grok proposal 10, adapted',m:'a4',
+  f:{n:'A single black thread',d:'Left on the gate rail in exchange for undyed wool.',show:'He turns his gauntlet so you can see the old repair at the wrist, one thread shorter than it was.'}},
+ {r:'vale',k:'seen',t:'Children leave small things where he is known to pause: a polished river stone on the stile, a heel of bread wrapped in cloth at the foot of the ash. None of it is handed to him. It is simply left where he will see it, if he chooses to look.',src:'Grok proposal 10, adapted',m:'a4',
+  f:{n:'A polished river stone',d:'Left on the stile by one of the valley children.',show:'He opens his gauntlet. The polished river stone sits on the plate of his palm.'}},
+ {r:'vale',k:'seen',t:'In a stretch of clear weather he spends three nights beneath the ash. A ring of mushrooms thickens around it. A dog that once circled and barked at the armour now lies at a distance and sleeps.',src:'Grok proposal 10, adapted',m:'s4 a3'},
+ // Chloro-Spire Abyss
+ {r:'chloro',k:'seen',t:'He climbs the great column at his usual pace, plates scraping faintly against the rune-carved stone. Near the base the moss darkens in lattice-shaped patches, then lightens again once something has moved on.',src:'Grok proposal 07, adapted',m:'r3'},
+ {r:'chloro',k:'seen',t:'A narrow shaft of sun strikes the upper fronds. In the shade below, the pitcher plants glow turquoise. He stops on a ledge to look at them for a long time.',src:'ChatGPT mood sheet light note, Claude wording',m:'s4'},
+ {r:'chloro',k:'hand',t:'A seal on the ledge had begun to fray. I pressed it closed with the flat of the gauntlet. Below me the grey thing drifted between the glades. It did not climb. I think it was waiting for a door I had not made.',src:'Grok proposal 07, adapted into his journal',m:'c3 r2'},
+ {r:'chloro',k:'hand',t:'A fern here uncurls while you watch it. I watched one all afternoon. It did not finish.',src:'Claude, written from the fern in ChatGPT\u2019s Chloro-Spire keyart',m:'s4',
+  f:{n:'A fern still uncurling',d:'He watched it all afternoon. It did not finish.',show:'He points two fingers at the fern beside the ledge. It is a little further open than before.'}},
+ // Moth House
+ {r:'moth',k:'hand',t:'The door is open. Inside, a single chair faces a window of wings. I did not enter at once. The fairy flew in and the wings parted for her. I followed. The floor creaked under the armour and the sound stayed.',src:'Grok realm lore · Moth House 1',m:'c2'},
+ {r:'moth',k:'hand',t:'Dust on the table has been disturbed in the shape of a hand. The hand is smaller than mine. A moth landed on the mark and stayed. The fairy hovered above it. I did not touch the dust.',src:'Grok realm lore · Moth House 2',m:'c3',
+  f:{n:'A small hand in the dust',d:'Someone smaller than him. A moth sits on it.',show:'He looks toward the table where the small hand shows in the dust, and does not go nearer.'}},
+ {r:'moth',k:'hand',t:'In the next room a bed is made. The coverlet is stitched with moths that move when I look away. I sat on the edge. The fairy landed on my shoulder. We stayed until the light changed.',src:'Grok realm lore · Moth House 3',m:'s4 a3'},
+ {r:'moth',k:'hand',t:'A mirror hangs crooked. In it I see the helm and the plate, and behind them the room continues. I turned; the room was the same. The fairy flew into the mirror and returned with dust on her wings.',src:'Grok realm lore · Moth House 4 (reflection line reworded for canon)',m:'c3'},
+ {r:'moth',k:'hand',t:'On the mantel a candle burns without melting. The flame is pale. I held my gauntlet near it; no heat. The fairy circled the flame and the wings on the window slowed. I left the candle burning.',src:'Grok realm lore · Moth House 5',m:'s2',
+  f:{n:'A candle that does not melt',d:'Pale flame, no heat. Left burning.',show:'He nods toward the mantel. The pale candle is still burning, exactly as tall as before.'}},
+ {r:'moth',k:'hand',t:'I closed the door when I left. It opened again before I reached the grass. The fairy was already outside. The wings on the windows continued to beat. I did not look back a second time.',src:'Grok realm lore · Moth House 6',m:'r3'},
+ // The Impossible Shores
+ {r:'shores',k:'seen',t:'The shore arrives before the light. He feels it first in the soles of his boots, ground that is neither sand nor stone but has recently been both. Steam lifts from the seams of his left pauldron, where heat from the last crossing meets the cooler air.',src:'Grok proposal 06 (The Cartographer of Impossible Shores), adapted',m:'c3'},
+ {r:'shores',k:'seen',t:'A cartographer in a coat of patched vellum kneels at the foot of a dune, measuring with knotted cord the rate at which the distance between two stones is growing. He does not look up. \u201cThe stone is where it was. The measurement is not. Most travellers correct for the wrong variable.\u201d',src:'Grok proposal 06, cartographer\u2019s line',m:'c4'},
+ {r:'shores',k:'seen',t:'The cartographer tries his theories the way other men try tools, and sets each aside when it fails. When the knight steps closer, the brass needles swing. \u201cYou carry a fixed point,\u201d the cartographer says. \u201cMost of us are variables. If I include you, the shores will keep shifting after I leave.\u201d',src:'Grok proposal 06, adapted',m:'c3 r2'},
+ {r:'shores',k:'seen',t:'Further on, the shore inverts and heavy things begin to fall upward. He drives one gauntlet into the sand and holds. A loose fragment of old plate slips from his belt and rises. He lets it go, and watches it until it is gone.',src:'Grok proposal 06, adapted',m:'r3 s2'},
+ {r:'shores',k:'seen',t:'In the morning his footprints appear a step ahead of him in the sand. Behind him, the cartographer\u2019s knotted string lies half-buried, still lengthening.',src:'Grok proposal 06, adapted',m:'c3',
+  f:{n:'A knotted string, still lengthening',d:'The cartographer\u2019s, half-buried in the sand behind him.',show:'He points back along the beach to where the knotted string is still paying itself out into the sand.'}},
+ // The Ashen March
+ {r:'march',k:'seen',t:'He stands on a ridge of grey earth packed hard by wheels. On one side, pale walls patch themselves with fresh stone. On the other, great engines reload themselves with rubble. The nearest catapult throws, empties, and returns, steady enough that he could time it against his own slow breath.',src:'Grok proposal 08 (The War That Continues Without Soldiers), adapted',m:'c3'},
+ {r:'march',k:'seen',t:'A spectral banner-bearer on the wall signals three high, one low, hold. He waits for an answer from the other side. None comes. He signals again.',src:'Grok proposal 08, adapted',m:'s3'},
+ {r:'march',k:'seen',t:'Halfway across a causeway a spectral officer appears ahead of him, tablet held ready. \u201cReport strength and disposition. Confirm presence of the Third Cohort.\u201d The knight tilts his helm slightly. It is the only reply he gives. The officer waits the prescribed interval, asks again, then turns back toward the wall.',src:'Grok proposal 08, officer\u2019s line',m:'r2'},
+ {r:'march',k:'seen',t:'In a bastion, a quartermaster\u2019s hands move through the checking of a ledger that is no longer there. \u201cRequisition pending. Confirm or countermand.\u201d He could stop it. He does not. He listens to the loading mechanisms click overhead, and leaves.',src:'Grok proposal 08, adapted',m:'s2 r2'},
+ {r:'march',k:'seen',t:'On the third day he finds the custodian, the one figure here still living, in a stone cell full of blank ledgers. \u201cThey still ask for the muster. I tell them the numbers. They write them down. Then they ask again.\u201d He sits with the custodian until dark.',src:'Grok proposal 08, custodian\u2019s line',m:'a4',
+  f:{n:'A blank muster ledger',d:'In the custodian\u2019s cell. The numbers are asked for, written, and asked for again.',show:'He looks toward the bastion where the custodian keeps the blank ledgers, and stays facing it a while.'}},
+ {r:'march',k:'seen',t:'He makes camp without a fire in the lee of a watchtower that neither side claims. Each impact in the dark lights the pale stone for an instant, and leaves an after-image of ranks advancing ten paces, halting, and withdrawing.',src:'Grok proposal 08, adapted',m:'s3'}
+];
+
+const DEFAULT_REPLIES=[
+ ['stay','Stay with me a while.','He settles where he is. The plates make their small sound and go quiet. For a while neither of you does anything at all.'],
+ ['show','Show me what you found.',null],
+ ['go','Go on when you\u2019re ready.','He rises, rolls his left shoulder to settle the pauldron, and looks toward the edge of the realm. Not yet. But he has started thinking about it.']
+];
+const REPLY_MOOD={stay:'s6 a4',ask:'c6 a2',show:'c5 a3',go:'r6'};
+</script>
+<script>
+{
+const KEY='elsewhere.lorecheckin.v1', PAGE_MS=45*60*1000, T=PAGES.length;
+const RI=Object.fromEntries(REALMS.map((r,i)=>[r.id,i]));
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=null, mem=null, visit=null, cursor=0;
+
+function fresh(now){return{v:1,start:now,tick:now,written:3,read:0,last:null,mood:{s:55,c:35,r:25,a:15},replied:-1,replies:[]}}
+function load(){try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return mem}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){mem=S}}
+function nudge(code){if(!code)return;for(const k in S.mood)S.mood[k]+=Math.round((50-S.mood[k])*.06);for(const p of code.split(' ')){const k=p[0],n=+p.slice(1);S.mood[k]=Math.max(0,Math.min(100,S.mood[k]+n))}}
+function ago(ms){const m=Math.round(ms/60000);if(m<1)return'a moment';if(m<60)return m+' min';const h=Math.floor(m/60);if(h<24)return (h+' h '+(m%60?m%60+' min':'')).trim();const d=Math.floor(h/24);return (d+(d>1?' days ':' day ')+(h%24?h%24+' h':'')).trim()}
+const realmOf=i=>REALMS[RI[PAGES[Math.max(0,Math.min(T-1,i))].r]];
+
+function boot(){
+ const now=Date.now();
+ S=load()||fresh(now);
+ const n=Math.floor((now-S.tick)/PAGE_MS);
+ if(n>0){S.written=Math.min(T,S.written+n);S.tick+=n*PAGE_MS}
+ if(S.written>=T)S.tick=now;
+ const fresh1=!S.last;
+ const newIdx=[];for(let i=S.read;i<S.written;i++)newIdx.push(i);
+ const crossed=[];let prev=S.read>0?PAGES[S.read-1].r:null;
+ for(const i of newIdx){if(PAGES[i].r!==prev&&prev!==null)crossed.push(PAGES[i].r);prev=PAGES[i].r}
+ visit={first:fresh1,away:S.last?now-S.last:0,news:newIdx.length,crossed,finds:newIdx.filter(i=>PAGES[i].f).map(i=>PAGES[i].f.n)};
+ S.last=now;cursor=S.read;save();render();
+}
+
+function theme(r){const p=r.pal,st=document.documentElement.style;st.setProperty('--bg',p[0]);st.setProperty('--mid',p[1]);st.setProperty('--acc',p[2]);st.setProperty('--alt',p[3]);document.querySelector('meta[name=theme-color]').content=p[0]}
+
+function heroHTML(r){
+ const day=Math.floor((Date.now()-S.start)/864e5)+1;
+ const head=`<header><div class="brand">ELSEWHERE</div><div class="where">Day ${day} \u00b7 ${esc(r.name)}</div></header>`;
+ const motes=Array.from({length:14},(_,i)=>`<i class="mote" style="left:${(i*37)%100}%;top:${50+((i*23)%45)}%;animation-duration:${6+(i%5)*2}s;animation-delay:${(i*1.3)%9}s"></i>`).join('');
+ if(r.heroKind==='scene')return`<div class="hero"><img class="main" src="${r.hero}" alt="The knight, helmed, sitting by a small fire at the edge of the drowned orchard"><div class="motes">${motes}</div><div class="shade"></div>${head}</div>`;
+ if(r.heroKind==='keyart')return`<div class="hero wide"><img class="main" src="${r.hero}" alt="Painting of ${esc(r.name)}"><div class="motes">${motes}</div><div class="shade"></div>${head}</div>`;
+ if(r.heroKind==='medallion')return`<div class="hero plain"><div class="med"><img src="${r.hero}" alt="Medallion painting of ${esc(r.name)}"></div><div class="motes">${motes}</div><div class="shade"></div>${head}</div>`;
+ return`<div class="hero plain"><div class="slot"><div><b>No painting yet</b>This is where a painted screen of ${esc(r.name)} will go.</div></div><div class="motes">${motes}</div><div class="shade"></div>${head}</div>`;
+}
+
+function sinceHTML(){
+ const v=visit, items=[];
+ if(v.first)items.push(`<li><b>Your first visit.</b> He has already written a few pages.</li>`);
+ else items.push(`<li>You were away <b>${ago(v.away)}</b>.</li>`);
+ items.push(`<li><b>${v.news}</b> ${v.news===1?'page':'pages'} written since you last sat with him.</li>`);
+ const nm=c=>esc(REALMS[RI[c]].name);
+ if(v.crossed.length===1)items.push(`<li>He crossed into <b>${nm(v.crossed[0])}</b>.</li>`);
+ else if(v.crossed.length>1)items.push(`<li>He crossed ${v.crossed.length} realms and is now in <b>${nm(v.crossed[v.crossed.length-1])}</b>.</li>`);
+ if(v.finds.length)items.push(`<li>Found: <b>${v.finds.slice(0,3).map(esc).join('</b>, <b>')}</b>${v.finds.length>3?` and ${v.finds.length-3} more`:''}.</li>`);
+ return`<div class="since"><h2>Since you last sat with him</h2><ul>${items.join('')}</ul></div>`;
+}
+
+function pageHTML(i){
+ const p=PAGES[i], r=REALMS[RI[p.r]], left=S.written-i-1;
+ const f=p.f?`<div class="found"><b>Found:</b> ${esc(p.f.n)}. ${esc(p.f.d)}${p.f.img?`<img src="${p.f.img}" alt="${esc(p.f.n)}">`:''}</div>`:'';
+ const dots=Array.from({length:visit.news},(_,k)=>`<i class="${S.read+k<=i?'on':''}"></i>`).join('');
+ return`<article class="page ${p.k}"><div class="tag"><span>${esc(r.name)}</span><span>${p.k==='hand'?'In his hand':'What was seen'}</span></div><p class="txt">${esc(p.t)}</p>${f}<div class="src">${esc(p.src)} \u00b7 PROPOSED</div></article>
+ ${visit.news>1&&visit.news<=24?`<div class="dots">${dots}</div>`:''}
+ <button class="btn" id="turn">${left>0?'Turn the page':'Put the journal down'}</button>${left>2?'<button class="btn ghost" id="skip">Skip to where he is now</button>':''}`;
+}
+
+function sitHTML(r){
+ const replies=r.replies||DEFAULT_REPLIES;
+ const can=S.replied<S.read;
+ const lastR=S.replies.length?S.replies[S.replies.length-1]:null;
+ const gal=r.gallery.map(g=>`<img src="${g}" alt="" class="${g.includes('/med-')?'round':''}" loading="lazy">`).join('');
+ const rum=r.rum.length?`<div class="rumour"><b>The fairy overheard</b>\u201c${esc(r.rum[Math.floor(Date.now()/36e5)%r.rum.length])}\u201d</div>`:'';
+ const M=[['s','Stillness'],['c','Curiosity'],['r','Resolve'],['a','Attachment']].map(([k,n])=>`<span>${n}</span><div class="bar"><span style="width:${S.mood[k]}%"></span></div>`).join('');
+ const done=S.written>=T&&S.read>=T?`<p class="end">He has walked every realm written so far. New pages will come as new lore is written.</p>`:'';
+ return`<div class="sit"><h2>Sit with him</h2><p class="now">${esc(r.now)}</p>${gal?`<div class="strip">${gal}</div>`:''}
+ <div class="reply"><h3>Your reply</h3>${replies.map(([id,lab])=>`<button class="opt" data-r="${id}" ${can?'':'disabled'}>${esc(lab)}</button>`).join('')}
+ <div id="resp">${!can&&lastR?`<div class="resp">${esc(lastR.t)}</div>`:''}</div>
+ ${!can?'<p class="now" style="font-size:15px;color:var(--soft)">You can reply again after his next page.</p>':''}</div>
+ <div class="mood"><span style="grid-column:1/-1;color:var(--gold);font-family:Cormorant Garamond,serif;font-size:19px">His mood</span>${M}</div>${rum}${done}</div>`;
+}
+
+function renderCheckin(){
+ const here=realmOf(S.written-1); theme(here);
+ const unread=S.read<S.written;
+ let h=heroHTML(here)+sinceHTML()+'<section>';
+ h+=unread?pageHTML(cursor):sitHTML(here);
+ h+='</section>'+previewHTML();
+ $('#v-checkin').innerHTML=h;
+ const t=$('#turn');if(t)t.onclick=()=>{nudge(PAGES[cursor].m);cursor++;S.read=cursor;save();renderCheckin();scrollTo({top:document.querySelector('.since').offsetTop-10,behavior:'smooth'})};
+ const sk=$('#skip');if(sk)sk.onclick=()=>{for(let i=cursor;i<S.written;i++)nudge(PAGES[i].m);cursor=S.written;S.read=cursor;save();renderCheckin()};
+ for(const b of document.querySelectorAll('.opt'))b.onclick=()=>reply(b.dataset.r,here);
+ wirePreview();
+}
+
+function reply(id,r){
+ const replies=r.replies||DEFAULT_REPLIES, rep=replies.find(x=>x[0]===id);
+ let t=rep[2];
+ if(id==='show'){const mine=PAGES.slice(0,S.read).filter(p=>p.f&&p.r===r.id).pop();t=mine?mine.f.show:'He opens his gauntlet to show you there is nothing in it yet, here. He closes it again, unhurried.'}
+ nudge(REPLY_MOOD[id]);S.replied=S.read;S.replies.push({at:Date.now(),realm:r.id,said:rep[1],t});save();renderCheckin();
+ const el=$('#resp');if(el)el.scrollIntoView({block:'center',behavior:'smooth'});
+}
+
+function previewHTML(){return`<div class="prev"><b style="color:var(--ink)">Preview controls</b> (not part of the game). In the real thing he writes a page about every 45 minutes while you are away.<div class="row"><button data-p="1">Let an hour pass</button><button data-p="8">Let a night pass</button><button data-p="48">Let two days pass</button><button data-p="reset">Start over</button></div></div>`}
+function wirePreview(){for(const b of document.querySelectorAll('[data-p]'))b.onclick=()=>{const p=b.dataset.p;if(p==='reset'){if(b.dataset.sure){try{localStorage.removeItem(KEY)}catch(e){}mem=null;boot();scrollTo(0,0)}else{b.dataset.sure=1;b.textContent='Tap again to start over'}return}const ms=+p*36e5;S.tick-=ms;S.last-=ms;S.start-=ms;save();boot();scrollTo({top:0,behavior:'smooth'})}}
+
+function renderJournal(){
+ let h='<div class="vh"><h1>His journal</h1><p>Every page you have read, newest realm last.</p></div><section>';
+ if(!S.read)h+='<p class="now">Nothing read yet. Check in to read his first pages.</p>';
+ let cur=null;
+ for(let i=0;i<S.read;i++){const p=PAGES[i];if(p.r!==cur){cur=p.r;h+=`<div class="realmhead">${esc(REALMS[RI[cur]].name)}</div>`}h+=`<div class="jp ${p.k}"><p>${esc(p.t)}</p><small>${p.k==='hand'?'In his hand':'What was seen'} \u00b7 ${esc(p.src)}</small></div>`}
+ if(S.replies.length){h+='<div class="realmhead">Your replies</div>'+S.replies.map(x=>`<div class="jp"><p>\u201c${esc(x.said)}\u201d</p><small>${esc(x.t)}</small></div>`).join('')}
+ $('#v-journal').innerHTML=h+'</section>';
+}
+
+function renderAtlas(){
+ const reached=new Set(PAGES.slice(0,S.written).map(p=>p.r)), here=realmOf(S.written-1).id;
+ const cards=REALMS.map((r,i)=>{
+  if(!reached.has(r.id))return`<div class="card locked"><div class="th none">Not reached yet</div><div class="nm">A realm ahead<span class="st">${r.heroKind==='none'?'No painting yet':'Painted'}</span></div></div>`;
+  const th=r.heroKind==='none'?`<div class="th none">No painting yet</div>`:`<div class="th ${r.heroKind==='medallion'?'med':''}" style="background-image:url('${r.hero}')"></div>`;
+  return`<button class="card ${r.id===here?'here':''}" data-a="${i}">${th}<div class="nm">${esc(r.name)}<span class="st">${r.id===here?'The knight is here':'Visited'}</span></div></button>`}).join('');
+ $('#v-atlas').innerHTML=`<div class="vh"><h1>Realm atlas</h1><p>${reached.size} of ${REALMS.length} realms reached.</p></div><section><div class="atlas">${cards}</div></section>`;
+ for(const b of document.querySelectorAll('[data-a]'))b.onclick=()=>realmSheet(REALMS[+b.dataset.a]);
+}
+
+function realmSheet(r){
+ const imgs=[r.hero,...r.gallery].filter(Boolean).map(g=>`<img src="${g}" alt="" class="${g.includes('/med-')?'round':''}" loading="lazy">`).join('');
+ $('#sheetIn').innerHTML=`<button class="x" id="sx" aria-label="Close">\u00d7</button><h2 style="font-size:28px">${esc(r.name)}</h2><p>${esc(r.blurb)}</p><p style="font-size:13px;color:var(--soft)">${esc(r.blurbSrc)} \u00b7 PROPOSED</p>${imgs||'<div class="slot" style="position:static;min-height:180px;margin-top:10px"><div><b>No painting yet</b>Nothing has been painted for this realm.</div></div>'}<p style="font-size:13px;color:var(--soft)">Art: ${esc(r.art)}</p>`;
+ $('#sheet').classList.add('on');$('#sx').onclick=closeSheet;
+}
+function closeSheet(){$('#sheet').classList.remove('on')}
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+
+function renderFound(){
+ const fs=PAGES.slice(0,S.read).filter(p=>p.f);
+ const h=fs.map(p=>`<div class="fi"><div class="gl">${esc(p.f.n[0]==='A'?p.f.n.split(' ')[1][0].toUpperCase():p.f.n[0])}</div><div><b>${esc(p.f.n)}</b><span>${esc(REALMS[RI[p.r]].name)}. ${esc(p.f.d)}</span>${p.f.img?`<img src="${p.f.img}" alt="${esc(p.f.n)}" loading="lazy">`:''}</div></div>`).join('');
+ $('#v-found').innerHTML=`<div class="vh"><h1>Things found</h1><p>What he has come across on the road. Most of it he left where it was.</p></div><section><div class="flist">${h||'<p class="now">Nothing yet.</p>'}</div></section>`;
+}
+
+function renderAbout(){
+ const painted=REALMS.filter(r=>r.heroKind!=='none'),empty=REALMS.filter(r=>r.heroKind==='none');
+ $('#v-about').innerHTML=`<div class="vh"><h1>About this preview</h1><p>A private test of Elsewhere as a lore-heavy idle check-in. Nothing here is final, and everything new is marked PROPOSED.</p></div><section class="about">
+ <h3>How it works</h3><p>While you are away the knight keeps travelling. He writes a page roughly every 45 minutes, crosses into a new realm every few pages, and notes what he finds. When you check in you read what he wrote, then sit with him and send one short reply. Your reply only moves his mood for now; it does not change his road yet. Progress is saved in this browser only.</p>
+ <h3>Canon kept</h3><ul><li>He is always helmed. His face and skin are never shown or described.</li><li>He has no name.</li><li>He never speaks aloud. His pages are written, and other scenes are told by a narrator, through gesture and the things he shows you.</li><li>Nothing suggests the helm is empty.</li></ul>
+ <h3>Where the words come from</h3><ul><li>Grok's realm lore for the Drowned Orchard, Saltwake, Glass Court, Hush Gate and Moth House, recovered from an earlier commit, because the newest versions on the repo are placeholders.</li><li>Grok's proposals 03, 06, 07, 08 and 10, cut down into short pages.</li><li>The ferry page is the journal text from ChatGPT's check-in screen. The reply options in the Drowned Orchard are from ChatGPT's reply screen.</li><li>A few bridging pages are written by Claude from ChatGPT's paintings, and say so on the page.</li></ul>
+ <h3>Lines changed for canon</h3><ul><li>Saltwake 2: eyes behind the visor removed. Saltwake 6 (tasting the shore) left out.</li><li>Hush Gate 3 (an empty helm on the ground) and Hush Gate 4 (he speaks a word) left out.</li><li>Handprints in the Drowned Orchard and Hush Gate became gauntlet prints.</li><li>Reflections now show the helm and plate, not "only the armour".</li><li>The Moth House rumour about armour filled with wings left out.</li><li>Proposal 03's bare-hand scene and proposal 06's line about the man behind the eye-slits left out. The name of his old order is not used.</li></ul>
+ <h3>Paintings</h3><ul>${painted.map(r=>`<li><b>${esc(r.name)}</b>: ${esc(r.art)}.</li>`).join('')}</ul>
+ <p>Empty slots, still to be painted: ${empty.map(r=>esc(r.name)).join(', ')}. Only the Drowned Orchard has a painting with the knight in it; the other paintings are landscapes or medallions. Canon realms with no pages or paintings here yet: Cenote of the Bleeding Root, Blackreach, Stillness of the Void.</p>
+ </section>`;
+}
+
+function render(){renderCheckin();renderJournal();renderAtlas();renderFound();renderAbout()}
+
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{
+ for(const x of document.querySelectorAll('nav button'))x.classList.toggle('on',x===b);
+ for(const v of document.querySelectorAll('.view'))v.classList.toggle('on',v.id==='v-'+b.dataset.v);
+ if(b.dataset.v==='checkin')renderCheckin();else{renderJournal();renderAtlas();renderFound()}
+ scrollTo(0,0);
+};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S&&Date.now()-S.last>PAGE_MS)boot()});
+boot();
+}
+</script>
+</body>
+</html>
