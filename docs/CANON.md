@@ -2,18 +2,19 @@
 
 ## Confirmed creative direction
 - Title: **Elsewhere**. Working subtitle: *The Unwritten Pilgrim*.
-- Protagonist: a decommissioned, highly trained knight. Not disgraced, betrayed, or cast out by default. His cause ceased to exist; he now travels without a clear purpose.
-- The knight acts independently when not directly controlled. Players may observe, converse, gently influence choices, or take direct third-person control.
-- His development concerns purpose, curiosity, survival, gentleness and self-direction, not grinding or a numerical mental-health meter.
-- Visual reference: a heavily armoured, helmeted knight seated quietly among luminous wildflowers. Contrast martial weight with delicate natural life.
-- Seven supplied standalone HTML realms are starting material, not yet one unified game.
+- Protagonist: a decommissioned, highly trained knight, not necessarily disgraced or exiled. His former cause no longer exists; he wanders without clear purpose.
+- Jet-black, ebony-inspired battle-worn armour and fully enclosed helmet. **His face is never revealed**, in any circumstance.
+- Mage-like interdimensional travel, with the rules and origin still unresolved.
+- The knight lives autonomously; players may observe, influence, take control, or separate and explore independently.
+- Different realm art styles and physics are intentional.
+- The game explores purpose after duty, stillness, curiosity and self-direction rather than compulsory quests or grinding.
+- Seven standalone HTML realms are initial source material, not yet one integrated game.
 
 ## Proposals — NOT canon
-- A former order called the Vigil of the Last Bell.
-- The reason the order ended, and whether its threat was real.
-- Keeping the knight's face concealed for most or all of the game.
-- Specific realm sequencing and narrative links.
+- The knight belonged to the Vigil of the Last Bell.
+- The Black Sun planetary system is a dimensional crossroads.
+- The precise origin of his magic, historical order, separation mechanic and portal network.
 
 ## Implementation direction
-- First vertical slice: later Sepia Gloaming realm; autonomous 3D knight, journal, persistence, handover between AI and direct control.
-- Initial public website: realm launcher preserving independent prototypes.
+- First vertical slice: later Sepia Gloaming, with autonomous 3D knight, journal, save state and seamless player takeover.
+- Preserve original HTML source and mechanics before refactoring.
