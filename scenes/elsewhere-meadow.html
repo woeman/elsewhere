@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#100e14">
+<title>Elsewhere — The Low Meadow</title>
+<!--
+  PROPOSED realm (not canon): The Low Meadow
+  id: the-low-meadow
+  file: scenes/elsewhere-meadow.html
+  three: 0.170.0 from jsDelivr, no other dependencies
+  camera: perspective fov 66, near 0.06, far 180, eye ~0.4 above the moss
+  scale: grass, clover, mushrooms and flowers tower over a fairy-height camera
+  controls: desktop WASD translates, mouse looks (pointer lock). phone drag steers, hold the moon to fly forward
+  movement: FPS basis. yaw 0 looks down world -Z. A strafes left, D strafes right. gentle bob. no body mesh
+  collision: stem cylinders only, so caps can be flown under. soft meadow boundary
+  perf: instanced grass and flowers, merged mushrooms, pixel ratio capped (1.15 touch / 1.5 desktop), no shadow maps
+-->
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #100e14; }
+  body {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    font-family: Georgia, "Palatino Linotype", Palatino, serif;
+    color: #e8dfd1;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+  #vignette {
+    position: fixed; inset: 0; pointer-events: none; z-index: 2;
+    background: radial-gradient(ellipse at center, transparent 52%, rgba(8, 4, 16, 0.62) 100%);
+  }
+  #cross {
+    position: fixed; left: 50%; top: 50%; width: 11px; height: 11px; margin: -6px 0 0 -6px;
+    border: 1px solid rgba(234, 210, 174, 0.6); border-radius: 50%;
+    pointer-events: none; z-index: 4; opacity: 0;
+  }
+  body.locked #cross { opacity: 1; }
+  #veil {
+    position: fixed; z-index: 6;
+    left: max(16px, env(safe-area-inset-left));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    width: min(420px, calc(100vw - 32px));
+    padding: 22px 22px 18px;
+    background: rgba(12, 8, 16, 0.72);
+    border: 1px solid rgba(163, 140, 114, 0.5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: opacity 0.7s ease;
+  }
+  #veil.hide { opacity: 0; pointer-events: none; }
+  .eyebrow {
+    font: 11px/1.6 system-ui, sans-serif;
+    letter-spacing: 0.22em; text-transform: uppercase; color: #b4a19c; margin: 0 0 8px;
+  }
+  h1 {
+    font-weight: 400; letter-spacing: 0.04em;
+    font-size: clamp(2.1rem, 6vw, 3.3rem);
+    margin: 0 0 8px; line-height: 0.95;
+  }
+  #veil p { margin: 0 0 14px; color: #c9b6ad; font-style: italic; line-height: 1.45; }
+  .hint { font: 12px/1.5 system-ui, sans-serif; font-style: normal; letter-spacing: 0.04em; color: #b4a19c; }
+  .hint.touch { display: none; }
+  #enter {
+    appearance: none; cursor: pointer;
+    background: transparent; color: #ead2ae;
+    border: 1px solid #a38c72;
+    font: 12px/1 system-ui, sans-serif;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 14px 22px; min-height: 44px;
+  }
+  #enter:hover, #enter:focus-visible { background: rgba(234, 210, 174, 0.1); }
+  #fly {
+    display: none;
+    place-items: center;
+    position: fixed; z-index: 5;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    width: 92px; height: 92px; border-radius: 50%;
+    border: 1px solid rgba(234, 210, 174, 0.75);
+    background:
+      radial-gradient(circle at 38% 36%, #fff1d2 0%, #f0c08a 28%, rgba(90, 42, 48, 0.15) 58%, rgba(16, 10, 22, 0.2) 72%);
+    color: #241408;
+    font: 11px/1.1 system-ui, sans-serif;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    box-shadow: 0 0 28px rgba(255, 176, 96, 0.35);
+    touch-action: none; cursor: pointer;
+  }
+  #fly small { display: block; letter-spacing: 0.08em; font-size: 9px; opacity: 0.75; margin-top: 3px; }
+  #fly.on { box-shadow: 0 0 42px rgba(255, 196, 130, 0.85); transform: scale(0.97); }
+  body.started #fly { display: grid; }
+  @media (min-width: 821px) and (pointer: fine) {
+    body.started #fly { display: none; }
+  }
+  @media (max-width: 820px), (pointer: coarse) {
+    #veil {
+      top: max(14px, env(safe-area-inset-top));
+      bottom: auto;
+    }
+    .hint.desk { display: none; }
+    .hint.touch { display: block; }
+  }
+  #sound {
+    position: fixed; z-index: 5; top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    background: transparent; color: #b4a19c; border: 0;
+    font: 10px/1 system-ui, sans-serif; letter-spacing: 0.18em;
+    text-transform: uppercase; padding: 12px; cursor: pointer; min-height: 44px;
+  }
+  #err {
+    position: fixed; z-index: 8; left: 16px; right: 16px; top: 16px;
+    background: rgba(20, 8, 16, 0.9); color: #ead2ae;
+    border: 1px solid #a38c72; padding: 14px 16px;
+    font: 14px/1.45 system-ui, sans-serif;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vignette"></div>
+<div id="cross"></div>
+<button id="fly" type="button" aria-label="Hold to fly forward">Fly<small>hold</small></button>
+<button id="sound" type="button" hidden>Sound on</button>
+<div id="veil">
+  <div class="eyebrow">Elsewhere</div>
+  <h1>The Low Meadow</h1>
+  <p>Grass stands in for timber. The flowers keep their own stars.</p>
+  <p class="hint desk">WASD to fly · mouse to look · esc releases the cursor</p>
+  <p class="hint touch">Drag to steer · hold the moon to fly forward</p>
+  <button id="enter" type="button">Step in</button>
+</div>
+<div id="err" hidden></div>
+<script type="module">
+const errBox = document.getElementById('err');
+function showErr(msg) {
+  errBox.hidden = false;
+  errBox.textContent = msg;
+}
+
+let THREE;
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
+} catch (e) {
+  showErr('Could not reach three.js. Check the connection and try again.');
+  throw e;
+}
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const coarse = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 760;
+const CFG = {
+  tall: coarse ? 2800 : 6400,
+  short: coarse ? 900 : 1700,
+  reed: coarse ? 280 : 720,
+  clover: coarse ? 420 : 980,
+  fern: coarse ? 18 : 36,
+  flower: coarse ? 48 : 88,
+  mush: coarse ? 18 : 32,
+  petal: coarse ? 80 : 160,
+  pebble: coarse ? 26 : 48,
+  crystal: coarse ? 14 : 26,
+  pollen: coarse ? 200 : 440,
+  fly: coarse ? 26 : 52,
+  ground: coarse ? 42 : 64,
+  dpr: Math.min(devicePixelRatio || 1, coarse ? 1.15 : 1.5),
+};
+
+function mulberry32(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rand = mulberry32(20261217);
+
+function hash2(ix, iz) {
+  let n = Math.imul(ix, 374761393) + Math.imul(iz, 668265263);
+  n = (n ^ (n >>> 13)) >>> 0;
+  n = Math.imul(n, 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+function noise2(x, z) {
+  const x0 = Math.floor(x), z0 = Math.floor(z);
+  const fx = x - x0, fz = z - z0;
+  const ux = fx * fx * (3 - 2 * fx);
+  const uz = fz * fz * (3 - 2 * fz);
+  const a = hash2(x0, z0), b = hash2(x0 + 1, z0);
+  const c = hash2(x0, z0 + 1), d = hash2(x0 + 1, z0 + 1);
+  return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
+}
+function fbm(x, z) {
+  let a = 0, amp = 0.5, f = 1;
+  for (let i = 0; i < 4; i++) {
+    a += amp * noise2(x * f, z * f);
+    f *= 2.03; amp *= 0.5;
+  }
+  return a;
+}
+function groundY(x, z) {
+  const n = (fbm(x * 0.075, z * 0.075) - 0.48) * 0.9
+    + (fbm(x * 0.19 + 8.2, z * 0.19) - 0.5) * 0.22;
+  const flat = Math.exp(-(x * x + (z - 8) * (z - 8)) / 22);
+  return n * (1 - flat * 0.82);
+}
+function grassMask(x, z) {
+  const bubble = Math.hypot(x - START.x, z - START.z);
+  if (bubble < 0.85) return 0;
+  const corridor = Math.exp(-Math.abs(x - 0.05) * 1.15) * Math.exp(-((z - 2.4) * (z - 2.4)) / 70);
+  const n = fbm(x * 0.16 + 3.2, z * 0.16 - 1.1);
+  return n * (1 - corridor * 0.9);
+}
+
+const START = { x: 0.12, z: 8.05, yaw: 0, pitch: 0.05, hover: 0.42 };
+const MOON_POS = new THREE.Vector3(-7.5, 10.2, -36);
+const SPEED = 4.05;
+
+const canvas = document.getElementById('c');
+const veil = document.getElementById('veil');
+const enterBtn = document.getElementById('enter');
+const flyBtn = document.getElementById('fly');
+const soundBtn = document.getElementById('sound');
+
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: !coarse,
+  powerPreference: 'high-performance',
+  stencil: false,
+  alpha: false,
+});
+renderer.setPixelRatio(CFG.dpr);
+renderer.setSize(innerWidth, innerHeight, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.36;
+renderer.setClearColor(0x241428, 1);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x2c1a3c, 12, 48);
+const camera = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, 0.06, 180);
+camera.rotation.order = 'YXZ';
+
+scene.add(new THREE.AmbientLight(0x8a78b0, 0.9));
+scene.add(new THREE.HemisphereLight(0xd0b0e0, 0x246858, 1.15));
+const moonLight = new THREE.DirectionalLight(0xffe6c4, 2.15);
+moonLight.position.copy(MOON_POS);
+scene.add(moonLight);
+const tealLight = new THREE.DirectionalLight(0x2f9a96, 0.38);
+tealLight.position.set(18, 8, 22);
+scene.add(tealLight);
+
+const timeU = { value: 0 };
+const windAmp = { value: reduce ? 0.18 : 1 };
+
+function radialTex(stops) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  for (const s of stops) grd.addColorStop(s[0], s[1]);
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function moonTex() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#f6e7c8';
+  g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 20; i++) {
+    const x = Math.random() * 256, y = Math.random() * 256, r = 12 + Math.random() * 46;
+    const grd = g.createRadialGradient(x, y, 0, x, y, r);
+    const a = 0.12 + Math.random() * 0.28;
+    grd.addColorStop(0, `rgba(150, 112, 82, ${a})`);
+    grd.addColorStop(1, 'rgba(150, 112, 82, 0)');
+    g.fillStyle = grd;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// Sky
+{
+  const geo = new THREE.SphereGeometry(130, 28, 18);
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    fog: false,
+    depthWrite: false,
+    uniforms: { uMoon: { value: MOON_POS.clone().normalize() } },
+    vertexShader: `
+      varying vec3 vDir;
+      void main() {
+        vDir = position;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vDir;
+      uniform vec3 uMoon;
+      void main() {
+        vec3 dir = normalize(vDir);
+        float h = dir.y;
+        vec3 zenith = vec3(0.03, 0.016, 0.08);
+        vec3 mid = vec3(0.18, 0.07, 0.20);
+        vec3 hor = vec3(0.64, 0.26, 0.36);
+        vec3 teal = vec3(0.045, 0.16, 0.18);
+        float hf = pow(clamp(1.0 - max(h, 0.0) * 1.7, 0.0, 1.0), 1.55);
+        vec3 col = mix(zenith, mid, smoothstep(0.62, -0.02, h));
+        col = mix(col, hor, hf);
+        float side = dot(normalize(dir.xz + vec2(0.0001)), normalize(uMoon.xz));
+        col = mix(col, teal, hf * clamp(0.55 - side * 0.55, 0.0, 1.0));
+        float moon = pow(max(dot(dir, normalize(uMoon)), 0.0), 16.0);
+        col += vec3(1.0, 0.64, 0.40) * moon * 1.2;
+        vec3 cell = floor(dir * 86.0);
+        float hs = fract(sin(dot(cell, vec3(127.1, 311.7, 74.7))) * 43758.5453);
+        float stars = smoothstep(0.993, 1.0, hs) * step(0.16, h);
+        col += vec3(0.82, 0.86, 1.0) * stars;
+        float band = pow(max(1.0 - abs(dir.y * 2.5 + dir.x * 0.5), 0.0), 9.0);
+        col += vec3(0.24, 0.15, 0.34) * band * step(0.02, h) * 0.5;
+        gl_FragColor = vec4(col, 1.0);
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+  const sky = new THREE.Mesh(geo, mat);
+  sky.frustumCulled = false;
+  sky.renderOrder = -10;
+  scene.add(sky);
+}
+
+// Moon
+const moon = new THREE.Mesh(
+  new THREE.SphereGeometry(10.5, 28, 20),
+  new THREE.MeshBasicMaterial({ map: moonTex(), fog: false, toneMapped: false, color: 0xfff3dc })
+);
+moon.position.copy(MOON_POS);
+moon.renderOrder = 3;
+scene.add(moon);
+const moonGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: radialTex([[0, 'rgba(255,220,180,0.95)'], [0.25, 'rgba(255,160,90,0.45)'], [1, 'rgba(255,120,60,0)']]),
+  transparent: true,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false,
+  fog: false,
+  toneMapped: false,
+}));
+moonGlow.position.copy(MOON_POS);
+moonGlow.scale.set(34, 34, 1);
+moonGlow.renderOrder = 2;
+scene.add(moonGlow);
+
+function hookWind(mat, mode) {
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = timeU;
+    shader.uniforms.uAmp = windAmp;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+attribute float aPhase;
+${mode === 'flower' ? 'attribute float aH;\nattribute float aEmit;' : 'attribute float aGlow;'}
+varying float vH;
+${mode === 'flower' ? 'varying float vEmit;' : 'varying float vGlow;'}
+uniform float uTime;
+uniform float uAmp;`)
+      .replace('#include <begin_vertex>', mode === 'flower'
+        ? `#include <begin_vertex>
+vH = aH;
+vEmit = aEmit;
+float gust = sin(uTime * 1.15 + aPhase);
+transformed.x += gust * uAmp * 0.055 * aH * aH;
+transformed.z += cos(uTime * 0.85 + aPhase * 1.2) * uAmp * 0.04 * aH * aH;`
+        : `#include <begin_vertex>
+vH = uv.y;
+vGlow = aGlow;
+float gust = sin(uTime * 1.5 + aPhase) * 0.62 + sin(uTime * 0.62 + aPhase * 0.4) * 0.38;
+transformed.x += gust * uAmp * 0.24 * uv.y * uv.y;
+transformed.z += cos(uTime * 1.1 + aPhase) * uAmp * 0.13 * uv.y * uv.y;`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+varying float vH;
+${mode === 'flower' ? 'varying float vEmit;' : 'varying float vGlow;'}`)
+      .replace('#include <emissivemap_fragment>', mode === 'flower'
+        ? `#include <emissivemap_fragment>
+totalEmissiveRadiance += diffuseColor.rgb * vEmit * 3.4;`
+        : `#include <emissivemap_fragment>
+diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.62, 1.38, 0.92) + vec3(0.07, 0.045, 0.02), smoothstep(0.52, 1.0, vH));
+totalEmissiveRadiance += vec3(0.22, 0.95, 0.66) * vGlow * pow(clamp(vH, 0.0, 1.0), 2.5) * 0.9;`);
+  };
+  mat.customProgramCacheKey = () => 'meadow-wind-' + mode;
+}
+
+const grassMat = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+hookWind(grassMat, 'grass');
+const flowerMat = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide, vertexColors: true });
+hookWind(flowerMat, 'flower');
+const litMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+const glowMat = new THREE.MeshBasicMaterial({
+  vertexColors: true, side: THREE.DoubleSide, fog: true, toneMapped: false,
+});
+
+function makeRibbon(halfW, bendAmt, twistAmt, segs) {
+  const pos = [], uv = [], idx = [];
+  for (let i = 0; i <= segs; i++) {
+    const t = i / segs;
+    const y = t;
+    const w = halfW * Math.pow(1 - t, 0.7);
+    const twist = t * twistAmt;
+    const bend = t * t * bendAmt;
+    const c = Math.cos(twist), s = Math.sin(twist);
+    pos.push(-w * c, y, -w * s + bend, w * c, y, w * s + bend);
+    uv.push(0, t, 1, t);
+  }
+  for (let i = 0; i < segs; i++) {
+    const a = i * 2;
+    idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+function mergeParts(geos) {
+  const parts = geos.map((g) => (g.index ? g.toNonIndexed() : g));
+  let count = 0;
+  for (const g of parts) count += g.attributes.position.count;
+  const pos = new Float32Array(count * 3);
+  const uv = new Float32Array(count * 2);
+  let o = 0;
+  for (const g of parts) {
+    const p = g.attributes.position;
+    const u = g.attributes.uv;
+    pos.set(p.array, o * 3);
+    if (u) uv.set(u.array, o * 2);
+    o += p.count;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+const bladeGeo = makeRibbon(0.055, 0.48, 1.15, 4);
+const reedGeo = mergeParts([
+  makeRibbon(0.11, 0.7, 0.35, 4),
+  makeRibbon(0.1, 0.66, 0.3, 4).applyMatrix4(new THREE.Matrix4().makeRotationY(0.65)),
+]);
+
+function Painter() {
+  this.pos = []; this.col = []; this.emit = []; this.h = [];
+}
+Painter.prototype.vert = function (x, y, z, color, emit) {
+  this.pos.push(x, y, z);
+  this.col.push(color.r, color.g, color.b);
+  this.emit.push(emit || 0);
+  this.h.push(Math.max(0, Math.min(1, y)));
+};
+Painter.prototype.tri = function (a, b, c, color, emit) {
+  this.vert(a[0], a[1], a[2], color, emit);
+  this.vert(b[0], b[1], b[2], color, emit);
+  this.vert(c[0], c[1], c[2], color, emit);
+};
+Painter.prototype.absorb = function (geo, matrix, color, emit) {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  const p = g.attributes.position;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).applyMatrix4(matrix);
+    const shade = 0.86 + ((i * 13) % 7) * 0.03;
+    this.vert(v.x, v.y, v.z, { r: color.r * shade, g: color.g * shade, b: color.b * shade }, emit || 0);
+  }
+};
+Painter.prototype.toGeometry = function (withEmit) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+  if (withEmit) {
+    g.setAttribute('aEmit', new THREE.Float32BufferAttribute(this.emit, 1));
+    g.setAttribute('aH', new THREE.Float32BufferAttribute(this.h, 1));
+  }
+  g.computeVertexNormals();
+  return g;
+};
+
+function leafFan(p, angle, len, wid, y, color, emit) {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const root = [c * 0.03, y, s * 0.03];
+  const tip = [c * len, y + wid * 0.15, s * len];
+  const left = [c * len * 0.48 - s * wid, y + 0.04, s * len * 0.48 + c * wid];
+  const right = [c * len * 0.48 + s * wid, y + 0.01, s * len * 0.48 - c * wid];
+  p.tri(root, left, tip, color, emit || 0);
+  p.tri(root, tip, right, color, emit || 0);
+}
+
+const NEUTRAL = new THREE.Color('#efe6e4');
+const NEUTRAL2 = new THREE.Color('#d9ced4');
+const STEM = new THREE.Color('#10241c');
+const WHITE = new THREE.Color('#ffffff');
+const I4 = new THREE.Matrix4();
+
+function buildStar() {
+  const p = new Painter();
+  const stem = new THREE.LatheGeometry([
+    new THREE.Vector2(0.018, 0),
+    new THREE.Vector2(0.016, 0.4),
+    new THREE.Vector2(0.012, 0.78),
+  ], 5);
+  p.absorb(stem, I4, STEM, 0);
+  for (let i = 0; i < 6; i++) leafFan(p, (i / 6) * Math.PI * 2, 0.46, 0.12, 0.8, i % 2 ? NEUTRAL : NEUTRAL2, 0.22);
+  const heart = new THREE.SphereGeometry(0.07, 6, 5);
+  heart.translate(0, 0.8, 0);
+  p.absorb(heart, I4, WHITE, 1);
+  return p.toGeometry(true);
+}
+function buildBell() {
+  const p = new Painter();
+  const stem = new THREE.LatheGeometry([
+    new THREE.Vector2(0.02, 0),
+    new THREE.Vector2(0.018, 0.45),
+    new THREE.Vector2(0.014, 0.7),
+  ], 5);
+  p.absorb(stem, I4, STEM, 0);
+  const bell = new THREE.LatheGeometry([
+    new THREE.Vector2(0.03, 1),
+    new THREE.Vector2(0.14, 0.93),
+    new THREE.Vector2(0.26, 0.84),
+    new THREE.Vector2(0.36, 0.74),
+    new THREE.Vector2(0.3, 0.68),
+  ], 7);
+  p.absorb(bell, I4, NEUTRAL, 0.16);
+  const cone = new THREE.ConeGeometry(0.16, 0.26, 6, 1, true);
+  cone.rotateX(Math.PI);
+  cone.translate(0, 0.86, 0);
+  p.absorb(cone, I4, WHITE, 1);
+  return p.toGeometry(true);
+}
+function buildUmbel() {
+  const p = new Painter();
+  const stem = new THREE.LatheGeometry([
+    new THREE.Vector2(0.016, 0),
+    new THREE.Vector2(0.014, 0.55),
+    new THREE.Vector2(0.012, 0.82),
+  ], 5);
+  p.absorb(stem, I4, STEM, 0);
+  const stalk = new THREE.CylinderGeometry(0.008, 0.012, 0.26, 5);
+  stalk.translate(0, 0.13, 0);
+  const bud = new THREE.SphereGeometry(0.035, 5, 4);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.72, a, 0));
+    m.setPosition(Math.cos(a) * 0.02, 0.8, Math.sin(a) * 0.02);
+    p.absorb(stalk, m, NEUTRAL, 0.12);
+    const tip = new THREE.Vector3(Math.sin(a) * 0.16, 0.96, Math.cos(a) * 0.16);
+    const bm = new THREE.Matrix4().makeTranslation(tip.x, tip.y, tip.z);
+    p.absorb(bud, bm, WHITE, 1);
+  }
+  return p.toGeometry(true);
+}
+
+const starGeo = buildStar();
+const bellGeo = buildBell();
+const umbelGeo = buildUmbel();
+const flowerGeos = { star: starGeo, bell: bellGeo, umbel: umbelGeo };
+const flowerKinds = ['bell', 'star', 'umbel', 'bell', 'star'];
+
+function makeClover() {
+  const p = new Painter();
+  const a = new THREE.Color('#1c6a48');
+  const b = new THREE.Color('#134836');
+  for (let i = 0; i < 3; i++) {
+    const ang = (i / 3) * Math.PI * 2;
+    const c = Math.cos(ang), s = Math.sin(ang);
+    const mid = [c * 0.16, 0.04, s * 0.16];
+    const ring = [];
+    for (let k = 0; k < 6; k++) {
+      const t = (k / 6) * Math.PI * 2;
+      const lx = Math.cos(t) * 0.075, lz = Math.sin(t) * 0.11;
+      ring.push([c * 0.16 + lx * c - lz * s, 0.025 + Math.max(0, Math.cos(t)) * 0.02, s * 0.16 + lx * s + lz * c]);
+    }
+    for (let k = 0; k < 6; k++) p.tri(mid, ring[k], ring[(k + 1) % 6], k % 2 ? a : b, 0);
+  }
+  return p.toGeometry(false);
+}
+function makeFern() {
+  const p = new Painter();
+  const a = new THREE.Color('#174e3c');
+  const b = new THREE.Color('#2a7354');
+  for (let i = 0; i < 6; i++) {
+    const t = i / 5;
+    const y = Math.sin(t * 1.15) * 0.42 + 0.05;
+    const z = t * 0.9;
+    const len = 0.28 * (1 - t * 0.35);
+    leafFan(p, 0.55 + t * 0.3, len, len * 0.28, y, a, 0);
+    const fanZ = z;
+    // shift the second leaflet forward by rebuilding with a z offset via a translated copy of angles
+    const c = Math.cos(-0.7), s = Math.sin(-0.7);
+    const root = [s * 0.02, y, fanZ];
+    const tip = [s * len, y + 0.03, fanZ + c * len];
+    const left = [s * len * 0.5 - c * len * 0.22, y + 0.06, fanZ + c * len * 0.5 + s * len * 0.22];
+    const right = [s * len * 0.5 + c * len * 0.22, y, fanZ + c * len * 0.5 - s * len * 0.22];
+    p.tri(root, left, tip, b, 0);
+    p.tri(root, tip, right, b, 0);
+    // nudge first fan's base along the rachis — leafFan starts at origin z, so add z by translating those last 6 verts is messy.
+    // Instead place leaflets with explicit z = fanZ on the positive side too:
+  }
+  // Positive-side leaflets along the arch (leafFan above used angle only, z from the angle's sin).
+  // Rebuild a cleaner fern:
+  p.pos.length = 0; p.col.length = 0; p.emit.length = 0; p.h.length = 0;
+  for (let i = 0; i < 6; i++) {
+    const t = i / 5;
+    const y = 0.06 + Math.sin(t * 1.2) * 0.48;
+    const z = 0.06 + t * 0.82;
+    const len = 0.26 * (1 - t * 0.4);
+    for (const side of [1, -1]) {
+      const yaw = side * (0.7 + t * 0.15);
+      const c = Math.cos(yaw), s = Math.sin(yaw);
+      const root = [0, y, z];
+      const tip = [s * len, y + 0.03, z + c * len * 0.2 + len * 0.15];
+      // leaf extends sideways
+      const tip2 = [s * len, y + 0.02, z + Math.abs(c) * 0.02];
+      const l = [s * len * 0.55, y + len * 0.12, z + side * len * 0.08];
+      const r = [s * len * 0.45, y - 0.01, z - side * len * 0.02];
+      const col = side > 0 ? a : b;
+      p.tri(root, l, tip2, col, 0);
+      p.tri(root, tip2, r, col, 0);
+    }
+  }
+  return p.toGeometry(false);
+}
+
+const cloverGeo = makeClover();
+const fernGeo = makeFern();
+const petalGeo = new THREE.BufferGeometry();
+petalGeo.setAttribute('position', new THREE.Float32BufferAttribute([
+  0, 0, 0, 0.14, 0.012, 0.06, 0.02, 0.02, 0.24, -0.12, 0.01, 0.07,
+], 3));
+petalGeo.setIndex([0, 1, 2, 0, 2, 3]);
+petalGeo.computeVertexNormals();
+
+const litP = new Painter();
+const glowP = new Painter();
+const colliders = [];
+const flowerSpots = [];
+
+const stemLathe = new THREE.LatheGeometry(
+  Array.from({ length: 7 }, (_, i) => {
+    const t = i / 6;
+    const rad = (0.72 - t * 0.28) * (0.9 + 0.1 * Math.sin(t * 14));
+    return new THREE.Vector2(rad, t);
+  }),
+  6
+);
+const capGeo = new THREE.SphereGeometry(1, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.5);
+const spotGeo = new THREE.SphereGeometry(1, 5, 4);
+const gillGeo = new THREE.CircleGeometry(1, 8);
+const qTmp = new THREE.Quaternion();
+const eTmp = new THREE.Euler();
+const vTmp = new THREE.Vector3();
+const sTmp = new THREE.Vector3();
+
+function addMushroom(x, z, kind, scale) {
+  const gy = groundY(x, z);
+  const yaw = rand() * Math.PI * 2;
+  eTmp.set((rand() - 0.5) * 0.08, yaw, (rand() - 0.5) * 0.08);
+  qTmp.setFromEuler(eTmp);
+  const base = new THREE.Matrix4().compose(vTmp.set(x, gy, z), qTmp, sTmp.set(1, 1, 1));
+  let stemH, capR, thick, capTint, gillTint, ghost = false;
+  if (kind === 'toad') {
+    stemH = 0.85 * scale; capR = 1.55 * scale; thick = 0.34 * scale;
+    capTint = new THREE.Color('#a45a86'); gillTint = new THREE.Color('#ff5fa8');
+  } else if (kind === 'ghost') {
+    stemH = 1.7 * scale; capR = 0.48 * scale; thick = 0.16 * scale;
+    capTint = new THREE.Color('#b8fff2'); gillTint = new THREE.Color('#e8fff8');
+    ghost = true;
+  } else {
+    stemH = 1.15 * scale; capR = 0.72 * scale; thick = 0.2 * scale;
+    capTint = new THREE.Color('#b06090'); gillTint = new THREE.Color('#5dffe8');
+  }
+  capTint.offsetHSL((rand() - 0.5) * 0.03, 0, (rand() - 0.5) * 0.04);
+  const stemTint = new THREE.Color('#6a5080').offsetHSL(0, 0, (rand() - 0.5) * 0.05);
+  const local = new THREE.Matrix4();
+  const final = new THREE.Matrix4();
+  function put(painter, geo, lm, color, emit) {
+    final.multiplyMatrices(base, lm);
+    painter.absorb(geo, final, color, emit);
+  }
+  put(litP, stemLathe, local.makeScale(thick, stemH, thick), stemTint, 0);
+  const capM = new THREE.Matrix4().compose(
+    vTmp.set(0, stemH * 0.96, 0),
+    qTmp.identity(),
+    sTmp.set(capR, capR * (kind === 'toad' ? 0.38 : 0.48), capR)
+  );
+  put(ghost ? glowP : litP, capGeo, capM, capTint, ghost ? 1 : 0);
+  if (!ghost) {
+    const spots = 4 + (rand() * 3) | 0;
+    const spotCol = new THREE.Color('#eadcc8');
+    for (let i = 0; i < spots; i++) {
+      const a = rand() * Math.PI * 2;
+      const u = 0.15 + rand() * 0.6;
+      const sr = 0.07 + rand() * 0.05;
+      const sm = new THREE.Matrix4().compose(
+        vTmp.set(Math.cos(a) * capR * u, stemH * 0.96 + Math.cos(u) * capR * 0.32, Math.sin(a) * capR * u),
+        qTmp.identity(),
+        sTmp.set(sr, sr * 0.55, sr)
+      );
+      put(litP, spotGeo, sm, spotCol, 0);
+    }
+  }
+  eTmp.set(-Math.PI / 2, 0, 0);
+  const gillM = new THREE.Matrix4().compose(
+    vTmp.set(0, stemH * 0.94, 0),
+    qTmp.setFromEuler(eTmp),
+    sTmp.set(capR * 0.78, capR * 0.78, 1)
+  );
+  put(glowP, gillGeo, gillM, gillTint, 1);
+  colliders.push({ x, z, r: Math.max(0.12, thick * 0.72) });
+}
+
+// Heroes, then a fairy-circle, then scatter.
+addMushroom(-4.4, 2.15, 'toad', 1.05);
+addMushroom(-3.1, 4.6, 'parasol', 1.05);
+addMushroom(3.6, 3.5, 'ghost', 1.15);
+addMushroom(2.7, 0.4, 'toad', 0.8);
+addMushroom(-1.2, -1.4, 'parasol', 1.15);
+for (let i = 0; i < 7; i++) {
+  const a = (i / 7) * Math.PI * 2 + 0.2;
+  addMushroom(Math.cos(a) * 3.4, -8.2 + Math.sin(a) * 3.4, i % 2 ? 'ghost' : 'parasol', 0.85 + (i % 3) * 0.12);
+}
+let guard = 0, placed = 0;
+while (placed < CFG.mush && guard < CFG.mush * 40) {
+  guard++;
+  const a = rand() * Math.PI * 2;
+  const d = 6 + Math.sqrt(rand()) * 20;
+  const x = Math.cos(a) * d, z = Math.sin(a) * d;
+  if (Math.hypot(x - START.x, z - START.z) < 3.2) continue;
+  let near = false;
+  for (const c of colliders) if (Math.hypot(c.x - x, c.z - z) < 1.8) near = true;
+  if (near) continue;
+  const k = rand() < 0.22 ? 'ghost' : rand() < 0.48 ? 'toad' : 'parasol';
+  addMushroom(x, z, k, 0.75 + rand() * 0.7);
+  placed++;
+}
+
+const pebbleGeo = new THREE.IcosahedronGeometry(1, 1);
+const crystalGeo = new THREE.IcosahedronGeometry(1, 0);
+for (let i = 0; i < CFG.pebble; i++) {
+  const a = rand() * Math.PI * 2;
+  const d = Math.sqrt(rand()) * 22;
+  const x = Math.cos(a) * d, z = Math.sin(a) * d;
+  const s = 0.06 + rand() * 0.16;
+  const m = new THREE.Matrix4().compose(
+    vTmp.set(x, groundY(x, z) + s * 0.25, z),
+    qTmp.setFromEuler(eTmp.set(rand(), rand(), rand())),
+    sTmp.set(s * (0.8 + rand() * 0.6), s * (0.35 + rand() * 0.3), s)
+  );
+  litP.absorb(pebbleGeo, m, new THREE.Color('#2a2038').offsetHSL(0, 0, rand() * 0.08), 0);
+}
+for (let i = 0; i < CFG.crystal; i++) {
+  const a = rand() * Math.PI * 2;
+  const d = 1.2 + rand() * 16;
+  const x = Math.cos(a) * d, z = Math.sin(a) * d * 0.8 + 2;
+  const s = 0.04 + rand() * 0.07;
+  const m = new THREE.Matrix4().compose(
+    vTmp.set(x, groundY(x, z) + s * 0.6, z),
+    qTmp.setFromEuler(eTmp.set(rand(), rand(), rand())),
+    sTmp.set(s, s * (1.4 + rand()), s)
+  );
+  glowP.absorb(crystalGeo, m, rand() < 0.5 ? new THREE.Color('#d8fff4') : new THREE.Color('#ffd0ea'), 1);
+}
+
+if (litP.pos.length) scene.add(new THREE.Mesh(litP.toGeometry(false), litMat));
+if (glowP.pos.length) {
+  const gm = new THREE.Mesh(glowP.toGeometry(false), glowMat);
+  gm.renderOrder = 1;
+  scene.add(gm);
+}
+
+// Ground
+{
+  const seg = CFG.ground;
+  const geo = new THREE.PlaneGeometry(100, 100, seg, seg);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position;
+  const colors = new Float32Array(pos.count * 3);
+  const soil = new THREE.Color('#4a3068');
+  const moss = new THREE.Color('#2f8a68');
+  const damp = new THREE.Color('#1e3c48');
+  const moonlit = new THREE.Color('#8a7058');
+  const tmp = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    const h = groundY(x, z);
+    pos.setY(i, h);
+    const m = fbm(x * 0.28 + 2, z * 0.28);
+    tmp.copy(damp);
+    tmp.lerp(soil, Math.min(1, Math.max(0, (m - 0.35) / 0.35)));
+    tmp.lerp(moss, Math.min(1, Math.max(0, (fbm(x * 0.47, z * 0.41) - 0.48) / 0.35)));
+    const mf = Math.min(1, Math.max(0, (-x * 0.4 - z) / 30));
+    tmp.lerp(moonlit, mf * 0.28);
+    const lift = 0.82 + (h + 0.35) * 0.55;
+    colors[i * 3] = tmp.r * lift;
+    colors[i * 3 + 1] = tmp.g * lift;
+    colors[i * 3 + 2] = tmp.b * lift;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
+  scene.add(mesh);
+}
+
+function scatterDisk(n, minR, maxR, accept) {
+  const out = [];
+  let g = 0;
+  while (out.length < n && g < n * 50) {
+    g++;
+    const a = rand() * Math.PI * 2;
+    const d = minR + Math.sqrt(rand()) * (maxR - minR);
+    const x = Math.cos(a) * d, z = Math.sin(a) * d;
+    if (accept && !accept(x, z)) continue;
+    out.push([x, z]);
+  }
+  return out;
+}
+
+function addInstanced(geo, mat, count, fill) {
+  if (count <= 0) return null;
+  const mesh = new THREE.InstancedMesh(geo, mat, count);
+  mesh.frustumCulled = false;
+  const phase = new Float32Array(count);
+  const extra = new Float32Array(count);
+  const dummy = new THREE.Object3D();
+  let n = 0;
+  const api = {
+    put(x, y, z, rx, ry, rz, sx, sy, sz, color, ph, ex) {
+      if (n >= count) return;
+      dummy.position.set(x, y, z);
+      dummy.rotation.set(rx, ry, rz);
+      dummy.scale.set(sx, sy, sz);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(n, dummy.matrix);
+      mesh.setColorAt(n, color);
+      phase[n] = ph;
+      extra[n] = ex;
+      n++;
+    },
+  };
+  fill(api);
+  mesh.count = Math.max(1, n);
+  mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  geo.setAttribute('aPhase', new THREE.InstancedBufferAttribute(phase, 1));
+  return { mesh, extra, n };
+}
+
+const colTmp = new THREE.Color();
+const HUES = {
+  magenta: new THREE.Color('#ff5eae'),
+  cyan: new THREE.Color('#67ffe6'),
+  gold: new THREE.Color('#ffd36a'),
+  violet: new THREE.Color('#d2b0ff'),
+};
+const hueNames = ['magenta', 'cyan', 'gold', 'violet'];
+
+function placeFlower(api, x, z, kind, height, hue) {
+  const h = height;
+  const gy = groundY(x, z);
+  colTmp.copy(HUES[hue] || HUES.magenta);
+  colTmp.offsetHSL((rand() - 0.5) * 0.02, (rand() - 0.5) * 0.08, (rand() - 0.5) * 0.05);
+  api.put(x, gy, z, (rand() - 0.5) * 0.08, rand() * Math.PI * 2, (rand() - 0.5) * 0.08, h, h, h, colTmp, rand() * 10, 0);
+  flowerSpots.push(new THREE.Vector3(x, gy + h * 0.86, z));
+  colliders.push({ x, z, r: 0.08 + h * 0.015 });
+}
+
+const flowerBuckets = { star: [], bell: [], umbel: [] };
+flowerBuckets.bell.push([1.55, 4.25, 3.85, 'magenta']);
+flowerBuckets.star.push([-1.05, 3.15, 2.55, 'cyan']);
+flowerBuckets.umbel.push([0.55, 0.15, 4.5, 'gold']);
+flowerBuckets.bell.push([-3.2, 1.5, 3.15, 'cyan']);
+flowerBuckets.star.push([2.4, -0.4, 3.2, 'violet']);
+flowerBuckets.umbel.push([0.1, -8.2, 5.1, 'gold']);
+const flowerPts = scatterDisk(CFG.flower, 2.5, 26, (x, z) => Math.hypot(x - START.x, z - START.z) > 2.4 && grassMask(x, z) > 0.28);
+for (const [x, z] of flowerPts) {
+  const kind = flowerKinds[(rand() * flowerKinds.length) | 0];
+  const h = kind === 'umbel' ? 3.2 + rand() * 1.8 : kind === 'bell' ? 2.4 + rand() * 1.6 : 2.1 + rand() * 1.5;
+  flowerBuckets[kind].push([x, z, h, hueNames[(rand() * hueNames.length) | 0]]);
+}
+for (const kind of Object.keys(flowerBuckets)) {
+  const list = flowerBuckets[kind];
+  const made = addInstanced(flowerGeos[kind], flowerMat, list.length, (api) => {
+    for (const f of list) placeFlower(api, f[0], f[1], kind, f[2], f[3]);
+  });
+  if (made) {
+    made.mesh.geometry.setAttribute('aPhase', new THREE.InstancedBufferAttribute(made.mesh.geometry.getAttribute('aPhase').array, 1));
+    scene.add(made.mesh);
+  }
+}
+
+// Grass
+function grassColor(glowArr, i, tall) {
+  const r = rand();
+  if (r < 0.09) {
+    colTmp.set('#2a5560').lerp(new THREE.Color('#3a4878'), rand());
+    glowArr[i] = 1;
+  } else if (!tall) {
+    colTmp.set('#2f7a58').lerp(new THREE.Color('#6aaa72'), rand());
+    glowArr[i] = 0;
+  } else if (r > 0.62) {
+    colTmp.set('#5a9460').lerp(new THREE.Color('#b4c888'), rand());
+    glowArr[i] = rand() < 0.08 ? 1 : 0;
+  } else if (r > 0.32) {
+    colTmp.set('#2c6a58').lerp(new THREE.Color('#4a8870'), rand());
+    glowArr[i] = 0;
+  } else {
+    colTmp.set('#3a5070').lerp(new THREE.Color('#4a3868'), rand());
+    glowArr[i] = rand() < 0.18 ? 1 : 0;
+  }
+  return colTmp;
+}
+
+function buildGrass(geo, count, mode) {
+  const glow = new Float32Array(count);
+  const heroes = mode === 'tall' ? [
+    [-0.72, 6.55, 3.3, 1.3],
+    [-1.15, 5.55, 4.6, 1.5],
+    [-1.7, 4.7, 3.8, 1.15],
+    [0.78, 6.45, 3.5, 1.25],
+    [1.2, 5.4, 4.9, 1.55],
+    [1.75, 4.35, 3.6, 1.2],
+    [-0.4, 4.9, 5.2, 1.7],
+    [0.45, 4.6, 4.4, 1.4],
+  ] : [];
+  const made = addInstanced(geo, grassMat, count, (api) => {
+    let i = 0;
+    for (const h of heroes) {
+      if (i >= count) break;
+      grassColor(glow, i, true);
+      api.put(h[0], groundY(h[0], h[1]), h[1], (rand() - 0.5) * 0.2, rand() * 6.28, (rand() - 0.5) * 0.25, h[3], h[2], h[3], colTmp.clone(), rand() * 20, glow[i]);
+      i++;
+    }
+    const pts = scatterDisk(count - i, mode === 'short' ? 0.4 : 1.2, 30, (x, z) => {
+      const m = grassMask(x, z);
+      if (mode === 'short') return m < 0.55 && Math.hypot(x - START.x, z - START.z) > 0.45;
+      return m > 0.36;
+    });
+    for (const [x, z] of pts) {
+      if (i >= count) break;
+      grassColor(glow, i, mode !== 'short');
+      const height = mode === 'short' ? 0.22 + rand() * 0.38 : mode === 'reed' ? 1.6 + rand() * 2.4 : 2.2 + rand() * 3.4;
+      const wide = mode === 'short' ? 0.7 + rand() * 0.6 : mode === 'reed' ? 1.3 + rand() * 1.1 : 0.85 + rand() * 0.9;
+      api.put(
+        x, groundY(x, z), z,
+        (rand() - 0.5) * 0.35, rand() * Math.PI * 2, (rand() - 0.5) * 0.35,
+        wide, height, wide,
+        colTmp.clone(), rand() * 20, glow[i]
+      );
+      i++;
+    }
+  });
+  if (!made) return;
+  made.mesh.geometry.setAttribute('aGlow', new THREE.InstancedBufferAttribute(glow, 1));
+  scene.add(made.mesh);
+}
+buildGrass(bladeGeo, CFG.tall + 8, 'tall');
+buildGrass(bladeGeo.clone(), CFG.short, 'short');
+buildGrass(reedGeo, CFG.reed, 'reed');
+
+// Clover, ferns, petals
+{
+  const cloverMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const spots = scatterDisk(CFG.clover, 0.35, 24, (x, z) => Math.hypot(x - START.x, z - START.z) > 0.35 && grassMask(x, z) < 0.72);
+  const made = addInstanced(cloverGeo, cloverMat, spots.length, (api) => {
+    spots.forEach(([x, z], i) => {
+      const s = 0.28 + rand() * 0.55;
+      colTmp.set('#ffffff');
+      api.put(x, groundY(x, z) + 0.01, z, (rand() - 0.5) * 0.15, rand() * 6.28, (rand() - 0.5) * 0.2, s, s, s, colTmp, 0, 0);
+    });
+  });
+  if (made) scene.add(made.mesh);
+}
+{
+  const fernMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const spots = scatterDisk(CFG.fern, 2, 22, (x, z) => grassMask(x, z) > 0.4 && Math.hypot(x - START.x, z - START.z) > 2);
+  const made = addInstanced(fernGeo, fernMat, spots.length, (api) => {
+    for (const [x, z] of spots) {
+      const s = 1.1 + rand() * 1.3;
+      colTmp.set('#ffffff');
+      api.put(x, groundY(x, z), z, (rand() - 0.5) * 0.1, rand() * 6.28, (rand() - 0.5) * 0.12, s, s, s, colTmp, 0, 0);
+    }
+  });
+  if (made) scene.add(made.mesh);
+}
+{
+  const petalMat = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+  const spots = scatterDisk(CFG.petal, 0.5, 18, () => true);
+  const made = addInstanced(petalGeo, petalMat, spots.length, (api) => {
+    for (const [x, z] of spots) {
+      colTmp.set(hueNames[(rand() * hueNames.length) | 0] === 'cyan' ? '#9ee6dc' : rand() < 0.5 ? '#e7a0c4' : '#e6d2a4');
+      const s = 0.35 + rand() * 0.7;
+      api.put(x, groundY(x, z) + 0.02, z, (rand() - 0.5) * 0.4, rand() * 6, (rand() - 0.5) * 0.4, s, s, s, colTmp, 0, 0);
+    }
+  });
+  if (made) scene.add(made.mesh);
+}
+
+// Mist
+{
+  const mistMat = new THREE.MeshBasicMaterial({
+    map: radialTex([[0, 'rgba(150,170,185,0.22)'], [1, 'rgba(150,170,185,0)']]),
+    transparent: true, depthWrite: false, fog: true, color: 0xa8bcc8,
+  });
+  const plane = new THREE.PlaneGeometry(1, 1);
+  plane.rotateX(-Math.PI / 2);
+  const made = addInstanced(plane, mistMat, 7, (api) => {
+    const seeds = [[0.2, 5.5], [-2, 2], [2.2, 1], [0, -2], [-4, -4], [3, -6], [0, -8]];
+    seeds.forEach(([x, z], i) => {
+      const s = 3.5 + (i % 3) * 1.8;
+      colTmp.set('#ffffff');
+      api.put(x, groundY(x, z) + 0.18 + (i % 2) * 0.15, z, 0, 0, 0, s, s, s, colTmp, 0, 0);
+    });
+  });
+  if (made) scene.add(made.mesh);
+}
+
+// Motes — pollen and fireflies share a soft point shader
+const moteMat = new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  fog: false,
+  uniforms: { uTime: timeU },
+  vertexShader: `
+    attribute float aSize;
+    attribute float aPhase;
+    attribute float aBlink;
+    attribute vec3 aColor;
+    varying vec3 vColor;
+    varying float vPhase;
+    varying float vBlink;
+    uniform float uTime;
+    void main() {
+      vColor = aColor;
+      vPhase = aPhase;
+      vBlink = aBlink;
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      float s = sin(uTime * 2.5 + aPhase);
+      float blink = pow(max(s, 0.0), 12.0);
+      float tw = mix(0.7 + 0.3 * sin(uTime * 0.8 + aPhase), 0.18 + 0.82 * blink, aBlink);
+      gl_PointSize = aSize * tw * (${coarse ? '120.0' : '170.0'} / max(1.3, -mv.z));
+      gl_Position = projectionMatrix * mv;
+    }
+  `,
+  fragmentShader: `
+    varying vec3 vColor;
+    void main() {
+      float d = length(gl_PointCoord - 0.5);
+      if (d > 0.5) discard;
+      float a = smoothstep(0.5, 0.05, d);
+      gl_FragColor = vec4(vColor, a);
+      #include <colorspace_fragment>
+    }
+  `,
+});
+
+function makeMotes(count, setup) {
+  const pos = new Float32Array(count * 3);
+  const col = new Float32Array(count * 3);
+  const size = new Float32Array(count);
+  const phase = new Float32Array(count);
+  const blink = new Float32Array(count);
+  const home = setup(pos, col, size, phase, blink);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+  geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+  geo.setAttribute('aPhase', new THREE.BufferAttribute(phase, 1));
+  geo.setAttribute('aBlink', new THREE.BufferAttribute(blink, 1));
+  const pts = new THREE.Points(geo, moteMat);
+  pts.frustumCulled = false;
+  scene.add(pts);
+  return { posAttr: geo.attributes.position, home, count };
+}
+const pollen = makeMotes(CFG.pollen, (pos, col, size, phase, blink) => {
+  const home = [];
+  const c = new THREE.Color();
+  for (let i = 0; i < CFG.pollen; i++) {
+    let x, y, z;
+    if (flowerSpots.length && rand() < 0.65) {
+      const s = flowerSpots[(rand() * flowerSpots.length) | 0];
+      x = s.x + (rand() - 0.5) * 1.4;
+      z = s.z + (rand() - 0.5) * 1.4;
+      y = s.y - 0.4 + rand() * 0.6;
+    } else {
+      const a = rand() * Math.PI * 2, d = rand() * 18;
+      x = Math.cos(a) * d; z = Math.sin(a) * d;
+      y = groundY(x, z) + 0.3 + rand() * 1.6;
+    }
+    home.push(x, y, z, rand() * 10);
+    pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
+    c.set(rand() < 0.5 ? '#f4ffd8' : '#ffe9c4');
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+    size[i] = (coarse ? 7 : 10) + rand() * 8;
+    phase[i] = rand() * 6.28;
+    blink[i] = 0;
+  }
+  return home;
+});
+const flies = makeMotes(CFG.fly, (pos, col, size, phase, blink) => {
+  const home = [];
+  const c = new THREE.Color();
+  for (let i = 0; i < CFG.fly; i++) {
+    let x, z, y;
+    if (flowerSpots.length && rand() < 0.7) {
+      const s = flowerSpots[(rand() * flowerSpots.length) | 0];
+      x = s.x + (rand() - 0.5) * 2.2;
+      z = s.z + (rand() - 0.5) * 2.2;
+      y = groundY(x, z) + 0.4 + rand() * 1.8;
+    } else {
+      x = (rand() - 0.5) * 20; z = (rand() - 0.5) * 20;
+      y = groundY(x, z) + 0.5 + rand() * 2;
+    }
+    const rad = 0.25 + rand() * 0.7;
+    const spd = 0.35 + rand() * 0.8;
+    home.push(x, y, z, rad, spd);
+    pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
+    c.set(rand() < 0.45 ? '#ffe7a4' : '#c8ff72');
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+    size[i] = (coarse ? 16 : 22) + rand() * 16;
+    phase[i] = rand() * 6.28;
+    blink[i] = 1;
+  }
+  return home;
+});
+
+// Flight — FPS signs. yaw 0 looks down -Z.
+// A / ArrowLeft  -> strafe left  (-right)
+// D / ArrowRight -> strafe right (+right)
+// W / ArrowUp / hold-to-fly -> forward
+// S / ArrowDown -> back
+// Mouse / drag: yaw -= dx, pitch -= dy (pointer-lock convention: up looks up)
+const keys = new Set();
+let started = false;
+let flyHeld = false;
+let yaw = START.yaw;
+let pitch = START.pitch;
+let hover = START.hover;
+let posX = START.x, posZ = START.z, posY = 0;
+let velX = 0, velZ = 0;
+let lean = 0;
+let soundOn = true;
+let audioCtx = null, masterGain = null;
+
+function applyCamera() {
+  const bob = (Math.sin(timeU.value * 2.25) * 0.014 + Math.sin(timeU.value * 4.6) * 0.005) * (reduce ? 0.25 : 1);
+  const move = Math.hypot(velX, velZ);
+  const moveBob = Math.sin(timeU.value * 8.2) * 0.01 * Math.min(1, move) * (reduce ? 0 : 1);
+  posY = groundY(posX, posZ) + hover + bob + moveBob;
+  camera.position.set(posX, posY, posZ);
+  camera.rotation.y = yaw;
+  camera.rotation.x = pitch + Math.sin(timeU.value * 1.8) * 0.006 * (reduce ? 0 : 1);
+  camera.rotation.z = lean + Math.sin(timeU.value * 1.5) * 0.01 * (reduce ? 0 : 1);
+}
+applyCamera();
+
+function updatePlayer(dt) {
+  if (!started) {
+    applyCamera();
+    return;
+  }
+  let f = 0, s = 0;
+  if (keys.has('KeyW') || keys.has('ArrowUp') || flyHeld) f += 1;
+  if (keys.has('KeyS') || keys.has('ArrowDown')) f -= 1;
+  if (keys.has('KeyA') || keys.has('ArrowLeft')) s -= 1;
+  if (keys.has('KeyD') || keys.has('ArrowRight')) s += 1;
+  const len = Math.hypot(f, s);
+  if (len > 1) { f /= len; s /= len; }
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+  const rx = Math.cos(yaw), rz = -Math.sin(yaw);
+  const wishX = fx * f + rx * s;
+  const wishZ = fz * f + rz * s;
+  const k = 1 - Math.exp(-dt * 5.5);
+  velX += (wishX * SPEED - velX) * k;
+  velZ += (wishZ * SPEED - velZ) * k;
+  posX += velX * dt;
+  posZ += velZ * dt;
+  const desired = Math.min(2.45, Math.max(0.22, 0.36 + Math.sin(pitch) * 1.05));
+  hover += (desired - hover) * (1 - Math.exp(-dt * 2.4));
+  for (let i = 0; i < colliders.length; i++) {
+    const c = colliders[i];
+    const dx = posX - c.x, dz = posZ - c.z;
+    const d2 = dx * dx + dz * dz;
+    const min = c.r + 0.08;
+    if (d2 < min * min && d2 > 1e-8) {
+      const d = Math.sqrt(d2);
+      posX += (dx / d) * (min - d);
+      posZ += (dz / d) * (min - d);
+    }
+  }
+  const rr = Math.hypot(posX, posZ);
+  if (rr > 24) {
+    const push = (rr - 24) * 2.4 * dt;
+    posX -= (posX / rr) * push;
+    posZ -= (posZ / rr) * push;
+  }
+  if (rr > 32) { posX *= 32 / rr; posZ *= 32 / rr; }
+  const steer = s;
+  lean += ((-steer) * 0.07 - lean) * (1 - Math.exp(-dt * 5));
+  applyCamera();
+}
+
+let audioStarted = false;
+function animateMotes(time) {
+  const pp = pollen.posAttr.array;
+  const ph = pollen.home;
+  for (let i = 0; i < pollen.count; i++) {
+    const x = ph[i * 4], y = ph[i * 4 + 1], z = ph[i * 4 + 2], phase = ph[i * 4 + 3];
+    pp[i * 3] = x + Math.sin(time * 0.32 + phase) * 0.3;
+    pp[i * 3 + 1] = y + ((time * 0.065 + phase) % 2.3);
+    pp[i * 3 + 2] = z + Math.cos(time * 0.27 + phase) * 0.3;
+  }
+  pollen.posAttr.needsUpdate = true;
+  const fp = flies.posAttr.array;
+  const fh = flies.home;
+  for (let i = 0; i < flies.count; i++) {
+    const x = fh[i * 5], y = fh[i * 5 + 1], z = fh[i * 5 + 2], rad = fh[i * 5 + 3], spd = fh[i * 5 + 4];
+    const phase = i * 1.7;
+    fp[i * 3] = x + Math.sin(time * spd + phase) * rad;
+    fp[i * 3 + 1] = y + Math.sin(time * spd * 1.35 + phase) * rad * 0.55;
+    fp[i * 3 + 2] = z + Math.cos(time * spd * 0.82 + phase) * rad;
+  }
+  flies.posAttr.needsUpdate = true;
+}
+
+function startAudio() {
+  if (audioStarted) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    audioCtx = new AC();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.04;
+    masterGain.connect(audioCtx.destination);
+    const o1 = audioCtx.createOscillator();
+    const o2 = audioCtx.createOscillator();
+    o1.type = 'sine'; o2.type = 'triangle';
+    o1.frequency.value = 74; o2.frequency.value = 111;
+    const g1 = audioCtx.createGain(); g1.gain.value = 0.55;
+    const g2 = audioCtx.createGain(); g2.gain.value = 0.18;
+    o1.connect(g1).connect(masterGain);
+    o2.connect(g2).connect(masterGain);
+    const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buf; noise.loop = true;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass'; filter.frequency.value = 420;
+    const ng = audioCtx.createGain(); ng.gain.value = 0.22;
+    noise.connect(filter).connect(ng).connect(masterGain);
+    o1.start(); o2.start(); noise.start();
+    audioStarted = true;
+    soundBtn.hidden = false;
+  } catch (e) { /* audio is optional */ }
+}
+soundBtn.addEventListener('click', () => {
+  soundOn = !soundOn;
+  if (masterGain) masterGain.gain.value = soundOn ? 0.04 : 0;
+  soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off';
+});
+
+function enter(lock) {
+  started = true;
+  veil.classList.add('hide');
+  document.body.classList.add('started');
+  startAudio();
+  if (lock && !coarse) {
+    const p = canvas.requestPointerLock?.();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  }
+}
+enterBtn.addEventListener('click', () => enter(true));
+canvas.addEventListener('click', () => { if (started && !coarse) enter(true); });
+
+window.addEventListener('keydown', (e) => {
+  keys.add(e.code);
+  if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+});
+window.addEventListener('keyup', (e) => keys.delete(e.code));
+window.addEventListener('blur', () => { keys.clear(); flyHeld = false; flyBtn.classList.remove('on'); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { keys.clear(); flyHeld = false; flyBtn.classList.remove('on'); }
+});
+
+function lookBy(dx, dy) {
+  yaw -= dx * 0.0022;
+  pitch -= dy * 0.002;
+  pitch = Math.max(-0.9, Math.min(1.05, pitch));
+}
+document.addEventListener('mousemove', (e) => {
+  if (!started || document.pointerLockElement !== canvas) return;
+  lookBy(e.movementX, e.movementY);
+});
+document.addEventListener('pointerlockchange', () => {
+  document.body.classList.toggle('locked', document.pointerLockElement === canvas);
+});
+
+let dragging = false, lastX = 0, lastY = 0;
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse' && document.pointerLockElement === canvas) return;
+  dragging = true; lastX = e.clientX; lastY = e.clientY;
+  canvas.setPointerCapture?.(e.pointerId);
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!dragging || !started) return;
+  if (document.pointerLockElement === canvas) return;
+  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  yaw -= dx * 0.005;
+  pitch -= dy * 0.004;
+  pitch = Math.max(-0.9, Math.min(1.05, pitch));
+});
+function endDrag() { dragging = false; }
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+function holdFly(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  if (!started) enter(false);
+  flyHeld = true;
+  flyBtn.classList.add('on');
+}
+function releaseFly() {
+  flyHeld = false;
+  flyBtn.classList.remove('on');
+}
+flyBtn.addEventListener('pointerdown', holdFly);
+window.addEventListener('pointerup', releaseFly);
+window.addEventListener('pointercancel', releaseFly);
+
+function onResize() {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, coarse ? 1.15 : 1.5));
+  renderer.setSize(innerWidth, innerHeight, false);
+}
+window.addEventListener('resize', onResize);
+
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  showErr('The meadow slept. Refresh to wake it.');
+}, false);
+
+// Remove the clumsy placeholder I left in updateMotes — animateMotes is the real one.
+let last = performance.now();
+renderer.setAnimationLoop((now) => {
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  timeU.value += dt;
+  updatePlayer(dt);
+  animateMotes(timeU.value);
+  renderer.render(scene, camera);
+  window.__ready = true;
+});
+
+window.__enter = (lock) => enter(!!lock);
+window.__controlsTest = {
+  getYaw: () => yaw,
+  getPitch: () => pitch,
+  getSpeed: () => Math.hypot(velX, velZ),
+  getPos: () => ({ x: posX, y: posY, z: posZ }),
+  setYaw: (y) => { yaw = y; },
+  setPitch: (p) => { pitch = p; },
+  setKeys: (codes) => {
+    keys.clear();
+    started = true;
+    for (const c of codes) keys.add(c);
+  },
+  reset: () => {
+    posX = START.x; posZ = START.z; velX = 0; velZ = 0;
+    yaw = 0; pitch = START.pitch; hover = START.hover;
+    keys.clear();
+  },
+};
+
+if (new URLSearchParams(location.search).has('shot')) {
+  veil.style.transition = 'none';
+  enter(false);
+}
+</script>
+</body>
+</html>
