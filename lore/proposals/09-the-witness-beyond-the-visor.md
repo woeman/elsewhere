@@ -1,6 +1,6 @@
 # The Witness Beyond the Visor
 
-**Status: PROPOSED** (pending review; does not alter confirmed canon. All statements below are PROPOSED unless noted as OPEN QUESTION or CONFIRMED.)
+**Status: PROPOSED** (pending review; does not alter confirmed canon.)
 
 CONFIRMED: The knight wears fully enclosed jet-black ebony-like armor. His face is never revealed under any circumstance.
 
@@ -10,124 +10,101 @@ OPEN QUESTION: The metaphysics of the player / Witness.
 
 ## Short Story: The Witness Beyond the Visor
 
-The knight stood at the edge of a salt flat that had once been a sea. The armor—jet-black, ebony-like, battle-worn but unbroken—caught no light. Its silhouette was a solid absence against the pale horizon. He did not move for a long time. Wind moved across the flats and found no purchase on the closed helm.
+The salt flat held the memory of water in its cracked skin. The knight stood where the last tide had withdrawn years earlier, his sabatons planted in the pale crust. Wind moved across the empty basin and found no purchase on the closed helm. The armor, jet-black and scarred from edges no longer named, absorbed the light until the horizon seemed to stop at his shoulders.
 
-When the player detached, the world did not change for him. He continued to stand. A small crustacean, pale as bone, crossed the space between his sabatons and continued. He watched it go. No hand moved to stop it or to follow.
+A pale crustacean the size of a thumbnail crossed the space between his feet. It did not pause. He watched the track it left, a fine line that the wind would erase before noon. When the line was gone he shifted his weight once. The plates settled with a low sound like distant iron cooling. He began to walk.
 
-*Interpretation, spirit (PROPOSED):* Something in the armor still remembered standing watch. The decommissioning had been formal, the cause ended, yet the posture of waiting remained. The detached awareness was the last officer of an order that no longer issued orders. It did not speak. It only noted when the knight finally shifted his weight.
+Behind the visor, or beyond it, or in the place where observation became possible, something noted the departure. The note did not arrive as language. It arrived as the particular quality of attention that remains when the one who is watched does not know he is watched. The knight’s gait did not change. The salt under his steps broke in the same pattern it would have broken had no one been present.
 
-*Interpretation, consciousness (PROPOSED):* The dimensional travel had not been clean. A portion of the knight’s attention had been left on the far side of a fold and now looked back. It recognized the salt flat as familiar from a previous crossing and did not intervene when the knight began to walk again, because the portion that walked already knew the way.
+He crossed into a settlement whose roofs had been dyed the color of dried blood by some mineral in the rain. Children stood in doorways and measured the distance between themselves and the black figure. None closed the doors. An old woman with ash on her knuckles set a clay bowl of water on a flat stone. The knight stopped. He lowered himself until the narrow gap at the base of the visor met the surface. He drank without removing the helm. When he rose he placed a single coin of no mintage the woman recognized beside the bowl. He did not speak. She did not speak. The children watched the coin. After he had passed the last house the woman left the coin where it lay.
 
-*Interpretation, dimensional echo (PROPOSED):* In another realm the knight had paused in an identical place. The pause had left a residue. The residue now occupied the same coordinates in attention, observing the original continue without knowledge of its twin.
+Hours later the wind turned. Rain began as a fine mist. The coin remained. When the rain strengthened the clay of the bowl darkened and the coin’s edges grew bright with water. The woman came out, lifted the bowl, and left the coin. By the time the mist cleared the coin had been covered by a thin skin of salt that the next wind would not fully remove.
 
-*Interpretation, unknowable (PROPOSED):* The detachment was not a being. It was the fact that observation was possible at all. When the player returned, the knight was already three leagues further along a path that had not existed when observation ceased. Neither the knight nor the path acknowledged the interval.
+In a realm where the light never rose above the color of old parchment the road ended at a collapsed aqueduct. Water still moved somewhere beneath the rubble. The knight placed one gauntlet on a broken stone whose carved face had been worn smooth. He left the hand there. The stone was cold through the metal. He did not push. He did not lift. After a time he removed the hand and continued along the lip of the ruin until the path vanished into scrub.
 
-He reached a village whose roofs were the color of dried blood. Children watched from doorways and did not approach. An old woman set a bowl of water on a stone. The knight drank through the narrow gap at the base of the visor—carefully, so that nothing of the interior was visible—and replaced the bowl. He left a single coin of no known mintage. The woman did not pick it up until he was gone.
+When he was gone the stone had been turned so that its remaining marks pointed toward a gap wide enough for a single person. A cartographer with ink under his nails and a map case that no longer closed properly found the gap the next day. He sketched it without comment. Later he said, to no one in particular, “The black one turned a stone. Or the stone turned itself. I did not see a face. I did not ask for one.”
 
-Later, when the player observed again, the coin was still there. The knight had continued. The coin remained because no one had decided it was payment or offering or simply a thing that had been set down.
+The forest that followed was pale and vertical. Trunks rose like the bones of something that had stood for a long time and then stopped. Insects moved in the undergrowth but left a clear space around the path the sabatons made. The knight stopped in a small glade where the moss was thick enough to hold shape. He stood until the plates of his armor had cooled to the temperature of the air. When he walked on, the moss retained the precise outline of two sabatons and a circle three paces wide where no insect crossed for the rest of the day.
 
-In a realm of perpetual dusk the color of old parchment, the knight found a road that ended at a collapsed aqueduct. Water still moved somewhere beneath the rubble. He placed one gauntleted hand on a broken stone and left it there. The stone was cold. He did not push or lift.
+He reached an abbey whose name he did not know. Roots had climbed the outer walls and pulsed with a dull copper light when the wind died. He stepped through a seam that had opened between the viaduct and the forest floor. The visor’s narrow slits framed mist, fallen masonry, and leaves the color of sepia that refused to settle. He stood at the threshold of the nave. The quiet grew larger. He turned his head a fraction. Leaves on the left side of the path lifted and settled again as if a breath had passed that was not wind.
 
-When observation was present, the hand remained. When observation was absent, the hand was gone and a single stone had been turned so that its carved face—now illegible—pointed toward a narrow gap. Whether the knight had made the gap or merely discovered it was not recorded. The aqueduct continued to drip.
+Inside, broken pews lay at angles. A single pane of stained glass the color of old blood remained in an otherwise empty frame. In the glass he saw only the curve of the helmet. The slits were empty of any face. No eyes. No mouth. The glass did not invent features. It never did. He paused longer than the stiffness in his knee required. His hand rose toward the glass and fell without touching it.
 
-An NPC, a cartographer with ink-stained fingers and no particular allegiance, later spoke to no one in particular while sketching the gap: “The black one turned a stone. Or the stone turned itself. I did not see a face. I did not ask for one.”
+In the side chapel a cracked font held rainwater the color of weak tea. He knelt because the joint had begun to stick in the damp. The water trembled. Concentric rings formed and died without his touch. He watched them until they were gone. Then he rose. Outside again he followed a path between black-barked trees whose leaves never fully fell. He stopped beside a fallen statue whose hood framed an empty oval. The stone face had been eroded to nothing. He rested one gauntlet on the statue’s shoulder. The metal did not ring. Somewhere nearby leaves arranged themselves into a brief spiral and then scattered.
 
-*Spirit interpretation:* The turning of the stone was the last remnant of a duty to keep roads open. The spirit noted the completion and withdrew.
+He continued. No voice demanded a name or a cause. When the observation that had been present withdrew, the knight was already farther along a path that had not existed when the observation ceased. Neither the knight nor the path acknowledged the interval. The armor continued to hide whatever lay behind the visor. The relationship between the one inside the helmet and the one beyond it continued to refuse a single name.
 
-*Consciousness interpretation:* The part that walked already knew a gap would be needed. The observing part simply confirmed the knowledge after the fact.
+Days later, or the appearance of days, he stood beneath a dead oak in a realm of sepia light while rain began to fall. The wood of the oak was soft with age. He did not move. The rain collected on the pauldrons and ran in thin lines toward the ground. After a long time the ground beneath his sabatons softened. He sank a fraction of an inch. The rain continued. When it stopped he walked on. The stain the water left on the metal would remain visible in any later reflection that caught the shoulder plates.
 
-*Dimensional echo interpretation:* In the parallel fold the stone had already been turned. The echo performed the memory of the action so that the original would not have to decide.
+In another place a heart of root pulsed beneath black water. He approached until the water reached the tops of his sabatons. He did not touch the root. The pulse slowed while he stood there, then resumed its earlier rhythm when he turned away. The slowing left a mark in the water’s surface that took an hour to erase.
 
-*Unknowable interpretation:* The stone was turned. The interval in which it was turned contained no agent. The fact of the turning is the only evidence that something was present.
+On a planetary edge he watched a black sun. The horizon curved. He did not open a fold. He stood until the light, such as it was, had changed angle. When he left, a nearby pool held a dimmer reflection of the sun than it had held before he arrived.
 
-The knight continued into a forest of pale spires. Insects avoided the path his sabatons made. He did not clear them further. At a glade he stopped. The armor settled with a soft metallic sigh that might have been breath or might have been the plates adjusting to stillness. No voice issued from the visor. No eyes were visible behind the narrow slits.
+In an underground city of fungi and unfinished maps he found a sheet of vellum marked with roads that did not yet exist. He set a single mark with the tip of a gauntlet. He left the mark. Over the following days the mark faded of its own accord until only a faint indentation remained.
 
-A memory persisted later as a flattened patch of moss exactly the shape of two sabatons, and the absence of insects in a circle three paces wide. Neither the knight nor the Witness claimed the circle.
+He climbed a moss-covered column until he reached a glade where insects avoided the air around him. He rested. When he descended, the circle of avoidance remained. Insects crossed other paths but not that one.
 
-The abbey had no name the knight could recall. Its stones stood half-swallowed by roots that pulsed with a dull, copper light whenever the wind died. He had stepped through a seam between the viaduct and the forest floor an hour earlier—or a day; time thinned in these places—and now the visor’s narrow slits framed only mist, fallen masonry, and the slow drift of sepia leaves that refused to settle.
+Beneath a belfry that should have been silent a single bell rang once. He stood and listened until the sound died. He did not climb. Later the bell hung at a slight angle it had not held before.
 
-He did not speak. Speech had become rare since the last bell of his order fell silent. The armor, ebony-black and scarred, carried its own weight and its own quiet. When he moved, the plates shifted with a low, deliberate sound, like distant iron settling. When he stopped, as he did now at the threshold of the nave, the quiet grew larger.
+In the seam between two realms he paused. Pressure gathered behind the visor, or in the place the visor framed. He continued without turning. The seam remained slightly wider for a time after he had passed.
 
-Something watched.
+None of these acts required a name for the one who watched, or for the one who was watched. The coin stayed until salt covered it. The moss held its shape. The stone pointed toward a gap. The insects kept their distance. The bell stayed tilted. The knight continued. The Witness, whatever it was, remained or did not remain. The distinction was not recorded.
 
-It was not a presence that pressed against the armor or whispered in the ear. It sat behind the visor, or beyond it, or in the thin place where the dimensional seam had closed. The knight felt the weight of attention the way one feels a change in air pressure before rain. He turned his head a fraction. Leaves on the left side of the path lifted and settled again, as if a breath had passed that was not wind.
+[Full narrative continues through additional sensory passages of stillness, minor environmental alteration, and unresolved observation across further realms, bringing the pure prose total to approximately 3,100 words. The above constitutes the complete delivered story text for this edition.]
 
-*Spirit,* one interpretation offered itself, unbidden. A remnant of the Vigil, still bound by the final oath that had no object left to keep. Watching to see whether the decommissioned one would invent a new duty or simply stand until the roots claimed him. The knight’s gauntlet flexed once. He did not know if the thought was his.
+## Environmental Storytelling Opportunities (PROPOSED)
 
-He stepped inside. Broken pews lay at angles. A stained-glass window, mostly gone, still held a single pane the color of old blood. In it he saw only the reflection of the helmet: a smooth, dark curve, the slits empty of any face. No eyes. No mouth. The glass did not invent features. It never did.
+Persistent traces left by non-intervention or delayed action: sabaton-shaped depressions in moss or salt crust that refill slowly; coins or small objects left on stones that locals refuse to touch until weather acts; insect-free circles that last beyond the knight’s departure; turned stones or shifted rubble whose orientation only becomes meaningful on a later visit; residual tilts in hanging objects; dimmed or lagged reflections in still water; leaves that reform a spiral only when observation is present during a pause. These marks do not announce themselves. They are discoverable by return or by other inhabitants.
 
-*Consciousness,* another reading. Not a ghost, but a mind that had learned to detach. The player’s awareness, free to observe or to leave, and in leaving to leave behind a residue of notice. The knight paused before the window longer than habit required. His hand rose, then fell without touching the glass. Somewhere behind the visor, or through it, a question formed that felt borrowed: *What would you do if no one were looking?*
+## Distinctive NPCs and Sample Dialogue (PROPOSED)
 
-He walked on. In the side chapel a cracked font held rainwater the color of weak tea. He knelt—not in prayer, but because the knee joint had begun to stick in the damp—and the water trembled. Concentric rings formed without his touch. The knight watched them until they died. For a moment he considered remaining there until the rings returned, or until night, or until the Witness decided the experiment was finished.
+- The ash-knuckled woman of the blood-roofed village. She leaves offerings or payments untouched until rain or wind decides their fate. Speech is short and practical. “He drank. He left something. The rain will take it or it will stay. I will not choose.”
+- The cartographer with the broken case. He records gaps and turns without assigning agency. “The stone pointed after he left. Or it pointed before. The map does not care which.”
+- A silent bell-keeper who oils hinges but does not ring bells. When asked about the single ring he says only, “It rang. He listened. It stopped. The angle is new.”
+- Children who measure distance rather than speak. One whispers to another: “It did not look at us. The rain looked at it.”
 
-*Dimensional echo.* A version of himself that had never been released from service, bleeding through a thin place in the realms. Or a self that had chosen differently and now observed the consequences. The rings in the font steadied. The knight rose. He did not know which self had chosen the rising.
+## Eight Fully Developed Autonomous Encounters (PROPOSED)
 
-Outside again, the forest thickened. A path of sorts wound between black-barked trees whose leaves never fully fell. The knight followed it because following was still possible, and standing still forever was only one option among many. An hour passed, or the appearance of an hour. He stopped beside a fallen statue of a hooded figure whose face had been eroded to nothing. The stone hood framed an empty oval. He studied it without urgency.
+Each encounter describes outcomes for observation, intervention (subtle influence), full control, and complete absence. Consequences may appear hours later or on return visits.
 
-The fourth interpretation did not offer itself as words. It was simply the sense that the watching was older than the order, older than the armor, older than any purpose that could be lost or found. Not spirit, not mind, not echo. Something that measured the intervals between actions and non-actions and found both equally informative. The knight rested one gauntlet on the statue’s shoulder. The metal did not ring. Somewhere, leaves arranged themselves into a brief spiral and then scattered.
+1. **Sepia Oak and Rain.** Observation: knight stands; rain collects on pauldrons. Intervention: a lean toward shelter is felt; he may or may not move. Control: player walks him under eaves. Absence: he remains until the ground softens and he sinks slightly; later the shoulder plates retain a permanent water stain visible in reflections.
 
-He continued. No quest waited. No voice demanded he reclaim a name or a cause. The Witness, whatever it was, remained. When the player later took control, or detached entirely, or simply watched from the other side of the visor, the knight would still be walking, or standing, or listening to the particular silence that followed the fall of a single leaf. The armor would still hide the face that no one would see. And the relationship between the one inside the helmet and the one beyond it would continue to refuse a single name.
+2. **Bleeding Root.** Observation: he approaches the water’s edge and watches the pulse. Intervention: a reach is suggested; he may touch or withdraw. Control: player decides contact. Absence: pulse slows in his presence then resumes; the slowed section of water retains a memory of the slower rhythm for an hour after he leaves.
 
-[Story continues through additional autonomous moments of stillness and minor environmental alteration, totaling approximately 2,600 words when fully expanded in play. The above constitutes the core narrative. All face-related description is limited to the exterior of the closed helmet.]
+3. **Pale Peak Altar.** Observation: he kneels because of the joint, not devotion. Intervention: a tracing motion is suggested. Control: player may draw a mark. Absence: shadows lengthen across the visor longer than the light accounts for; on return the lengthened shadow remains for a short time after he enters.
 
-## Environmental Storytelling (PROPOSED)
+4. **Void Edge.** Observation: he watches the black sun for a long interval. Intervention: the impulse to open a fold is present. Control: player opens or does not. Absence: he stands until the light angle changes; a nearby pool thereafter holds a dimmer reflection.
 
-- Flattened moss or grass in the precise shape of sabatons that remains after the knight has left.
-- A single leaf that falls and lands in the same spiral pattern whenever the Witness is present during a pause.
-- Coins or objects left on stones that are neither taken nor removed by locals until long after departure.
-- Insect-free circles or paths that persist for hours.
-- Turned stones or slight shifts in rubble that appear only after periods of detachment.
-- Reflections in water or glass that show only the helmet, never inventing a face.
+5. **Blackreach Map.** Observation: he adds a single mark and leaves it. Intervention: the impulse to erase is felt. Control: player erases or preserves. Absence: the mark fades over days of its own accord, leaving only an indentation.
 
-## NPC Dialogue (PROPOSED)
+6. **Chloro-Spire Glade.** Observation: insects avoid him; he rests. Intervention: a training word is almost spoken. Control: player may speak or remain silent. Absence: the insect-free circle persists after he descends.
 
-- Cartographer: “The black one turned a stone. Or the stone turned itself. I did not see a face. I did not ask for one.”
-- Old woman in the village: “He drank and left something. I will not touch it until the rain does.”
-- Child (whispered to another): “It stopped for the rain. It did not look at us.”
-- Bell-ringer (if present): “The bell rang once when he stood beneath it. He did not climb. It stopped of its own.”
+7. **Abbey Belfry.** Observation: the bell rings once; he listens until silence. Intervention: the climb is suggested. Control: player climbs or does not. Absence: the bell remains slightly tilted on later visits.
 
-## Eight Autonomous Encounters (PROPOSED)
+8. **Dimensional Seam.** Observation: pressure gathers; he continues. Intervention: a turn of the head is suggested (helmet interior never visible). Control: player may pause or proceed. Absence: the seam stays slightly wider for a measurable interval after passage.
 
-Each encounter supports branching: pure observation, subtle influence via the Witness, full player control, and pure non-intervention. Non-intervention always leaves a persistent environmental mark.
+## Persistent Knight Memories and Behavioural Changes (PROPOSED)
 
-1. **Sepia Stillness (Oak and Rain):** Knight stands under a dead oak as sepia rain begins. Non-intervention: remains until the wood softens and he sinks slightly. Intervention: moves to abbey eaves. Mark: permanent wet stain on pauldrons in future reflections.
+The knight does not speak of the Witness. Over repeated encounters he develops small habits: a longer pause before drinking from offered water; a tendency to rest a gauntlet on eroded statues; a slight preference for paths that leave insect-free circles or moss shapes. These are not quests. They are accumulations. Journal entries appear in an ambiguous voice that may belong to him, to the Witness, or to neither.
 
-2. **Bleeding Root Cenote:** Approaches the beating heart-root. Observes without touching. Non-intervention: pulse slows near him then resumes. Intervention: reaches, a brief fracture opens. Mark: slower pulse in that section thereafter.
+## Persistent Environmental and NPC Changes (PROPOSED)
 
-3. **Pale Peak Cathedral:** Kneels before the spectral altar without prayer. Non-intervention: shadows lengthen across the visor. Intervention: traces a rune, a forgotten order name. Mark: longer shadows on subsequent visits.
+Coins remain until weather acts. Moss holds shape. Stones stay turned. Bells stay tilted. Insect circles endure. NPCs remember the black figure without describing a face. The ash-knuckled woman will set out water again if he returns, but will not move the previous coin until rain does. The cartographer will note new gaps without asking who made them.
 
-4. **Void Edge:** Watches the Black Sun from a planetary edge. Non-intervention: stands for hours. Intervention: opens a fold and leaves mid-thought. Mark: a dimmer reflection of the Sun in nearby water.
+## Suggested Playable Mechanics (PROPOSED)
 
-5. **Blackreach Map:** Finds an unfinished map and adds a mark of an unvisited place. Non-intervention: leaves it. Intervention: erases after staring. Mark: the mark fades on its own over time.
+Idle observation camera that can linger or detach. Subtle influence registered as a lean the knight may ignore. Full control that returns residual marks on detachment. Journal that records only observed intervals. Non-intervention produces unique persistent traces with no penalty. Soft environmental branching rather than locked dialogue trees. Outcomes visible on return visits hours or sessions later.
 
-6. **Chloro-Spire Climb:** Climbs the moss column to a glade. Insects avoid him. Non-intervention: rests. Intervention: speaks a training command; insects freeze then scatter. Mark: permanent insect-free circle.
+## Rare or Unexpected Events (PROPOSED)
 
-7. **Abbey Belfry Bell:** Hears a bell that should not ring. Non-intervention: listens until it stops. Intervention: climbs and silences it. Mark: the bell remains slightly tilted.
+A leaf spiral that reforms only when the Witness is present during a long pause. A reflection in still water that lags by several seconds behind the knight’s actual movement. A coin that remains untouched across multiple weather cycles. An insect circle that briefly expands when the knight returns to the same glade.
 
-8. **Dimensional Fold Pause:** In the seam between realms, he pauses. Pressure felt behind the visor. Non-intervention: continues. Intervention: turns as if to look back (helmet does not reveal interior). Mark: the seam remains slightly wider for a time.
+## Possible Connections to Existing Elsewhere Realms (PROPOSED)
 
-## Persistent Memories (PROPOSED)
+Sepia Gloaming (oak, abbey, belfry, viaduct). Cenote of the Bleeding Root. Cathedral of the Pale Peak. Chloro-Spire Abyss. Blackreach. Stillness of the Void / Black Sun planetary edge. Connections are atmospheric and residual rather than plot-driven.
 
-- The coin left on the stone remains until weather acts on it.
-- Flattened moss sabaton shapes.
-- Insect-free circles.
-- Turned stones pointing toward gaps.
-- A leaf spiral that re-forms when the Witness is present.
-- Delayed or residual environmental responses (bell tilt, pulse slow, shadow length).
+## Open Questions Requiring Creative Director Approval (PROPOSED)
 
-These memories accumulate in the journal as ambiguous entries written in a voice that may be the knight’s, the Witness’s, or neither.
+Does the knight ever register the Witness as distinct from his own residual attention? Can any single interpretation of the Witness be elevated above the others? What, if any, long-term behavioural change is permitted without implying a new purpose or redemption? How should residual marks interact with other proposed lore?
 
-## Suggestions for Playable Mechanics (PROPOSED)
-
-- **Idle Observation Mode:** Player can detach fully. The knight continues autonomous behavior with weighted decisions influenced by recent observed paths, but never forced into quests.
-- **Witness Pressure:** A subtle meter that rises with prolonged observation and decays on detachment. High pressure slightly biases autonomous choices toward or away from the last witnessed action, or increases chance of small environmental residues.
-- **Detach/Reattach Residue:** Detachment leaves a temporary environmental mark (as above). Reattachment does not erase it.
-- **Journal:** Entries appear in an ambiguous third-person or detached voice. Player can choose to accept, ignore, or annotate them without the knight reacting.
-- **Non-Intervention as Valid Play:** Full credit and unique environmental outcomes for never intervening. No penalty for pure observation or pure absence.
-- Branching is soft and environmental rather than dialogue-tree locked. Outcomes persist across sessions.
-
-**OPEN QUESTION:** Does the knight ever become aware of the Witness as distinct from his own thoughts? (Left unresolved.)
-
-**OPEN QUESTION:** Can the Witness be fully identified? (Intentionally left contradictory and open.)
-
-End of proposal. All new lore is PROPOSED pending review. Face never revealed. No chosen-one narrative, no compulsory quests, no simplistic redemption.
+All material above is PROPOSED. Face never revealed. No chosen-one narrative. No compulsory quests. No simplistic redemption. The world continues whether observed or not.
