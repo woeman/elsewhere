@@ -1,0 +1,456 @@
+{
+  "elowen-shore": {
+    "idle_day": [
+      "The tide came in sideways this morning.",
+      "I watched it climb the wrong side of the dock.",
+      "The ferry didn't like that. It rocked without wind.",
+      "I asked the water what it wanted. It said names.",
+      "I don't have spare names. I told it so.",
+      "It laughed. Or the gulls did. Hard to tell.",
+      "I keep the dry seat ready anyway.",
+      "Someone always needs it more than they think."
+    ],
+    "night": [
+      "Moon's high. That's when the sea gets honest.",
+      "It told me about the passenger who left their shadow.",
+      "The shadow is still under the seat. I checked.",
+      "It waved at me. I waved back. Polite.",
+      "The tiller moved on its own. I held it still.",
+      "It wants to go somewhere the tide doesn't reach.",
+      "I won't let it. Not until I know the price.",
+      "I sleep with one hand on the rope. Just in case."
+    ],
+    "after_favour": [
+      "You brought the oar back. It was heavier than it left.",
+      "The water didn't want to let it go.",
+      "I can feel the difference in the wood.",
+      "The ferry sits quieter now. Grateful, maybe.",
+      "I saved you the dry seat again. Habit.",
+      "The gulls stopped reporting for a while.",
+      "They'll start again. They always do.",
+      "Thank you. The sea noticed too."
+    ],
+    "warlock_returns_from_portal": [
+      "You're back. The boat already knew.",
+      "It rocked the moment the portal closed.",
+      "Your weight is different. Lighter in some places.",
+      "The water asked where you went. I lied.",
+      "It didn't believe me. It never does.",
+      "The dry seat is still here. Damp, but here.",
+      "Don't tell the tide what you saw.",
+      "It already has too many stories.",
+      "Welcome home. For now."
+    ]
+  },
+  "bram-hiveward": {
+    "idle_day": [
+      "The bees spelled something new in the comb this morning.",
+      "It looked like a warning. Or a map.",
+      "I smoked the hive until they stopped drawing.",
+      "They still hum it when I walk past.",
+      "One crawled into my glove and stayed.",
+      "It left a little wax message on my palm.",
+      "I don't read wax. Not anymore.",
+      "They know I'm listening anyway."
+    ],
+    "night": [
+      "Lantern's low. The hives are louder at night.",
+      "They discuss the day. And the warlock.",
+      "I heard my own name in the hum.",
+      "They voted again. I didn't get a say.",
+      "The dark honey tastes like the castle tonight.",
+      "I won't finish the jar. They notice.",
+      "I sit on the step so they know I'm still here.",
+      "Colleagues should check on each other.",
+      "Even the ones that sting."
+    ],
+    "after_favour": [
+      "You moved the branch. The hive is warmer now.",
+      "They stopped drawing faces in the wax.",
+      "For a while, at least.",
+      "I left a jar on the step. The usual one.",
+      "They didn't leave one back this time.",
+      "That's either trust or a threat.",
+      "I'll take the trust.",
+      "Come back when the light is soft.",
+      "They prefer it."
+    ],
+    "warlock_returns_from_portal": [
+      "You're back. The bees already told me.",
+      "One followed you through. It came back wrong.",
+      "It dances in spirals now. Not the proper way.",
+      "I asked the hive what happened. They hummed silence.",
+      "That's worse than a warning.",
+      "Your aura is still chaotic. They noticed.",
+      "Sit still if you come closer.",
+      "Moving company gets remembered.",
+      "And they remember everything."
+    ]
+  },
+  "captain-biddy": {
+    "idle_day": [
+      "Inspection complete. One guard is missing.",
+      "I counted twice. The line is short.",
+      "The rooster says it was always short.",
+      "He's lying. Or he's right. Both are bad.",
+      "I polished the brass button until it showed the cliff.",
+      "The reflection moved when I didn't.",
+      "Seagulls circled three times. That's a signal.",
+      "I have a plan. It involves grain and patience."
+    ],
+    "night": [
+      "Night watch is mine. Always mine.",
+      "I walked the edge. Something walked it back.",
+      "The coop roof creaked under a weight that wasn't there.",
+      "I told the guards to hold position.",
+      "They preened instead. Suspicious.",
+      "The whistle is still lost. Or listening.",
+      "I sleep with the spare feather under my pillow.",
+      "Rank has to be protected.",
+      "Even from the ones who wear it."
+    ],
+    "after_favour": [
+      "You cleared the nettles. The patrol route is open.",
+      "The younger birds stayed calm. For once.",
+      "I saluted when you passed. It wasn't optional.",
+      "Morale improved. Slightly. Temporarily.",
+      "I gave you the map. It's still incomplete.",
+      "On purpose.",
+      "The perimeter is clearer. For now.",
+      "Return if the wind changes.",
+      "It will."
+    ],
+    "warlock_returns_from_portal": [
+      "You're back. The guards lined up without being told.",
+      "They heard your step from the other side.",
+      "That's either loyalty or a breach.",
+      "I filed it under both.",
+      "Your chaos is noted. Again.",
+      "The rooster crowed once. Greeting or alarm.",
+      "I haven't decided which.",
+      "Stand still. They're counting.",
+      "Dismissed. For now."
+    ]
+  },
+  "redmorn": {
+    "idle_day": [
+      "This yard is mine. Every blade. Every shadow.",
+      "I saw the cows watching the path again.",
+      "They're not subtle. Neither am I.",
+      "The fence rail is loose. I fixed it. It loosened.",
+      "Someone is testing the borders.",
+      "I crowed until the guards stood properly.",
+      "They did. Eventually.",
+      "Intruders come in all sizes.",
+      "I have an eye for each of them."
+    ],
+    "night": [
+      "Darkest hour. I moved to the roof.",
+      "The castle is watching. I watch it back.",
+      "One light moved in a window that should be dark.",
+      "I crowed. It went out.",
+      "The guards are restless. I settled them.",
+      "With presence. And volume.",
+      "The yard remembers who belongs.",
+      "I make sure it does.",
+      "Sleep is for things that aren't me."
+    ],
+    "after_favour": [
+      "You drove the fox off. It didn't come back.",
+      "Yet.",
+      "I left a red feather on the step.",
+      "A claim. Not a gift.",
+      "You may pass without challenge.",
+      "For now.",
+      "The ground is still mine.",
+      "Don't test the post.",
+      "I see everything from up here."
+    ],
+    "warlock_returns_from_portal": [
+      "You're back. I saw the portal close.",
+      "The yard noticed before I did.",
+      "Your footsteps are still an alarm.",
+      "I crowed once. That's the greeting.",
+      "Don't make me do the other one.",
+      "The cows watched you arrive.",
+      "They're not on your side.",
+      "Approach properly.",
+      "Or don't approach at all."
+    ]
+  },
+  "nessa-low": {
+    "idle_day": [
+      "The little one is curious today.",
+      "She keeps looking at the cliff path.",
+      "I asked what she sees. She didn't answer.",
+      "They never do. Not out loud.",
+      "The grass on the west side is sweeter.",
+      "They told me. In their way.",
+      "I moved them slowly. They allowed it.",
+      "The meadow is quiet. That's when they plan."
+    ],
+    "night": [
+      "I walked them to the byre.",
+      "One refused. She wanted the open dark.",
+      "I sat with her until she came.",
+      "The lantern flickered. They don't need it.",
+      "Something walked the lower gate after I closed it.",
+      "I heard the bell ring when no one was near.",
+      "They rest their heads to listen.",
+      "I listen too.",
+      "The floor above the byre has new scratches."
+    ],
+    "after_favour": [
+      "You led the small ones to the hollow.",
+      "They settled faster than usual.",
+      "The shy one took food from your hand.",
+      "She looked surprised. So did I.",
+      "I left the bracelet. And the milk.",
+      "Don't drink it if it warms.",
+      "They follow you a little now.",
+      "Family does that.",
+      "Even the ones with horns."
+    ],
+    "warlock_returns_from_portal": [
+      "You're back. The herd already knew.",
+      "They turned toward the portal before it opened.",
+      "The little one made a sound I haven't heard.",
+      "Curious. Or warning.",
+      "Your magic tastes different today.",
+      "They noticed.",
+      "Come sit if you want.",
+      "Move slowly.",
+      "They remember everything."
+    ]
+  },
+  "torren-plank": {
+    "idle_day": [
+      "The rope frayed itself again.",
+      "I watched it. No hands. Just fraying.",
+      "The mallet has a new dent. I didn't make it.",
+      "Tools remember work. And other things.",
+      "The upturned boat has a longer crack.",
+      "It grew while I looked away.",
+      "I checked the lines. One was already tight.",
+      "Someone else is maintaining the dock.",
+      "Or something."
+    ],
+    "night": [
+      "I walked the length once.",
+      "The shed door was open. I closed it.",
+      "It was open again when I turned.",
+      "The compass spun when I held it.",
+      "Pointed at the castle. Then at nothing.",
+      "Pitch is fresh. I redid it.",
+      "It still smells like the last storm.",
+      "I sleep with the key in my fist.",
+      "Lost on purpose doesn't mean lost forever."
+    ],
+    "after_favour": [
+      "You held the boat steady.",
+      "The rib seated properly. For now.",
+      "I left the fishhook and the line.",
+      "They won't snap. Until they do.",
+      "Tools are out if you need them.",
+      "Return them where you found them.",
+      "Exactly.",
+      "The dock is clearer.",
+      "Don't step on the new pitch."
+    ],
+    "warlock_returns_from_portal": [
+      "You're back. The tools already knew.",
+      "The mallet was warm when I picked it up.",
+      "Your weight shifted a crate. Slightly.",
+      "I measured it. It doesn't match.",
+      "The compass points at you now.",
+      "Off the island it would point harder.",
+      "Stay if you work.",
+      "Leave the tools where they belong.",
+      "The dock keeps its own inventory."
+    ]
+  },
+  "vesper-grange": {
+    "idle_day": [
+      "The ivy climbed another handspan.",
+      "Toward the upper doors. Not away.",
+      "I cut it back. It grew while I watched.",
+      "The stones on the path were rearranged.",
+      "Not by wind. By preference.",
+      "I left the lower lantern lit.",
+      "Something lit the one on the wall.",
+      "The cliff wind carried a voice today.",
+      "It knew my name."
+    ],
+    "night": [
+      "I walked the outer walls.",
+      "The tall windows were darker than they should be.",
+      "One showed a light that moved.",
+      "I didn't linger.",
+      "The gatehouse rock is colder at night.",
+      "It remembers every foot that passed.",
+      "I sit until the moon sets.",
+      "It takes longer here.",
+      "The folded cloak is ready. Just in case."
+    ],
+    "after_favour": [
+      "You cleared the stones.",
+      "The path is marked again. For now.",
+      "I left the small key and the sprig.",
+      "Don't plant the ivy. It plants itself.",
+      "The alcove is quieter since you stood watch.",
+      "The wind doesn't reach it.",
+      "Something else might.",
+      "The lower lantern stays lit.",
+      "You're a resident. The castle is deciding."
+    ],
+    "warlock_returns_from_portal": [
+      "You're back. The ivy grew while you were gone.",
+      "Toward the portal site. Interesting.",
+      "The stones shifted to face it.",
+      "I reset them. They'll move again.",
+      "The upper doors stayed closed.",
+      "That's new.",
+      "Don't open them.",
+      "The cliff noticed your return.",
+      "So did the older rooms."
+    ]
+  },
+  "lira-net": {
+    "idle_day": [
+      "The fish are running the wrong direction.",
+      "Away from the deep. Toward the rocks.",
+      "I cast anyway. The net came up heavy.",
+      "Not with fish. With something that looked like them.",
+      "I laughed. The sea didn't.",
+      "The dry rock is wet again.",
+      "I saved it for you. Habit.",
+      "The light is good today.",
+      "That usually means something is watching."
+    ],
+    "night": [
+      "I walked the tide line.",
+      "Something walked it the other way.",
+      "Left prints that filled with water too fast.",
+      "The shell sang when I held it.",
+      "A voice I almost recognised.",
+      "I put it down. It kept singing.",
+      "The hut door sticks more at night.",
+      "I sleep against the wall anyway.",
+      "The sea is an old friend. Friends keep odd hours."
+    ],
+    "after_favour": [
+      "You helped haul the net.",
+      "The school had a leader. It looked at me.",
+      "I gave you the string of fish. And the shell.",
+      "Don't listen too long.",
+      "The best rocks are marked now.",
+      "In my head. And maybe theirs.",
+      "Evening fire is yours if you want it.",
+      "The catch was good.",
+      "The sea was almost kind."
+    ],
+    "warlock_returns_from_portal": [
+      "You're back. The fish knew first.",
+      "They scattered when the portal opened.",
+      "Then came closer when it closed.",
+      "Your company makes the waits different.",
+      "Shorter. Or stranger.",
+      "I saved the dry rock. It's wet.",
+      "The net is heavier than when you left.",
+      "Come stand in the shallows if you like.",
+      "The water has new stories."
+    ]
+  },
+  "moth-wren": {
+    "idle_day": [
+      "The rosemary bloomed early.",
+      "It knows things it shouldn't.",
+      "I cut a sprig. It grew back before I turned.",
+      "The moths settled on the new shoots.",
+      "They're not resting. They're recording.",
+      "I speak in short sentences now.",
+      "Long ones get written in the leaves.",
+      "The soil on this side is listening harder.",
+      "I water it anyway."
+    ],
+    "night": [
+      "I walked the garden with the dim lantern.",
+      "The night-blooming leaves opened at the wrong hour.",
+      "The moths followed the light. Then me.",
+      "I sat on the low wall until they settled.",
+      "They didn't.",
+      "The small room at the back has new shadows.",
+      "I dried the last batch. It dried itself.",
+      "Sleep is easier with the oil.",
+      "Or harder. I haven't decided."
+    ],
+    "after_favour": [
+      "You carried the water.",
+      "The driest beds are less dry.",
+      "I gave you the herbs and the living soil.",
+      "Don't plant the soil near the ivy.",
+      "The moths stayed calm while we gathered.",
+      "That's rare.",
+      "Fresh sprig on the sill tomorrow.",
+      "If it wilts, don't worry.",
+      "They do that when they finish speaking."
+    ],
+    "warlock_returns_from_portal": [
+      "You're back. The garden already adjusted.",
+      "New shoots faced the direction you came from.",
+      "The moths reported before I saw you.",
+      "Your magic is interesting today.",
+      "The plants find it... noticeable.",
+      "Come closer if you want rosemary.",
+      "Move carefully.",
+      "They step back sometimes.",
+      "And sometimes they don't."
+    ]
+  },
+  "quill-drift": {
+    "idle_day": [
+      "The tide climbed higher than the marks.",
+      "I reset the post. It tilted again.",
+      "The birds left when I arrived.",
+      "They know the schedule better than I do.",
+      "The water is calm. That's when it plans.",
+      "I measured the reach. It measured me.",
+      "The staff is marked in white.",
+      "The true edge keeps moving.",
+      "I note it anyway."
+    ],
+    "night": [
+      "I walked the entire shoreline.",
+      "Something walked it back.",
+      "The outermost rock had new scratches.",
+      "Not from birds.",
+      "I sat until the tide turned.",
+      "It turned early.",
+      "The lean-to is above the mark.",
+      "The water disagrees.",
+      "I sleep with the chart under my coat."
+    ],
+    "after_favour": [
+      "You reset the marker.",
+      "It stayed true for an hour.",
+      "That's longer than usual.",
+      "I gave you the white stone.",
+      "It stays cool. Because it isn't only stone.",
+      "The week's safest times are written.",
+      "Most of them are none.",
+      "The posts are watched.",
+      "So are you. Kindly."
+    ],
+    "warlock_returns_from_portal": [
+      "You're back. The tide rose to meet you.",
+      "The markers shifted to face the portal.",
+      "I reset them. They'll move.",
+      "The birds circled once and left.",
+      "The water is calmer than it should be.",
+      "That's the planning calm.",
+      "Stay above the white marks.",
+      "The shore keeps its own time.",
+      "It noticed yours."
+    ]
+  }
+}
