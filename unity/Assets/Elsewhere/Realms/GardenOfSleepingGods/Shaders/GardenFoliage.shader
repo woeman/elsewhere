@@ -124,13 +124,14 @@ Shader "Elsewhere/GardenOfSleepingGods/GardenFoliage"
                 Light mainLight = GetMainLight(shadowCoord);
 
                 // Soft wrapped diffuse so botanical silhouettes stay rich & sculpted at dusk
-                half NdotL = saturate((dot(N, mainLight.direction) + 0.35) / 1.35);
-                half atten = mainLight.distanceAttenuation * lerp(0.38, 1.0, mainLight.shadowAttenuation);
+                half NdotL = saturate((dot(N, mainLight.direction) + 0.32) / 1.32);
+                half atten = mainLight.distanceAttenuation * lerp(0.42, 1.0, mainLight.shadowAttenuation);
                 half3 lit = albedo * mainLight.color * (NdotL * atten);
 
-                // Backlit subsurface dusk translucency through thin leaves/fronds
-                half backLight = pow(saturate(dot(V, -mainLight.direction + N * 0.35)), 2.8);
-                lit += _TranslucencyColor.rgb * mainLight.color * backLight * _Translucency * (0.45 + 0.55 * mainLight.shadowAttenuation);
+                // Controlled subtle twilight translucency (never blown-out neon orange)
+                half backLight = pow(saturate(dot(V, -mainLight.direction + N * 0.25)), 4.0) * 0.45;
+                half3 softKeyCol = min(mainLight.color, half3(1.1, 1.0, 1.0));
+                lit += _TranslucencyColor.rgb * softKeyCol * backLight * _Translucency * (0.35 + 0.65 * mainLight.shadowAttenuation);
 
                 // Indirect ambient / lightmap / probes
                 half3 bakedGI = SAMPLE_GI(IN.lightmapUV, IN.vertexSH, N);

@@ -209,25 +209,29 @@ Shader "Elsewhere/GardenOfSleepingGods/GardenBlackLake"
                 float phase = lerp(_Time.y * 0.07, _GardenSkyPhase, live);
 
                 float3 skyRefl = SampleTurningSky(R, live, phase, zenith, midSky, horizon, auroraA, auroraB, sunCol, sunDir);
+                // Deep obsidian mirror contrast: velvety black water surface with vivid dark-jewel turning sky reflections
+                skyRefl = pow(max(skyRefl, 0.0001), 1.55) * 1.32;
 
-                // Dark mirror-obsidian Fresnel: black ink looking straight down, luminous turning-sky mirror across the lake
-                float fresnel = lerp(0.18, 0.96, pow(1.0 - NdotV, 2.4));
-                float3 baseObsidian = lerp(_ObsidianDeep.rgb, _ObsidianEdge.rgb, saturate(IN.shoreMask));
+                // Still obsidian-black mirror Fresnel: deep black glass near you, shimmering turning-sky mirror toward horizon
+                float fresnel = lerp(0.03, 0.58, pow(1.0 - NdotV, 3.6));
+                float3 baseObsidian = lerp(_ObsidianDeep.rgb, _ObsidianEdge.rgb, saturate(IN.shoreMask * 0.55));
 
                 // Crisp dusk specular glint on gentle micro-ripples
                 float3 Hsun = normalize(sunDir + V);
-                float sunSpec = pow(saturate(dot(N, Hsun)), 180.0) * 0.9;
+                float sunSpec = pow(saturate(dot(N, Hsun)), 220.0) * 0.82;
                 float3 Hmoon = normalize(normalize(_MoonDir.xyz) + V);
-                float moonSpec = pow(saturate(dot(N, Hmoon)), 240.0) * 0.7;
+                float moonSpec = pow(saturate(dot(N, Hmoon)), 280.0) * 0.90;
 
                 float3 col = lerp(baseObsidian, skyRefl * _ReflectionStrength, fresnel);
                 col += sunCol * sunSpec + _MoonColor.rgb * moonSpec;
 
                 // Subtle ghostly turquoise/amethyst shore meniscus shimmer
-                float meniscus = smoothstep(0.55, 0.98, IN.shoreMask) * (0.4 + 0.6 * sin(xz.x * 0.9 + xz.y * 0.7 + _Time.y * 0.8));
-                col += lerp(auroraA, horizon, 0.45) * meniscus * 0.09;
+                float meniscus = smoothstep(0.65, 0.98, IN.shoreMask) * (0.35 + 0.65 * sin(xz.x * 0.9 + xz.y * 0.7 + _Time.y * 0.8));
+                col += lerp(auroraA, auroraB, 0.45) * meniscus * 0.07;
 
-                col = MixFog(col, IN.fogFactor);
+                // Light fog blend so the still black mirror stays unmistakably obsidian-dark across the hollow
+                float3 fogged = MixFog(col, IN.fogFactor);
+                col = lerp(col, fogged, 0.38);
                 return half4(col, 1.0);
             }
             ENDHLSL

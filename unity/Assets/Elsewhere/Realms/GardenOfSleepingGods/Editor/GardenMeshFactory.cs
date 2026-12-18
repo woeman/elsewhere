@@ -122,6 +122,14 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
             return cat;
         }
 
+        static float SS(float edge0, float edge1, float x)
+        {
+            float d = edge1 - edge0;
+            if (Mathf.Abs(d) < 1e-6f) return x >= edge1 ? 1f : 0f;
+            float t = Mathf.Clamp01((x - edge0) / d);
+            return t * t * (3f - 2f * t);
+        }
+
         static void EnsureDir(string assetPath)
         {
             string full = Path.GetFullPath(assetPath);
@@ -311,7 +319,7 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
                     float lr = GardenPalette.LakeRadial(x, z);
 
                     // Subtle vertex color shading for wet lakebed, mossy shore, and garden turf
-                    float wet = 1f - Mathf.SmoothStep(0.88f, 1.18f, lr);
+                    float wet = 1f - SS(0.88f, 1.18f, lr);
                     Color turf = Color.Lerp(new Color(0.85f, 0.92f, 0.85f, 1f), new Color(0.32f, 0.36f, 0.38f, 1f), wet);
                     b.AddVert(new Vector3(x, y, z), new Vector2(x * 0.11f, z * 0.11f), turf);
                 }
@@ -353,7 +361,7 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
             {
                 float frac = r / (float)rings;
                 float radialTarget = frac * 1.09f;
-                float shoreMask = Mathf.SmoothStep(0.68f, 1.04f, radialTarget);
+                float shoreMask = SS(0.68f, 1.04f, radialTarget);
 
                 for (int s = 0; s < segs; s++)
                 {
@@ -561,62 +569,62 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
 
                     // Front face mask (cz > 0 is the carved face facing -Z toward the black lake)
                     float front = Mathf.Clamp01(cz);
-                    float faceMask = Mathf.SmoothStep(0.15f, 0.85f, front);
+                    float faceMask = SS(0.18f, 0.78f, front);
 
                     // Flatten/sculpt cheeks & narrow jawline cleanly toward chin
-                    float jawTaper = Mathf.SmoothStep(-0.15f, -0.82f, sinPhi);
-                    x *= 1f - jawTaper * 0.24f;
-                    if (sinPhi < -0.58f && front > 0.35f)
-                        z -= Mathf.Exp(-Mathf.Pow((sinPhi + 0.68f) / 0.16f, 2f)) * Mathf.Exp(-sx * sx * 10f) * 1.15f; // sculpted chin
+                    float jawTaper = SS(-0.12f, -0.82f, sinPhi);
+                    x *= 1f - jawTaper * 0.28f;
+                    if (sinPhi < -0.52f && front > 0.30f)
+                        z -= Mathf.Exp(-Mathf.Pow((sinPhi + 0.66f) / 0.16f, 2f)) * Mathf.Exp(-sx * sx * 8f) * 1.45f; // strong sculpted chin
 
                     // Prominent calm brow ridge
-                    float browBand = Mathf.Exp(-Mathf.Pow((sinPhi - 0.22f) / 0.095f, 2f));
-                    float browArch = Mathf.Exp(-Mathf.Pow((Mathf.Abs(sx) - 0.26f) / 0.32f, 2f));
-                    z -= browBand * browArch * faceMask * 0.95f;
+                    float browBand = Mathf.Exp(-Mathf.Pow((sinPhi - 0.24f) / 0.085f, 2f));
+                    float browArch = Mathf.Exp(-Mathf.Pow((Mathf.Abs(sx) - 0.28f) / 0.34f, 2f));
+                    z -= browBand * browArch * faceMask * 1.35f;
 
-                    // Deep peaceful orbital eye sockets with gently convex closed stone eyelids
-                    float eyeY = Mathf.Exp(-Mathf.Pow((sinPhi - 0.07f) / 0.085f, 2f));
-                    float eyeX = Mathf.Exp(-Mathf.Pow((Mathf.Abs(sx) - 0.30f) / 0.14f, 2f));
+                    // Deep peaceful orbital eye sockets with clearly readable closed stone eyelids
+                    float eyeY = Mathf.Exp(-Mathf.Pow((sinPhi - 0.08f) / 0.095f, 2f));
+                    float eyeX = Mathf.Exp(-Mathf.Pow((Mathf.Abs(sx) - 0.30f) / 0.15f, 2f));
                     float socket = eyeY * eyeX * faceMask;
-                    z += socket * 0.92f; // recess eye socket
-                    float lid = Mathf.Exp(-Mathf.Pow((sinPhi - 0.065f) / 0.042f, 2f)) * Mathf.Exp(-Mathf.Pow((Mathf.Abs(sx) - 0.30f) / 0.105f, 2f)) * faceMask;
-                    z -= lid * 0.56f; // closed stone eyelid bulge
-                    float lidSlit = Mathf.Exp(-Mathf.Pow((sinPhi - 0.042f) / 0.015f, 2f)) * Mathf.Exp(-Mathf.Pow((Mathf.Abs(sx) - 0.30f) / 0.095f, 2f)) * faceMask;
-                    z += lidSlit * 0.24f; // peaceful closed eye seam
+                    z += socket * 1.38f; // deep shadowed orbital hollow
+                    float lid = Mathf.Exp(-Mathf.Pow((sinPhi - 0.075f) / 0.045f, 2f)) * Mathf.Exp(-Mathf.Pow((Mathf.Abs(sx) - 0.30f) / 0.11f, 2f)) * faceMask;
+                    z -= lid * 0.82f; // serene closed stone eyelid dome
+                    float lidSlit = Mathf.Exp(-Mathf.Pow((sinPhi - 0.048f) / 0.016f, 2f)) * Mathf.Exp(-Mathf.Pow((Mathf.Abs(sx) - 0.30f) / 0.095f, 2f)) * faceMask;
+                    z += lidSlit * 0.36f; // peaceful closed eye seam
 
-                    // Classical straight sculpted nose bridge & tip
-                    float noseCenter = Mathf.Exp(-sx * sx * 52f);
-                    float noseSpan = Mathf.SmoothStep(0.24f, 0.16f, sinPhi) * Mathf.SmoothStep(-0.24f, -0.14f, sinPhi);
-                    float noseSlope = Mathf.Lerp(0.55f, 1.85f, Mathf.InverseLerp(0.22f, -0.18f, sinPhi));
+                    // Classical tall straight sculpted nose bridge & tip
+                    float noseCenter = Mathf.Exp(-sx * sx * 42f);
+                    float noseSpan = SS(0.28f, 0.16f, sinPhi) * SS(-0.26f, -0.14f, sinPhi);
+                    float noseSlope = Mathf.Lerp(0.75f, 2.35f, Mathf.InverseLerp(0.24f, -0.18f, sinPhi));
                     z -= noseCenter * noseSpan * faceMask * noseSlope;
 
                     // Sculpted cheekbones
-                    float cheekY = Mathf.Exp(-Mathf.Pow((sinPhi + 0.10f) / 0.14f, 2f));
-                    float cheekX = Mathf.Exp(-Mathf.Pow((Mathf.Abs(sx) - 0.52f) / 0.18f, 2f));
-                    z -= cheekY * cheekX * faceMask * 0.58f;
-                    x += Mathf.Sign(sx) * cheekY * cheekX * faceMask * 0.38f;
+                    float cheekY = Mathf.Exp(-Mathf.Pow((sinPhi + 0.08f) / 0.14f, 2f));
+                    float cheekX = Mathf.Exp(-Mathf.Pow((Mathf.Abs(sx) - 0.50f) / 0.18f, 2f));
+                    z -= cheekY * cheekX * faceMask * 0.85f;
+                    x += Mathf.Sign(sx) * cheekY * cheekX * faceMask * 0.45f;
 
-                    // Tranquil parted-stone serene lips
-                    float lipWidth = Mathf.Exp(-sx * sx * 16f);
+                    // Tranquil sculpted stone lips
+                    float lipWidth = Mathf.Exp(-sx * sx * 14f);
                     float upperLip = Mathf.Exp(-Mathf.Pow((sinPhi + 0.34f) / 0.045f, 2f)) * lipWidth * faceMask;
-                    float lowerLip = Mathf.Exp(-Mathf.Pow((sinPhi + 0.43f) / 0.050f, 2f)) * lipWidth * faceMask;
-                    float mouthLine = Mathf.Exp(-Mathf.Pow((sinPhi + 0.385f) / 0.018f, 2f)) * lipWidth * faceMask;
-                    z -= (upperLip * 0.58f + lowerLip * 0.52f) - mouthLine * 0.38f;
+                    float lowerLip = Mathf.Exp(-Mathf.Pow((sinPhi + 0.44f) / 0.052f, 2f)) * lipWidth * faceMask;
+                    float mouthLine = Mathf.Exp(-Mathf.Pow((sinPhi + 0.39f) / 0.018f, 2f)) * lipWidth * faceMask;
+                    z -= (upperLip * 0.78f + lowerLip * 0.68f) - mouthLine * 0.48f;
 
                     // Weathered carved monolithic temple diadem / stepped stone crown ring encircling the upper brow
                     float crownRing = Mathf.Exp(-Mathf.Pow((sinPhi - 0.48f) / 0.095f, 2f));
-                    float crownCrest = 1f + 0.55f * Mathf.Exp(-sx * sx * 12f) * faceMask;
-                    float crownRibs = 0.82f + 0.18f * Mathf.Cos(theta * 14f);
-                    float crownOut = crownRing * crownCrest * crownRibs * 0.72f;
+                    float crownCrest = 1f + 0.75f * Mathf.Exp(-sx * sx * 10f) * faceMask;
+                    float crownRibs = 0.78f + 0.22f * Mathf.Cos(theta * 14f);
+                    float crownOut = crownRing * crownCrest * crownRibs * 0.92f;
                     x += sx * cosPhi * crownOut;
                     z -= cz * cosPhi * crownOut;
-                    y += crownRing * crownCrest * 0.25f;
+                    y += crownRing * crownCrest * 0.38f;
 
                     // Subtle millennia-old weathered stone surface erosion (smooth harmonics, never blocky)
                     float erode = 0.14f * Mathf.Sin(x * 0.85f + y * 0.62f) * Mathf.Cos(z * 0.78f)
                                 + 0.07f * Mathf.Sin(x * 1.9f - z * 1.6f);
                     // Preserve facial serenity (less erosion directly on eyes/lips)
-                    float faceProtect = 1f - 0.65f * faceMask * Mathf.SmoothStep(0.35f, -0.45f, sinPhi);
+                    float faceProtect = 1f - 0.72f * faceMask * SS(0.35f, -0.45f, sinPhi);
                     Vector3 pos = new Vector3(x, y, z);
                     pos += pos.normalized * (erode * faceProtect);
 
@@ -665,34 +673,34 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
                     float sx = Mathf.Sin(theta);
                     float cz = Mathf.Cos(theta);
                     float front = Mathf.Clamp01(cz);
-                    float faceMask = Mathf.SmoothStep(0.28f, 0.85f, front);
+                    float faceMask = SS(0.28f, 0.82f, front);
 
                     float x = sx * cosPhi * 3.8f;
                     float y = sinPhi * 5.4f;
                     float z = -cz * cosPhi * 4.2f;
 
                     // Sweeping fluted stone veil wrapping the sides & back of the head
-                    float veilMask = 1f - Mathf.SmoothStep(0.35f, 0.72f, front);
+                    float veilMask = 1f - SS(0.35f, 0.72f, front);
                     float veilFolds = 0.65f + 0.35f * Mathf.Cos(theta * 10f + sinPhi * 3.5f);
                     float flare = Mathf.Lerp(1.35f, 0.55f, v) * veilMask * veilFolds;
                     x += sx * cosPhi * flare;
                     z -= cz * cosPhi * flare;
 
                     // Carved stone brow, serene closed eyes, nose, and lips inside the hooded cowl
-                    float brow = Mathf.Exp(-Mathf.Pow((sinPhi - 0.18f) / 0.09f, 2f)) * faceMask;
-                    z -= brow * 0.72f;
-                    float socket = Mathf.Exp(-Mathf.Pow((sinPhi - 0.05f) / 0.08f, 2f)) * Mathf.Exp(-Mathf.Pow((Mathf.Abs(sx) - 0.28f) / 0.14f, 2f)) * faceMask;
-                    z += socket * 0.72f;
-                    float lid = Mathf.Exp(-Mathf.Pow((sinPhi - 0.045f) / 0.038f, 2f)) * Mathf.Exp(-Mathf.Pow((Mathf.Abs(sx) - 0.28f) / 0.10f, 2f)) * faceMask;
-                    z -= lid * 0.44f;
-                    float nose = Mathf.Exp(-sx * sx * 48f) * Mathf.SmoothStep(0.22f, 0.12f, sinPhi) * Mathf.SmoothStep(-0.24f, -0.12f, sinPhi) * faceMask;
-                    z -= nose * 1.25f;
-                    float lips = Mathf.Exp(-Mathf.Pow((sinPhi + 0.36f) / 0.06f, 2f)) * Mathf.Exp(-sx * sx * 16f) * faceMask;
-                    z -= lips * 0.42f;
+                    float brow = Mathf.Exp(-Mathf.Pow((sinPhi - 0.20f) / 0.085f, 2f)) * faceMask;
+                    z -= brow * 1.05f;
+                    float socket = Mathf.Exp(-Mathf.Pow((sinPhi - 0.06f) / 0.085f, 2f)) * Mathf.Exp(-Mathf.Pow((Mathf.Abs(sx) - 0.28f) / 0.14f, 2f)) * faceMask;
+                    z += socket * 1.12f;
+                    float lid = Mathf.Exp(-Mathf.Pow((sinPhi - 0.055f) / 0.042f, 2f)) * Mathf.Exp(-Mathf.Pow((Mathf.Abs(sx) - 0.28f) / 0.105f, 2f)) * faceMask;
+                    z -= lid * 0.66f;
+                    float nose = Mathf.Exp(-sx * sx * 42f) * SS(0.24f, 0.12f, sinPhi) * SS(-0.24f, -0.12f, sinPhi) * faceMask;
+                    z -= nose * 1.65f;
+                    float lips = Mathf.Exp(-Mathf.Pow((sinPhi + 0.36f) / 0.06f, 2f)) * Mathf.Exp(-sx * sx * 14f) * faceMask;
+                    z -= lips * 0.58f;
 
                     // Hood rim ridge framing the sleeping face
-                    float hoodRim = Mathf.Exp(-Mathf.Pow((front - 0.58f) / 0.14f, 2f)) * Mathf.SmoothStep(-0.65f, 0.45f, sinPhi);
-                    z -= hoodRim * 0.65f;
+                    float hoodRim = Mathf.Exp(-Mathf.Pow((front - 0.58f) / 0.14f, 2f)) * SS(-0.65f, 0.45f, sinPhi);
+                    z -= hoodRim * 0.85f;
 
                     b.AddVert(new Vector3(x, y, z), new Vector2(u * 2.2f, v * 1.8f), Color.white);
                 }
@@ -1565,7 +1573,9 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
                     float u = s / (float)segs;
                     float ang = u * Mathf.PI * 2f;
                     float r = ring[p].x * (1f + 0.04f * Mathf.Sin(ang * 3f));
-                    b.AddVert(new Vector3(Mathf.Cos(ang) * r * 2.1f, ring[p].y, Mathf.Sin(ang) * r * 0.78f), new Vector2(Mathf.Cos(ang) * 0.5f + 0.5f, Mathf.Sin(ang) * 0.5f + 0.5f), Color.white);
+                    float px = Mathf.Cos(ang) * r * 2.1f;
+                    float pz = Mathf.Sin(ang) * r * 0.78f;
+                    b.AddVert(new Vector3(px, ring[p].y, pz), new Vector2(px * 0.28f + 0.5f, pz * 0.28f + 0.5f), Color.white);
                 }
             }
             int stride = segs + 1;
@@ -1657,7 +1667,9 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
                     float ang = u * Mathf.PI * 2f;
                     float warp = 1f + 0.11f * Mathf.Sin(ang * 3f + 0.7f) + 0.06f * Mathf.Cos(ang * 5f);
                     float r = prof[p].x * warp;
-                    b.AddVert(new Vector3(Mathf.Cos(ang) * r, prof[p].y, Mathf.Sin(ang) * r * 0.85f), new Vector2(Mathf.Cos(ang) * 0.5f + 0.5f, Mathf.Sin(ang) * 0.5f + 0.5f), Color.white);
+                    float px = Mathf.Cos(ang) * r;
+                    float pz = Mathf.Sin(ang) * r * 0.85f;
+                    b.AddVert(new Vector3(px, prof[p].y, pz), new Vector2(px * 0.42f + 0.5f, pz * 0.42f + 0.5f), Color.white);
                 }
             }
             int stride = segs + 1;

@@ -107,6 +107,14 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
             return sum / Mathf.Max(0.0001f, norm);
         }
 
+        static float SS(float edge0, float edge1, float x)
+        {
+            float d = edge1 - edge0;
+            if (Mathf.Abs(d) < 1e-6f) return x >= edge1 ? 1f : 0f;
+            float t = Mathf.Clamp01((x - edge0) / d);
+            return t * t * (3f - 2f * t);
+        }
+
         static float DistToSegment(Vector2 p, Vector2 a, Vector2 b, out float t)
         {
             Vector2 ab = b - a;
@@ -161,15 +169,15 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
             float macro = TileFbm(u, v, 4, 4, seed);
             float patch = TileFbm(u + macro * 0.08f, v - macro * 0.06f, 8, 4, seed + 101);
             float fine = TileFbm(u, v, 24, 3, seed + 211);
-            float lichen = Mathf.SmoothStep(0.66f, 0.84f, TileFbm(u, v, 10, 3, seed + 307));
+            float lichen = SS(0.66f, 0.84f, TileFbm(u, v, 10, 3, seed + 307));
 
             Color earth = new Color(0.14f, 0.13f, 0.14f);
             Color deepMoss = new Color(0.16f, 0.25f, 0.18f);
             Color velvetMoss = new Color(0.24f, 0.34f, 0.24f);
             Color duskLichen = new Color(0.32f, 0.36f, 0.33f);
 
-            c = Color.Lerp(earth, deepMoss, Mathf.SmoothStep(0.26f, 0.65f, patch));
-            c = Color.Lerp(c, velvetMoss, Mathf.SmoothStep(0.45f, 0.85f, macro * 0.6f + fine * 0.4f));
+            c = Color.Lerp(earth, deepMoss, SS(0.26f, 0.65f, patch));
+            c = Color.Lerp(c, velvetMoss, SS(0.45f, 0.85f, macro * 0.6f + fine * 0.4f));
             c = Color.Lerp(c, duskLichen, lichen * 0.32f);
             c *= 0.88f + fine * 0.22f;
             c.a = 1f;
@@ -182,14 +190,14 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
             float grain = TileFbm(u, v, 16, 4, seed + 59);
             float streak = TileFbm(u * 1.4f, v * 0.35f + macro * 0.12f, 6, 4, seed + 131);
             float crackField = Mathf.Abs(TileFbm(u + macro * 0.07f, v - macro * 0.05f, 6, 3, seed + 223) - 0.5f);
-            float crevice = 1f - Mathf.SmoothStep(0.012f, 0.065f, crackField);
-            float mossInCrevice = Mathf.SmoothStep(0.54f, 0.78f, streak) * 0.55f + crevice * 0.45f;
+            float crevice = 1f - SS(0.012f, 0.065f, crackField);
+            float mossInCrevice = SS(0.54f, 0.78f, streak) * 0.55f + crevice * 0.45f;
 
             Color stoneDark = new Color(0.30f, 0.35f, 0.37f);
             Color stoneLight = new Color(0.56f, 0.58f, 0.59f);
             Color mossTint = new Color(0.19f, 0.28f, 0.21f);
 
-            c = Color.Lerp(stoneDark, stoneLight, Mathf.SmoothStep(0.22f, 0.82f, macro * 0.65f + grain * 0.35f));
+            c = Color.Lerp(stoneDark, stoneLight, SS(0.22f, 0.82f, macro * 0.65f + grain * 0.35f));
             c = Color.Lerp(c, mossTint, Mathf.Clamp01(mossInCrevice * 0.58f));
             c *= 1f - crevice * 0.34f;
             c.a = 1f;
@@ -234,7 +242,7 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
 
             float edge = d2 - d1;
             float noise = TileFbm(u, v, 12, 4, seed + 149);
-            float slabMask = Mathf.SmoothStep(0.055f, 0.145f, edge + (noise - 0.5f) * 0.045f);
+            float slabMask = SS(0.055f, 0.145f, edge + (noise - 0.5f) * 0.045f);
 
             Color mossSeam = new Color(0.14f, 0.22f, 0.16f);
             Color slab = Color.Lerp(new Color(0.32f, 0.35f, 0.38f), new Color(0.48f, 0.49f, 0.50f), bestTint * 0.6f + noise * 0.4f);
@@ -252,7 +260,7 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
 
             Color darkObs = new Color(0.07f, 0.06f, 0.10f);
             Color violetVein = new Color(0.20f, 0.15f, 0.28f);
-            c = Color.Lerp(darkObs, violetVein, Mathf.SmoothStep(0.48f, 0.86f, sheen) * 0.55f);
+            c = Color.Lerp(darkObs, violetVein, SS(0.48f, 0.86f, sheen) * 0.55f);
             c *= 0.85f + flute * 0.15f;
             c.a = 1f;
             h = sheen * 0.55f + flute * 0.25f + flow * 0.20f;
@@ -263,13 +271,13 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
             float twist = TileFbm(u, v * 0.5f, 4, 3, seed) * 0.16f;
             float ridges = TileFbm(u + twist, v * 0.25f, 14, 4, seed + 61);
             float fine = TileFbm(u, v, 24, 3, seed + 137);
-            float mossStreak = Mathf.SmoothStep(0.62f, 0.84f, TileFbm(u, v, 6, 3, seed + 251));
+            float mossStreak = SS(0.62f, 0.84f, TileFbm(u, v, 6, 3, seed + 251));
 
             Color barkCrevice = new Color(0.12f, 0.09f, 0.11f);
             Color barkRidge = new Color(0.29f, 0.23f, 0.23f);
             Color barkMoss = new Color(0.18f, 0.27f, 0.20f);
 
-            float furrow = Mathf.SmoothStep(0.24f, 0.78f, ridges);
+            float furrow = SS(0.24f, 0.78f, ridges);
             c = Color.Lerp(barkCrevice, barkRidge, furrow);
             c = Color.Lerp(c, barkMoss, mossStreak * (1f - furrow * 0.6f) * 0.55f);
             c *= 0.88f + fine * 0.22f;
@@ -289,7 +297,7 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
                     float cx = Mathf.Abs(u - 0.5f) * 2f;
                     float veins = 0.5f + 0.5f * Mathf.Sin((u - 0.5f) * 28f * (1f + v * 0.4f) + Mathf.Sin(v * 6f) * 0.8f);
                     float midrib = Mathf.Exp(-cx * cx * 28f);
-                    float grad = Mathf.SmoothStep(0.05f, 0.92f, v);
+                    float grad = SS(0.05f, 0.92f, v);
 
                     Color baseCol = new Color(0.32f, 0.22f, 0.38f, 1f);
                     Color tipCol = new Color(0.92f, 0.88f, 0.96f, 1f);
@@ -336,7 +344,7 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
                     float endCap = (Mathf.Abs(nx) - 1f) * length;
                     float sdf = Mathf.Max(d, endCap);
 
-                    float alpha = 1f - Mathf.SmoothStep(-0.004f, 0.004f, sdf);
+                    float alpha = 1f - SS(-0.0035f, 0.0035f, sdf);
                     if (alpha <= 0.005f) continue;
 
                     float vein = Mathf.Exp(-Mathf.Pow(ly / Mathf.Max(0.002f, width * 0.25f), 2f)) * 0.14f;
@@ -375,7 +383,7 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
                     float u = (px + 0.5f) / size;
                     float d = DistToSegment(new Vector2(u, v), a, b, out float t);
                     float r = Mathf.Lerp(rA, rB, t);
-                    float alpha = 1f - Mathf.SmoothStep(r - 0.003f, r + 0.003f, d);
+                    float alpha = 1f - SS(r - 0.0025f, r + 0.0025f, d);
                     if (alpha <= 0.005f) continue;
 
                     int idx = py * size + px;

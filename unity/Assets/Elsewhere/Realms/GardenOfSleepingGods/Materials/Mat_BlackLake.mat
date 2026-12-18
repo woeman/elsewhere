@@ -25,15 +25,15 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _ReflectionStrength: 1.12
+    - _ReflectionStrength: 0.76
     - _RippleScale: 0.2
     - _RippleSpeed: 0.2
     - _RippleStrength: 0.022
     m_Colors:
     - _MoonColor: {r: 0.88, g: 0.92, b: 1, a: 1}
     - _MoonDir: {r: 0.34, g: 0.62, b: 0.71, a: 0}
-    - _ObsidianDeep: {r: 0.01, g: 0.014, b: 0.022, a: 1}
-    - _ObsidianEdge: {r: 0.04, g: 0.055, b: 0.064, a: 1}
+    - _ObsidianDeep: {r: 0.002, g: 0.003, b: 0.006, a: 1}
+    - _ObsidianEdge: {r: 0.015, g: 0.022, b: 0.028, a: 1}
     - _RippleCenterA: {r: -14.5, g: 18.5, b: 1, a: 0.55}
     - _RippleCenterB: {r: 16, g: -6, b: 1, a: 0.35}
     - _SkyAuroraA: {r: 0.28411648, g: 0.60548866, b: 0.5786278, a: 1}

@@ -19,10 +19,10 @@ namespace Elsewhere.Realms.GardenOfSleepingGods
         public static readonly Vector3 ArrivalXZ = new Vector3(0f, 0f, -45f);
         public static readonly Vector3 ReturnArchXZ = new Vector3(0f, 0f, -56.5f);
 
-        // Three unnamed monumental sleeping stone gods framing the garden hollow
-        public static readonly Vector2 NorthGodXZ = new Vector2(-4f, 56f);
-        public static readonly Vector2 WestGodXZ = new Vector2(-48f, 12f);
-        public static readonly Vector2 EastGodXZ = new Vector2(49f, 8f);
+        // Three unnamed monumental sleeping stone gods framing the garden hollow close to the black mirror lake
+        public static readonly Vector2 NorthGodXZ = new Vector2(-3f, 47.5f);
+        public static readonly Vector2 WestGodXZ = new Vector2(-43f, 11f);
+        public static readonly Vector2 EastGodXZ = new Vector2(44f, 8f);
 
         // Four quiet empty lore-stone spots (no named characters, no knight)
         public static readonly Vector2[] LoreStoneSpots =
@@ -234,10 +234,14 @@ namespace Elsewhere.Realms.GardenOfSleepingGods
             float sideRise = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(42f, 92f, Mathf.Abs(x)));
             h += sideRise * sideRise * 7.8f;
 
-            // Natural enclosing mossy cliff bowl around the outer perimeter (prevents falling out of world)
+            // Organic asymmetrical enclosing ridge silhouette (with a scenic twilight saddle open behind the northern god!)
             float radial = Mathf.Sqrt(x * x + z * z);
+            float ang = Mathf.Atan2(z, x);
+            float ridgeShape = 0.68f + 0.34f * Mathf.Sin(ang * 3f + 0.7f) + 0.24f * Mathf.Cos(ang * 5f - 1.1f) + 0.14f * Mathf.Sin(ang * 8f + 2.1f);
+            // Lower northern sky-saddle behind the Sovereign Sleeping God so the turning twilight sky frames its stone crown
+            float northSaddle = 1f - 0.52f * Mathf.Exp(-Mathf.Pow((x + 3f) / 28f, 2f)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(40f, 75f, z));
             float outerRim = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(74f, 108f, radial));
-            h += outerRim * outerRim * 22.0f;
+            h += outerRim * outerRim * 23.0f * ridgeShape * northSaddle;
 
             // Carve the still black mirror lake basin cleanly down below WaterY (2.0f)
             float lr = LakeRadial(x, z);

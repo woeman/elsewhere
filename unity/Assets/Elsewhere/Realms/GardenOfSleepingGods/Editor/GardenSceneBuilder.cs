@@ -160,12 +160,13 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
             rimLight.intensity = 0.65f;
             rimLight.shadows = LightShadows.None;
 
-            // Soft baked sculptural uplights illuminating the colossal sleeping stone gods at dusk (Linear intensities!)
-            CreateBakedAccentLight(envGroup, "NorthGodSculptLight", GardenPalette.OnGround(-4f, 44f, 4.5f), new Color(0.68f, 0.84f, 0.92f), 32f, 48f);
-            CreateBakedAccentLight(envGroup, "NorthHandGlowLight", new Vector3(-14.5f, GardenPalette.WaterY + 3.4f, 18.5f), new Color(0.95f, 0.76f, 0.56f), 22f, 36f);
-            CreateBakedAccentLight(envGroup, "WestGodSculptLight", GardenPalette.OnGround(-40f, 11f, 3.8f), new Color(0.76f, 0.62f, 0.92f), 26f, 38f);
-            CreateBakedAccentLight(envGroup, "EastGodSculptLight", GardenPalette.OnGround(41f, 9f, 3.8f), new Color(0.58f, 0.88f, 0.82f), 26f, 38f);
-            CreateBakedAccentLight(envGroup, "ArrivalCourtGlow", GardenPalette.OnGround(0f, -45f, 4.2f), new Color(0.96f, 0.74f, 0.54f), 22f, 32f);
+            // Soft baked sculptural dusk lights placed cleanly IN FRONT of each sleeping stone god's face (never inside!)
+            CreateBakedAccentLight(envGroup, "NorthGodSculptLight", new Vector3(-3f, GardenPalette.WaterY + 8.5f, 30f), new Color(0.76f, 0.84f, 0.96f), 46f, 44f);
+            CreateBakedAccentLight(envGroup, "NorthGodCrownRim", new Vector3(-15f, 22.5f, 44f), new Color(0.96f, 0.72f, 0.58f), 38f, 36f);
+            CreateBakedAccentLight(envGroup, "NorthHandGlowLight", new Vector3(-14.5f, GardenPalette.WaterY + 3.4f, 18.5f), new Color(0.95f, 0.76f, 0.56f), 22f, 34f);
+            CreateBakedAccentLight(envGroup, "WestGodSculptLight", new Vector3(-28f, 9.5f, 9f), new Color(0.76f, 0.68f, 0.94f), 36f, 44f);
+            CreateBakedAccentLight(envGroup, "EastGodSculptLight", new Vector3(29f, 9.5f, 9f), new Color(0.60f, 0.86f, 0.84f), 36f, 44f);
+            CreateBakedAccentLight(envGroup, "ArrivalCourtGlow", GardenPalette.OnGround(0f, -45f, 4.2f), new Color(0.96f, 0.74f, 0.54f), 22f, 30f);
 
             // Global URP Volume (ACES Tonemapping + controlled Bloom + subtle Vignette + Color Adjustments)
             var volGo = new GameObject("GardenPostProcessVolume");
@@ -356,8 +357,8 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
             // Smooth organic stepping-stone trails looping around the black mirror lake & connecting all 4 lore-stone clearings
             Vector2[][] loops =
             {
-                // Arrival court straight toward South Lake Overlook
-                new[] { new Vector2(0f, -44f), new Vector2(0f, -38f), new Vector2(0f, -31f), new Vector2(0f, -23.5f) },
+                // Arrival court straight toward South Lake Overlook (starts cleanly ahead of arrival camera)
+                new[] { new Vector2(0f, -41.5f), new Vector2(0f, -36.5f), new Vector2(0f, -30.5f), new Vector2(0f, -23.5f) },
                 // West shore trail via LoreStoneSpot_01 & LoreStoneSpot_02 up to the Walkable God Hand approach
                 new[] { new Vector2(-3f, -34f), new Vector2(-11.5f, -34.5f), new Vector2(-21f, -26f), new Vector2(-28.5f, -16f), new Vector2(-28.5f, -8.5f), new Vector2(-34f, 4f), new Vector2(-32f, 19f), new Vector2(-25f, 30f) },
                 // East shore trail via LoreStoneSpot_03 & northern overlook LoreStoneSpot_04
@@ -406,21 +407,28 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
             Vector3 anchor = GardenPalette.OnGround(GardenPalette.NorthGodXZ.x, GardenPalette.NorthGodXZ.y, 0f);
             godRoot.position = anchor;
 
-            // Colossal serene sleeping stone head half-sunk in the northern mossy hillside, facing the black mirror lake
-            var headGo = CreateSolidMeshChild(godRoot, "StoneHead_Sovereign", meshes.GodHeadSovereign, mats.GodStone,
-                new Vector3(0f, 5.4f, 0f), Quaternion.Euler(18f, 10f, -22f), Vector3.one * 1.32f, isStatic: true);
+            // Colossal serene sleeping stone head rising majestically behind the still black mirror lake
+            CreateSolidMeshChild(godRoot, "StoneHead_Sovereign", meshes.GodHeadSovereign, mats.GodStone,
+                new Vector3(0f, 5.8f, 0f), Quaternion.Euler(10f, 8f, -14f), Vector3.one * 1.56f, isStatic: true);
 
-            // Heavy mossy earth & root mantle draped across the god's temple crown
+            // Grounded gnarled roots cradling the god's mossy cheek and buried collarbone (hugging terrain, zero floating poles)
             var headRoots = (GameObject)PrefabUtility.InstantiatePrefab(prefabs.GnarledRootClutch, godRoot);
-            headRoots.name = "CrownRoots";
-            headRoots.transform.localPosition = new Vector3(-3.8f, 6.2f, 2.2f);
-            headRoots.transform.localRotation = Quaternion.Euler(14f, 28f, -18f);
-            headRoots.transform.localScale = Vector3.one * 1.65f;
+            headRoots.name = "CollarRoots_West";
+            headRoots.transform.position = GardenPalette.OnGround(GardenPalette.NorthGodXZ.x - 6.8f, GardenPalette.NorthGodXZ.y - 2.5f, 0.4f);
+            headRoots.transform.rotation = Quaternion.Euler(0f, 32f, 0f);
+            headRoots.transform.localScale = Vector3.one * 0.92f;
             SetStaticFlags(headRoots, true);
 
-            // Colossal sunken breathing chest & shoulder terrace beside the head (moves with 14.4s breath!)
+            var headRootsEast = (GameObject)PrefabUtility.InstantiatePrefab(prefabs.GnarledRootClutch, godRoot);
+            headRootsEast.name = "CollarRoots_East";
+            headRootsEast.transform.position = GardenPalette.OnGround(GardenPalette.NorthGodXZ.x + 7.2f, GardenPalette.NorthGodXZ.y - 3.2f, 0.3f);
+            headRootsEast.transform.rotation = Quaternion.Euler(0f, -42f, 0f);
+            headRootsEast.transform.localScale = Vector3.one * 0.88f;
+            SetStaticFlags(headRootsEast, true);
+
+            // Colossal sunken breathing chest & shoulder terrace beside the head (non-convex collider avoids PhysX 256-poly warning)
             var chestGo = CreateSolidMeshChild(godRoot, "BreathingTorso", meshes.GodChestBreathing, mats.GodMoss,
-                new Vector3(13.5f, 0.2f, -4.5f), Quaternion.Euler(6f, -18f, -8f), new Vector3(1.22f, 1.15f, 1.18f), isStatic: false, convexCollider: true);
+                new Vector3(15.5f, 0.6f, -3.5f), Quaternion.Euler(6f, -18f, -8f), new Vector3(1.28f, 1.22f, 1.24f), isStatic: false, convexCollider: false);
 
             // Outstretched walkable stone forearm & open hand emerging from the NW bank (-25.5, 34.8) out onto the black mirror lake!
             CreateSolidMeshChild(root, "SleepingGod_WalkableStoneHand", meshes.GodWalkableArmHand, mats.GodStone,
@@ -469,19 +477,19 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
             godRoot.SetParent(root, false);
             godRoot.position = GardenPalette.OnGround(GardenPalette.WestGodXZ.x, GardenPalette.WestGodXZ.y, 0f);
 
-            // Veiled reclining stone head half-buried in the western mossy slope, angled upward toward the turning dusk sky
+            // Veiled reclining stone head half-buried in the western mossy slope, angled gracefully across the mirror lake
             CreateSolidMeshChild(godRoot, "StoneHead_VeiledWest", meshes.GodHeadVeiled, mats.GodStone,
-                new Vector3(-1.5f, 4.0f, -2.5f), Quaternion.Euler(-26f, -112f, 14f), Vector3.one * 1.25f, isStatic: true);
+                new Vector3(-0.5f, 5.4f, -2.0f), Quaternion.Euler(-18f, -104f, 14f), Vector3.one * 1.48f, isStatic: true);
 
             var roots = (GameObject)PrefabUtility.InstantiatePrefab(prefabs.GnarledRootClutch, godRoot);
             roots.name = "WestGodRoots";
-            roots.transform.localPosition = new Vector3(-2.5f, 4.4f, -0.5f);
-            roots.transform.localRotation = Quaternion.Euler(10f, 110f, -12f);
-            roots.transform.localScale = Vector3.one * 1.4f;
+            roots.transform.position = GardenPalette.OnGround(GardenPalette.WestGodXZ.x + 2.5f, GardenPalette.WestGodXZ.y - 4.8f, 0.2f);
+            roots.transform.rotation = Quaternion.Euler(0f, 110f, 0f);
+            roots.transform.localScale = Vector3.one * 0.95f;
             SetStaticFlags(roots, true);
 
             var chestGo = CreateSolidMeshChild(godRoot, "BreathingTorso_West", meshes.GodChestBreathing, mats.GodMoss,
-                new Vector3(1.5f, -0.2f, 10.5f), Quaternion.Euler(4f, 76f, 6f), new Vector3(0.95f, 0.92f, 0.96f), isStatic: false, convexCollider: true);
+                new Vector3(1.5f, 0.2f, 10.5f), Quaternion.Euler(4f, 76f, 6f), new Vector3(1.02f, 0.98f, 1.02f), isStatic: false, convexCollider: false);
 
             Vector3[] hedgeOffsets =
             {
@@ -516,10 +524,10 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
 
             // Serene sleeping stone god nested into the eastern fern bank, facing westward across the mirror lake
             CreateSolidMeshChild(godRoot, "StoneHead_VeiledEast", meshes.GodHeadVeiled, mats.GodStone,
-                new Vector3(1.2f, 4.2f, 3.0f), Quaternion.Euler(-16f, 104f, -16f), Vector3.one * 1.28f, isStatic: true);
+                new Vector3(0.6f, 5.6f, 2.8f), Quaternion.Euler(-14f, 102f, -14f), Vector3.one * 1.50f, isStatic: true);
 
             var chestGo = CreateSolidMeshChild(godRoot, "BreathingTorso_East", meshes.GodChestBreathing, mats.GodMoss,
-                new Vector3(-1.2f, -0.3f, -10.2f), Quaternion.Euler(-4f, -84f, -5f), new Vector3(0.98f, 0.94f, 0.98f), isStatic: false, convexCollider: true);
+                new Vector3(-1.2f, 0.2f, -10.2f), Quaternion.Euler(-4f, -84f, -5f), new Vector3(1.04f, 1.00f, 1.04f), isStatic: false, convexCollider: false);
 
             // Colossal weathered stone forearm arching over mossy ferns beside the eastern trail
             CreateSolidMeshChild(godRoot, "StoneArchingArm", meshes.GodArchingArm, mats.GodStone,
@@ -527,9 +535,9 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
 
             var roots = (GameObject)PrefabUtility.InstantiatePrefab(prefabs.GnarledRootClutch, godRoot);
             roots.name = "EastGodRoots";
-            roots.transform.localPosition = new Vector3(-9.2f, 4.2f, 11.2f);
-            roots.transform.localRotation = Quaternion.Euler(8f, -45f, 14f);
-            roots.transform.localScale = Vector3.one * 1.2f;
+            roots.transform.position = GardenPalette.OnGround(GardenPalette.EastGodXZ.x - 9.2f, GardenPalette.EastGodXZ.y + 11.2f, 0.25f);
+            roots.transform.rotation = Quaternion.Euler(0f, -45f, 0f);
+            roots.transform.localScale = Vector3.one * 0.90f;
             SetStaticFlags(roots, true);
 
             Vector3[] hedgeOffsets =
@@ -566,7 +574,8 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
                 hGo.name = "BreathingHedge_" + i;
                 Vector3 wp = godRoot.position + localOffsets[i];
                 float groundY = GardenPalette.TerrainHeight(wp.x, wp.z);
-                hGo.transform.position = new Vector3(wp.x, Mathf.Max(groundY - 0.15f, wp.y), wp.z);
+                // Always plant breathing hedges firmly into the mossy terrain/chest bank (never floating!)
+                hGo.transform.position = new Vector3(wp.x, groundY - 0.25f, wp.z);
                 hGo.transform.rotation = Quaternion.Euler(0f, yaws[i], 0f);
                 float sc = baseScale * (0.90f + (i % 3) * 0.12f);
                 hGo.transform.localScale = new Vector3(sc, sc * 0.96f, sc);

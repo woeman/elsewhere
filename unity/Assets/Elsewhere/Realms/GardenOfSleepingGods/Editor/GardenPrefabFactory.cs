@@ -100,9 +100,9 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
             // 2. Still black mirror lake reflecting exact live turning sky
             m.BlackLake = SaveMat("Mat_BlackLake", lakeShader, mat =>
             {
-                mat.SetColor("_ObsidianDeep", new Color(0.010f, 0.014f, 0.022f, 1f));
-                mat.SetColor("_ObsidianEdge", new Color(0.040f, 0.055f, 0.064f, 1f));
-                mat.SetFloat("_ReflectionStrength", 1.12f);
+                mat.SetColor("_ObsidianDeep", new Color(0.002f, 0.003f, 0.006f, 1f));
+                mat.SetColor("_ObsidianEdge", new Color(0.015f, 0.022f, 0.028f, 1f));
+                mat.SetFloat("_ReflectionStrength", 0.76f);
                 mat.SetFloat("_RippleScale", 0.20f);
                 mat.SetFloat("_RippleStrength", 0.022f);
                 mat.SetFloat("_RippleSpeed", 0.20f);
@@ -148,35 +148,35 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
                 ConfigureLit(mat, tex.Bark, tex.BarkN, new Color(0.82f, 0.78f, 0.80f, 1f), smoothness: 0.14f, metallic: 0f, bumpScale: 1.35f);
             });
 
-            // 4. Real-Silhouette Botanical Foliage (GardenFoliage alpha-cutout shader)
+            // 4. Real-Silhouette Botanical Foliage (GardenFoliage alpha-cutout shader — moody dusk hues, never neon orange)
             m.WillowCanopy = SaveMat("Mat_WillowCanopy", foliageShader, mat =>
             {
-                ConfigureFoliage(mat, tex.WillowFrondAlpha, GardenPalette.WillowLeafBase, GardenPalette.WillowLeafTip, new Color(0.78f, 0.56f, 0.66f, 1f), cutoff: 0.38f, windSpeed: 0.72f, windStr: 0.24f, breathStr: 0.12f);
+                ConfigureFoliage(mat, tex.WillowFrondAlpha, new Color(0.14f, 0.24f, 0.22f, 1f), new Color(0.28f, 0.42f, 0.40f, 1f), new Color(0.42f, 0.56f, 0.58f, 1f), cutoff: 0.36f, windSpeed: 0.72f, windStr: 0.24f, breathStr: 0.14f);
             });
 
             m.YewCanopy = SaveMat("Mat_YewCanopy", foliageShader, mat =>
             {
-                ConfigureFoliage(mat, tex.YewBranchAlpha, GardenPalette.YewLeafBase, GardenPalette.YewLeafTip, new Color(0.76f, 0.50f, 0.54f, 1f), cutoff: 0.40f, windSpeed: 0.65f, windStr: 0.14f, breathStr: 0.08f);
+                ConfigureFoliage(mat, tex.YewBranchAlpha, new Color(0.11f, 0.18f, 0.17f, 1f), new Color(0.24f, 0.32f, 0.31f, 1f), new Color(0.38f, 0.44f, 0.52f, 1f), cutoff: 0.38f, windSpeed: 0.65f, windStr: 0.14f, breathStr: 0.08f);
             });
 
             m.OakCanopy = SaveMat("Mat_OakCanopy", foliageShader, mat =>
             {
-                ConfigureFoliage(mat, tex.YewBranchAlpha, new Color(0.14f, 0.18f, 0.22f, 1f), new Color(0.32f, 0.30f, 0.38f, 1f), new Color(0.82f, 0.52f, 0.46f, 1f), cutoff: 0.40f, windSpeed: 0.58f, windStr: 0.12f, breathStr: 0.05f);
+                ConfigureFoliage(mat, tex.YewBranchAlpha, new Color(0.11f, 0.15f, 0.20f, 1f), new Color(0.26f, 0.27f, 0.36f, 1f), new Color(0.44f, 0.38f, 0.54f, 1f), cutoff: 0.38f, windSpeed: 0.58f, windStr: 0.12f, breathStr: 0.05f);
             });
 
             m.HedgeFoliage = SaveMat("Mat_HedgeFoliage", foliageShader, mat =>
             {
-                ConfigureFoliage(mat, tex.HedgeSprigAlpha, GardenPalette.HedgeBase, GardenPalette.HedgeTip, new Color(0.66f, 0.54f, 0.56f, 1f), cutoff: 0.38f, windSpeed: 0.60f, windStr: 0.09f, breathStr: 0.58f);
+                ConfigureFoliage(mat, tex.HedgeSprigAlpha, new Color(0.11f, 0.20f, 0.16f, 1f), new Color(0.26f, 0.38f, 0.31f, 1f), new Color(0.42f, 0.54f, 0.46f, 1f), cutoff: 0.36f, windSpeed: 0.60f, windStr: 0.09f, breathStr: 0.62f);
             });
 
             m.FernFoliage = SaveMat("Mat_FernFoliage", foliageShader, mat =>
             {
-                ConfigureFoliage(mat, tex.FernFrondAlpha, GardenPalette.FernBase, GardenPalette.FernTip, new Color(0.76f, 0.70f, 0.44f, 1f), cutoff: 0.38f, windSpeed: 0.90f, windStr: 0.11f, breathStr: 0.18f);
+                ConfigureFoliage(mat, tex.FernFrondAlpha, new Color(0.14f, 0.25f, 0.18f, 1f), new Color(0.28f, 0.42f, 0.29f, 1f), new Color(0.44f, 0.58f, 0.40f, 1f), cutoff: 0.36f, windSpeed: 0.90f, windStr: 0.11f, breathStr: 0.18f);
             });
 
             m.ReedFoliage = SaveMat("Mat_ReedFoliage", foliageShader, mat =>
             {
-                ConfigureFoliage(mat, tex.ReedBladeAlpha, GardenPalette.ReedBase, GardenPalette.ReedTip, new Color(0.92f, 0.68f, 0.46f, 1f), cutoff: 0.36f, windSpeed: 1.05f, windStr: 0.19f, breathStr: 0.06f);
+                ConfigureFoliage(mat, tex.ReedBladeAlpha, new Color(0.17f, 0.23f, 0.19f, 1f), new Color(0.36f, 0.39f, 0.33f, 1f), new Color(0.52f, 0.48f, 0.44f, 1f), cutoff: 0.34f, windSpeed: 1.05f, windStr: 0.19f, breathStr: 0.06f);
             });
 
             // 5. Reactive Night-Flowers
@@ -294,7 +294,7 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
             mat.SetColor("_TipColor", tipCol);
             mat.SetColor("_TranslucencyColor", translucencyCol);
             mat.SetFloat("_Cutoff", cutoff);
-            mat.SetFloat("_Translucency", 0.62f);
+            mat.SetFloat("_Translucency", 0.20f);
             mat.SetFloat("_WindSpeed", windSpeed);
             mat.SetFloat("_WindStrength", windStr);
             mat.SetFloat("_BreathStrength", breathStr);

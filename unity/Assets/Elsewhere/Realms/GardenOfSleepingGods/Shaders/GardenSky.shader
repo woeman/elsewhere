@@ -179,30 +179,30 @@ Shader "Elsewhere/GardenOfSleepingGods/GardenSky"
 
                 // Azimuthal slow-turning chromatic drift around the twilight dome
                 float az = atan2(d.z, d.x);
-                float swirl = 0.5 + 0.5 * sin(az * 2.0 + phase * 1.0 + d.y * 2.4);
+                float swirl = 0.5 + 0.5 * sin(az * 2.0 + phase * 1.0 + d.y * 2.8);
                 float3 turnTint = lerp(auroraA, auroraB, swirl);
-                float bandMask = smoothstep(-0.02, 0.16, d.y) * smoothstep(0.92, 0.24, d.y);
-                col = lerp(col, col + turnTint * 0.26, bandMask * 0.65);
+                float bandMask = smoothstep(-0.02, 0.14, d.y) * smoothstep(0.92, 0.20, d.y);
+                col = lerp(col, col + turnTint * 0.36, bandMask * 0.72);
 
                 // Painterly drifting dusk cloud-veils & psychedelic silk ribbons
                 if (d.y > -0.05)
                 {
-                    float2 skyUV = d.xz / (max(d.y, 0.04) + 0.26);
-                    float ca = cos(phase * 0.18);
-                    float sa = sin(phase * 0.18);
+                    float2 skyUV = d.xz / (max(d.y, 0.04) + 0.24);
+                    float ca = cos(phase * 0.22);
+                    float sa = sin(phase * 0.22);
                     float2 rotUV = float2(skyUV.x * ca - skyUV.y * sa, skyUV.x * sa + skyUV.y * ca);
 
-                    float veil1 = Fbm2(rotUV * 1.15 + float2(phase * 0.14, -phase * 0.09));
-                    float veil2 = Fbm2(rotUV * 2.10 + float2(veil1 * 1.4 - phase * 0.11, phase * 0.16));
-                    float ribbon = smoothstep(0.36, 0.78, veil2) * smoothstep(0.02, 0.24, d.y) * smoothstep(0.95, 0.35, d.y);
+                    float veil1 = Fbm2(rotUV * 1.15 + float2(phase * 0.16, -phase * 0.10));
+                    float veil2 = Fbm2(rotUV * 2.10 + float2(veil1 * 1.5 - phase * 0.12, phase * 0.18));
+                    float ribbon = smoothstep(0.32, 0.74, veil2) * smoothstep(0.02, 0.20, d.y) * smoothstep(0.95, 0.30, d.y);
 
                     float3 auroraCol = lerp(auroraA, auroraB, saturate(veil1 * 1.35));
-                    col += auroraCol * ribbon * _AuroraIntensity;
+                    col += auroraCol * ribbon * (_AuroraIntensity * 1.35);
 
                     // Soft dark twilight cloud strata catching horizon glow
-                    float cloudDensity = smoothstep(0.46, 0.82, veil1) * smoothstep(0.0, 0.18, d.y) * smoothstep(0.75, 0.15, d.y);
-                    float3 cloudLit = lerp(zenith * 0.6, horizon * 1.15, saturate(dot(d, sunDir) * 0.5 + 0.5));
-                    col = lerp(col, cloudLit, cloudDensity * 0.42);
+                    float cloudDensity = smoothstep(0.48, 0.84, veil1) * smoothstep(0.0, 0.18, d.y) * smoothstep(0.75, 0.15, d.y);
+                    float3 cloudLit = lerp(zenith * 0.45, horizon * 0.95, saturate(dot(d, sunDir) * 0.5 + 0.5));
+                    col = lerp(col, cloudLit, cloudDensity * 0.46);
                 }
 
                 // Low raking dusk sun atmospheric glow (soft, hazy, never harsh)
