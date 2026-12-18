@@ -1,0 +1,14 @@
+[
+  {"text": "Elowen walks the cliff path at night. The small cows turn toward the dock when she passes.", "about": "elowen-shore", "truth": "unknown"},
+  {"text": "Bram stands at the meadow edge at dusk. The grass grows hexagons facing the hives. Uncut.", "about": "bram-hiveward", "truth": "true"},
+  {"text": "Captain Biddy inspects the lower gate. The cows line up as if counting. They are not guards.", "about": "captain-biddy", "truth": "false"},
+  {"text": "Torren left oakum near the byre. The cows avoid it. The smell reminds them of wet rope.", "about": "torren-plank", "truth": "unknown"},
+  {"text": "Vesper waters the terrace plants. The meadow grass leans toward the cliff those evenings.", "about": "vesper-grange", "truth": "true"},
+  {"text": "Lira brings cool shore water for the troughs. The shy cow drinks first. The milk stays cold.", "about": "lira-net", "truth": "unknown"},
+  {"text": "Moth Wren's night leaves calm the little one. She rests her head longer. The moths stay.", "about": "moth-wren", "truth": "true"},
+  {"text": "Quill marked the path to the shore spring. The cows use it only when the posts are true.", "about": "quill-drift", "truth": "true"},
+  {"text": "The byre floor has new scratches. Something walks the lower gate after it is closed.", "about": "cows", "truth": "false"},
+  {"text": "The fog listens when the meadow is quiet. The cows plan then. Or they rest.", "about": "sea", "truth": "unknown"},
+  {"text": "The warlock's magic tastes curious to them. They follow a short distance. Then they stop.", "about": "warlock", "truth": "true"},
+  {"text": "The knight's shadow is longer in the meadow. The cows watch it. They do not follow.", "about": "knight", "truth": "unknown"}
+]
