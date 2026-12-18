@@ -1,0 +1,14 @@
+[
+  {"text": "Bram talks to the bees like they pay rent. One apologised for breathing too loud. That hive's honey tastes like old rope.", "about": "bram-hiveward", "truth": "unknown"},
+  {"text": "The ferry remembers every name. Some knock from inside the hull on thin moons. She just pats the tiller.", "about": "ferry", "truth": "unknown"},
+  {"text": "Captain Biddy salutes the chicken guards but never the rooster. Redmorn crows inspection calls backwards now.", "about": "captain-biddy", "truth": "false"},
+  {"text": "Torren left a mallet on the dock overnight. Morning found it closer to the water, handle warm. Tide has no thumbs.", "about": "torren-plank", "truth": "unknown"},
+  {"text": "Vesper counts stones on the cliff path. Every seventh is warmer. Ivy grows toward those first.", "about": "vesper-grange", "truth": "true"},
+  {"text": "Lira's net returned with a new knot. She says the fish are learning crafts. It spells a word in the light.", "about": "lira-net", "truth": "unknown"},
+  {"text": "Moth Wren dries night-opening herbs. Moths leave wing-dust patterns. The untitled book gets heavier each morning.", "about": "moth-wren", "truth": "true"},
+  {"text": "Quill moves the tide markers when no one looks. Posts shift by dusk. Birds circle the new spots.", "about": "quill-drift", "truth": "true"},
+  {"text": "Nessa's smallest cow follows her into the byre and stays until whispered to. Milk fogs the pail at dawn.", "about": "nessa-low", "truth": "unknown"},
+  {"text": "The dock shed has a new lock Torren didn't install. The rope-key only turns when the ferry is tied.", "about": "dock", "truth": "false"},
+  {"text": "Something under the ferry cabin answers the tiller in tide-rhythm creaks. Questions have stopped.", "about": "ferry", "truth": "unknown"},
+  {"text": "Gulls leave feathers shaped like the castle's lower gate on the mast. Swept away at dawn, back by noon.", "about": "castle", "truth": "true"}
+]
