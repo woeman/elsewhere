@@ -124,6 +124,7 @@ namespace Elsewhere
             k.look = go.transform.Find("Look");
             k.look.localScale = Vector3.one * 0.6f;   // the size the clip's koi is at the release frame
             k.fish = Fish(k.look, go.transform);
+            k.swirl.localScale = Vector3.one * 0.8f;   // the water ribbons frame the fish rather than hide it
             k.glow = go.AddComponent<Light>();
             k.glow.type = LightType.Point; k.glow.color = new Color(1f, 0.8f, 0.45f); k.glow.range = 9f; k.glow.intensity = 3f;
             k.drips = MagicFx.Trail(go.transform, new Color(0.3f, 0.95f, 0.95f, 0.8f), new Color(0.1f, 0.6f, 0.8f, 0.6f), 3f, 0.3f, 0.9f, 1.2f, false, 1.2f);
@@ -143,13 +144,16 @@ namespace Elsewhere
         {
             var root = new GameObject("Koi").transform;
             root.SetParent(look, false);
+            root.localScale = Vector3.one * 1.45f;
             root.gameObject.layer = 2;
             var body = new MeshBuilder();
             body.Sphere(new Vector3(0f, 0f, 0.05f), new Vector3(0.13f, 0.15f, 0.36f), 12, 8);
             body.Sphere(new Vector3(0f, 0.01f, -0.26f), new Vector3(0.08f, 0.10f, 0.2f), 10, 6);
             var fins = new MeshBuilder();
-            fins.Sphere(new Vector3(0.11f, -0.16f, -0.62f), new Vector3(0.02f, 0.2f, 0.17f), 8, 5);    // tail, two flowing lobes
-            fins.Sphere(new Vector3(-0.11f, -0.16f, -0.62f), new Vector3(0.02f, 0.2f, 0.17f), 8, 5);
+            fins.Sphere(new Vector3(0f, 0.13f, -0.6f), new Vector3(0.02f, 0.2f, 0.2f), 8, 5);    // a big fan tail, two flowing lobes
+            fins.Sphere(new Vector3(0f, -0.13f, -0.6f), new Vector3(0.02f, 0.2f, 0.2f), 8, 5);
+            fins.Cylinder(new Vector3(0.06f, -0.06f, 0.4f), 0.012f, 0.16f, 4);                    // barbels
+            fins.Cylinder(new Vector3(-0.06f, -0.06f, 0.4f), 0.012f, 0.16f, 4);
             fins.Sphere(new Vector3(0f, 0.16f, -0.02f), new Vector3(0.015f, 0.08f, 0.2f), 8, 5);     // dorsal fin
             fins.Sphere(new Vector3(0.15f, -0.1f, 0.14f), new Vector3(0.1f, 0.015f, 0.08f), 8, 4);    // pectoral fins
             fins.Sphere(new Vector3(-0.15f, -0.1f, 0.14f), new Vector3(0.1f, 0.015f, 0.08f), 8, 4);

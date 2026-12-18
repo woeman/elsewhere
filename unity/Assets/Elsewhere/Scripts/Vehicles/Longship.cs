@@ -125,6 +125,7 @@ namespace Elsewhere
             ship.yaw = y;
             ship.alightAt = P(rEnd - 6f, 0f, deck + 0.15f);
             ship.alightAt.y = deck + 0.15f;
+            root.transform.position = ship.berth;   // at her berth by the jetty (she was left at the island's origin, by the farmhouse)
             ship.BuildModel();
             ship.Float(0f);
             ship.waves = WaveSea.Make(parent);

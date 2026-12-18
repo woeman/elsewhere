@@ -192,7 +192,11 @@ namespace Elsewhere
             yield return new WaitForSeconds(2.2f);
             swap = true;
             yield return new WaitForSeconds(2.0f);
-            yield return Cast(U(-30f, 20f));
+            {   // at the ground well ahead of him, along the way he is flying
+                var me = WarlockController.Current.transform;
+                Vector3 ahead = me.position + Vector3.ProjectOnPlane(me.forward, Vector3.up).normalized * 45f;
+                yield return Cast(new Vector3(ahead.x, HavenIsle.HeightUnity(ahead.x, ahead.z), ahead.z));
+            }
             yield return new WaitForSeconds(1.4f);
             move = Vector2.zero; run = false;
             fly = true;   // fold the wings: drop, then glide down

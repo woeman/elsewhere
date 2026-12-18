@@ -259,7 +259,11 @@ namespace Elsewhere
         /// spells into the ground a few metres ahead, because the camera sits above and behind him.</summary>
         public Vector3 AimDirection(Vector3 from)
         {
-            if (DemoAutopilot.AimAt.HasValue) return (DemoAutopilot.AimAt.Value - from).normalized;
+            if (DemoAutopilot.AimAt.HasValue)
+            {
+                Vector3 a = (DemoAutopilot.AimAt.Value - from).normalized;
+                if (!cam || Vector3.Dot(a, cam.transform.forward) > 0.1f) return a;   // never back past the camera
+            }
             if (!cam) return transform.forward;
             // In the top-down and isometric views, aim level along the warlock's facing instead.
             if (cam.view == View.TopDown || cam.view == View.Isometric) { var f = transform.forward; f.y = 0.03f; return f.normalized; }
