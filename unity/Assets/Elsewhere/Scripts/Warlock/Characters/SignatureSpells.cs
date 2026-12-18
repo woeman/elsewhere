@@ -92,7 +92,7 @@ namespace Elsewhere
         ParticleSystem drips, sparkle, steam;
         Light glow;
         float t, life = 3.2f;
-        const float Speed = 30f, Grow = 4.2f;
+        const float Speed = 26f, Grow = 6f;
 
         public static void Launch(Vector3 from, Vector3 aim, GltfWarlock w)
         {
@@ -107,9 +107,9 @@ namespace Elsewhere
             k.look.localScale = Vector3.one * 0.6f;   // the size the clip's koi is at the release frame
             k.glow = go.AddComponent<Light>();
             k.glow.type = LightType.Point; k.glow.color = new Color(1f, 0.8f, 0.45f); k.glow.range = 9f; k.glow.intensity = 3f;
-            k.drips = MagicFx.Trail(go.transform, new Color(0.3f, 0.95f, 0.95f, 0.8f), new Color(0.1f, 0.6f, 0.8f, 0.6f), 5f, 0.35f, 0.9f, 1.2f, false, 0.7f);
-            k.sparkle = MagicFx.Trail(go.transform, new Color(3f, 2.2f, 0.6f), new Color(0.8f, 3f, 3f), 7f, 0.18f, 0.7f, -0.1f, true, 0.9f);
-            k.steam = MagicFx.Trail(go.transform, new Color(1f, 1f, 1f, 0.35f), new Color(0.85f, 0.95f, 1f, 0.2f), 1.5f, 1.2f, 1.1f, -0.15f, false, 0.5f);
+            k.drips = MagicFx.Trail(go.transform, new Color(0.3f, 0.95f, 0.95f, 0.8f), new Color(0.1f, 0.6f, 0.8f, 0.6f), 3f, 0.3f, 0.9f, 1.2f, false, 1.2f);
+            k.sparkle = MagicFx.Trail(go.transform, new Color(3f, 2.2f, 0.6f), new Color(0.8f, 3f, 3f), 3f, 0.14f, 0.6f, -0.1f, true, 1.1f);
+            k.steam = MagicFx.Trail(go.transform, new Color(1f, 1f, 1f, 0.25f), new Color(0.85f, 0.95f, 1f, 0.15f), 0.8f, 1.0f, 0.9f, -0.15f, false, 0.8f);
             MagicFx.Emit(from, new MagicFx.Burst
             {
                 count = 40, speed = 6f, speedJitter = 3f, size = 0.25f, life = 0.7f, gravity = 1.2f, dir = aim, spread = 35f,

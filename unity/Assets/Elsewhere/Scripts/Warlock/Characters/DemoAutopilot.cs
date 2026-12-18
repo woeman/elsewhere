@@ -75,7 +75,7 @@ namespace Elsewhere
             var w = WarlockController.Current;
             Vector3 from = w.transform.position + Vector3.up * 1.6f;
             Vector3 d = target - from;
-            return Mathf.Clamp(-Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg, -20f, 45f);
+            return Mathf.Clamp(-Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg + 4f, 4f, 40f);
         }
 
         static IEnumerator Hold(float seconds, Vector2 m, bool sprint)

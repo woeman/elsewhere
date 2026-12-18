@@ -16,8 +16,8 @@ namespace Elsewhere
             Sfx.Play("pop", mid, 0.9f);
             MagicFx.Emit(mid, new MagicFx.Burst
             {
-                count = 40, speed = 3.2f, speedJitter = 1.6f, size = 1.3f, life = 0.9f, gravity = -0.12f, drag = 3f,
-                a = new Color(slot.Puff1.r, slot.Puff1.g, slot.Puff1.b, 0.55f), b = new Color(0.95f, 0.92f, 1f, 0.45f), radius = 0.5f
+                count = 26, speed = 4.5f, speedJitter = 1.5f, size = 1.0f, life = 0.7f, gravity = -0.12f, drag = 3f,
+                a = new Color(slot.Puff1.r, slot.Puff1.g, slot.Puff1.b, 0.35f), b = new Color(0.95f, 0.92f, 1f, 0.25f), radius = 0.9f
             });
             MagicFx.Emit(mid, new MagicFx.Burst
             {

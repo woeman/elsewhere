@@ -18,18 +18,17 @@ namespace Elsewhere
 
         static Material Make(bool additive)
         {
-            var sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-            if (!sh) sh = Shader.Find("Sprites/Default");
+            // Our own particle shader (Resources/ElsewhereFxParticle.shader): soft and round with no
+            // texture or keywords, so a build can't strip the transparent version and leave squares.
+            var sh = Resources.Load<Shader>("ElsewhereFxParticle");
+            if (!sh) sh = Shader.Find("Elsewhere/FxParticle");
+            if (!sh) sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
             var m = new Material(sh) { name = additive ? "Elsewhere fx glow" : "Elsewhere fx smoke" };
-            if (!soft) soft = SoftDot();
-            m.mainTexture = soft;
-            if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", soft);
-            m.SetFloat("_Surface", 1f);
-            m.SetFloat("_Blend", additive ? 2f : 0f);
             m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
             m.SetFloat("_DstBlend", additive ? (float)BlendMode.One : (float)BlendMode.OneMinusSrcAlpha);
-            m.SetFloat("_ZWrite", 0f);
-            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.SetFloat("_Softness", additive ? 0.9f : 0.75f);
+            if (!soft) soft = SoftDot();
+            m.mainTexture = soft;
             m.renderQueue = (int)RenderQueue.Transparent;
             return m;
         }
