@@ -54,7 +54,8 @@ namespace Elsewhere
             string state = body && body.Riding != null ? "  (" + body.Riding.Label + ")" : body && body.Flying ? "  (flying)" : body && body.Swimming ? "  (swimming)" : body && body.Gliding ? "  (gliding)" : body && body.JumpsUsed > 1 ? "  (jump " + body.JumpsUsed + " of 5)" : "";
             GUI.Box(new Rect(12, 12, 360, 64), place + state + "\n" + about, box);
             string view = rig ? rig.ViewName : "";
-            GUI.Label(new Rect(12, 80, 420, 22), "View: " + view + "   Theme: " + Look.Names[(int)Mats.Current], small);
+            string who = body && body.Appearance ? "   Warlock: " + body.Appearance.Current.Name : "";
+            GUI.Label(new Rect(12, 80, 560, 22), "View: " + view + "   Theme: " + Look.Names[(int)Mats.Current] + who, small);
             string check = ColliderAudit.LastMissing < 0 ? "not run" :
                 ColliderAudit.LastMissing == 0 ? "every solid mesh has a collider (" + ColliderAudit.LastChecked + " checked)" :
                 ColliderAudit.LastMissing + " meshes with no collider (see Console)";

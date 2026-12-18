@@ -21,7 +21,15 @@ namespace Elsewhere.EditorTools
         const string ScenePath = "Assets/Elsewhere/Scenes/Island.unity";
 
         [MenuItem("Elsewhere/Build for Windows")]
-        public static void Windows()
+        public static void Windows() => Make(BuildTarget.StandaloneWindows64, "Builds/Windows", "Elsewhere.exe");
+
+        /// <summary>A Mac version (Apple silicon and Intel), for playing on Will's MacBook:
+        /// Unity -batchmode -quit -projectPath unity -executeMethod Elsewhere.EditorTools.ElsewhereBuild.Mac
+        /// It lands in unity/Builds/Mac/Elsewhere.app.</summary>
+        [MenuItem("Elsewhere/Build for Mac")]
+        public static void Mac() => Make(BuildTarget.StandaloneOSX, "Builds/Mac", "Elsewhere.app");
+
+        static void Make(BuildTarget target, string folder, string file)
         {
             if (!File.Exists(ScenePath))
             {
@@ -39,20 +47,20 @@ namespace Elsewhere.EditorTools
             IncludeShaders("Universal Render Pipeline/Lit", "Universal Render Pipeline/Simple Lit",
                            "Universal Render Pipeline/Unlit", "Universal Render Pipeline/Particles/Unlit");
 
-            string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Builds/Windows"));
+            string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../" + folder));
             Directory.CreateDirectory(outDir);
             PlayerSettings.productName = "Elsewhere";
             PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = scenes.ToArray(),
-                locationPathName = Path.Combine(outDir, "Elsewhere.exe"),
-                target = BuildTarget.StandaloneWindows64,
+                locationPathName = Path.Combine(outDir, file),
+                target = target,
                 targetGroup = BuildTargetGroup.Standalone,
                 options = BuildOptions.None
             });
             var s = report.summary;
-            Debug.Log($"Elsewhere: Windows build {s.result}, {s.totalErrors} errors, {s.totalSize / (1024 * 1024)} MB, in {outDir}");
+            Debug.Log($"Elsewhere: {target} build {s.result}, {s.totalErrors} errors, {s.totalSize / (1024 * 1024)} MB, in {outDir}");
             if (Application.isBatchMode) EditorApplication.Exit(s.result == BuildResult.Succeeded ? 0 : 1);
         }
 

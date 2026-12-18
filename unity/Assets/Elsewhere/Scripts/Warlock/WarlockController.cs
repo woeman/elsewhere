@@ -22,7 +22,14 @@ namespace Elsewhere
         Vector3 velocity;
         Vector3 glideDir;
         int jumpsUsed;
-        GameObject model;
+        /// <summary>The visible character (The Commuter, The Committee, ...), swapped independently of the body.</summary>
+        public WarlockAppearance Appearance { get; private set; }
+        Vector3 lastPos, actualVelocity;
+        bool wasGrounded = true;
+        float lastVy, signatureCooldown, faceAim;
+        bool airJumpedThisFrame;
+        /// <summary>How fast he is really moving over the ground (m/s), for things that react to him.</summary>
+        public float Speed => new Vector2(actualVelocity.x, actualVelocity.z).magnitude;
 
         public bool Swimming { get; private set; }
         public bool Gliding { get; private set; }
@@ -31,7 +38,7 @@ namespace Elsewhere
         /// <summary>The spaceship or longship he is aboard, or null.</summary>
         public IRide Riding { get; private set; }
         public float flySpeed = 16f, flyBoost = 38f, flyClimb = 10f;
-        WarlockWings wings;
+
         float flyTime;
         /// <summary>Jumps taken since last on the ground (0 to maxJumps).</summary>
         public int JumpsUsed => jumpsUsed;
@@ -43,18 +50,25 @@ namespace Elsewhere
         {
             Current = this;
             cc = GetComponent<CharacterController>();
-            cc.height = 1.8f; cc.radius = 0.35f; cc.center = new Vector3(0, 0.9f, 0);
+            // One shared capsule for every look: the giant feet, robes and planets are visual only,
+            // so nothing snags on scenery and every character handles the same.
+            cc.height = 1.8f; cc.radius = 0.4f; cc.center = new Vector3(0, 0.9f, 0);
             cc.slopeLimit = 55f; cc.stepOffset = 0.5f; cc.skinWidth = 0.04f;
             gameObject.layer = 2; // Ignore Raycast: the camera and fireballs look past the warlock
-            model = FrogWarlock.Make(transform, out wings);
+            Appearance = gameObject.AddComponent<WarlockAppearance>();
+            Appearance.Init();
+            lastPos = transform.position;
         }
 
-        public void SetFirstPerson(bool on) { if (model) model.SetActive(!on); }
+        WarlockWings wings => Appearance ? Appearance.Wings : null;
+
+        public void SetFirstPerson(bool on) { if (Appearance) Appearance.SetVisible(!on); }
 
         public void Teleport(Vector3 p)
         {
             cc.enabled = false;
             transform.position = p;
+            lastPos = p;
             cc.enabled = true;
             velocity = Vector3.zero;
             Gliding = false;
@@ -68,7 +82,7 @@ namespace Elsewhere
             Riding = ship;
             Flying = Gliding = false;
             cc.enabled = false;
-            if (model) model.SetActive(ship.Seat != null && (!cam || cam.view != View.FirstPerson));
+            if (Appearance) Appearance.SetVisible(ship.Seat != null && (!cam || cam.view != View.FirstPerson));
             if (cam) cam.Follow(ship.transform, ship.FollowDistance, ship.FollowHeight);
             ship.Launch();
         }
@@ -81,7 +95,7 @@ namespace Elsewhere
             transform.position = at;
             cc.enabled = true;
             velocity = Vector3.zero;
-            if (model) model.SetActive(!cam || cam.view != View.FirstPerson);
+            if (Appearance) Appearance.SetVisible(!cam || cam.view != View.FirstPerson);
             if (cam) cam.Follow(transform, 6f, 1.6f);
         }
 
@@ -91,6 +105,15 @@ namespace Elsewhere
             if (WarlockInput.ClickedGame) Cursor.lockState = CursorLockMode.Locked;
             if (WarlockInput.UnlockMouse) Cursor.lockState = CursorLockMode.None;
             if (WarlockInput.CycleTheme) Look.Next();
+            if (Appearance)
+            {
+                if (WarlockInput.NextCharacter) Appearance.Cycle(1);
+                if (WarlockInput.PrevCharacter) Appearance.Cycle(-1);
+                if (WarlockInput.ToggleDetail) Appearance.ToggleDetail();
+            }
+            signatureCooldown -= Time.deltaTime;
+            faceAim -= Time.deltaTime;
+            airJumpedThisFrame = false;
             PlaceHud.Prompt = "";
             if (Riding != null)
             {
@@ -107,6 +130,7 @@ namespace Elsewhere
                     }
                 }
                 if (wings) wings.target = 0f;
+                Animate(true);
                 return;
             }
             if (WarlockInput.Home || transform.position.y < -30f) Teleport(home);
@@ -176,6 +200,7 @@ namespace Elsewhere
                     jumpsUsed++;
                     velocity.y = airJump;
                     AirJumpPuff.Make(transform.position, jumpsUsed);
+                    airJumpedThisFrame = true;
                 }
 
                 // Glide: hold jump on the way down (or press it with no jumps left) to sink slowly
@@ -203,12 +228,72 @@ namespace Elsewhere
             var move = horizontal + Vector3.up * velocity.y;
             cc.Move(move * Time.deltaTime);
             var facing = new Vector3(horizontal.x, 0f, horizontal.z);
-            if (facing.sqrMagnitude > 0.01f && (!cam || cam.view != View.FirstPerson))
+            // While a spell is being cast he turns to face where the camera aims.
+            if (faceAim > 0f && cam && cam.view != View.FirstPerson)
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, yaw, 0), 18f * Time.deltaTime);
+            else if (facing.sqrMagnitude > 0.01f && (!cam || cam.view != View.FirstPerson))
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(facing), 12f * Time.deltaTime);
             else if (cam && cam.view == View.FirstPerson)
                 transform.rotation = Quaternion.Euler(0, yaw, 0);
 
             if (WarlockInput.Fire) { if (PracticeRange.HasBow) ShootArrow(); else CastFireball(); }
+            if (WarlockInput.Signature) CastSignature();
+            Animate(false);
+        }
+
+        /// <summary>Right click / RB: the character's own spell, released on the Cast clip's frame 34.</summary>
+        void CastSignature()
+        {
+            if (signatureCooldown > 0f) return;
+            var look = Appearance ? Appearance.Active : null;
+            if (look == null) { CastFireball(); signatureCooldown = 0.3f; return; }   // the frog stand-in has no signature spell
+            if (look.TryCast(w => SignatureSpells.Release(w, AimDirection())))
+            {
+                signatureCooldown = SignatureSpells.Cooldown;
+                faceAim = 0.75f;
+            }
+        }
+
+        /// <summary>Where spells go: along the camera's view, from a little ahead of the warlock.</summary>
+        public Vector3 AimDirection()
+        {
+            if (!cam) return transform.forward;
+            Vector3 d = cam.transform.forward;
+            // In the top-down and isometric views, aim level along the warlock's facing instead.
+            if (cam.view == View.TopDown || cam.view == View.Isometric) { d = transform.forward; d.y = 0.05f; }
+            return d.normalized;
+        }
+
+        /// <summary>Tells the visible character what the body did this frame.</summary>
+        void Animate(bool riding)
+        {
+            float dt = Mathf.Max(Time.deltaTime, 0.0001f);
+            actualVelocity = riding ? Vector3.zero : (transform.position - lastPos) / dt;
+            if (actualVelocity.sqrMagnitude > 3600f) actualVelocity = Vector3.zero;   // a teleport, not a sprint
+            lastPos = transform.position;
+            bool grounded = !riding && cc.enabled && cc.isGrounded;
+            var m = new WarlockMotion
+            {
+                velocity = new Vector3(actualVelocity.x, velocity.y, actualVelocity.z),
+                grounded = grounded || riding,
+                gliding = Gliding, flying = Flying, swimming = Swimming, riding = riding,
+                firstPerson = cam && cam.view == View.FirstPerson,
+                jumpsUsed = jumpsUsed, airJumped = airJumpedThisFrame,
+                landedSpeed = grounded && !wasGrounded ? Mathf.Max(0f, -lastVy) : 0f,
+            };
+            wasGrounded = grounded || Swimming;
+            lastVy = velocity.y;
+            if (Appearance && Appearance.Active) Appearance.Active.Drive(m);
+        }
+
+        /// <summary>Running into loose things (buckets, bales, barrels) knocks them flying.</summary>
+        void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            var rb = hit.collider.attachedRigidbody;
+            if (rb == null || rb.isKinematic) return;
+            Vector3 push = hit.moveDirection; push.y = Mathf.Max(push.y, 0.25f);
+            float speed = Mathf.Max(Speed, 2f);
+            rb.AddForceAtPosition(push.normalized * speed * Mathf.Clamp(30f / rb.mass, 0.3f, 4f), hit.point, ForceMode.VelocityChange);
         }
 
         void CastFireball()
@@ -216,7 +301,7 @@ namespace Elsewhere
             Vector3 dir = cam ? cam.transform.forward : transform.forward;
             Vector3 start = transform.position + Vector3.up * 1.4f + transform.forward * 0.6f;
             PracticeRange.SpellCast(transform.position);
-            Fireball.Cast(start, dir);
+            Fireball.Cast(start, AimDirection());
         }
 
         void ShootArrow()

@@ -164,15 +164,28 @@ namespace Elsewhere
         public Transform body, neck, head, jaw, legL, legR, hackles;
         public FireHair fire;
         public Light eyeGlow;
-        float clock, yaw;
+        float clock, yaw, fury;
         Vector3 basePos;
+        /// <summary>Roosters in play, for spells that annoy them.</summary>
+        public static readonly System.Collections.Generic.List<AngryRooster> All = new System.Collections.Generic.List<AngryRooster>();
 
+        void OnEnable() { All.Add(this); }
+        void OnDisable() { All.Remove(this); }
         void Start() { basePos = transform.position; yaw = transform.eulerAngles.y; clock = Random.value * 3f; }
+
+        /// <summary>A spell went off near him: he crows at once and his fire hair roars for a few seconds.</summary>
+        public void Enrage()
+        {
+            if (fury > 0.5f) return;
+            clock = clock - (clock % 8f) + 1f;
+            fury = 4f;
+        }
 
         void Update()
         {
             float dt = Time.deltaTime;
             clock += dt;
+            fury = Mathf.Max(0f, fury - dt);
             float cycle = clock % 8f;
 
             // Turn to glare at whoever is near (the camera stands in for the warlock).
@@ -208,7 +221,7 @@ namespace Elsewhere
             if (head) head.localRotation = Quaternion.Euler(-crow * 25f, Mathf.Sin(clock * 1.7f) * 12f * (1f - crow), 0);
             if (jaw) jaw.localRotation = Quaternion.Euler(crow * 32f + Mathf.Sin(clock * 40f) * crow * 4f, 0, 0);
             if (hackles) hackles.localScale = Vector3.one * (1.1f + crow * 0.6f + jolt * 0.1f);
-            if (fire) fire.rage = 1f + crow * 1.6f + jolt * 0.4f;
+            if (fire) fire.rage = 1f + crow * 1.6f + jolt * 0.4f + Mathf.Min(fury, 1f) * 2f;
             if (eyeGlow) eyeGlow.intensity = 1.6f + crow * 2f + Mathf.Sin(clock * 11f) * 0.2f;
         }
     }

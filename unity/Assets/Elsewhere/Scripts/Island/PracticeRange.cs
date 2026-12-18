@@ -195,6 +195,23 @@ namespace Elsewhere
             Add(pts, t.Kind == RangeTarget.Sort.Dummy ? "Dummy set alight" : "Scorched the target");
         }
 
+        /// <summary>A signature spell's blast (the Commuter's koi, the Committee's gravity well): every
+        /// target and dummy within <paramref name="radius"/> is struck once, scored like a fireball hit.</summary>
+        public static void AreaStruck(Vector3 point, float radius, string what)
+        {
+            var seen = new HashSet<RangeTarget>();
+            int total = 0;
+            foreach (var c in Physics.OverlapSphere(point, radius, ~(1 << 2), QueryTriggerInteraction.Ignore))
+            {
+                var t = c.GetComponentInParent<RangeTarget>();
+                if (t == null || !seen.Add(t)) continue;
+                total += t.Struck(c.bounds.center, true);
+                SpellHits++;
+            }
+            if (seen.Count == 0) return;
+            Add(total, what + (seen.Count > 1 ? " x" + seen.Count : ""));
+        }
+
         public static void ArrowStruck(RangeTarget t, Vector3 point, bool byPlayer)
         {
             int pts = t.Struck(point, false);

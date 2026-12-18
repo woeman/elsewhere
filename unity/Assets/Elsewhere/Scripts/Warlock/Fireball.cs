@@ -40,6 +40,11 @@ namespace Elsewhere
                 transform.position = hit.point;
                 burst = 0f;
                 Hit?.Invoke(hit);
+                // Small, but enough to send hens flapping and knock a bucket over.
+                FarmReactions.Impact(hit.point, 3f, 0.4f, FarmReactions.Kind.Fire);
+                foreach (var c in Physics.OverlapSphere(hit.point, 2.5f, ~(1 << 2), QueryTriggerInteraction.Ignore))
+                    if (c.attachedRigidbody && !c.attachedRigidbody.isKinematic)
+                        c.attachedRigidbody.AddExplosionForce(7f, hit.point, 2.5f, 1f, ForceMode.VelocityChange);
                 return;
             }
             transform.position += dir * step;

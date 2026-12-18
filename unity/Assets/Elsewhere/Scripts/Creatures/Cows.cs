@@ -105,8 +105,33 @@ namespace Elsewhere
         public int seed;
         Vector2 target; float wait, clock;
         System.Random rng;
+        // Startled: bolt away with a buck and a moo, then calm down and graze again.
+        float startle, hop, hopV;
+        Vector3 bolt;
+        public static readonly System.Collections.Generic.List<CowWander> All = new System.Collections.Generic.List<CowWander>();
 
+        void OnEnable() { All.Add(this); }
+        void OnDisable() { All.Remove(this); }
         void Start() { rng = new System.Random(seed * 31 + 9); wait = (float)rng.NextDouble() * 6f; Pick(); }
+
+        public void Startle(Vector3 from, float strength)
+        {
+            Vector3 d = transform.position - from; d.y = 0f;
+            bolt = (d.sqrMagnitude > 0.01f ? d.normalized : transform.forward);
+            if (startle <= 0f && Random.value < 0.7f) Sfx.Play("moo", transform.position, 0.6f, Random.Range(0.85f, 1.2f));
+            startle = 2.2f + strength;
+            hopV = 2.5f + strength * 2f;
+        }
+
+        /// <summary>A gravity well nearby slides her towards it, legs braced.</summary>
+        public void Drag(Vector3 p, float radius, float dt)
+        {
+            Vector3 d = p - transform.position; d.y = 0f;
+            float m = d.magnitude;
+            if (m > radius || m < 2f) return;
+            transform.position += d / m * 2.2f * dt;
+            startle = Mathf.Max(startle, 0.2f); bolt = -d / m;
+        }
 
         void Pick()
         {
@@ -121,7 +146,20 @@ namespace Elsewhere
             Vector3 p = transform.position;
             Vector2 here = new Vector2(p.x, -p.z);
             bool walking = false;
-            if (wait > 0f) wait -= dt;
+            if (startle > 0f)
+            {
+                startle -= dt;
+                walking = true;
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(bolt), 360f * dt);
+                p += bolt * 4.5f * dt;
+                // Stay in the paddock (more or less): turn along the fence rather than through it.
+                var f = Cows.Field;
+                Vector2 isl = new Vector2(p.x, -p.z);
+                if (isl.x < f.xMin - 1f || isl.x > f.xMax + 1f) { bolt.x = -bolt.x; p.x = Mathf.Clamp(p.x, f.xMin - 1f, f.xMax + 1f); }
+                if (isl.y < f.yMin - 1f || isl.y > f.yMax + 1f) { bolt.z = -bolt.z; p.z = -Mathf.Clamp(isl.y, f.yMin - 1f, f.yMax + 1f); }
+                if (startle <= 0f) { wait = 2f; Pick(); }
+            }
+            else if (wait > 0f) wait -= dt;
             else
             {
                 Vector2 to = target - here;
@@ -135,11 +173,18 @@ namespace Elsewhere
                     p += transform.forward * 0.7f * dt;
                 }
             }
+            hopV -= 20f * dt;
+            hop = Mathf.Max(0f, hop + hopV * dt);
+            if (hop <= 0f) hopV = 0f;
             p.y = HavenIsle.HeightUnity(p.x, p.z);
             transform.position = p;
-            if (model) model.localPosition = new Vector3(0, walking ? Mathf.Abs(Mathf.Sin(clock * 7f)) * 0.03f : 0f, 0);
+            if (model)
+            {
+                model.localPosition = new Vector3(0, hop + (walking ? Mathf.Abs(Mathf.Sin(clock * (startle > 0f ? 14f : 7f))) * (startle > 0f ? 0.08f : 0.03f) : 0f), 0);
+                model.localRotation = Quaternion.Euler(startle > 0f ? -hopV * 4f : 0f, 0f, 0f);   // bucking
+            }
             if (head) head.localRotation = Quaternion.Euler(walking ? Mathf.Sin(clock * 7f) * 4f : 38f + Mathf.Sin(clock * 2.5f) * 6f, 0, 0);
-            if (tail) tail.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(clock * 3f + seed) * 25f);
+            if (tail) tail.localRotation = startle > 0f ? Quaternion.Euler(-80f, 0, Mathf.Sin(clock * 20f) * 15f) : Quaternion.Euler(0, 0, Mathf.Sin(clock * 3f + seed) * 25f);
         }
     }
 }

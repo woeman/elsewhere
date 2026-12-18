@@ -47,6 +47,8 @@ namespace Elsewhere
             Longship.Make(world);
             PracticeRange.Make(world);
             Folk.Make(world);
+            FarmHen.Make(world);
+            LooseProp.Make(world);
 
             // The warlock starts on the front lane, facing the homestead.
             float x = -10.55f, z = 5.8f;
@@ -65,6 +67,7 @@ namespace Elsewhere
             rig.yaw = 180f; // the island file's north is -z, so this faces the house
             body.cam = rig;
 
+            Glow.Setup(cam);
             Look.Set(startTheme);
             ColliderAudit.Run(world);
 
@@ -72,6 +75,7 @@ namespace Elsewhere
             hud.player = player.transform;
             hud.rig = rig;
             hud.body = body;
+            DemoAutopilot.MaybeStart(gameObject);
         }
 
         void OnDestroy() { terrain?.Unhook(); }

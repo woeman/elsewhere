@@ -162,14 +162,53 @@ namespace Elsewhere
         Vector2[] route;
         int next = 1;
         float pause, clock, postYaw, alert;
+        // Startled by a spell: drop all dignity, flap and run, then march back to post.
+        float flee, hop, hopV, baseY = float.NaN;
+        Vector3 fleeDir;
+        public static readonly System.Collections.Generic.List<GuardChicken> All = new System.Collections.Generic.List<GuardChicken>();
 
-        public void Init(Vector2[] patrol) { route = patrol; postYaw = transform.eulerAngles.y; clock = seed * 1.3f; }
+        void OnEnable() { All.Add(this); }
+        void OnDisable() { All.Remove(this); }
+
+        Vector3 post;
+        public void Init(Vector2[] patrol) { route = patrol; postYaw = transform.eulerAngles.y; clock = seed * 1.3f; post = transform.position; }
+
+        public void Startle(Vector3 from, float strength)
+        {
+            Vector3 d = transform.position - from; d.y = 0f;
+            fleeDir = Quaternion.Euler(0f, Random.Range(-40f, 40f), 0f) * (d.sqrMagnitude > 0.01f ? d.normalized : -transform.forward);
+            flee = 1.5f + strength;
+            hopV = 4f + strength * 2f;
+            Sfx.Play("cluck", transform.position, 0.7f, 0.8f);
+        }
 
         void Update()
         {
             float dt = Time.deltaTime;
             clock += dt;
             bool walking = false;
+            if (float.IsNaN(baseY)) baseY = transform.position.y;
+            if (flee > 0f || hop > 0f)
+            {
+                flee -= dt;
+                hopV -= 18f * dt;
+                hop = Mathf.Max(0f, hop + hopV * dt);
+                if (hop <= 0f) hopV = flee > 0f ? 3f : 0f;
+                var fp = transform.position;
+                if (flee > 0f)
+                {
+                    fp += fleeDir * 6f * dt;
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(fleeDir), 500f * dt);
+                }
+                fp.y = baseY + hop;
+                transform.position = fp;
+                float panic = Mathf.Sin(clock * 30f);
+                if (legL) legL.localRotation = Quaternion.Euler(panic * 50f, 0, 0);
+                if (legR) legR.localRotation = Quaternion.Euler(-panic * 50f, 0, 0);
+                if (neck) neck.localRotation = Quaternion.Euler(-20f + panic * 15f, panic * 30f, 0);
+                if (spear) spear.localRotation = Quaternion.Euler(-60f + panic * 40f, 0, panic * 30f);   // flailing
+                return;
+            }
 
             // Is the warlock close? (The camera stands in for him.)
             Vector3 toCam = Vector3.zero;
@@ -201,7 +240,17 @@ namespace Elsewhere
                 }
             }
             else
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0, postYaw, 0), 90f * dt);
+            {
+                // Back to post after a fright, then face the way the post faces.
+                Vector3 back = post - transform.position; back.y = 0f;
+                if (back.magnitude > 0.25f)
+                {
+                    walking = true;
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(back), 200f * dt);
+                    transform.position += transform.forward * 1.3f * dt;
+                }
+                else transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0, postYaw, 0), 90f * dt);
+            }
 
             // Marching legs and a proud bob; on post, a sharp look left and right now and then.
             float march = walking ? Mathf.Sin(clock * 9f) : 0f;

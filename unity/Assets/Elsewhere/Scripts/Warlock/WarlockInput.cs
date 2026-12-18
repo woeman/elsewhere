@@ -16,6 +16,8 @@ namespace Elsewhere
         public static bool Run, JumpHeld, JumpPressed, Fire, CycleView, CycleTheme, Home, UnlockMouse, ClickedGame;
         /// <summary>F / B toggles wing flight; E / X boards or leaves the spaceship; Q, Ctrl or LB goes down.</summary>
         public static bool FlyToggle, Interact, DownHeld;
+        /// <summary>Right click / RB: the character's signature spell. V or d-pad right / left: change warlock. F2: Lite or Detailed models.</summary>
+        public static bool Signature, NextCharacter, PrevCharacter, ToggleDetail;
         public static bool UsingPad;
 
         /// <summary>Degrees a second that I J K L turn the view.</summary>
@@ -32,6 +34,9 @@ namespace Elsewhere
             "Practice range: E / X at the rack takes the bow; left click / RT looses",
             "Longship: E / X at the jetty, W/S sail, Shift gale, F portal to another sea, H home",
             "Fireball: left click / RT",
+            "Signature spell: right click / RB",
+            "Change warlock: V / d-pad left and right",
+            "Lite or detailed models: F2",
             "Change view: C / R3 / View button",
             "Change theme: T / Y",
             "Zoom: scroll / d-pad up and down",
@@ -44,6 +49,7 @@ namespace Elsewhere
             Move = Vector2.zero; Look = Vector2.zero; Zoom = 0f;
             Run = JumpHeld = JumpPressed = Fire = CycleView = CycleTheme = Home = UnlockMouse = ClickedGame = false;
             FlyToggle = Interact = DownHeld = false;
+            Signature = NextCharacter = PrevCharacter = ToggleDetail = false;
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
             var mouse = Mouse.current;
@@ -63,6 +69,8 @@ namespace Elsewhere
                 FlyToggle |= kb.fKey.wasPressedThisFrame;
                 Interact |= kb.eKey.wasPressedThisFrame;
                 DownHeld |= kb.qKey.isPressed || kb.leftCtrlKey.isPressed;
+                NextCharacter |= kb.vKey.wasPressedThisFrame;
+                ToggleDetail |= kb.f2Key.wasPressedThisFrame;
                 // Look with I J K L: J and L turn, I looks up, K looks down.
                 float lx = (kb.lKey.isPressed ? 1 : 0) - (kb.jKey.isPressed ? 1 : 0);
                 float ly = (kb.iKey.isPressed ? 1 : 0) - (kb.kKey.isPressed ? 1 : 0);
@@ -74,6 +82,7 @@ namespace Elsewhere
                 {
                     Look += mouse.delta.ReadValue() * 0.12f;
                     Fire |= mouse.leftButton.wasPressedThisFrame;
+                    Signature |= mouse.rightButton.wasPressedThisFrame;
                 }
                 else ClickedGame |= mouse.leftButton.wasPressedThisFrame;
                 float s = mouse.scroll.ReadValue().y;
@@ -95,10 +104,14 @@ namespace Elsewhere
                 FlyToggle |= pad.buttonEast.wasPressedThisFrame;
                 Interact |= pad.buttonWest.wasPressedThisFrame;
                 DownHeld |= pad.leftShoulder.isPressed;
+                Signature |= pad.rightShoulder.wasPressedThisFrame;
+                NextCharacter |= pad.dpad.right.wasPressedThisFrame;
+                PrevCharacter |= pad.dpad.left.wasPressedThisFrame;
                 if (pad.dpad.up.wasPressedThisFrame) Zoom -= 1f;
                 if (pad.dpad.down.wasPressedThisFrame) Zoom += 1f;
             }
 #endif
+            DemoAutopilot.Apply();   // the recorded tour drives instead of the devices (only with -elsewhereDemo)
             if (Move.sqrMagnitude > 1f) Move.Normalize();
         }
     }

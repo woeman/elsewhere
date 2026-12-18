@@ -167,6 +167,12 @@ namespace Elsewhere
             D("ale", C(.45f, .26f, .06f), C(.80f, .52f, .14f), C(.95f, .60f, .10f), .6f);
             E("angryeye", C(1f, .10f, .05f), C(1f, .10f, .05f), C(1f, .10f, .05f), C(4f, .3f, .15f), C(4f, .3f, .15f), C(4f, .3f, .15f), .8f);
             E("fireball", C(1f, .50f, .15f), C(1f, .50f, .15f), C(.70f, .30f, 1f), C(4f, 1.6f, .4f), C(4f, 1.6f, .4f), C(2.5f, .8f, 4f), .2f);
+            // The playable warlocks' signature spells (glow the same in every theme).
+            E("teawater", C(.20f, .85f, .85f), C(.20f, .85f, .85f), C(.20f, .85f, .85f), C(.6f, 2.6f, 2.6f), C(.5f, 2.2f, 2.2f), C(.6f, 2.6f, 2.6f), .9f);
+            E("koigold", C(1f, .70f, .20f), C(1f, .70f, .20f), C(1f, .70f, .20f), C(3.2f, 2f, .5f), C(2.6f, 1.6f, .4f), C(3.2f, 2f, .5f), .8f);
+            E("nova", C(.70f, .35f, 1f), C(.70f, .35f, 1f), C(.70f, .35f, 1f), C(2.6f, 1.1f, 4f), C(2.2f, .9f, 3.4f), C(2.6f, 1.1f, 4f), .7f);
+            E("starlight", C(1f, .85f, .45f), C(1f, .85f, .45f), C(1f, .85f, .45f), C(4f, 3.2f, 1.4f), C(3.4f, 2.6f, 1.1f), C(4f, 3.2f, 1.4f), .6f);
+            D("voidwell", C(.03f, .01f, .06f), C(.05f, .02f, .09f), C(.05f, .02f, .09f), .95f);
         }
 
         static Shader litShader;

@@ -23,6 +23,11 @@ namespace Elsewhere
         public string ViewName => Names[(int)view];
 
         Camera cam;
+        static float shake;
+        float sprintFov;
+
+        /// <summary>A jolt from a big spell nearby (0.2 small, 1 huge); it settles in under a second.</summary>
+        public static void AddShake(float amount) { shake = Mathf.Min(1.5f, shake + amount); }
 
         void Awake() { cam = GetComponent<Camera>(); }
 
@@ -72,6 +77,19 @@ namespace Elsewhere
                     pos = Pull(head, rot * Vector3.back, distance * zoom);
                     break;
             }
+            // Camera shake from spells: a quick decaying wobble of the view.
+            if (shake > 0.001f)
+            {
+                float t = Time.time * 38f, a = shake * shake;
+                rot = rot * Quaternion.Euler(Mathf.Sin(t * 1.3f) * a * 1.8f, Mathf.Sin(t * 0.9f + 1f) * a * 1.8f, Mathf.Sin(t * 1.7f + 2f) * a * 1.2f);
+                pos += rot * new Vector3(Mathf.Sin(t * 1.1f), Mathf.Sin(t * 1.5f + 3f), 0f) * a * 0.12f;
+                shake = Mathf.MoveTowards(shake, 0f, Time.deltaTime * 1.6f);
+            }
+            // A little extra field of view at a sprint, so speed feels like speed.
+            if (body && body.Riding == null && (view == View.ThirdPerson || view == View.OverShoulder))
+                sprintFov = Mathf.Lerp(sprintFov, Mathf.Clamp01((body.Speed - 7f) / 10f) * 9f, Time.deltaTime * 3f);
+            else sprintFov = Mathf.Lerp(sprintFov, 0f, Time.deltaTime * 3f);
+            fov += sprintFov;
             transform.SetPositionAndRotation(pos, rot);
             if (cam) cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fov, 0.2f);
         }
