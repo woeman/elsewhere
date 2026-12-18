@@ -23,3 +23,7 @@
 *.unitypackage
 crashlytics-build.properties
 /Assets/_Recovery*
+
+# The Rebethan (Meshy "Rustwave Courier", ~100 MB) is over GitHub's file limit: copy it in by hand.
+Assets/Elsewhere/Resources/Models/Rebethan/Rebethan.glb
+Assets/Elsewhere/Resources/Models/Rebethan/Rebethan.glb.meta

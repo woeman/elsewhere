@@ -99,7 +99,65 @@ namespace Elsewhere
             fl.SetActive(false);
             ship.glow = Build.PointLight(root.transform, "Engine glow", root.transform.TransformPoint(V(0, lift, -7f)),
                 new Color(0.4f, 0.9f, 1f), 14f, 0f, false);
+            if (LoadRebethan(root.transform)) root.name = "Spaceship (Rebethan)";
             return ship;
+        }
+
+        /// <summary>How long the Rebethan is, nose to tail, in metres (the stand-in is about 13 m).</summary>
+        const float RebethanLength = 14f;
+        /// <summary>Turn the model if its nose points the wrong way once it is in the game (0, 90, 180 or -90).</summary>
+        const float RebethanYaw = 0f;
+
+        /// <summary>
+        /// Swaps in Meshy's "Rustwave Courier" (the Rebethan, by Bitslayer, CC0) when the file is in the project at
+        /// Assets/Elsewhere/Resources/Models/Rebethan/Rebethan.glb. glTFast imports it. The file is about 100 MB,
+        /// over GitHub's limit, so it is kept out of git (.gitignore) and copied in by hand. Without it the
+        /// stand-in stays. The stand-in's hull and pods stay as the ship's colliders, hidden under the model.
+        /// </summary>
+        static bool LoadRebethan(Transform root)
+        {
+            GameObject prefab = null;
+            try { prefab = Resources.Load<GameObject>("Models/Rebethan/Rebethan"); } catch { }
+            if (prefab == null) return false;
+            var go = Object.Instantiate(prefab);
+            go.name = "Rustwave Courier (Bitslayer, CC0)";
+            var rends = go.GetComponentsInChildren<Renderer>();
+            if (rends.Length == 0) { Object.Destroy(go); return false; }
+
+            var holder = new GameObject("Model");
+            holder.transform.SetParent(root, false);
+            holder.layer = 2;
+            holder.AddComponent<Passable>().why = "the Rebethan model; the hidden stand-in hull is its collider";
+            go.transform.SetParent(holder.transform, false);
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = Quaternion.identity;
+            foreach (var t in go.GetComponentsInChildren<Transform>()) t.gameObject.layer = 2;
+
+            // Lay it nose-forward along the ship's +z, size it, and sit it on the pad.
+            Bounds b = Measure(rends);
+            if (b.size.y > Mathf.Max(b.size.x, b.size.z)) { go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f); b = Measure(rends); }
+            Vector3 local = root.InverseTransformVector(b.size);
+            if (Mathf.Abs(local.x) > Mathf.Abs(local.z)) go.transform.localRotation = Quaternion.Euler(0f, 90f, 0f) * go.transform.localRotation;
+            go.transform.localRotation = Quaternion.Euler(0f, RebethanYaw, 0f) * go.transform.localRotation;
+            b = Measure(rends);
+            float longest = Mathf.Max(b.size.x, b.size.z);
+            holder.transform.localScale = Vector3.one * (longest > 0.01f ? RebethanLength / longest : 1f);
+            b = Measure(rends);
+            holder.transform.position += new Vector3(root.position.x - b.center.x, root.position.y + 0.05f - b.min.y, root.position.z - b.center.z);
+
+            foreach (var name in new[] { "Hull", "Engine pods", "Canopy", "Trim" })
+            {
+                var part = root.Find(name);
+                if (part && part.GetComponent<Renderer>()) part.GetComponent<Renderer>().enabled = false;
+            }
+            return true;
+        }
+
+        static Bounds Measure(Renderer[] rends)
+        {
+            Bounds b = rends[0].bounds;
+            foreach (var rd in rends) b.Encapsulate(rd.bounds);
+            return b;
         }
 
         static void Part(Transform parent, string name, MeshBuilder mb, string mat, bool solid)
