@@ -84,6 +84,15 @@ models** reports bones, clips, materials and missing pieces.
   spells, a wider view at a sprint, and sounds generated in code (pop, splash, boom, foot slaps, clucks
   and moos) until real audio arrives.
 
+**Tested so far (18 Dec 2026, Mac player build on Will's M2, scripted demo recorded ten times):**
+both characters load with materials, rig and animation intact; idle/walk/run blending; jumps, the
+quintuple jump, glide and wing flight; switching standing, running and in mid-air; both signature
+spells flying from the caster and scoring on the range; hens, cows, wheat, loose props and the
+gravity well reacting; the fireball; no errors or exceptions in the player log.
+**Not yet tested:** a gamepad (none to hand), the Detailed models (F2) in play, swimming, boarding
+vehicles as the new characters, first-person/top-down/isometric views with them, and frame-rate
+profiling. The Committee's feet still slide a little above about 10 m/s.
+
 ### Building for the Mac and recording the demo
 
 **Elsewhere > Build for Mac** (or `-executeMethod Elsewhere.EditorTools.ElsewhereBuild.Mac`) makes
