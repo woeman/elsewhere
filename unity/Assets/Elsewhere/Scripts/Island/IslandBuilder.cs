@@ -235,23 +235,24 @@ namespace Elsewhere
         }
 
         // ---------------------------------------------------------------- paddocks and stock
+        /// <summary>Drystone wall round a paddock, with a gap and two ball-topped piers at the gate (was a timber fence).</summary>
         static void Fence(Kit k, float x0, float x1, float z0, float z1, float gateX)
         {
             var c = new[] { V(x0, 0, z0), V(x1, 0, z0), V(x1, 0, z1), V(x0, 0, z1) };
+            int seed = Mathf.RoundToInt(x0 * 7 + z0 * 13);
             for (int e = 0; e < 4; e++)
             {
                 Vector3 a = c[e], b = c[(e + 1) % 4];
-                int n = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(a, b) / 3f));
-                for (int i = 0; i < n; i++)
+                if (e == 2)
                 {
-                    Vector3 p0 = Vector3.Lerp(a, b, (float)i / n), p1 = Vector3.Lerp(a, b, (float)(i + 1) / n);
-                    float g0 = G(p0.x, p0.z), g1 = G(p1.x, p1.z);
-                    k.S("darkwood").Slab(p0.x - 0.08f, p0.x + 0.08f, p0.z - 0.08f, p0.z + 0.08f, g0 - 0.3f, g0 + 1.2f);
-                    bool gate = e == 2 && Mathf.Abs((p0.x + p1.x) * 0.5f - gateX) < 1.6f;
-                    if (gate) continue;
-                    foreach (var y in new[] { 0.55f, 1.05f })
-                        k.S("wood").Beam(V(p0.x, g0 + y, p0.z), V(p1.x, g1 + y, p1.z), 0.08f, 0.12f);
+                    // The gate side runs from (x1,z1) to (x0,z1): leave a 2.6 m gap at gateX with piers either side.
+                    float gl = gateX + 1.3f, gr = gateX - 1.3f;
+                    Stonework.DryWall(k, "stone", a, V(gl, 0, z1), G, 0.85f, seed + e);
+                    Stonework.DryWall(k, "stone", V(gr, 0, z1), b, G, 0.85f, seed + e + 7);
+                    Stonework.Pier(k, "stone", V(gl, G(gl, z1), z1), 1.15f);
+                    Stonework.Pier(k, "stone", V(gr, G(gr, z1), z1), 1.15f);
                 }
+                else Stonework.DryWall(k, "stone", a, b, G, 0.85f, seed + e);
             }
         }
 
@@ -374,27 +375,12 @@ namespace Elsewhere
             k.Finish();
         }
 
-        static void Bridge(Kit k, float x, float z0, float z1, int planks)
+        /// <summary>A humped stone arch bridge along z at x (was a plank footbridge; Will asked for medieval stone).</summary>
+        static void Bridge(Kit k, float x, float z0, float z1, int segments)
         {
             float g0 = G(x, z0), g1 = G(x, z1);
-            for (int i = 0; i < planks; i++)
-            {
-                float t = (i + 0.5f) / planks, z = Mathf.Lerp(z0, z1, t);
-                float y = Mathf.Lerp(g0, g1, t) + Mathf.Sin(t * Mathf.PI) * 0.6f + 0.1f;
-                float dz = (z1 - z0) / planks * 0.45f;
-                k.S("wood").Slab(x - 1.0f, x + 1.0f, z - dz, z + dz, y - 0.08f, y + 0.08f);
-                if (i % 3 == 0)
-                    foreach (var sx in new[] { -1.05f, 1.05f })
-                        k.S("darkwood").Slab(x + sx - 0.06f, x + sx + 0.06f, z - 0.06f, z + 0.06f, y, y + 1.0f);
-            }
-            foreach (var sx in new[] { -1.05f, 1.05f })
-                for (int i = 0; i < 6; i++)
-                {
-                    float ta = i / 6f, tb = (i + 1) / 6f;
-                    float ya = Mathf.Lerp(g0, g1, ta) + Mathf.Sin(ta * Mathf.PI) * 0.6f + 1.05f;
-                    float yb = Mathf.Lerp(g0, g1, tb) + Mathf.Sin(tb * Mathf.PI) * 0.6f + 1.05f;
-                    k.S("darkwood").Beam(V(x + sx, ya, Mathf.Lerp(z0, z1, ta)), V(x + sx, yb, Mathf.Lerp(z0, z1, tb)), 0.08f, 0.1f);
-                }
+            Vector3 Deck(float t) => V(x, Mathf.Lerp(g0, g1, t) + Mathf.Sin(t * Mathf.PI) * 0.75f + 0.12f, Mathf.Lerp(z0, z1, t));
+            Stonework.ArchBridge(k, "stone", "flagstone", Deck, Vector3.right, 1.3f, segments, 2.6f, 0.45f, 0.7f);
         }
 
         // ---------------------------------------------------------------- gazebo, boatshed, jetty, lighthouse, stacks, grotto
@@ -491,25 +477,23 @@ namespace Elsewhere
                     var p0 = Vector3.Lerp(a, b, t0); var p1 = Vector3.Lerp(a, b, t1);
                     p0.y = G(p0.x, p0.z) - 0.04f; p1.y = G(p1.x, p1.z) - 0.04f;
                     k.S("flagstone").Beam(p0, p1, 1.35f + (float)rnd.NextDouble() * 0.3f, 0.2f);
-                    // Rope rail: a post every other flagstone, some leaning, some spans snapped.
+                    // Low stone parapet on the drop side, a squat bollard every other flagstone, and gaps
+                    // where it has crumbled (it's still a dangerous path).
                     if (i % 2 != 0) continue;
                     var pp = Vector3.Lerp(a, b, (float)i / steps) + n * side * 1.05f;
                     float g = G(pp.x, pp.z);
                     bool lean = rnd.NextDouble() < 0.25;
-                    var foot = V(pp.x, g - 0.3f, pp.z);
-                    var topP = V(pp.x, g + 1.0f, pp.z) + (lean ? n * side * 0.35f : Vector3.zero);
-                    k.S("darkwood").Beam(foot, topP, 0.14f, 0.14f, d);
+                    var topP = V(pp.x, g + 0.75f, pp.z) + (lean ? n * side * 0.12f : Vector3.zero);
+                    k.S("stone").Beam(V(pp.x, g - 0.3f, pp.z), topP, 0.42f, 0.42f, d);
+                    k.S("stone").Sphere(topP + Vector3.up * 0.06f, new Vector3(0.26f, 0.1f, 0.26f), 6, 3);
                     post++;
                     if (haveLast)
                     {
-                        bool snapped = post % 3 == 0;
-                        if (!snapped)
-                        {
-                            k.S("rope").Beam(lastTop - Vector3.up * 0.1f, topP - Vector3.up * 0.1f, 0.05f, 0.05f);
-                            k.S("rope").Beam(lastTop - Vector3.up * 0.55f, topP - Vector3.up * 0.55f, 0.05f, 0.05f);
-                        }
-                        else // a broken end left hanging
-                            k.S("rope").Beam(topP - Vector3.up * 0.1f, topP - Vector3.up * 0.9f + n * side * 0.2f, 0.05f, 0.05f);
+                        bool crumbled = post % 3 == 0;
+                        if (!crumbled)
+                            k.S("stone").Beam(lastTop - Vector3.up * 0.42f, topP - Vector3.up * 0.42f, 0.34f, 0.62f);
+                        else // a fallen block lying at the edge
+                            k.S("cliff").Rock(topP + n * side * 0.5f - Vector3.up * 0.7f, V(0.45f, 0.3f, 0.35f), rnd.Next(), 0.3f, 5, 3);
                     }
                     lastTop = topP;
                     haveLast = true;
@@ -531,7 +515,7 @@ namespace Elsewhere
             var t = HavenIsle.TwinTrail;
             for (int i = 0; i < t.Length - 1; i++)
                 best = Mathf.Min(best, HavenIsle.DistToSegment(x, z, t[i].x, t[i].z, t[i + 1].x, t[i + 1].z, out _));
-            best = Mathf.Min(best, HavenIsle.DistToSegment(x, z, 14.6f, -123.3f, 22.6f, -123.3f, out _)); // rope bridge
+            best = Mathf.Min(best, HavenIsle.DistToSegment(x, z, 14.6f, -123.3f, 22.6f, -123.3f, out _)); // stone bridge
             return best;
         }
 
@@ -555,7 +539,7 @@ namespace Elsewhere
                 k.S("cliff").Rock(V(x, g + h * 0.25f, z), V(w, h, w * 0.8f), rnd.Next(), 0.5f, 5, 4);
                 placed++;
             }
-            // Teeth at the bottom of the chasm under the rope bridge.
+            // Teeth at the bottom of the chasm under the stone bridge.
             for (int i = 0; i < 9; i++)
             {
                 float x = 15.5f + i * 0.85f, z = -124.5f + (i % 3) * 1.0f;

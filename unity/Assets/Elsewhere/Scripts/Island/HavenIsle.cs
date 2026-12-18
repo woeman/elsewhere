@@ -12,7 +12,7 @@ namespace Elsewhere
     ///  - the switchback trail is cut narrower so it reads as a ledge with drops beside it;
     ///  - the old lodge's terraces are gone; the castle sits on its own built floors (CastleFloor),
     ///    with the ground inside the walls lowered so there is room for a dungeon;
-    ///  - the shallow gorge east of the castle is now a deep chasm crossed by a rope bridge.
+    ///  - the shallow gorge east of the castle is now a deep chasm crossed by a stone bridge.
     /// </summary>
     public static class HavenIsle
     {
@@ -252,7 +252,7 @@ namespace Elsewhere
             ("Courtyard", -3f, -114.5f, "Cold stone, braziers and the arcane well"),
             ("Great hall", -6f, -127f, "Vaulted hall, hearth, banners and the sleeping portal"),
             ("Tower stair", 8f, -127f, "A spiral stair to the battlements"),
-            ("Rope bridge", 18.5f, -123.3f, "Over the chasm to the twin peak"),
+            ("Stone bridge", 18.5f, -123.3f, "Over the chasm to the twin peak"),
             ("Longship jetty", 54f, 84f, "Stone jetty and the longship. E / X to board"),
             ("Practice range", 76f, 48f, "Targets and straw dummies. Take the bow, or throw fireballs"),
             ("Feasting hall", -6f, -131f, "Long tables, a roaring hearth and the beer maid"),

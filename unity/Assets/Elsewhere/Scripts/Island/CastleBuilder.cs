@@ -112,7 +112,7 @@ namespace Elsewhere
             f.Slab(-18, -16, -134, -120, FB, F);            // strip west of the hall
             f.Slab(4, 12, -134, -120, FB, F);               // east yard round the tower
             f.Slab(-3.8f, 0.2f, -107.5f, -106.6f, FB, F);  // threshold outside the gate
-            f.Slab(14, 14.9f, -124.3f, -122.3f, FB, F);    // postern step to the rope bridge
+            f.Slab(14, 14.9f, -124.3f, -122.3f, FB, F);    // postern step to the stone bridge
             // Great hall floor, with a square hole over the dungeon stair.
             f.Slab(-15.2f, -0.15f, -133.2f, -120.8f, FB, F);
             f.Slab(-0.15f, 2.95f, -130.05f, -120.8f, FB, F);
@@ -562,33 +562,15 @@ namespace Elsewhere
             k.Finish();
         }
 
-        // ------------------------------------------------------------------ rope bridge over the chasm
+        // ------------------------------------------------------------------ stone bridge over the chasm
+        // Was a sagging rope bridge; Will asked for medieval stone bridges. A single steep arch from the
+        // postern step to the twin peak, in the castle's own stone.
         static void Bridge(Transform p)
         {
-            var k = new Kit(p, "Rope bridge");
+            var k = new Kit(p, "Stone bridge");
             const float x0 = 14.6f, x1 = 22.6f, y0 = 17.75f, y1 = 21.58f, z = -123.3f;
-            const int n = 24;
-            Vector3 Deck(float t) => V(Mathf.Lerp(x0, x1, t), Mathf.Lerp(y0, y1, t) - 0.35f * Mathf.Sin(Mathf.PI * t), z);
-            var wood = k.S("wood");
-            for (int i = 0; i < n; i++)
-            {
-                var c = Deck((i + 0.5f) / n);
-                wood.Beam(c + new Vector3(0, -0.04f, -0.72f), c + new Vector3(0, -0.04f, 0.72f), 0.28f, 0.07f);
-            }
-            var rope = k.S("rope");
-            foreach (float side in new[] { -0.78f, 0.78f })
-            {
-                for (int i = 0; i < n; i++)
-                {
-                    var a = Deck(i / (float)n); var b = Deck((i + 1) / (float)n);
-                    var off = new Vector3(0, 0, side);
-                    rope.Beam(a + off + Vector3.up * 1.0f, b + off + Vector3.up * 1.0f, 0.05f, 0.05f);
-                    rope.Beam(a + off + Vector3.up * 0.45f, b + off + Vector3.up * 0.45f, 0.04f, 0.04f);
-                    if (i % 3 == 0) rope.Beam(a + off, a + off + Vector3.up * 1.0f, 0.03f, 0.03f, Vector3.right);
-                }
-                k.S("darkwood").Cylinder(V(x0 + 0.1f, y0 - 0.6f, z + side * 1.1f), 0.12f, 1.9f, 6);
-                k.S("darkwood").Cylinder(V(x1 - 0.1f, y1 - 0.6f, z + side * 1.1f), 0.12f, 1.9f, 6);
-            }
+            Vector3 Deck(float t) => V(Mathf.Lerp(x0, x1, t), Mathf.Lerp(y0, y1, t), z);
+            Stonework.ArchBridge(k, "castle", "flagstone", Deck, Vector3.forward, 1.0f, 10, 3.2f, 0.5f, 0.8f);
             k.Finish();
         }
 
