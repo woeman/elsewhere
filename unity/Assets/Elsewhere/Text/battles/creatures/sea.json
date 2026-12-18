@@ -1,0 +1,110 @@
+[
+  {
+    "id": "tide-lurker",
+    "name": "Tide Lurker",
+    "habitat": "sea",
+    "description": "A flat, barnacle-crusted shape that rises from the shallows only when the water goes still. Its many eyes open in sequence.",
+    "temperament": "shy",
+    "moves": [
+      {"name": "Salt Veil", "effect": "Covers the field in clinging mist that softens incoming strikes."},
+      {"name": "Barnacle Grip", "effect": "Latches on and slowly drains focus with each turn."},
+      {"name": "Low Tide Pull", "effect": "Drags the target a step closer to the waterline."},
+      {"name": "Eye Cascade", "effect": "Opens every eye at once; the sudden light startles."}
+    ],
+    "battle_start": [
+      "The shallows flatten. Something wide and patient lifts its rim.",
+      "A soft, wet click. Then another. Then many.",
+      "It does not advance. It simply becomes more present."
+    ],
+    "on_win": [
+      "The shape sinks again. The water remembers the shape of your boots.",
+      "Only ripples remain. They move against the tide."
+    ],
+    "on_lose": [
+      "It folds inward until it is only a darker patch of sand.",
+      "The eyes close one by one. The last one watches longest."
+    ],
+    "befriend_line": "A single barnacle detaches and rests in your palm, cool and still."
+  },
+  {
+    "id": "gull-choir",
+    "name": "Gull Choir",
+    "habitat": "sea",
+    "description": "Three gulls that fly in perfect formation and open their beaks in unison. The sound is almost a word.",
+    "temperament": "curious",
+    "moves": [
+      {"name": "Shared Cry", "effect": "A single piercing note that rattles loose thoughts."},
+      {"name": "Wing Cut", "effect": "They dive as one; the air itself feels sliced."},
+      {"name": "Feather Scatter", "effect": "A cloud of pale feathers blinds for a moment."},
+      {"name": "Echo Perch", "effect": "They land on nearby posts and repeat the last sound made."}
+    ],
+    "battle_start": [
+      "Three shadows cross the dock at once.",
+      "They tilt their heads in the same direction.",
+      "One opens its beak. The other two wait."
+    ],
+    "on_win": [
+      "They wheel upward, still in formation, and do not look back.",
+      "A single white feather drifts down and sticks to the wet planks."
+    ],
+    "on_lose": [
+      "The formation breaks. They land separately, suddenly ordinary.",
+      "One of them keeps staring at your hat."
+    ],
+    "befriend_line": "They settle on the ferry rail and preen as if you have always been there."
+  },
+  {
+    "id": "net-wraith",
+    "name": "Net Wraith",
+    "habitat": "sea",
+    "description": "An old fishing net that drifts just beneath the surface, full of silver flashes that are not fish.",
+    "temperament": "grumpy",
+    "moves": [
+      {"name": "Tangle Line", "effect": "Ropes of wet cord wrap and slow movement."},
+      {"name": "Silver Bite", "effect": "The flashes inside snap outward in a bright arc."},
+      {"name": "Weight of Catch", "effect": "The net grows heavier; every step costs more."},
+      {"name": "Unravel", "effect": "It loosens suddenly, then snaps tight again."}
+    ],
+    "battle_start": [
+      "Something heavy brushes the dock pilings from below.",
+      "The water bulges. Cord and glint rise together.",
+      "It does not thrash. It simply waits to be noticed."
+    ],
+    "on_win": [
+      "The net sinks, still full. The silver stays lit for a moment longer.",
+      "A length of frayed rope is left coiled on the stones."
+    ],
+    "on_lose": [
+      "It empties itself onto the shore and lies still.",
+      "The silver fades. Only ordinary knots remain."
+    ],
+    "befriend_line": "It drapes itself over a post and stops moving, as if finished for the day."
+  },
+  {
+    "id": "cove-maw",
+    "name": "Cove Maw",
+    "habitat": "sea",
+    "description": "The dark mouth of a narrow inlet that opens wider when approached. Teeth of smooth stone line the edges.",
+    "temperament": "vicious",
+    "moves": [
+      {"name": "Stone Bite", "effect": "The inlet snaps shut; the impact travels through the ground."},
+      {"name": "Undertow", "effect": "Water rushes inward and pulls footing loose."},
+      {"name": "Echo Hunger", "effect": "A low, wet sound that makes nearby objects feel lighter."},
+      {"name": "Ridge Grind", "effect": "The stone teeth scrape together and throw sparks of salt."}
+    ],
+    "battle_start": [
+      "The cove narrows its entrance as you near.",
+      "Water pours out, then pulls back harder.",
+      "Something inside shifts. The stone edges click."
+    ],
+    "on_win": [
+      "The mouth closes until it is only a thin dark line.",
+      "The tide mark on the rocks is higher than it was."
+    ],
+    "on_lose": [
+      "It gapes once, then settles into an ordinary inlet again.",
+      "A smooth stone tooth lies on the sand, still warm."
+    ],
+    "befriend_line": "The opening stays wide and still, as if offering a place to stand out of the wind."
+  }
+]
