@@ -115,9 +115,9 @@ namespace Elsewhere
             move = Vector2.zero; run = false;
         }
 
-        IEnumerator Cast(Vector3 target)
+        IEnumerator Cast(Vector3 target, float minPitch = 0f)
         {
-            Face(target, PitchTo(target));
+            Face(target, Mathf.Max(minPitch, PitchTo(target)));
             AimAt = target;
             yield return new WaitForSeconds(0.45f);
             sig = true;
@@ -177,9 +177,9 @@ namespace Elsewhere
             yield return new WaitForSeconds(0.6f);
 
             // Motion Carried into the yard, then near the cows.
-            yield return Cast(U(1f, 16f) + Vector3.up * 0.5f);
+            yield return Cast(U(1f, 16f) + Vector3.up * 0.5f, 32f);   // high, to see over the grass bank
             yield return new WaitForSeconds(2.4f);
-            yield return Cast(U(-3.5f, 33f));
+            yield return Cast(U(-3.5f, 33f), 32f);
             yield return new WaitForSeconds(2.4f);
 
             // Wings out: up, away towards the castle, switch back to The Commuter in the air.
@@ -189,9 +189,11 @@ namespace Elsewhere
             jumpHeld = false;
             Face(U(-3f, -100f), 6f);
             move = Vector2.up; run = true;
+            jumpHeld = true;   // keep climbing: the castle gatehouse is on this heading
             yield return new WaitForSeconds(2.2f);
             swap = true;
-            yield return new WaitForSeconds(2.0f);
+            yield return new WaitForSeconds(0.9f);
+            jumpHeld = false;
             {   // at the ground well ahead of him, along the way he is flying
                 var me = WarlockController.Current.transform;
                 Vector3 ahead = me.position + Vector3.ProjectOnPlane(me.forward, Vector3.up).normalized * 45f;

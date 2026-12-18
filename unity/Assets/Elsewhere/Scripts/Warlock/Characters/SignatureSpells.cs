@@ -150,8 +150,8 @@ namespace Elsewhere
             body.Sphere(new Vector3(0f, 0f, 0.05f), new Vector3(0.13f, 0.15f, 0.36f), 12, 8);
             body.Sphere(new Vector3(0f, 0.01f, -0.26f), new Vector3(0.08f, 0.10f, 0.2f), 10, 6);
             var fins = new MeshBuilder();
-            fins.Sphere(new Vector3(0f, 0.13f, -0.6f), new Vector3(0.02f, 0.2f, 0.2f), 8, 5);    // a big fan tail, two flowing lobes
-            fins.Sphere(new Vector3(0f, -0.13f, -0.6f), new Vector3(0.02f, 0.2f, 0.2f), 8, 5);
+            fins.Sphere(new Vector3(0f, 0.07f, -0.52f), new Vector3(0.015f, 0.1f, 0.13f), 8, 5);   // a forked tail, two lobes
+            fins.Sphere(new Vector3(0f, -0.07f, -0.52f), new Vector3(0.015f, 0.1f, 0.13f), 8, 5);
             fins.Cylinder(new Vector3(0.06f, -0.06f, 0.4f), 0.012f, 0.16f, 4);                    // barbels
             fins.Cylinder(new Vector3(-0.06f, -0.06f, 0.4f), 0.012f, 0.16f, 4);
             fins.Sphere(new Vector3(0f, 0.16f, -0.02f), new Vector3(0.015f, 0.08f, 0.2f), 8, 5);     // dorsal fin
