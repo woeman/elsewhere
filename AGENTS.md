@@ -1,6 +1,6 @@
 # Elsewhere — shared AI development instructions
 
-Read this file, docs/CANON.md, canon/WORLD_BIBLE.md, canon/KNIGHT.md, canon/REALMS.md and protocols/CONTRIBUTING.md before making changes.
+Read this file, docs/CANON.md, canon/WORLD_BIBLE.md, canon/KNIGHT.md, canon/REALMS.md and protocols/CONTRIBUTING.md before making changes. For the Unity warlock RPG (proposed, Dec 2026), read docs/warlock-rpg/BRIEF.md.
 
 - GitHub is the durable source of truth; distinguish confirmed canon, proposals and open questions.
 - Preserve original realm HTML files verbatim in `realms/original/`; never overwrite originals with refactors.
