@@ -93,7 +93,10 @@ namespace Elsewhere
                 ref var s = ref sprites[i];
                 float toCam = (s.pos - camPos).sqrMagnitude;
                 bool near = toCam < 75f * 75f;
-                if (s.r.enabled != near) s.r.enabled = near;
+                // Hide a sprite that drifts right up against the lens: at that range a glowing
+                // low-poly sphere fills the screen as a huge flat polygon and bloom smears it.
+                bool show = near && toCam > 1.6f * 1.6f;
+                if (s.r.enabled != show) s.r.enabled = show;
                 if (!near) continue;
 
                 float ph = s.phase + time;
