@@ -1,0 +1,14 @@
+[
+  {"text": "Elowen talks to the tiller more than the passengers. The ferry answers in creaks that match the tide.", "about": "elowen-shore", "truth": "unknown"},
+  {"text": "Bram's bees have started landing on the coop roof at dusk. The guards line up under them without orders.", "about": "bram-hiveward", "truth": "true"},
+  {"text": "Redmorn crows the night watch call three times. The third is always softer. The guards answer only the first two.", "about": "redmorn", "truth": "false"},
+  {"text": "Torren left rope ends on the yard fence. They braid themselves by morning. He claims the wind.", "about": "torren-plank", "truth": "unknown"},
+  {"text": "Vesper walks the perimeter once at night. The ivy on the coop grows a finger longer each time.", "about": "vesper-grange", "truth": "true"},
+  {"text": "Lira brings fish heads for the guards. They peck in formation. The pattern matches the cliff path.", "about": "lira-net", "truth": "unknown"},
+  {"text": "Moth Wren's herbs near the yard make the younger birds calmer. The moths stay until inspection ends.", "about": "moth-wren", "truth": "true"},
+  {"text": "Quill marked a tide post by the fence. The guards refuse to cross that line after dark.", "about": "quill-drift", "truth": "true"},
+  {"text": "Nessa's cows watch the yard from the meadow. They turn away when the rooster crows backwards.", "about": "nessa-low", "truth": "unknown"},
+  {"text": "The coop has a new latch that only opens for the brass button. No one admits installing it.", "about": "coop", "truth": "false"},
+  {"text": "Seagulls circle the yard three times before landing. That's the signal. The plan involves grain.", "about": "sea", "truth": "unknown"},
+  {"text": "The warlock's step makes the guards preen. It's either trust or a threat. Filed under both.", "about": "warlock", "truth": "true"}
+]
