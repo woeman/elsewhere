@@ -106,7 +106,7 @@ namespace Elsewhere
     public class EarlGreyKoi : MonoBehaviour
     {
         Vector3 dir;
-        Transform look, head, swirl;
+        Transform look, head, swirl, fish;
         ParticleSystem drips, sparkle, steam;
         Light glow;
         float t, life = 3.2f;
@@ -123,6 +123,7 @@ namespace Elsewhere
             k.head = SignatureSpells.Body(go.transform, w, "koigold", out k.swirl);
             k.look = go.transform.Find("Look");
             k.look.localScale = Vector3.one * 0.6f;   // the size the clip's koi is at the release frame
+            k.fish = Fish(k.look, go.transform);
             k.glow = go.AddComponent<Light>();
             k.glow.type = LightType.Point; k.glow.color = new Color(1f, 0.8f, 0.45f); k.glow.range = 9f; k.glow.intensity = 3f;
             k.drips = MagicFx.Trail(go.transform, new Color(0.3f, 0.95f, 0.95f, 0.8f), new Color(0.1f, 0.6f, 0.8f, 0.6f), 3f, 0.3f, 0.9f, 1.2f, false, 1.2f);
@@ -136,10 +137,43 @@ namespace Elsewhere
             Sfx.Play("whoosh", from, 0.7f, 0.9f);
         }
 
+        /// <summary>A solid koi inside the water ribbons, so it reads as a fish and not just a swirl:
+        /// a fat orange body, pale flowing fins and tail, little black eyes. Nose along +Z.</summary>
+        static Transform Fish(Transform look, Transform at)
+        {
+            var root = new GameObject("Koi").transform;
+            root.SetParent(look, false);
+            root.gameObject.layer = 2;
+            var body = new MeshBuilder();
+            body.Sphere(new Vector3(0f, 0f, 0.05f), new Vector3(0.13f, 0.15f, 0.36f), 12, 8);
+            body.Sphere(new Vector3(0f, 0.01f, -0.26f), new Vector3(0.08f, 0.10f, 0.2f), 10, 6);
+            var fins = new MeshBuilder();
+            fins.Sphere(new Vector3(0.11f, -0.16f, -0.62f), new Vector3(0.02f, 0.2f, 0.17f), 8, 5);    // tail, two flowing lobes
+            fins.Sphere(new Vector3(-0.11f, -0.16f, -0.62f), new Vector3(0.02f, 0.2f, 0.17f), 8, 5);
+            fins.Sphere(new Vector3(0f, 0.16f, -0.02f), new Vector3(0.015f, 0.08f, 0.2f), 8, 5);     // dorsal fin
+            fins.Sphere(new Vector3(0.15f, -0.1f, 0.14f), new Vector3(0.1f, 0.015f, 0.08f), 8, 4);    // pectoral fins
+            fins.Sphere(new Vector3(-0.15f, -0.1f, 0.14f), new Vector3(0.1f, 0.015f, 0.08f), 8, 4);
+            var eyes = new MeshBuilder();
+            eyes.Sphere(new Vector3(0.09f, 0.05f, 0.3f), 0.028f, 6, 4);
+            eyes.Sphere(new Vector3(-0.09f, 0.05f, 0.3f), 0.028f, 6, 4);
+            foreach (var (mb, mat, name) in new[] { (body, "koiscale", "Koi body"), (fins, "koifin", "Koi fins"), (eyes, "iron", "Koi eyes") })
+            {
+                var go = Build.Piece(root, name, mb, mat, at.position, at.rotation, "a spell");
+                if (!go) continue;
+                go.layer = 2;
+                go.transform.localPosition = Vector3.zero;
+                go.transform.localRotation = Quaternion.identity;
+                var r = go.GetComponent<Renderer>();
+                if (r) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            return root;
+        }
+
         void Update()
         {
             float dt = Time.deltaTime;
             t += dt;
+            if (fish) fish.localRotation = Quaternion.Euler(Mathf.Sin(t * 5f) * 6f, Mathf.Sin(t * 16f) * 18f, Mathf.Sin(t * 8f) * 8f);
             // Grows to enormous in its first third of a second, then swims: a wiggle and a bob.
             float g = Mathf.Lerp(0.6f, Grow, 1f - Mathf.Pow(1f - Mathf.Clamp01(t / 0.35f), 3f));
             look.localScale = Vector3.one * g;

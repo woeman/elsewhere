@@ -170,6 +170,8 @@ namespace Elsewhere
             // The playable warlocks' signature spells (glow the same in every theme).
             E("teawater", C(.20f, .85f, .85f), C(.20f, .85f, .85f), C(.20f, .85f, .85f), C(.6f, 2.6f, 2.6f), C(.5f, 2.2f, 2.2f), C(.6f, 2.6f, 2.6f), .9f);
             E("koigold", C(1f, .70f, .20f), C(1f, .70f, .20f), C(1f, .70f, .20f), C(3.2f, 2f, .5f), C(2.6f, 1.6f, .4f), C(3.2f, 2f, .5f), .8f);
+            E("koiscale", C(1f, .52f, .12f), C(1f, .52f, .12f), C(1f, .52f, .12f), C(.9f, .42f, .06f), C(.7f, .32f, .05f), C(.9f, .42f, .06f), .85f);
+            E("koifin", C(1f, .93f, .82f), C(1f, .93f, .82f), C(1f, .93f, .82f), C(.7f, .55f, .3f), C(.5f, .4f, .2f), C(.7f, .55f, .3f), .6f);
             E("nova", C(.70f, .35f, 1f), C(.70f, .35f, 1f), C(.70f, .35f, 1f), C(2.6f, 1.1f, 4f), C(2.2f, .9f, 3.4f), C(2.6f, 1.1f, 4f), .7f);
             E("starlight", C(1f, .85f, .45f), C(1f, .85f, .45f), C(1f, .85f, .45f), C(4f, 3.2f, 1.4f), C(3.4f, 2.6f, 1.1f), C(4f, 3.2f, 1.4f), .6f);
             D("voidwell", C(.03f, .01f, .06f), C(.05f, .02f, .09f), C(.05f, .02f, .09f), .95f);

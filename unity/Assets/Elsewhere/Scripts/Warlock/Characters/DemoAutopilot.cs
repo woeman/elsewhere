@@ -15,6 +15,8 @@ namespace Elsewhere
     public class DemoAutopilot : MonoBehaviour
     {
         public static bool Running { get; private set; }
+        /// <summary>While the demo casts, where the spell should go (a scripted camera can't line a crosshair up).</summary>
+        public static Vector3? AimAt;
         static Vector2 move; static bool run, jumpHeld, jumpTap, fire, sig, swap, fly;
         static float lookYaw = float.NaN, lookPitch = float.NaN;
 
@@ -58,11 +60,19 @@ namespace Elsewhere
             {
                 if (!r.enabled || !r.gameObject.scene.IsValid() || !r.gameObject.activeInHierarchy || !r.isVisible) continue;
                 float d = Mathf.Sqrt(r.bounds.SqrDistance(cam.transform.position));
-                if (d > 4f) continue;
+                bool cyan = false;
+                foreach (var m in r.sharedMaterials)
+                {
+                    if (!m) continue;
+                    Color e = m.HasProperty("_EmissionColor") ? m.GetColor("_EmissionColor") : Color.black;
+                    Color b = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.HasProperty("_Color") ? m.GetColor("_Color") : Color.black;
+                    if ((e.g > 0.5f && e.b > 0.5f && e.r < e.g * 0.75f) || (b.g > 0.7f && b.b > 0.7f && b.r < b.g * 0.7f)) cyan = true;
+                }
+                if (d > 4f && !(cyan && d < 30f)) continue;
                 string path = r.name;
                 for (var p = r.transform.parent; p && path.Length < 160; p = p.parent) path = p.name + "/" + path;
                 sb.Append("  ").Append(d.ToString("0.00")).Append(" m  ").Append(path).Append("  [")
-                  .Append(r.sharedMaterial ? r.sharedMaterial.name : "-").Append("] size ").Append(r.bounds.size).Append('\n');
+                  .Append(r.sharedMaterial ? r.sharedMaterial.name : "-").Append("] size ").Append(r.bounds.size).Append(cyan ? " CYAN at " + r.bounds.center : "").Append('\n');
             }
             Debug.Log(sb.ToString());
         }
@@ -75,7 +85,7 @@ namespace Elsewhere
                 if (!float.IsNaN(lookYaw)) w.cam.yaw = Mathf.LerpAngle(w.cam.yaw, lookYaw, 1f - Mathf.Exp(-Time.deltaTime * 4f));
                 if (!float.IsNaN(lookPitch)) w.cam.pitch = Mathf.Lerp(w.cam.pitch, lookPitch, 1f - Mathf.Exp(-Time.deltaTime * 4f));
             }
-            if (Running && (frame == 75 || frame == 105)) LogNearCamera();
+            if (Running && (frame == 45 || frame == 75)) LogNearCamera();
             if (Running && Time.frameCount > 3) ScreenCapture.CaptureScreenshot(Path.Combine(outDir, "f" + (frame++).ToString("00000") + ".png"));
         }
 
@@ -95,7 +105,7 @@ namespace Elsewhere
             var w = WarlockController.Current;
             Vector3 from = w.transform.position + Vector3.up * 1.6f;
             Vector3 d = target - from;
-            return Mathf.Clamp(-Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg + 6f, 10f, 40f);
+            return Mathf.Clamp(-Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg + 6f, 16f, 40f);
         }
 
         static IEnumerator Hold(float seconds, Vector2 m, bool sprint)
@@ -108,9 +118,11 @@ namespace Elsewhere
         IEnumerator Cast(Vector3 target)
         {
             Face(target, PitchTo(target));
+            AimAt = target;
             yield return new WaitForSeconds(0.45f);
             sig = true;
-            yield return new WaitForSeconds(0.1f);
+            yield return new WaitForSeconds(1.4f);   // the release comes about a second after the press
+            AimAt = null;
         }
 
         IEnumerator Tour()

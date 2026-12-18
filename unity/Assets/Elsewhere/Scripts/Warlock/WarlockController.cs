@@ -259,6 +259,7 @@ namespace Elsewhere
         /// spells into the ground a few metres ahead, because the camera sits above and behind him.</summary>
         public Vector3 AimDirection(Vector3 from)
         {
+            if (DemoAutopilot.AimAt.HasValue) return (DemoAutopilot.AimAt.Value - from).normalized;
             if (!cam) return transform.forward;
             // In the top-down and isometric views, aim level along the warlock's facing instead.
             if (cam.view == View.TopDown || cam.view == View.Isometric) { var f = transform.forward; f.y = 0.03f; return f.normalized; }
@@ -270,14 +271,16 @@ namespace Elsewhere
             if (Physics.Raycast(o + fwd * (skip + 1f), fwd, out var hit, 250f, ~(1 << 2), QueryTriggerInteraction.Ignore))
             {
                 Vector3 d = hit.point - from;
-                if (d.magnitude > 12f && Vector3.Dot(d, fwd) > 0f && d.y > -0.6f * d.magnitude) return d.normalized;
+                Vector3 off = hit.point - transform.position; off.y = 0f;
+                // Anything the crosshair finds a few metres beyond him (a dummy, a barrel, the far bank) is the target.
+                if (off.magnitude > 4f && Vector3.Dot(d, fwd) > 0f && d.y > -0.6f * d.magnitude) return d.normalized;
             }
             else if (fwd.y > -0.1f) return ((o + fwd * 250f) - from).normalized;
             Vector3 flat = new Vector3(fwd.x, 0f, fwd.z);
             if (flat.sqrMagnitude < 0.0001f) flat = transform.forward;
             flat.Normalize();
             float pitch = Mathf.Asin(Mathf.Clamp(fwd.y, -1f, 1f)) * Mathf.Rad2Deg;   // negative = looking down
-            float elev = Mathf.Clamp(pitch + 14f, -12f, 50f);
+            float elev = Mathf.Clamp(pitch + 6f, -12f, 50f);
             return (flat * Mathf.Cos(elev * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(elev * Mathf.Deg2Rad)).normalized;
         }
 
