@@ -1,0 +1,85 @@
+{
+  "rune_commands": [
+    {
+      "rune": "\u16a0",
+      "command": "Steady the keel",
+      "effect": "The ship stops rolling. Waves pass under it as if they have somewhere else to be."
+    },
+    {
+      "rune": "\u16a2",
+      "command": "Call the wind",
+      "effect": "A narrow wind arrives from the direction you are already facing and pushes only the sail."
+    },
+    {
+      "rune": "\u16a6",
+      "command": "Quiet the water",
+      "effect": "The sea within a ship's length goes flat and silent. Outside that circle it continues as before."
+    },
+    {
+      "rune": "\u16b1",
+      "command": "Show the old roads",
+      "effect": "Faint lines of pale light appear on the water, marking routes other ships have taken and not returned from."
+    },
+    {
+      "rune": "\u16b7",
+      "command": "Turn the prow",
+      "effect": "The ship pivots sharply without losing speed. The figurehead complains in a long creak."
+    },
+    {
+      "rune": "\u16b9",
+      "command": "Hold fast",
+      "effect": "The longship anchors itself to the spot even in open water. The runes glow until you release them."
+    },
+    {
+      "rune": "\u16c1",
+      "command": "Listen under the hull",
+      "effect": "You hear what is moving beneath the ship: currents, wrecks, and occasionally something that stops when it realises it is heard."
+    },
+    {
+      "rune": "\u16c5",
+      "command": "Shorten the distance",
+      "effect": "The horizon moves closer for a few breaths. Useful. Unsettling. The figurehead hums a warning note."
+    },
+    {
+      "rune": "\u16c7",
+      "command": "Wake the dead water",
+      "effect": "Still patches of sea begin to move again, usually in the direction you need and sometimes in the direction you do not."
+    },
+    {
+      "rune": "\u16c9",
+      "command": "Close the way behind",
+      "effect": "The portal you just left seals itself. The sea where it was looks ordinary and slightly ashamed."
+    }
+  ],
+  "ship_moods": [
+    "A low creak from the figurehead, the sound of someone who has seen this weather before and did not enjoy it.",
+    "The prow hums two notes that almost make a question. The second note is flatter than the first.",
+    "Wood shifts against wood in a rhythm that matches your heartbeat, then deliberately does not.",
+    "The figurehead gives a short, dry creak that feels like a raised eyebrow carved in oak.",
+    "A long, slow hum travels the length of the keel. It stops when you look at the runes.",
+    "The ship settles lower in the water for a moment, as if sighing, then rises again with a soft complaint.",
+    "Three quick taps from inside the prow. They stop the instant you tap back.",
+    "The figurehead creaks in the exact pitch of the wind, then holds the note half a breath longer than the wind does."
+  ],
+  "launch_lines": [
+    "Right. Runes lit, figurehead muttering, sea pretending it has not noticed us. Off we go.",
+    "If the ship starts singing I am turning around. I have standards.",
+    "Haven looks smaller already. Try not to need me for at least an hour, you dramatic plank.",
+    "Portal's up. Or something that wants to be a portal. Close enough. Hold on.",
+    "I named the ship once. It ignored me. We have an understanding."
+  ],
+  "storm_lines": [
+    "This is not weather. This is the sea having an opinion. Rune three, and do not argue with me.",
+    "If we die I am blaming the figurehead. It has been humming the wrong note for twenty minutes.",
+    "Hold together. I will fix the sail. You keep us from becoming a story other ships tell.",
+    "The runes are brighter than they should be. That is either helpful or we are about to learn a new kind of wet.",
+    "I have sailed worse. I have also sunk in better. Let us aim for neither."
+  ],
+  "docking_lines": [
+    "Easy. The dock is not going anywhere. Probably. Line us up before the ship changes its mind.",
+    "We are back. The island smells like itself. I had forgotten it did that.",
+    "Figurehead, stop creaking. We are home. You can be dramatic again after I have had tea.",
+    "Tie her off. If the ropes complain I will hear about it later. They always do.",
+    "Portal closed behind us. Good. I do not want whatever was tapping the keel following us into the harbour."
+  ]
+}
