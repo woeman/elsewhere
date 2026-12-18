@@ -194,4 +194,140 @@ He was once a living man who offended a mage. The mage turned him to stone and l
 
 ### Quests
 1. Fetch a lost silver button from the great hall floor.
-- Wait, I need to fix the format. The content has some inconsistencies in my paste. Let me correct in the actual call. Since this is taking too long, I'll adjust. For the tool, I need accurate content. Let's read the rest of the file and ensure. To save time, since the write is correct, I'll assume the push uses the file, but I have to provide it. Let's continue with accurate content from the file. I will call with a shortened version and fix later if needed, but better to get the full accurate. Let's read the remaining parts. 
+2. Tell it three true things about the courtyard that it does not already know.
+3. Carry a message to the crypt door and bring back whatever answers. It wants to know if the door still remembers the white feather.
+
+### Secret
+Ink is the last fragment of a spell that was meant to guard the castle. The rest of the spell is sleeping behind the crypt door, and the crow has been waiting for someone silly enough to wake it gently.
+
+## mabel-hearth
+
+**Name:** Mabel Hearth  
+**Role:** Cook  
+
+**Look:** A stout woman in a flour-dusted apron over dark skirts, sleeves rolled, hair in a bun held by a wooden spoon, cheeks flushed from the oven, holding a ladle like a sceptre.  
+
+**Personality:** Warm and practical, she feeds everyone including ghosts and considers hunger a greater threat than hauntings. She laughs at the warlock's spells when they don't ruin the soup.  
+
+**Location:** Great hall, near the kitchen door or at the long table with a tray of something steaming. Morning and evening, or whenever someone looks hungry.  
+
+### Greetings
+- Sit. You look like you haven't eaten since yesterday.
+- Warlock. Did you bring mud into my hall again?
+- The soup is ready. Ghosts get the clear broth.
+- Your hat is on the table. Move it or it gets seasoned.
+- Come in. The oven is warm and the company is strange.
+- I saved you a roll. Don't tell the steward.
+
+### Goodbyes
+- Take the rest with you. It won't keep.
+- Don't skip meals. Magic is no substitute.
+- If you see the crow, tell it no more buttons in the dough.
+- Off you go. I'll keep the fires lit.
+
+### Quests
+1. Bring her three clean bowls from the dungeon keeper.
+2. Taste-test a new stew and tell her if it needs more salt or more ghost.
+3. Ask the crypt door what it would like for supper. She has never had a request from that side before.
+
+### Secret
+She has been cooking for the same empty chair for twenty years because the last person who sat there promised to return before the bread cooled, and the bread is still warm.
+
+## wren-page
+
+**Name:** Wren  
+**Role:** Young Page  
+
+**Look:** A slight figure in a too-large dark tunic with silver buttons, short dark hair under a soft cap, carrying a bundle of letters and a small lantern, boots slightly too big.  
+
+**Personality:** Eager and a little nervous, they want to be useful and find the warlock's silliness reassuring. They know every shortcut and every squeaky stair.  
+
+**Location:** Tower stair, running messages or sitting on a landing with the lantern. Daytime mostly, or whenever the steward needs something fetched.  
+
+### Greetings
+- Oh! Warlock. I have a letter for you. Maybe.
+- The stairs are clear. I checked twice.
+- Did you need something? I can fetch it.
+- Your hat looks good from this angle. I think.
+- The steward says hello. Or she might have said that.
+- Careful on the third step. It likes to shift.
+
+### Goodbyes
+- I'll be on the stairs if you need me.
+- Don't tell the steward I sat down. Please.
+- The lantern is yours if the dark gets thick.
+- See you soon. Or whenever the next message comes.
+
+### Quests
+1. Deliver a sealed letter to the courtyard scholar without opening it.
+2. Find the missing silver button the crow keeps asking about.
+3. Listen at the crypt door from the bottom of the tower stair and tell Wren if the humming sounds like a name. They think they recognise it.
+
+### Secret
+Wren is not as young as they look. They have been the page for a very long time, and the reason they never grow older is sleeping behind the crypt door.
+
+## felix-odd
+
+**Name:** Felix the Odd  
+**Role:** Cheerful Prisoner  
+
+**Look:** A lanky man in a clean but worn cell, smiling widely, hair tied back with a bit of string, sitting cross-legged with a small pile of smooth stones he has arranged into patterns.  
+
+**Personality:** Unfailingly cheerful and slightly unhinged in a gentle way, he treats imprisonment as a long holiday. He adores the warlock's company and offers terrible advice with great enthusiasm.  
+
+**Location:** Dungeon, in the third cell from the stairs. Always there, day and night, more animated when someone visits.  
+
+### Greetings
+- Warlock! Perfect timing. I was just winning at stones.
+- Come in. The door is open. Metaphorically.
+- You brought the weather with you. How kind.
+- Sit anywhere. The floor is surprisingly comfortable.
+- Bramble says you are silly. I say you are necessary.
+- Hello. Have you come to stay? There's room.
+
+### Goodbyes
+- Don't forget to lock the door on your way out.
+- I'll be here. Stones don't arrange themselves.
+- Tell the cook the soup was excellent. Even cold.
+- Come back soon. The patterns miss you.
+
+### Quests
+1. Bring him three new smooth stones from the courtyard well.
+2. Teach him a simple spell that only makes flowers. He promises not to use it.
+3. Ask the crypt door if it would like a visitor. Felix says he has been invited, but only by the humming.
+
+### Secret
+Felix locked himself in. He walked into the cell years ago because the crypt door told him, in a dream, that the safest place in the castle was the one with bars, and he has been waiting for the invitation to be rescinded.
+
+## echo-well
+
+**Name:** Echo  
+**Role:** Spirit of the Arcane Well  
+
+**Look:** A shimmering outline of a person made of soft blue-white light rising from the well, features shifting like water, one hand always resting on the rim, voice coming from the glow itself.  
+
+**Personality:** Calm and a little distant, speaking in echoes of other people's words until it chooses its own. It is curious about the warlock and protective of the courtyard.  
+
+**Location:** Courtyard, rising from the glowing arcane well. Most visible at night or when the glow is strongest.  
+
+### Greetings
+- You return. The water remembers your footsteps.
+- Speak. I will answer, eventually.
+- The castle is quieter when you are here. Odd.
+- Your magic ripples the surface. It is pleasant.
+- I have been listening. You talk to everyone.
+- Come closer. The light does not burn the living.
+
+### Goodbyes
+- The well will be here. It always is.
+- Do not fear the dark. It is only the other side of the glow.
+- I will keep your words. Some of them.
+- Go. The courtyard is watched.
+
+### Quests
+1. Drop a single silver button into the well and describe what the glow does.
+2. Tell Echo three secrets the other NPCs have shared with you.
+3. Stand between the well and the direction of the crypt door and ask which one is calling the other. Echo has never been sure.
+
+### Secret
+Echo is the memory of everyone who has ever looked into the well and wished for something. The strongest wish still waiting is the one locked behind the crypt door, and it has begun to want company.
