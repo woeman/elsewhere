@@ -10,7 +10,7 @@ namespace Elsewhere
     /// straight up off the pad, then flies freely. Keep climbing and the sky turns to space (SpaceSky).
     /// Fly back over the pad and press E to land; Home (R / Y) puts it straight back on the pad.
     /// </summary>
-    public class Spaceship : MonoBehaviour
+    public class Spaceship : MonoBehaviour, IRide
     {
         static readonly List<Spaceship> all = new List<Spaceship>();
         enum Mode { Parked, Lifting, Flying, Landing }
@@ -25,6 +25,11 @@ namespace Elsewhere
 
         public const float Cruise = 45f, Boost = 220f, Climb = 25f;
         public bool Parked => mode == Mode.Parked;
+        public string Label => "in the spaceship";
+        public float FollowDistance => 15f;
+        public float FollowHeight => 2.2f;
+        public Transform Seat => null;
+        public void ReturnHome(WarlockController ctl) => ReturnToPad(ctl);
 
         static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
 

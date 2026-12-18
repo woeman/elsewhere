@@ -284,7 +284,8 @@ namespace Elsewhere
             new Rect(-70, 8, 58, 48), new Rect(6, 8, 54, 44), new Rect(31, -26, 49, 34), new Rect(25, -60, 44, 34),
             new Rect(-70, -52, 44, 34), new Rect(-56, -82, 38, 31), new Rect(-24, -42, 26, 44), new Rect(8, -25, 20, 25),
             new Rect(-40, -20, 14, 18), new Rect(-10, 75, 16, 40),
-            new Rect(60, 14, 16, 16), new Rect(-12, 14, 17, 33)   // launch pad; rooster yard and small cows
+            new Rect(60, 14, 16, 16), new Rect(-12, 14, 17, 33),  // launch pad; rooster yard and small cows
+            new Rect(40, 64, 24, 30), new Rect(58, 36, 40, 26)    // longship jetty foot; practice range
         };
 
         static bool Clear(float x, float z, float pad)

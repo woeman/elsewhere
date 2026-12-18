@@ -253,6 +253,9 @@ namespace Elsewhere
             ("Great hall", -6f, -127f, "Vaulted hall, hearth, banners and the sleeping portal"),
             ("Tower stair", 8f, -127f, "A spiral stair to the battlements"),
             ("Rope bridge", 18.5f, -123.3f, "Over the chasm to the twin peak"),
+            ("Longship jetty", 54f, 84f, "Stone jetty and the longship. E / X to board"),
+            ("Practice range", 76f, 48f, "Targets and straw dummies. Take the bow, or throw fireballs"),
+            ("Feasting hall", -6f, -131f, "Long tables, a roaring hearth and the beer maid"),
             ("Twin peak lookout", 35f, -126.8f, "A telescope facing the castle"),
         };
     }

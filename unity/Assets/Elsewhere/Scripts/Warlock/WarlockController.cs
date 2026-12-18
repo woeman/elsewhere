@@ -28,8 +28,8 @@ namespace Elsewhere
         public bool Gliding { get; private set; }
         /// <summary>Flying with the wings (F / B toggles).</summary>
         public bool Flying { get; private set; }
-        /// <summary>The spaceship he is in, or null.</summary>
-        public Spaceship Riding { get; private set; }
+        /// <summary>The spaceship or longship he is aboard, or null.</summary>
+        public IRide Riding { get; private set; }
         public float flySpeed = 16f, flyBoost = 38f, flyClimb = 10f;
         WarlockWings wings;
         float flyTime;
@@ -57,14 +57,15 @@ namespace Elsewhere
             Flying = false;
         }
 
-        /// <summary>Climb into a spaceship: the warlock rides inside it and the camera follows the ship.</summary>
-        public void Board(Spaceship ship)
+        /// <summary>Climb aboard: the warlock rides inside (spaceship) or stands at his post (longship),
+        /// and the camera follows the vessel.</summary>
+        public void Board(IRide ship)
         {
             Riding = ship;
             Flying = Gliding = false;
             cc.enabled = false;
-            if (model) model.SetActive(false);
-            if (cam) cam.Follow(ship.transform, 15f, 2.2f);
+            if (model) model.SetActive(ship.Seat != null && (!cam || cam.view != View.FirstPerson));
+            if (cam) cam.Follow(ship.transform, ship.FollowDistance, ship.FollowHeight);
             ship.Launch();
         }
 
@@ -89,12 +90,17 @@ namespace Elsewhere
             PlaceHud.Prompt = "";
             if (Riding != null)
             {
-                // In the spaceship: it does the flying; the warlock rides along inside.
-                if (WarlockInput.Home) Riding.ReturnToPad(this);
+                // Aboard: the vessel does the moving; the warlock rides along inside or at his post.
+                if (WarlockInput.Home) Riding.ReturnHome(this);
                 else
                 {
                     Riding.Drive(cam ? cam.yaw : 0f, cam ? cam.pitch : 0f, this);
-                    if (Riding != null) transform.position = Riding.transform.position;
+                    if (Riding != null)
+                    {
+                        var seat = Riding.Seat;
+                        if (seat) { transform.position = seat.position; transform.rotation = seat.rotation; }
+                        else transform.position = Riding.transform.position;
+                    }
                 }
                 if (wings) wings.target = 0f;
                 return;
@@ -105,6 +111,12 @@ namespace Elsewhere
             {
                 PlaceHud.Prompt = "E / X: board the spaceship";
                 if (WarlockInput.Interact) { Board(near); return; }
+            }
+            var boat = Longship.Nearest(transform.position, 5f);
+            if (boat != null)
+            {
+                PlaceHud.Prompt = "E / X: board the longship";
+                if (WarlockInput.Interact) { Board(boat); return; }
             }
 
             float yaw = cam ? cam.yaw : 0f;

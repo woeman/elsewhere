@@ -1,0 +1,4 @@
+# Models here are stored in plain git, not LFS: Git LFS uploads aren't reachable from the
+# cloud sessions that build this project. Keep each file well under GitHub's 100 MB limit.
+*.fbx -filter -diff -merge binary
+*.glb -filter -diff -merge binary
