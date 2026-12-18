@@ -58,6 +58,8 @@ namespace Elsewhere
                 ColliderAudit.LastMissing == 0 ? "every solid mesh has a collider (" + ColliderAudit.LastChecked + " checked)" :
                 ColliderAudit.LastMissing + " meshes with no collider (see Console)";
             GUI.Label(new Rect(12, 100, 520, 22), "Collider check: " + check, small);
+            string range = player ? PracticeRange.Readout(player.position) : "";
+            if (range.Length > 0) GUI.Box(new Rect(12, 144, 420, 46), range, box);
             if (Cursor.lockState != CursorLockMode.Locked)
                 GUI.Label(new Rect(12, 120, 420, 22), "Click the game to look around with the mouse.", small);
 

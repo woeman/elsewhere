@@ -8,6 +8,8 @@ namespace Elsewhere
         Vector3 dir;
         float life = 3f, speed = 30f, burst = -1f;
         Light glow;
+        /// <summary>Raised where a fireball bursts on something (the practice range listens).</summary>
+        public static event System.Action<RaycastHit> Hit;
 
         public static void Cast(Vector3 start, Vector3 dir)
         {
@@ -37,6 +39,7 @@ namespace Elsewhere
             {
                 transform.position = hit.point;
                 burst = 0f;
+                Hit?.Invoke(hit);
                 return;
             }
             transform.position += dir * step;

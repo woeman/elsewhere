@@ -118,6 +118,11 @@ namespace Elsewhere
                 PlaceHud.Prompt = "E / X: board the longship";
                 if (WarlockInput.Interact) { Board(boat); return; }
             }
+            if (PracticeRange.NearRack(transform.position))
+            {
+                PlaceHud.Prompt = PracticeRange.HasBow ? "E / X: put the bow back on the rack" : "E / X: take the bow";
+                if (WarlockInput.Interact) PracticeRange.ToggleBow(transform);
+            }
 
             float yaw = cam ? cam.yaw : 0f;
             var fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
@@ -199,14 +204,22 @@ namespace Elsewhere
             else if (cam && cam.view == View.FirstPerson)
                 transform.rotation = Quaternion.Euler(0, yaw, 0);
 
-            if (WarlockInput.Fire) CastFireball();
+            if (WarlockInput.Fire) { if (PracticeRange.HasBow) ShootArrow(); else CastFireball(); }
         }
 
         void CastFireball()
         {
             Vector3 dir = cam ? cam.transform.forward : transform.forward;
             Vector3 start = transform.position + Vector3.up * 1.4f + transform.forward * 0.6f;
+            PracticeRange.SpellCast(transform.position);
             Fireball.Cast(start, dir);
+        }
+
+        void ShootArrow()
+        {
+            Vector3 dir = cam ? cam.transform.forward : transform.forward;
+            Vector3 start = transform.position + Vector3.up * 1.45f + transform.forward * 0.5f;
+            PracticeRange.Shoot(start, dir + Vector3.up * 0.015f);
         }
     }
 }

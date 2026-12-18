@@ -29,6 +29,7 @@ namespace Elsewhere
             "Jump (up to five in a row), hold to glide: Space / A",
             "Fly with the wings: F / B, then Space up, Q or Ctrl down",
             "Board or leave the spaceship: E / X",
+            "Practice range: E / X at the rack takes the bow; left click / RT looses",
             "Longship: E / X at the jetty, W/S sail, Shift gale, F portal to another sea, H home",
             "Fireball: left click / RT",
             "Change view: C / R3 / View button",
