@@ -16,9 +16,10 @@ namespace Elsewhere
     public static class FrogWarlock
     {
         // The head is a squashed ball sat on the body; the face is its +z side.
-        static readonly Vector3 HeadC = new Vector3(0f, 1.18f, 0.06f);
-        static readonly Vector3 HeadR = new Vector3(0.60f, 0.42f, 0.52f);
-        const float EyeR = 0.15f;
+        static readonly Vector3 HeadC = new Vector3(0f, 1.22f, 0.06f);
+        static readonly Vector3 HeadR = new Vector3(0.84f, 0.46f, 0.62f);   // far too much head
+        const float EyeR = 0.23f;          // and far too much eye
+        const float EK = EyeR / 0.15f;
 
         public static GameObject Make(Transform parent) => Make(parent, out _);
 
@@ -33,21 +34,21 @@ namespace Elsewhere
 
             // Body, belly, head and throat.
             var skin = new MeshBuilder();
-            skin.Sphere(new Vector3(0f, 0.62f, 0f), new Vector3(0.62f, 0.60f, 0.55f), 22, 12);
+            skin.Sphere(new Vector3(0f, 0.58f, 0.02f), new Vector3(0.66f, 0.56f, 0.6f), 22, 12);
             skin.Sphere(HeadC, HeadR, 24, 12);
             // The bumps the eyes sit in.
             foreach (float s in new[] { -1f, 1f })
-                skin.Sphere(new Vector3(s * 0.28f, 1.47f, 0.22f), new Vector3(0.2f, 0.19f, 0.2f), 14, 8);
+                skin.Sphere(new Vector3(s * 0.40f, 1.52f, 0.20f), new Vector3(0.28f, 0.26f, 0.27f), 14, 8);
             Part(body, "Frog", skin, "frog");
             var pale = new MeshBuilder();
-            pale.Sphere(new Vector3(0f, 0.58f, 0.15f), new Vector3(0.50f, 0.48f, 0.45f), 20, 10);
-            pale.Sphere(new Vector3(0f, 1.00f, 0.22f), new Vector3(0.42f, 0.19f, 0.39f), 18, 8);
+            pale.Sphere(new Vector3(0f, 0.52f, 0.24f), new Vector3(0.56f, 0.48f, 0.52f), 20, 10);   // a proud pot belly
+            pale.Sphere(new Vector3(0f, 1.02f, 0.26f), new Vector3(0.6f, 0.2f, 0.46f), 18, 8);
             Part(body, "Belly and throat", pale, "froglight");
 
             // Eyes: bloodshot whites, dark pupils looking straight ahead, heavy lids drooping over the
             // top of each, lower at the outer corner.
             foreach (float s in new[] { -1f, 1f })
-                MakeEye(body, s < 0 ? "Left eye" : "Right eye", new Vector3(s * 0.28f, 1.50f, 0.32f), s);
+                MakeEye(body, s < 0 ? "Left eye" : "Right eye", new Vector3(s * 0.40f, 1.57f, 0.32f), s);
 
             // A small closed smile, set high on the face just under the eyes. No nose.
             var mouth = new MeshBuilder();
@@ -67,11 +68,13 @@ namespace Elsewhere
             // Arms: short, held a little forward, with three round-tipped fingers.
             var limbs = new MeshBuilder();
             var pads = new MeshBuilder();
+            var hands = new Vector3[2];
             foreach (float s in new[] { -1f, 1f })
             {
-                Vector3 shoulder = new Vector3(s * 0.48f, 0.86f, 0.22f), elbow = new Vector3(s * 0.66f, 0.62f, 0.36f), hand = new Vector3(s * 0.58f, 0.46f, 0.52f);
-                Limb(limbs, shoulder, elbow, 0.075f, 0.065f);
-                Limb(limbs, elbow, hand, 0.065f, 0.055f);
+                Vector3 shoulder = new Vector3(s * 0.5f, 0.86f, 0.26f), elbow = new Vector3(s * 0.7f, 0.62f, 0.42f), hand = new Vector3(s * 0.58f, 0.58f, 0.66f);
+                hands[s < 0 ? 0 : 1] = hand;
+                Limb(limbs, shoulder, elbow, 0.05f, 0.042f);     // little noodle arms
+                Limb(limbs, elbow, hand, 0.042f, 0.036f);
                 for (int f = -1; f <= 1; f++)
                 {
                     Vector3 tip = hand + new Vector3(s * (0.04f + f * 0.07f), -0.11f + Mathf.Abs(f) * 0.03f, 0.10f - Mathf.Abs(f) * 0.03f);
@@ -86,10 +89,10 @@ namespace Elsewhere
                 var toes = new List<Vector3>();
                 for (int f = 0; f < 4; f++)
                 {
-                    float a = (s > 0 ? 18f : -18f) + (f - 1.5f) * 17f * s;
-                    Vector3 tip = heel + Quaternion.Euler(0f, a, 0f) * new Vector3(0f, -0.02f, 0.34f - Mathf.Abs(f - 1.5f) * 0.05f);
-                    Limb(limbs, heel, tip, 0.026f, 0.02f);
-                    pads.Sphere(tip, 0.038f, 8, 5);
+                    float a = (s > 0 ? 24f : -24f) + (f - 1.5f) * 15f * s;   // splayed, like a duck at a bus stop
+                    Vector3 tip = heel + Quaternion.Euler(0f, a, 0f) * new Vector3(0f, -0.02f, 0.56f - Mathf.Abs(f - 1.5f) * 0.08f);
+                    Limb(limbs, heel, tip, 0.034f, 0.026f);
+                    pads.Sphere(tip, 0.055f, 8, 5);
                     toes.Add(tip);
                 }
                 var web = new MeshBuilder();
@@ -103,6 +106,8 @@ namespace Elsewhere
 
             MakeCloak(body);
             MakeHat(body);
+            MakeBeard(body);
+            MakeProps(body, hands[0], hands[1]);
 
             // A little glowing wisp that circles him.
             var wisp = new GameObject("Wisp");
@@ -160,32 +165,32 @@ namespace Elsewhere
             // Red veins creeping in from the edges towards the pupil.
             var veins = new MeshBuilder();
             var rnd = new System.Random(side > 0 ? 7 : 11);
-            for (int v = 0; v < 14; v++)
+            for (int v = 0; v < 20; v++)
             {
-                float yaw = (v / 14f) * 320f - 160f + (float)rnd.NextDouble() * 20f;
+                float yaw = (v / 20f) * 320f - 160f + (float)rnd.NextDouble() * 20f;
                 float pitch = -30f + (float)rnd.NextDouble() * 30f;
                 Vector3 a = OnEye(yaw * 0.55f + (yaw > 0 ? 40f : -40f), pitch - 8f);
                 Vector3 b = OnEye(yaw * 0.25f + (yaw > 0 ? 22f : -22f), pitch * 0.6f);
                 Vector3 c = OnEye(yaw * 0.12f + (yaw > 0 ? 12f : -12f) + ((float)rnd.NextDouble() - 0.5f) * 8f, pitch * 0.4f + 4f);
-                veins.Beam(a, b, 0.008f, 0.004f, a.normalized);
-                veins.Beam(b, c, 0.006f, 0.003f, b.normalized);
-                if (v % 2 == 0) veins.Beam(b, OnEye(yaw * 0.3f + (yaw > 0 ? 18f : -18f), pitch - 14f), 0.005f, 0.003f, b.normalized);
+                veins.Beam(a, b, 0.008f * EK, 0.004f * EK, a.normalized);
+                veins.Beam(b, c, 0.006f * EK, 0.003f * EK, b.normalized);
+                if (v % 2 == 0) veins.Beam(b, OnEye(yaw * 0.3f + (yaw > 0 ? 18f : -18f), pitch - 14f), 0.005f * EK, 0.003f * EK, b.normalized);
             }
             Part(eye, "Veins", veins, "vein");
 
             // Pupil straight ahead: a dark disc with a tiny highlight.
             var pupil = new MeshBuilder();
-            pupil.Sphere(new Vector3(0f, -0.01f, EyeR * 0.93f), new Vector3(0.068f, 0.072f, 0.03f), 14, 6);
+            pupil.Sphere(new Vector3(0f, -0.02f, EyeR * 0.93f), new Vector3(0.05f, 0.054f, 0.03f) * EK, 14, 6);   // small pupils in huge eyes
             Part(eye, "Pupil", pupil, "pupil");
             var shine = new MeshBuilder();
-            shine.Sphere(new Vector3(-0.022f, -0.028f, EyeR * 1.0f), new Vector3(0.014f, 0.014f, 0.008f), 8, 4);
+            shine.Sphere(new Vector3(-0.016f * EK, -0.034f * EK, EyeR * 1.0f), new Vector3(0.012f, 0.012f, 0.008f) * EK, 8, 4);
             Part(eye, "Shine", shine, "froglight");
 
             // The heavy lid: a cap of skin down to just above the pupil's middle, tilted so the
             // outer corner droops lower, with a dark rim along its edge.
-            const float cover = 84f;
+            float cover = side < 0 ? 98f : 82f;   // one lid lower than the other: permanently unimpressed
             var lid = new MeshBuilder();
-            var rot = Quaternion.Euler(-6f, 0f, side > 0 ? -14f : 14f);
+            var rot = Quaternion.Euler(-6f, 0f, side > 0 ? -20f : 22f);
             var prof = new List<Vector2>();
             for (int i = 0; i <= 8; i++)
             {
@@ -202,7 +207,7 @@ namespace Elsewhere
                 float a0 = i * Mathf.PI * 2f / 24f, a1 = (i + 1) * Mathf.PI * 2f / 24f;
                 Vector3 p0 = rot * new Vector3(Mathf.Cos(a0) * rr, ry, Mathf.Sin(a0) * rr);
                 Vector3 p1 = rot * new Vector3(Mathf.Cos(a1) * rr, ry, Mathf.Sin(a1) * rr);
-                rim.Beam(p0, p1, 0.024f, 0.022f, p0.normalized);
+                rim.Beam(p0, p1, 0.024f * EK, 0.022f * EK, p0.normalized);
             }
             Part(eye, "Lid rim", rim, "frogdark");
         }
@@ -214,8 +219,8 @@ namespace Elsewhere
         }
 
         // The smile sits about level with the head's middle, a little below the eyes.
-        const float MouthYaw = 9f;
-        static float MouthPitch(float t) => 10f + 3.5f * t * t;
+        const float MouthYaw = 6f;           // a tiny smug smile on an enormous face
+        static float MouthPitch(float t) => 10f + 2.5f * t * t;
 
         static Vector3 Face(float yawDeg, float pitchDeg, float k)
         {
@@ -228,7 +233,7 @@ namespace Elsewhere
         static void MakeCloak(GameObject body)
         {
             const int cols = 36, rows = 12;
-            const float top = 1.04f, bottom = 0.10f;
+            const float top = 1.0f, bottom = 0.06f;
             var outer = new MeshBuilder();
             var inner = new MeshBuilder();
             var pts = new Vector3[rows + 1, cols + 1];
@@ -296,8 +301,8 @@ namespace Elsewhere
         static float CloakRadius(float v)
         {
             // Snug round the neck, flaring over the shoulders, then hanging wide to the hem.
-            if (v < 0.25f) return Mathf.Lerp(0.58f, 0.74f, v / 0.25f);
-            return Mathf.Lerp(0.74f, 0.86f, (v - 0.25f) / 0.75f);
+            if (v < 0.25f) return Mathf.Lerp(0.62f, 0.78f, v / 0.25f);
+            return Mathf.Lerp(0.78f, 0.9f, (v - 0.25f) / 0.75f);
         }
 
         /// <summary>A tall pointed wizard hat with a brim, a band and stars, its tip flopped over to one side.</summary>
@@ -305,16 +310,16 @@ namespace Elsewhere
         {
             var hat = new GameObject("Hat");
             hat.transform.SetParent(body.transform, false);
-            hat.transform.localPosition = new Vector3(0.02f, 1.66f, -0.12f);
-            hat.transform.localRotation = Quaternion.Euler(-12f, 0f, -6f);
+            hat.transform.localPosition = new Vector3(0.04f, 1.68f, -0.2f);
+            hat.transform.localRotation = Quaternion.Euler(-10f, 0f, -12f);
 
             var brim = new MeshBuilder();
             brim.Lathe(Vector3.zero, new[] { new Vector2(0.30f, -0.01f), new Vector2(0.60f, -0.035f), new Vector2(0.62f, -0.01f), new Vector2(0.60f, 0.01f), new Vector2(0.30f, 0.03f) }, 32);
             Part(hat, "Brim", brim, "cloak");
 
             // The cone follows a spine that bends over near the top.
-            const int rings = 18, seg = 18;
-            const float height = 1.15f, baseR = 0.36f;
+            const int rings = 30, seg = 18;
+            const float height = 2.3f, baseR = 0.38f;   // ridiculously tall
             var side = new Vector3(0.75f, 0f, -0.66f).normalized;
             var spine = new Vector3[rings + 1];
             var tang = new Vector3[rings + 1];
@@ -322,8 +327,9 @@ namespace Elsewhere
             for (int i = 0; i <= rings; i++)
             {
                 float t = (float)i / rings;
-                float bend = 2.1f * t * t * t;                       // radians from upright
-                var dir = (Vector3.up * Mathf.Cos(bend) + side * Mathf.Sin(bend)).normalized;
+                float bend = 3.3f * t * t * t;                       // radians from upright: it gives up near the top
+                var across = Vector3.Cross(Vector3.up, side).normalized;
+                var dir = (Vector3.up * Mathf.Cos(bend) + side * Mathf.Sin(bend) + across * 0.32f * Mathf.Sin(t * 9f) * t).normalized;   // crumpled
                 spine[i] = p; tang[i] = dir;
                 p += dir * (height + 0.08f) / rings;
             }
@@ -356,7 +362,7 @@ namespace Elsewhere
 
             // Stars on the crown.
             var stars = new MeshBuilder();
-            var at = new[] { (20f, .22f, .09f), (130f, .30f, .08f), (250f, .20f, .085f), (75f, .48f, .07f), (190f, .55f, .065f), (320f, .42f, .07f), (100f, .70f, .05f) };
+            var at = new[] { (20f, .12f, .09f), (130f, .18f, .08f), (250f, .10f, .085f), (75f, .30f, .07f), (190f, .38f, .065f), (320f, .26f, .07f), (100f, .50f, .05f), (230f, .60f, .04f) };
             foreach (var (deg, t, size) in at)
             {
                 int i = Mathf.Clamp(Mathf.RoundToInt(t * rings), 0, rings);
@@ -366,8 +372,69 @@ namespace Elsewhere
                 var outward = q * new Vector3(Mathf.Cos(a), 0.3f, Mathf.Sin(a)).normalized;
                 Star(stars, spine[i] + q * new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r), outward, size, deg);
             }
+            // A gold star bobble dangling off the drooping tip.
+            Vector3 tipEnd = spine[rings] + tang[rings] * 0.02f;
+            stars.Beam(tipEnd, tipEnd + Vector3.down * 0.14f, 0.012f, 0.012f);
+            Star(stars, tipEnd + Vector3.down * 0.22f, Vector3.forward, 0.1f, 8f);
+            Star(stars, tipEnd + Vector3.down * 0.22f, Vector3.right, 0.1f, 8f);
             Part(hat, "Hat stars", stars, "stargold");
             hat.AddComponent<HatFlop>();
+        }
+
+        /// <summary>A long white wizard's beard, which a frog has no business growing, ending in a curl.</summary>
+        static void MakeBeard(GameObject body)
+        {
+            const int rings = 20, seg = 14;
+            var spine = new Vector3[rings + 1];
+            for (int i = 0; i <= rings; i++)
+            {
+                float t = (float)i / rings;
+                // Out over the belly, down, then a curl at the tip.
+                float y = Mathf.Lerp(1.02f, 0.16f, t);
+                float z = 0.6f + 0.3f * Mathf.Sin(t * Mathf.PI * 0.85f) + (t > 0.8f ? (t - 0.8f) * 1.2f : 0f);
+                spine[i] = new Vector3(0.03f * Mathf.Sin(t * 4f), y + (t > 0.82f ? (t - 0.82f) * 1.4f : 0f), z);
+            }
+            var mb = new MeshBuilder();
+            var ring = new Vector3[rings + 1, seg];
+            for (int i = 0; i <= rings; i++)
+            {
+                float t = (float)i / rings;
+                float w = 0.3f * Mathf.Pow(1f - t, 0.9f) + 0.02f, d = w * 0.8f;
+                Vector3 tan = (spine[Mathf.Min(i + 1, rings)] - spine[Mathf.Max(i - 1, 0)]).normalized;
+                Vector3 nrm = Vector3.Cross(Vector3.right, tan).normalized;   // width always across, depth front to back
+                for (int j = 0; j < seg; j++)
+                {
+                    float a = j * Mathf.PI * 2f / seg;
+                    float tuft = 1f + 0.1f * Mathf.Sin(a * 5f + t * 11f);   // wavy, uncombed
+                    ring[i, j] = spine[i] + Vector3.right * (Mathf.Cos(a) * w * tuft) + nrm * (Mathf.Sin(a) * d * tuft);
+                }
+            }
+            for (int i = 0; i < rings; i++)
+                for (int j = 0; j < seg; j++)
+                    mb.QuadOut(ring[i, j], ring[i, (j + 1) % seg], ring[i + 1, (j + 1) % seg], ring[i + 1, j], (spine[i] + spine[i + 1]) * 0.5f);
+            Part(body, "Beard", mb, "beard");
+        }
+
+        /// <summary>A cup of tea in one hand and a sad, bent wand in the other, its star drooping.</summary>
+        static void MakeProps(GameObject body, Vector3 leftHand, Vector3 rightHand)
+        {
+            var mug = new MeshBuilder();
+            Vector3 cup = rightHand + new Vector3(0.08f, 0.0f, 0.06f);
+            mug.Lathe(cup, new[] { new Vector2(0f, 0f), new Vector2(0.1f, 0f), new Vector2(0.115f, 0.22f), new Vector2(0.1f, 0.22f), new Vector2(0.09f, 0.025f), new Vector2(0f, 0.025f) }, 20);
+            mug.Torus(cup + new Vector3(0.12f, 0.11f, 0f), 0.055f, 0.016f, 12, 4);
+            Part(body, "Tea mug", mug, "mug");
+            var tea = new MeshBuilder();
+            tea.Lathe(cup, new[] { new Vector2(0f, 0.18f), new Vector2(0.095f, 0.18f), new Vector2(0f, 0.185f) }, 20);
+            Part(body, "Tea", tea, "tea");
+
+            var wand = new MeshBuilder();
+            Vector3 a = leftHand + new Vector3(-0.02f, 0.02f, 0.04f), b = a + new Vector3(-0.14f, 0.36f, 0.16f), c = b + new Vector3(-0.04f, -0.1f, 0.26f);
+            wand.Beam(a + new Vector3(0.03f, -0.06f, -0.04f), b, 0.03f, 0.03f);
+            wand.Beam(b, c, 0.026f, 0.026f);   // bent in the middle; it has had a long week
+            Part(body, "Wand", wand, "wood");
+            var droop = new MeshBuilder();
+            Star(droop, c + new Vector3(0f, -0.07f, 0.04f), new Vector3(0f, -0.4f, 1f).normalized, 0.08f, 34f);
+            Part(body, "Wand star", droop, "stargold");
         }
 
         /// <summary>A flat five-pointed star facing <paramref name="normal"/>, both sides.</summary>

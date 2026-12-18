@@ -137,6 +137,9 @@ namespace Elsewhere
             D("blush", C(.70f, .30f, .32f), C(1f, .52f, .55f), C(1f, .40f, .85f), .2f);
             D("nose", C(.72f, .42f, .40f), C(.98f, .58f, .52f), C(1f, .55f, .30f), .5f);
             // The frog warlock (Will, 18 Dec 2026: a frog in a wizard's cloak, bloodshot drooping eyes).
+            D("beard", C(.62f,.62f,.60f), C(.95f,.95f,.92f), C(.85f,.95f,1f), .2f);
+            D("mug", C(.60f,.30f,.22f), C(.86f,.38f,.26f), C(1f,.45f,.30f), .6f);
+            D("tea", C(.22f,.12f,.05f), C(.42f,.24f,.10f), C(.50f,.30f,.10f), .8f);
             D("frog", C(.24f, .34f, .14f), C(.52f, .66f, .28f), C(.30f, .88f, .40f), .35f);
             D("froglight", C(.55f, .55f, .40f), C(.93f, .90f, .66f), C(.95f, .95f, .60f), .3f);
             D("frogdark", C(.10f, .16f, .07f), C(.24f, .32f, .13f), C(.10f, .40f, .20f), .3f);
