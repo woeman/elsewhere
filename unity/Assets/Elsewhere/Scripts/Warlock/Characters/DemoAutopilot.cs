@@ -194,19 +194,18 @@ namespace Elsewhere
             swap = true;
             yield return new WaitForSeconds(0.9f);
             jumpHeld = false;
-            {   // at the ground well ahead of him, along the way he is flying
+            {   // well ahead of him and a little below, along the way he is flying
                 var me = WarlockController.Current.transform;
-                Vector3 ahead = me.position + Vector3.ProjectOnPlane(me.forward, Vector3.up).normalized * 45f;
-                yield return Cast(new Vector3(ahead.x, HavenIsle.HeightUnity(ahead.x, ahead.z), ahead.z));
+                Vector3 ahead = me.position + Vector3.ProjectOnPlane(me.forward, Vector3.up).normalized * 80f + Vector3.down * 8f;
+                yield return Cast(ahead, 6f);
             }
-            yield return new WaitForSeconds(1.4f);
             move = Vector2.zero; run = false;
             fly = true;   // fold the wings: drop, then glide down
-            yield return new WaitForSeconds(0.7f);
+            yield return new WaitForSeconds(0.5f);
             jumpHeld = true;
-            yield return new WaitForSeconds(1.8f);
-            jumpHeld = false;
             yield return new WaitForSeconds(1.0f);
+            jumpHeld = false;
+            yield return new WaitForSeconds(0.3f);
 
             // The practice range: both spells at the dummies and targets, and a fireball.
             w.Teleport(Build.U(64f, HavenIsle.Height(64f, 46f) + 0.3f, 46f));

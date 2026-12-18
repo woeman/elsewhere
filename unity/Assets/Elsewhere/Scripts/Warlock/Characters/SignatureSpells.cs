@@ -209,8 +209,8 @@ namespace Elsewhere
             });
             MagicFx.Emit(p + up * 0.5f, new MagicFx.Burst   // steam
             {
-                count = 50, speed = 4f, speedJitter = 2f, size = 3.2f, life = 2.2f, gravity = -0.12f, drag = 1.5f, radius = 1.2f,
-                a = new Color(1f, 1f, 1f, 0.45f), b = new Color(0.8f, 0.95f, 1f, 0.3f)
+                count = 40, speed = 4f, speedJitter = 2f, size = 2.2f, life = 1.5f, gravity = -0.12f, drag = 1.5f, radius = 1.2f,
+                a = new Color(1f, 1f, 1f, 0.32f), b = new Color(0.8f, 0.95f, 1f, 0.2f)
             });
             MagicFx.Emit(p, new MagicFx.Burst   // gold and turquoise magic
             {
@@ -222,8 +222,8 @@ namespace Elsewhere
                 count = 40, speed = 7f, speedJitter = 3f, size = 0.22f, life = 2.4f, gravity = 0.35f, drag = 1.8f, spin = 540f, radius = 0.5f,
                 a = new Color(0.25f, 0.16f, 0.06f, 1f), b = new Color(0.4f, 0.3f, 0.1f, 1f)
             });
-            MagicFx.Ring(p + n * 0.08f, Quaternion.FromToRotation(Vector3.up, n), "teawater", 0.5f, 9f, 0.7f, 0.08f);
-            MagicFx.Ring(p + n * 0.12f, Quaternion.FromToRotation(Vector3.up, n), "koigold", 0.3f, 5.5f, 0.5f, 0.05f);
+            MagicFx.Ring(p + n * 0.08f, Quaternion.FromToRotation(Vector3.up, n), "teawater", 0.5f, 6.5f, 0.6f, 0.07f);
+            MagicFx.Ring(p + n * 0.12f, Quaternion.FromToRotation(Vector3.up, n), "koigold", 0.3f, 4f, 0.45f, 0.05f);
             MagicFx.Flash(p + n, new Color(0.45f, 1f, 0.95f), 26f, 9f, 0.6f);
             MagicFx.Shake(0.55f);
             Sfx.Play("splash", p, 1f);
