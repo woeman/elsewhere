@@ -98,6 +98,9 @@ namespace Elsewhere.FuneralExpress.Editor
             camData.renderPostProcessing = true;
             camData.volumeLayerMask = ~0;
             camData.renderType = CameraRenderType.Base;
+            // Off in the saved scene: through the gateway the castle's camera is used (realm spec), and
+            // when the scene is played on its own the controller makes a warlock camera.
+            camGo.SetActive(false);
 
             // =========================================================================
             // TRAIN ASSEMBLY (Z = -60 Rear Veranda -> Z = +126 Locomotive Prow)
@@ -112,14 +115,14 @@ namespace Elsewhere.FuneralExpress.Editor
             var ct = InstantiateSection(prefabs.CoalTender,                trainRoot, "Coach5_CoalTender",            85.5f);
             var lo = InstantiateSection(prefabs.CathedralLocomotive,       trainRoot, "Coach6_CathedralLocomotive",  106.5f);
 
-            // Exact required spawn point "PortalArrival" (flush open archway) & return portal "PortalReturn" (Rear Veranda)
+            // The gateway contract (docs/realms/REALM-SPEC.md): "RealmArrival" (flush open archway) & "RealmReturn" (Rear Veranda)
             var portalArrivalGo = (GameObject)PrefabUtility.InstantiatePrefab(prefabs.PortalArrivalArch, c0.transform);
-            portalArrivalGo.name = "PortalArrival";
+            portalArrivalGo.name = "RealmArrival";
             portalArrivalGo.transform.localPosition = new Vector3(0f, FuneralPrefabFactory.FloorY + 0.02f, -2.2f); // World Z = -50.2, clear inside sanctuary!
             portalArrivalGo.transform.localRotation = Quaternion.identity;
 
             var portalReturnGo = (GameObject)PrefabUtility.InstantiatePrefab(prefabs.PortalReturnArch, c0.transform);
-            portalReturnGo.name = "PortalReturn";
+            portalReturnGo.name = "RealmReturn";
             portalReturnGo.transform.localPosition = new Vector3(0f, FuneralPrefabFactory.FloorY + 0.02f, -9.8f); // World Z = -57.8 on open Rear Veranda!
             portalReturnGo.transform.localRotation = Quaternion.identity;
 

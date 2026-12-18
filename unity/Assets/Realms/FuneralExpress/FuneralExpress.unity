@@ -4120,7 +4120,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 825241229564478166, guid: 792aa54d2657a4900b6a95b83de44a96, type: 3}
       propertyPath: m_Name
-      value: PortalArrival
+      value: RealmArrival
       objectReference: {fileID: 0}
     - target: {fileID: 9065148245899573927, guid: 792aa54d2657a4900b6a95b83de44a96, type: 3}
       propertyPath: m_LocalPosition.x
@@ -9295,7 +9295,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &692023975
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15436,7 +15436,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2384457645018777031, guid: a5a348429893d47de847a5d695406be1, type: 3}
       propertyPath: m_Name
-      value: PortalReturn
+      value: RealmReturn
       objectReference: {fileID: 0}
     - target: {fileID: 4437175043149826541, guid: a5a348429893d47de847a5d695406be1, type: 3}
       propertyPath: m_LocalPosition.x

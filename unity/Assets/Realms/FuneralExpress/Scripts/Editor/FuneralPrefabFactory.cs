@@ -1079,8 +1079,8 @@ namespace Elsewhere.FuneralExpress.Editor
             Mesh orbMesh = Save(meshDir, "M_ViaductLanternOrb", f =>
                 f.AddSmoothSphere(new Vector3(-4.65f, 2.65f, 0f), Vector3.one * 0.22f, 8, 6), lightmapUV: false);
 
-            AddPart(root.transform, "StonePiers", archMesh, mats.ViaductStone, solid: false, passableWhy: "scrolling viaduct scenery", contributeGI: false);
-            AddPart(root.transform, "ParapetBollard", lampPostMesh, mats.IronBlack, solid: false, passableWhy: "scrolling parapet bollard", contributeGI: false);
+            AddPart(root.transform, "StonePiers", archMesh, mats.ViaductStone, solid: true, contributeGI: false);
+            AddPart(root.transform, "ParapetBollard", lampPostMesh, mats.IronBlack, solid: true, contributeGI: false);
             AddPart(root.transform, "ParapetLantern", orbMesh, mats.SpectralTealGlow, solid: false, passableWhy: "scrolling spectral lantern", contributeGI: false);
 
             return SavePrefab(root, prefabDir, "PF_ViaductArch");
@@ -1148,8 +1148,8 @@ namespace Elsewhere.FuneralExpress.Editor
                 f.AddSmoothSphere(new Vector3(0f, 11.4f, 0f), new Vector3(3.4f, 2.1f, 3.2f), 12, 7);
             }, lightmapUV: false);
 
-            AddPart(root.transform, "Trunk", trunk, mats.TreeBark, solid: false, passableWhy: "scrolling distant forest oak", contributeGI: false);
-            AddPart(root.transform, "Canopy", canopy, mats.TreeFoliage, solid: false, passableWhy: "scrolling distant forest canopy", contributeGI: false);
+            AddPart(root.transform, "Trunk", trunk, mats.TreeBark, solid: true, contributeGI: false);
+            AddPart(root.transform, "Canopy", canopy, mats.TreeFoliage, solid: true, contributeGI: false);
             return SavePrefab(root, prefabDir, "PF_GnarledOak");
         }
 
@@ -1180,8 +1180,8 @@ namespace Elsewhere.FuneralExpress.Editor
                 }
             }, lightmapUV: false);
 
-            AddPart(root.transform, "Trunk", trunk, mats.TreeBark, solid: false, passableWhy: "scrolling distant pine", contributeGI: false);
-            AddPart(root.transform, "Boughs", foliage, mats.GhostFoliage, solid: false, passableWhy: "scrolling distant pine boughs", contributeGI: false);
+            AddPart(root.transform, "Trunk", trunk, mats.TreeBark, solid: true, contributeGI: false);
+            AddPart(root.transform, "Boughs", foliage, mats.GhostFoliage, solid: true, contributeGI: false);
             return SavePrefab(root, prefabDir, "PF_WeepingGhostPine");
         }
 
@@ -1204,7 +1204,7 @@ namespace Elsewhere.FuneralExpress.Editor
                     f.AddTorus(new Vector3(0f, ry, 0f), Quaternion.identity, 1.18f - (ry - 6f) * 0.04f, 0.08f, 16, 6);
             }, lightmapUV: false);
 
-            AddPart(root.transform, "MonolithBody", stone, mats.EbonyPlate, solid: false, passableWhy: "scrolling distant obsidian monolith", contributeGI: false);
+            AddPart(root.transform, "MonolithBody", stone, mats.EbonyPlate, solid: true, contributeGI: false);
             AddPart(root.transform, "SpectralRings", runes, mats.EtherealVioletGlow, solid: false, passableWhy: "monolith spectral glow rings", contributeGI: false);
             return SavePrefab(root, prefabDir, "PF_ObsidianMonolith");
         }
@@ -1213,7 +1213,7 @@ namespace Elsewhere.FuneralExpress.Editor
         {
             var root = new GameObject("PF_HorizonRidge");
             Mesh dome = Save(meshDir, "M_HorizonRidgeDome", f => f.AddOrganicHillDome(54f, 28f, 78f, 16, 9, seed: 3), lightmapUV: false);
-            AddPart(root.transform, "RidgeDome", dome, mats.DistantRidge, solid: false, passableWhy: "distant horizon ridge", contributeGI: false);
+            AddPart(root.transform, "RidgeDome", dome, mats.DistantRidge, solid: true, contributeGI: false);
             return SavePrefab(root, prefabDir, "PF_HorizonRidge");
         }
 
@@ -1242,6 +1242,9 @@ namespace Elsewhere.FuneralExpress.Editor
 
             AddPart(root.transform, "SilhouetteHull", body, mats.IronBlack, solid: false, passableWhy: "distant endless trailing coach", contributeGI: false);
             AddPart(root.transform, "GlowWindows", glowBand, mats.StainedGlass, solid: false, passableWhy: "distant trailing coach windows", contributeGI: false);
+            // 28 of these follow the train: keep them out of the shadow pass to stay phone-light.
+            foreach (var r in root.GetComponentsInChildren<MeshRenderer>())
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             return SavePrefab(root, prefabDir, "PF_TrailingCoach");
         }
 
@@ -1275,8 +1278,8 @@ namespace Elsewhere.FuneralExpress.Editor
                 }
             }, lightmapUV: false);
 
-            AddPart(root.transform, "SisterIron", sisterIron, mats.EbonyPlate, solid: false, passableWhy: "passing parallel Sister Express", contributeGI: false);
-            AddPart(root.transform, "SisterGlass", sisterGlass, mats.StainedGlass, solid: false, passableWhy: "passing Sister Express windows", contributeGI: false);
+            AddPart(root.transform, "SisterIron", sisterIron, mats.EbonyPlate, solid: true, contributeGI: false);
+            AddPart(root.transform, "SisterGlass", sisterGlass, mats.StainedGlass, solid: true, contributeGI: false);
 
             // Twin blazing golden fog-beam cones piercing ahead from Sister Express locomotive (+Z)
             foreach (float lx in new[] { -2.1f, 2.1f })

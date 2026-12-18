@@ -1,12 +1,10 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace Elsewhere.FuneralExpress
 {
     /// <summary>
-    /// Interactive behaviour for PortalArrival and PortalReturn.
-    /// Gently animates the gothic runic rings and lets the warlock interact with PortalReturn
-    /// (E / X) to return to Haven Isle when present in Build Settings.
+    /// The arrival and return arches (the RealmArrival and RealmReturn markers).
+    /// Gently animates the gothic runic rings and, at the return arch, tells the warlock the way home.
     /// </summary>
     public class FuneralPortal : MonoBehaviour
     {
@@ -42,36 +40,18 @@ namespace Elsewhere.FuneralExpress
 
             if (playerTransform == null)
             {
-                var ctl = FindAnyObjectByType<WarlockController>();
+                var ctl = WarlockController.Current != null ? WarlockController.Current : FindAnyObjectByType<WarlockController>();
                 if (ctl != null) playerTransform = ctl.transform;
             }
             if (playerTransform == null) return;
 
+            // Going home is the castle gateway's job (RealmGate): walking into this arch, the RealmReturn
+            // marker, takes the warlock back to the great hall. This only shows the way.
             float d = Vector3.Distance(playerTransform.position, transform.position);
             if (d <= interactRadius)
-            {
-                ActivePrompt = "E / X — Step through Return Portal to Haven Isle";
-                if (WarlockInput.Interact)
-                    TriggerReturn();
-            }
-        }
-
-        void TriggerReturn()
-        {
-            // If Haven Isle / Island scene is registered in Build Settings, load it seamlessly.
-            int count = SceneManager.sceneCountInBuildSettings;
-            for (int i = 0; i < count; i++)
-            {
-                string path = SceneUtility.GetScenePathByBuildIndex(i);
-                if (path.EndsWith("Island.unity") || path.Contains("HavenIsle"))
-                {
-                    SceneManager.LoadScene(i);
-                    return;
-                }
-            }
-
-            StatusMessage = "The Return Portal hums with castle hearthlight — Haven Isle awaits.";
-            statusTimer = 4.5f;
+                ActivePrompt = RealmGate.InRealm
+                    ? "Walk into the arch to return to Haven Isle"
+                    : "This arch leads home when you come through the castle gateway";
         }
     }
 }

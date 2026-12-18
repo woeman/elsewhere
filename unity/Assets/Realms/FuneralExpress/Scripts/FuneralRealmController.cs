@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -9,9 +10,14 @@ namespace Elsewhere.FuneralExpress
 {
     /// <summary>
     /// Master controller for The Funeral Express realm.
-    /// Binds or spawns the Warlock at PortalArrival, enables URP post-processing on the camera,
-    /// manages gothic weather-mood shifts (M or T), guards against falling off the train,
-    /// runs ColliderAudit on startup, and draws a restrained Art Nouveau HUD.
+    /// Two ways in:
+    ///  - Through the castle gateway (RealmGate): the scene loads beside the island. The gateway moves the
+    ///    warlock to RealmArrival and brings him home from RealmReturn; this controller leaves him alone and
+    ///    uses the castle's camera.
+    ///  - Played on its own in the editor: there is no warlock, so this controller makes one and a camera.
+    /// It also shifts the weather moods (M), catches the warlock if he falls or is left behind, puts colliders
+    /// on the scenery outside the train, and draws the realm's HUD. It only touches lighting, sky and camera
+    /// while this scene is the active one, so nothing leaks back to Haven Isle.
     /// </summary>
     public class FuneralRealmController : MonoBehaviour
     {
@@ -28,6 +34,16 @@ namespace Elsewhere.FuneralExpress
         public float moodAutoShiftInterval = 52f;
         public float fallRescueY = -9.5f;
 
+        [Header("Left behind")]
+        [Tooltip("Off the train the scenery carries the warlock backwards; past these limits the mist brings him back aboard.")]
+        public float leftBehindZ = -165f;
+        public float wanderLimitX = 150f;
+        public float aheadLimitZ = 220f;
+
+        [Header("Held for Will")]
+        [Tooltip("The silent ebony knight in the fifth coach is held back until Will decides who he is (18 Dec 2026).")]
+        public bool holdKnight = true;
+
         WarlockController warlock;
         WarlockCamera warlockCam;
         int moodIndex;
@@ -35,6 +51,11 @@ namespace Elsewhere.FuneralExpress
         bool showHelp = true;
         string rescueNotice = "";
         float rescueTimer;
+
+        /// <summary>True when the scene is played on its own, with no castle around it.</summary>
+        bool standalone;
+        bool atmosphereApplied;
+        bool hadPostProcessing, savedPostProcessing;
 
         GUIStyle panelStyle;
         GUIStyle titleStyle;
@@ -49,25 +70,43 @@ namespace Elsewhere.FuneralExpress
         static readonly int AuroraAId = Shader.PropertyToID("_AuroraA");
         static readonly int AuroraBId = Shader.PropertyToID("_AuroraB");
 
+        /// <summary>This realm is what the player is in: its own scene is active and, through the gateway, the gateway says so.</summary>
+        bool Live => standalone || (RealmGate.InRealm && SceneManager.GetActiveScene() == gameObject.scene);
+
+        void Awake()
+        {
+            standalone = WarlockController.Current == null && FindAnyObjectByType<WarlockController>() == null;
+
+            // The realm spec says the castle's camera is used: switch off any camera saved in this scene.
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+                foreach (var c in root.GetComponentsInChildren<Camera>(true))
+                    if (c.GetComponent<WarlockCamera>() == null) c.gameObject.SetActive(false);
+        }
+
+        void OnEnable() { Look.Changed += OnElsewhereThemeCycle; }
+        void OnDisable() { Look.Changed -= OnElsewhereThemeCycle; }
+
         void Start()
         {
             if (portalArrival == null)
             {
-                var arrivalGo = GameObject.Find("PortalArrival");
+                var arrivalGo = GameObject.Find("RealmArrival");
                 if (arrivalGo != null) portalArrival = arrivalGo.transform;
             }
             if (portalReturn == null)
             {
-                var returnGo = GameObject.Find("PortalReturn");
+                var returnGo = GameObject.Find("RealmReturn");
                 if (returnGo != null) portalReturn = returnGo.GetComponent<FuneralPortal>();
             }
 
             BindOrSpawnWarlock();
-            ApplyAtmosphereImmediate(FuneralPalette.Moods[moodIndex]);
-            Look.Changed += OnElsewhereThemeCycle;
 
             if (trainRoot != null)
             {
+                if (holdKnight)
+                    foreach (var t in trainRoot.GetComponentsInChildren<Transform>(true))
+                        if (t.name == "SilentEbonyKnight") t.gameObject.SetActive(false);
+
                 // Bridge FuneralPassable onto Elsewhere.Passable at runtime so ColliderAudit recognizes them cleanly
                 foreach (var fp in trainRoot.GetComponentsInChildren<FuneralPassable>(true))
                 {
@@ -76,99 +115,120 @@ namespace Elsewhere.FuneralExpress
                 }
                 ColliderAudit.Run(trainRoot);
             }
+
+            var scroller = FindInScene<FuneralWorldScroller>();
+            if (scroller != null && scroller.GetComponent<FuneralWorldSolids>() == null)
+                scroller.gameObject.AddComponent<FuneralWorldSolids>().Setup(scroller, warlock);
+        }
+
+        T FindInScene<T>() where T : Component
+        {
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+            {
+                var c = root.GetComponentInChildren<T>(true);
+                if (c != null) return c;
+            }
+            return null;
         }
 
         void OnDestroy()
         {
-            Look.Changed -= OnElsewhereThemeCycle;
             if (panelTex != null) Destroy(panelTex);
             if (borderTex != null) Destroy(borderTex);
+            if (standalone) return;
+
+            // Leave the castle's camera and sky as we found them.
+            if (warlockCam != null && hadPostProcessing)
+            {
+                var camData = warlockCam.GetComponent<UniversalAdditionalCameraData>();
+                if (camData != null) camData.renderPostProcessing = savedPostProcessing;
+            }
+            if (skyboxMaterial != null && RenderSettings.skybox == skyboxMaterial)
+                RenderSettings.skybox = null;
         }
 
         void OnElsewhereThemeCycle(Theme _)
         {
-            // Keep our custom Funeral Express skybox & shift smoothly between realm weather moods.
+            // Pressing T in the realm shifts the weather instead. The castle's own theme change when you walk
+            // home also fires this; by then the realm is no longer live, so the island keeps its own sky.
+            if (!Live) return;
             CycleMood();
-            if (skyboxMaterial != null)
-                RenderSettings.skybox = skyboxMaterial;
-            if (warlockCam != null)
-            {
-                var c = warlockCam.GetComponent<Camera>();
-                if (c != null) c.clearFlags = CameraClearFlags.Skybox;
-            }
+            ApplyAtmosphereImmediate(FuneralPalette.Moods[moodIndex]);
         }
 
         void BindOrSpawnWarlock()
         {
-            Vector3 spawnPos = (portalArrival != null ? portalArrival.position : new Vector3(0f, 2.26f, -50.2f)) + Vector3.up * 0.18f;
-            Quaternion spawnRot = portalArrival != null ? portalArrival.rotation : Quaternion.identity;
-
-            warlock = FindAnyObjectByType<WarlockController>();
-            Camera mainCam = Camera.main;
-
-            if (warlock == null)
+            if (!standalone)
             {
-                // Disable any placeholder preview camera before creating the Warlock's camera rig
-                if (mainCam != null && mainCam.GetComponent<WarlockCamera>() == null)
-                    mainCam.gameObject.SetActive(false);
-
-                var playerGo = new GameObject("Warlock");
-                playerGo.transform.SetPositionAndRotation(spawnPos, spawnRot);
-                playerGo.AddComponent<CharacterController>();
-                warlock = playerGo.AddComponent<WarlockController>();
-                warlock.home = spawnPos;
-
-                var camGo = new GameObject("FuneralWarlockCamera");
-                var cam = camGo.AddComponent<Camera>();
-                cam.nearClipPlane = 0.08f;
-                cam.farClipPlane = 1200f;
-                cam.clearFlags = CameraClearFlags.Skybox;
-                cam.allowHDR = true;
-                camGo.tag = "MainCamera";
-                camGo.AddComponent<AudioListener>();
-
-                var camData = camGo.GetComponent<UniversalAdditionalCameraData>();
-                if (camData == null) camData = camGo.AddComponent<UniversalAdditionalCameraData>();
-                camData.renderPostProcessing = true;
-                camData.volumeLayerMask = ~0;
-                camData.renderType = CameraRenderType.Base;
-
-                warlockCam = camGo.AddComponent<WarlockCamera>();
-                warlockCam.target = playerGo.transform;
-                warlockCam.body = warlock;
-                warlockCam.yaw = spawnRot.eulerAngles.y;
-                warlockCam.pitch = 7f;
-                warlock.cam = warlockCam;
-                Look.Cam = cam;
-            }
-            else
-            {
-                warlock.home = spawnPos;
-                warlock.Teleport(spawnPos);
-                warlockCam = FindAnyObjectByType<WarlockCamera>();
+                // Through the gateway: it has already placed the warlock (or is about to). Don't move him or
+                // change his respawn point; just borrow his camera.
+                warlock = WarlockController.Current != null ? WarlockController.Current : FindAnyObjectByType<WarlockController>();
+                warlockCam = warlock != null && warlock.cam != null ? warlock.cam : FindAnyObjectByType<WarlockCamera>();
                 if (warlockCam != null)
                 {
-                    warlockCam.yaw = spawnRot.eulerAngles.y;
                     var cam = warlockCam.GetComponent<Camera>();
                     if (cam != null)
                     {
-                        cam.clearFlags = CameraClearFlags.Skybox;
                         cam.allowHDR = true;
                         var camData = cam.GetComponent<UniversalAdditionalCameraData>();
                         if (camData == null) camData = cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
+                        hadPostProcessing = true;
+                        savedPostProcessing = camData.renderPostProcessing;
                         camData.renderPostProcessing = true;
-                        camData.volumeLayerMask = ~0;
                     }
                 }
+                if (funeralAudio != null && warlock != null)
+                    funeralAudio.listenerTarget = warlock.transform;
+                return;
             }
 
-            if (funeralAudio != null && warlock != null)
+            Vector3 spawnPos = (portalArrival != null ? portalArrival.position : new Vector3(0f, 2.26f, -50.2f)) + Vector3.up * 0.18f;
+            Quaternion spawnRot = portalArrival != null ? portalArrival.rotation : Quaternion.identity;
+
+            var playerGo = new GameObject("Warlock");
+            playerGo.transform.SetPositionAndRotation(spawnPos, spawnRot);
+            playerGo.AddComponent<CharacterController>();
+            warlock = playerGo.AddComponent<WarlockController>();
+            warlock.home = spawnPos;
+
+            var camGo = new GameObject("FuneralWarlockCamera");
+            var newCam = camGo.AddComponent<Camera>();
+            newCam.nearClipPlane = 0.08f;
+            newCam.farClipPlane = 1200f;
+            newCam.clearFlags = CameraClearFlags.Skybox;
+            newCam.allowHDR = true;
+            camGo.tag = "MainCamera";
+            camGo.AddComponent<AudioListener>();
+
+            var data = camGo.GetComponent<UniversalAdditionalCameraData>();
+            if (data == null) data = camGo.AddComponent<UniversalAdditionalCameraData>();
+            data.renderPostProcessing = true;
+            data.volumeLayerMask = ~0;
+            data.renderType = CameraRenderType.Base;
+
+            warlockCam = camGo.AddComponent<WarlockCamera>();
+            warlockCam.target = playerGo.transform;
+            warlockCam.body = warlock;
+            warlockCam.yaw = spawnRot.eulerAngles.y;
+            warlockCam.pitch = 7f;
+            warlock.cam = warlockCam;
+            Look.Cam = newCam;
+
+            if (funeralAudio != null)
                 funeralAudio.listenerTarget = warlock.transform;
         }
 
         void Update()
         {
+            if (!Live) return;
             float dt = Time.deltaTime;
+
+            if (!atmosphereApplied)
+            {
+                // First frame with this scene active: its lighting settings are the ones being written now.
+                ApplyAtmosphereImmediate(FuneralPalette.Moods[moodIndex]);
+                atmosphereApplied = true;
+            }
 
             // M cycles weather moods manually
 #if ENABLE_INPUT_SYSTEM
@@ -189,13 +249,22 @@ namespace Elsewhere.FuneralExpress
 
             BlendAtmosphere(FuneralPalette.Moods[moodIndex], Mathf.Clamp01(dt * 0.65f));
 
-            // Safety net: if the warlock leaps off the rushing train into the abyss, veil mist returns them
-            if (warlock != null && warlock.transform.position.y < fallRescueY)
+            // Safety net: if the warlock leaps into the gorge, or the scenery carries him too far behind
+            // (or he flies too far off), the veil mist returns him aboard.
+            if (warlock != null)
             {
-                Vector3 back = portalArrival != null ? portalArrival.position : new Vector3(0f, 2.35f, -51.5f);
-                warlock.Teleport(back);
-                rescueNotice = "The veil mist catches you and draws you back aboard the Funeral Express.";
-                rescueTimer = 3.8f;
+                Vector3 p = warlock.transform.position;
+                bool fell = p.y < fallRescueY;
+                bool lost = p.z < leftBehindZ || p.z > aheadLimitZ || Mathf.Abs(p.x) > wanderLimitX;
+                if (fell || lost)
+                {
+                    Vector3 back = portalArrival != null ? portalArrival.position + Vector3.up * 0.18f : new Vector3(0f, 2.35f, -51.5f);
+                    warlock.Teleport(back);
+                    rescueNotice = fell
+                        ? "The veil mist catches you and draws you back aboard the Funeral Express."
+                        : "The Funeral Express does not wait. The veil mist draws you back aboard.";
+                    rescueTimer = 3.8f;
+                }
             }
 
             if (rescueTimer > 0f)
@@ -230,6 +299,11 @@ namespace Elsewhere.FuneralExpress
                 skyboxMaterial.SetColor(SkyHorizonId, m.SkyHorizon);
                 skyboxMaterial.SetColor(AuroraAId, m.AuroraTintA);
                 skyboxMaterial.SetColor(AuroraBId, m.AuroraTintB);
+            }
+            if (warlockCam != null)
+            {
+                var c = warlockCam.GetComponent<Camera>();
+                if (c != null) c.clearFlags = CameraClearFlags.Skybox;
             }
 
             if (keyMoonLight != null)
@@ -280,7 +354,7 @@ namespace Elsewhere.FuneralExpress
             if (p.z < -6f)  return "Casket & Candelabra Nave" + suffix;
             if (p.z < 22f)  return "Velvet Dining Wake Hall" + suffix;
             if (p.z < 50f)  return "Library & Bioluminescent Conservatory" + suffix;
-            if (p.z < 78f)  return "Vigil Gallery of the Ebony Knight" + suffix;
+            if (p.z < 78f)  return "Gallery Coach" + suffix;
             if (p.z < 92f)  return "Coal Tender" + suffix;
             return "Cathedral Funeral Locomotive" + suffix;
         }
@@ -344,6 +418,7 @@ namespace Elsewhere.FuneralExpress
 
         void OnGUI()
         {
+            if (!Live) return;
             EnsureGuiStyles();
 
             // Top-left Gothic Art Nouveau plaque
@@ -378,7 +453,7 @@ namespace Elsewhere.FuneralExpress
                     "WASD / Stick: Walk & climb roof stairs\n" +
                     "Shift: Sprint  ·  Space: Jump (x5) & Glide\n" +
                     "F: Wing flight  ·  V: Switch camera view\n" +
-                    "M: Shift weather mood  ·  R: Return to Arrival",
+                    "M or T: Shift weather  ·  H: Back to arrival",
                     subStyle);
             }
         }
