@@ -1,0 +1,85 @@
+using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
+namespace Elsewhere
+{
+    /// <summary>
+    /// Reads keyboard, mouse and gamepad each frame (new Input System). One place for every
+    /// binding, so the controls list on screen and the code always agree.
+    /// </summary>
+    public static class WarlockInput
+    {
+        public static Vector2 Move, Look;
+        public static float Zoom;
+        public static bool Run, JumpHeld, JumpPressed, Fire, CycleView, CycleTheme, Home, UnlockMouse, ClickedGame;
+        public static bool UsingPad;
+
+        public static readonly string[] Help =
+        {
+            "Move: WASD / left stick",
+            "Look: mouse / right stick",
+            "Run: Shift / L3",
+            "Jump, hold in the air to levitate: Space / A",
+            "Fireball: left click / RT",
+            "Change view: C / R3 / View button",
+            "Change theme: T / Y",
+            "Zoom: scroll / d-pad up and down",
+            "Back home: H / Start",
+            "Free the mouse: Esc",
+        };
+
+        public static void Poll()
+        {
+            Move = Vector2.zero; Look = Vector2.zero; Zoom = 0f;
+            Run = JumpHeld = JumpPressed = Fire = CycleView = CycleTheme = Home = UnlockMouse = ClickedGame = false;
+#if ENABLE_INPUT_SYSTEM
+            var kb = Keyboard.current;
+            var mouse = Mouse.current;
+            var pad = Gamepad.current;
+            if (kb != null)
+            {
+                float x = (kb.dKey.isPressed ? 1 : 0) - (kb.aKey.isPressed ? 1 : 0);
+                float y = (kb.wKey.isPressed ? 1 : 0) - (kb.sKey.isPressed ? 1 : 0);
+                Move += new Vector2(x, y);
+                Run |= kb.leftShiftKey.isPressed;
+                JumpHeld |= kb.spaceKey.isPressed;
+                JumpPressed |= kb.spaceKey.wasPressedThisFrame;
+                CycleView |= kb.cKey.wasPressedThisFrame;
+                CycleTheme |= kb.tKey.wasPressedThisFrame;
+                Home |= kb.hKey.wasPressedThisFrame;
+                UnlockMouse |= kb.escapeKey.wasPressedThisFrame;
+            }
+            if (mouse != null)
+            {
+                if (Cursor.lockState == CursorLockMode.Locked)
+                {
+                    Look += mouse.delta.ReadValue() * 0.12f;
+                    Fire |= mouse.leftButton.wasPressedThisFrame;
+                }
+                else ClickedGame |= mouse.leftButton.wasPressedThisFrame;
+                float s = mouse.scroll.ReadValue().y;
+                if (Mathf.Abs(s) > 0.01f) Zoom -= Mathf.Sign(s);
+            }
+            if (pad != null)
+            {
+                Vector2 ls = pad.leftStick.ReadValue(), rs = pad.rightStick.ReadValue();
+                if (ls.sqrMagnitude > 0.02f || rs.sqrMagnitude > 0.02f || pad.buttonSouth.isPressed) UsingPad = true;
+                Move += ls;
+                Look += rs * 160f * Time.deltaTime;
+                Run |= pad.leftStickButton.isPressed;
+                JumpHeld |= pad.buttonSouth.isPressed;
+                JumpPressed |= pad.buttonSouth.wasPressedThisFrame;
+                Fire |= pad.rightTrigger.wasPressedThisFrame;
+                CycleView |= pad.rightStickButton.wasPressedThisFrame || pad.selectButton.wasPressedThisFrame;
+                CycleTheme |= pad.buttonNorth.wasPressedThisFrame;
+                Home |= pad.startButton.wasPressedThisFrame;
+                if (pad.dpad.up.wasPressedThisFrame) Zoom -= 1f;
+                if (pad.dpad.down.wasPressedThisFrame) Zoom += 1f;
+            }
+#endif
+            if (Move.sqrMagnitude > 1f) Move.Normalize();
+        }
+    }
+}

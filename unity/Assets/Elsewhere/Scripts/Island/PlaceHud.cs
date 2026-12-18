@@ -1,0 +1,66 @@
+using UnityEngine;
+
+namespace Elsewhere
+{
+    /// <summary>
+    /// A plain on-screen label for stage 1: where you are, the view and theme, the controls,
+    /// and the collider check's result. Placeholder until the real UI.
+    /// </summary>
+    public class PlaceHud : MonoBehaviour
+    {
+        public Transform player;
+        public WarlockCamera rig;
+        public WarlockController body;
+        bool showHelp = true;
+        GUIStyle box, small;
+
+        string Where(out string about)
+        {
+            about = "";
+            if (!player) return "";
+            float x = player.position.x, z = -player.position.z, y = player.position.y;
+            bool inCastle = x > HavenIsle.CastleX0 && x < HavenIsle.CastleX1 && z > HavenIsle.CastleZ0 && z < HavenIsle.CastleZ1;
+            if (inCastle && y < 16.5f)
+            {
+                bool nearCrypt = Vector2.Distance(new Vector2(x, z), new Vector2(-14.6f, -128f)) < 4f;
+                about = nearCrypt ? "The crypt door. Locked. For later." : "Cells, chains and dripping stone under the great hall";
+                return "Dungeon";
+            }
+            string best = ""; float bd = 1e9f;
+            foreach (var p in HavenIsle.Places)
+            {
+                float d = (p.x - x) * (p.x - x) + (p.z - z) * (p.z - z);
+                if (d < bd) { bd = d; best = p.name; about = p.about; }
+            }
+            return best;
+        }
+
+        void OnGUI()
+        {
+            if (box == null)
+            {
+                box = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.UpperLeft, fontSize = 15, wordWrap = true };
+                small = new GUIStyle(GUI.skin.label) { fontSize = 13 };
+            }
+            if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.F1) showHelp = !showHelp;
+
+            string place = Where(out string about);
+            string state = body && body.Swimming ? "  (swimming)" : body && body.Levitating ? "  (levitating)" : "";
+            GUI.Box(new Rect(12, 12, 360, 64), place + state + "\n" + about, box);
+            string view = rig ? rig.ViewName : "";
+            GUI.Label(new Rect(12, 80, 420, 22), "View: " + view + "   Theme: " + Look.Names[(int)Mats.Current], small);
+            string check = ColliderAudit.LastMissing < 0 ? "not run" :
+                ColliderAudit.LastMissing == 0 ? "every solid mesh has a collider (" + ColliderAudit.LastChecked + " checked)" :
+                ColliderAudit.LastMissing + " meshes with no collider (see Console)";
+            GUI.Label(new Rect(12, 100, 520, 22), "Collider check: " + check, small);
+            if (Cursor.lockState != CursorLockMode.Locked)
+                GUI.Label(new Rect(12, 120, 420, 22), "Click the game to look around with the mouse.", small);
+
+            if (showHelp)
+            {
+                float h = 22 + WarlockInput.Help.Length * 19;
+                GUI.Box(new Rect(Screen.width - 352, 12, 340, h), "Controls (F1 hides)\n" + string.Join("\n", WarlockInput.Help), box);
+            }
+        }
+    }
+}
