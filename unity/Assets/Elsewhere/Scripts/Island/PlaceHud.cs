@@ -19,6 +19,7 @@ namespace Elsewhere
 
         string Where(out string about)
         {
+            if (RealmGate.InRealm) { about = RealmGate.RealmStatus; return RealmGate.RealmTitle; }
             about = "";
             if (!player) return "";
             float x = player.position.x, z = -player.position.z, y = player.position.y;

@@ -78,6 +78,25 @@ namespace Elsewhere
             E("fairyteal", C(.55f, 1f, .95f), C(.60f, 1f, .95f), C(.50f, 1f, 1f), C(1.2f, 3.8f, 3.6f), C(1f, 2.8f, 2.7f), C(1f, 4f, 4f), .2f);
             E("fairyrose", C(1f, .60f, .85f), C(1f, .65f, .85f), C(1f, .50f, 1f), C(3.8f, 1.4f, 3f), C(2.8f, 1.1f, 2.2f), C(4f, 1f, 4f), .2f);
             E("fairylime", C(.80f, 1f, .55f), C(.85f, 1f, .60f), C(.70f, 1f, .40f), C(2.6f, 4f, 1.2f), C(2f, 3f, .9f), C(2.5f, 4f, 1f), .2f);
+            // The Garden of Sleeping Gods (a realm, so the same in every theme): moss, slate-teal stone, honey and crimson.
+            void Same(string k, Color c, float sm = .15f) => D(k, c, c, c, sm);
+            void Glow(string k, Color c, Color e, float sm = .3f) => E(k, c, c, c, e, e, e, sm);
+            Same("gmoss", C(.16f, .22f, .15f), .05f);
+            Same("gearth", C(.13f, .15f, .13f), .05f);
+            Same("godstone", C(.38f, .42f, .41f), .08f);
+            Same("godmoss", C(.20f, .28f, .19f), .05f);
+            Same("stalk", C(.72f, .64f, .50f), .2f);
+            Same("cap", C(.42f, .24f, .17f), .35f);
+            Glow("gills", C(.85f, .72f, .50f), C(.55f, .40f, .18f), .3f);
+            Same("gmirror", C(.10f, .14f, .15f), .97f);
+            Glow("dew", C(.75f, .90f, .95f), C(.4f, .6f, .7f), .95f);
+            Same("ebony", C(.05f, .05f, .06f), .75f);
+            Glow("crimson", C(.78f, .09f, .24f), C(2.4f, .25f, .55f), .4f);
+            Same("crimsondim", C(.30f, .06f, .10f), .3f);
+            Same("reed", C(.48f, .45f, .30f), .1f);
+            Same("rotwood", C(.24f, .20f, .16f), .05f);
+            Same("bonewhite", C(.78f, .76f, .70f), .25f);
+            Same("featherstone", C(.62f, .64f, .62f), .15f);
             // Book bindings and pages for the castle library.
             D("tomered", C(.30f, .05f, .06f), C(.55f, .10f, .10f), C(.70f, .05f, .35f), .35f);
             D("tomegreen", C(.06f, .18f, .10f), C(.14f, .36f, .20f), C(.10f, .55f, .40f), .35f);

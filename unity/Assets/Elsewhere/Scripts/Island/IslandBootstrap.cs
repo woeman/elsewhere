@@ -34,6 +34,7 @@ namespace Elsewhere
             terrain.Build(world);
             CastleBuilder.Make(world);
             CastleLibrary.Make(world);
+            RealmGate.Make(world);
             IslandBuilder.Make(world);
             Fairies.Make(world);
             Dragon.Make(world);

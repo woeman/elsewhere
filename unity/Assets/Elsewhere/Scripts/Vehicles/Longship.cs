@@ -311,24 +311,35 @@ namespace Elsewhere
         /// If a Meshy longship has been added (Resources/Models/Longship/Longship), it replaces the stand-in
         /// hull, sail and shields; the magic, the oars' glow and the steering place stay.
         /// </summary>
+        /// <summary>Turn the Meshy model by this many degrees if its bow comes in facing backwards (try 180).</summary>
+        public static float ModelYaw = 0f;
+
+        /// <summary>The trireme's length from bow to stern in metres (Will: the main vessel, "I wouldn't like it to be enormous").</summary>
+        public const float TriremeLength = 17f;
+
         void LoadMeshy()
         {
-            var prefab = Resources.Load<GameObject>("Models/Longship/Longship");
+            // Will's Meshy trireme is the main vessel (18 Dec 2026); the Meshy longship slot is the fallback.
+            string name = "Trireme";
+            float length = TriremeLength;
+            var prefab = Resources.Load<GameObject>("Models/Trireme/Trireme");
+            if (prefab == null) { name = "Longship"; length = 23f; prefab = Resources.Load<GameObject>("Models/Longship/Longship"); }
             if (prefab == null) return;
             var go = Instantiate(prefab, model);
-            go.name = "Meshy longship";
-            var tex = Resources.Load<Texture2D>("Models/Longship/Longship_texture");
-            if (tex != null) foreach (var r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterial = Mats.Textured("Longship", tex, 0.25f);
+            go.name = "Meshy " + name.ToLowerInvariant();
+            var tex = Resources.Load<Texture2D>("Models/" + name + "/" + name + "_texture");
+            if (tex != null) foreach (var r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterial = Mats.Textured(name, tex, 0.25f);
             Bounds b = new Bounds(go.transform.position, Vector3.zero);
             bool any = false;
             foreach (var r in go.GetComponentsInChildren<Renderer>()) { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
             if (!any) return;
-            float s = 23f / Mathf.Max(b.size.x, b.size.z);
+            float s = length / Mathf.Max(b.size.x, b.size.z);
             go.transform.localScale *= s;
             if (b.size.x > b.size.z) go.transform.localRotation = Quaternion.Euler(0, 90f, 0) * go.transform.localRotation;
             go.transform.localPosition = V(0f, -b.min.y * s - 0.6f, 0f);
             foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
                 if (!mf.GetComponent<Collider>()) mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+            if (ModelYaw != 0f) go.transform.localRotation = Quaternion.Euler(0, ModelYaw, 0) * go.transform.localRotation;
             var standIn = model.Find("Stand-in longship");
             if (standIn)
                 foreach (Transform c in standIn)

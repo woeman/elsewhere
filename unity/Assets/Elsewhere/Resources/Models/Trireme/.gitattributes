@@ -1,0 +1,5 @@
+# The trireme model is bigger than GitHub's 100 MB limit for a normal file, so it goes through Git LFS.
+*.glb filter=lfs diff=lfs merge=lfs -text
+*.fbx filter=lfs diff=lfs merge=lfs -text
+*.png filter=lfs diff=lfs merge=lfs -text
+*.jpg filter=lfs diff=lfs merge=lfs -text
