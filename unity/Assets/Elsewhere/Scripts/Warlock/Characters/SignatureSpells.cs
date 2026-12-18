@@ -13,6 +13,12 @@ namespace Elsewhere
         public static void Release(GltfWarlock w, Vector3 aim)
         {
             Vector3 from = w.SpellHead();
+            // Never start inside him or the ground: if the clip's koi/planet is low, behind or far off,
+            // start just in front of his chest instead.
+            var body = w.transform.position;
+            Vector3 safe = body + Vector3.up * 1.5f + new Vector3(aim.x, 0f, aim.z).normalized * 0.9f;
+            Vector3 rel = from - body;
+            if (rel.y < 0.9f || rel.magnitude > 3f || Vector3.Dot(new Vector3(rel.x, 0f, rel.z), aim) < -0.2f) from = safe;
             PracticeRange.SpellCast(w.transform.position);
             if (w.Kind == WarlockKind.Commuter) EarlGreyKoi.Launch(from, aim, w);
             else MotionCarried.Launch(from, aim, w);
@@ -63,9 +69,21 @@ namespace Elsewhere
         {
             float step = speed * Time.deltaTime;
             water = false;
-            if (Physics.SphereCast(t.position, radius, dir, out var hit, step, ~(1 << 2), QueryTriggerInteraction.Ignore))
+            var me = WarlockController.Current ? WarlockController.Current.transform : null;
+            var hits = Physics.SphereCastAll(t.position, radius, dir, step, ~(1 << 2), QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue; int bi = -1;
+            for (int i = 0; i < hits.Length; i++)
             {
-                point = hit.point; normal = hit.normal;
+                var h = hits[i];
+                // Skip the caster (and anything he carries), and overlaps at the very start of the sweep
+                // (distance 0, no real contact point) which would burst the spell in his hands.
+                if (h.distance <= 0f && h.point == Vector3.zero) continue;
+                if (me && h.collider.transform.IsChildOf(me)) continue;
+                if (h.distance < best) { best = h.distance; bi = i; }
+            }
+            if (bi >= 0)
+            {
+                point = hits[bi].point; normal = hits[bi].normal;
                 return true;
             }
             Vector3 next = t.position + dir * step;

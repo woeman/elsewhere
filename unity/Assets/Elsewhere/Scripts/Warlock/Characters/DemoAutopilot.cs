@@ -48,6 +48,25 @@ namespace Elsewhere
 
         void Start() { StartCoroutine(Tour()); }
 
+        /// <summary>Diagnostic: lists what is drawn close to the lens, so a stray shape in a frame can be named.</summary>
+        void LogNearCamera()
+        {
+            var cam = Camera.main;
+            if (!cam) return;
+            var sb = new System.Text.StringBuilder("Elsewhere demo: near the camera at frame " + frame + " (cam " + cam.transform.position + "):\n");
+            foreach (var r in Resources.FindObjectsOfTypeAll<Renderer>())
+            {
+                if (!r.enabled || !r.gameObject.scene.IsValid() || !r.gameObject.activeInHierarchy || !r.isVisible) continue;
+                float d = Mathf.Sqrt(r.bounds.SqrDistance(cam.transform.position));
+                if (d > 4f) continue;
+                string path = r.name;
+                for (var p = r.transform.parent; p && path.Length < 160; p = p.parent) path = p.name + "/" + path;
+                sb.Append("  ").Append(d.ToString("0.00")).Append(" m  ").Append(path).Append("  [")
+                  .Append(r.sharedMaterial ? r.sharedMaterial.name : "-").Append("] size ").Append(r.bounds.size).Append('\n');
+            }
+            Debug.Log(sb.ToString());
+        }
+
         void LateUpdate()
         {
             var w = WarlockController.Current;
@@ -56,6 +75,7 @@ namespace Elsewhere
                 if (!float.IsNaN(lookYaw)) w.cam.yaw = Mathf.LerpAngle(w.cam.yaw, lookYaw, 1f - Mathf.Exp(-Time.deltaTime * 4f));
                 if (!float.IsNaN(lookPitch)) w.cam.pitch = Mathf.Lerp(w.cam.pitch, lookPitch, 1f - Mathf.Exp(-Time.deltaTime * 4f));
             }
+            if (Running && (frame == 75 || frame == 105)) LogNearCamera();
             if (Running && Time.frameCount > 3) ScreenCapture.CaptureScreenshot(Path.Combine(outDir, "f" + (frame++).ToString("00000") + ".png"));
         }
 

@@ -206,9 +206,9 @@ namespace Elsewhere
                 var t = c.GetComponentInParent<RangeTarget>();
                 if (t == null || !seen.Add(t)) continue;
                 total += t.Struck(c.bounds.center, true);
-                SpellHits++;
             }
             if (seen.Count == 0) return;
+            SpellHits++;   // one spell, one hit, however many targets it caught
             Add(total, what + (seen.Count > 1 ? " x" + seen.Count : ""));
         }
 
