@@ -46,7 +46,7 @@ namespace Elsewhere
             cc.height = 1.8f; cc.radius = 0.35f; cc.center = new Vector3(0, 0.9f, 0);
             cc.slopeLimit = 55f; cc.stepOffset = 0.5f; cc.skinWidth = 0.04f;
             gameObject.layer = 2; // Ignore Raycast: the camera and fireballs look past the warlock
-            model = MushroomWarlock.Make(transform, out wings);
+            model = FrogWarlock.Make(transform, out wings);
         }
 
         public void SetFirstPerson(bool on) { if (model) model.SetActive(!on); }

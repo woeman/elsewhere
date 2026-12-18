@@ -1,0 +1,55 @@
+#if UNITY_EDITOR
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace Elsewhere.EditorTools
+{
+    /// <summary>
+    /// Builds a Windows version that runs without Unity installed (Will, 18 Dec 2026: he wants to play
+    /// Elsewhere on his Windows PC). Needs the editor's "Windows Build Support (Mono)" module.
+    /// From the menu: Elsewhere > Build for Windows. From a terminal (batch mode):
+    ///   Unity -batchmode -quit -projectPath unity -executeMethod Elsewhere.EditorTools.ElsewhereBuild.Windows
+    /// The game lands in unity/Builds/Windows/ (ignored by git); zip that whole folder and
+    /// double-click Elsewhere.exe after unzipping.
+    /// </summary>
+    public static class ElsewhereBuild
+    {
+        const string ScenePath = "Assets/Elsewhere/Scenes/Island.unity";
+
+        [MenuItem("Elsewhere/Build for Windows")]
+        public static void Windows()
+        {
+            if (!File.Exists(ScenePath))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                new GameObject("Haven Isle bootstrap").AddComponent<IslandBootstrap>();
+                EditorSceneManager.SaveScene(scene, ScenePath);
+                AssetDatabase.Refresh();
+            }
+            var scenes = EditorBuildSettings.scenes.Where(s => s.enabled && File.Exists(s.path)).Select(s => s.path).ToList();
+            if (!scenes.Contains(ScenePath)) scenes.Insert(0, ScenePath);
+
+            string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Builds/Windows"));
+            Directory.CreateDirectory(outDir);
+            PlayerSettings.productName = "Elsewhere";
+            PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = scenes.ToArray(),
+                locationPathName = Path.Combine(outDir, "Elsewhere.exe"),
+                target = BuildTarget.StandaloneWindows64,
+                targetGroup = BuildTargetGroup.Standalone,
+                options = BuildOptions.None
+            });
+            var s = report.summary;
+            Debug.Log($"Elsewhere: Windows build {s.result}, {s.totalErrors} errors, {s.totalSize / (1024 * 1024)} MB, in {outDir}");
+            if (Application.isBatchMode) EditorApplication.Exit(s.result == BuildResult.Succeeded ? 0 : 1);
+        }
+    }
+}
+#endif
