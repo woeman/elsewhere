@@ -73,7 +73,7 @@ namespace Elsewhere
 
             if (showHelp)
             {
-                float h = 22 + WarlockInput.Help.Length * 19;
+                float h = 30 + WarlockInput.Help.Length * box.lineHeight * 1.08f;
                 GUI.Box(new Rect(Screen.width - 352, 12, 340, h), "Controls (F1 hides)\n" + string.Join("\n", WarlockInput.Help), box);
             }
         }

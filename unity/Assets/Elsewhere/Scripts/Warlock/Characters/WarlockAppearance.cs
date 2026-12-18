@@ -152,12 +152,12 @@ namespace Elsewhere
             float rise = (1f - Mathf.Clamp01(age / 0.25f)) * 14f;
             var old = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, a * 0.85f);
-            var r = new Rect(Screen.width * 0.5f - 180f, 70f + rise, 360f, 64f);
+            var r = new Rect(Screen.width * 0.5f - 230f, 70f + rise, 460f, 74f);
             GUI.Box(r, "", boxStyle);
             GUI.color = new Color(1f, 0.93f, 0.78f, a);
-            GUI.Label(new Rect(r.x, r.y + 4f, r.width, 34f), noteTitle, titleStyle);
+            GUI.Label(new Rect(r.x, r.y + 4f, r.width, 36f), noteTitle, titleStyle);
             GUI.color = new Color(0.85f, 0.95f, 1f, a * 0.9f);
-            GUI.Label(new Rect(r.x, r.y + 36f, r.width, 22f), noteSub, subStyle);
+            GUI.Label(new Rect(r.x, r.y + 44f, r.width, 24f), noteSub, subStyle);
             GUI.color = old;
         }
     }

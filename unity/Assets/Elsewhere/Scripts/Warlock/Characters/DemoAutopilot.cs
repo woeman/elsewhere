@@ -32,6 +32,7 @@ namespace Elsewhere
             Directory.CreateDirectory(d.outDir);
             Running = true;
             Time.captureFramerate = 30;
+            Application.runInBackground = true;   // keep recording when the window isn't in front
         }
 
         /// <summary>Called at the end of WarlockInput.Poll: replaces the devices while the tour runs.</summary>
