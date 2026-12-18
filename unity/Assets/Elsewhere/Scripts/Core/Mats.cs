@@ -89,6 +89,19 @@ namespace Elsewhere
             D("robe", C(.17f, .09f, .25f), C(.30f, .16f, .42f), C(.12f, .05f, .30f), .2f);
             D("hood", C(.09f, .06f, .12f), C(.18f, .10f, .25f), C(.06f, .02f, .15f), .2f);
             D("skin", C(.70f, .62f, .58f), C(.85f, .72f, .62f), C(.65f, .80f, .90f), .3f);
+            // The mushroom warlock (Will, 18 Dec 2026: cone body, bulbous head, mushroom hat, huge grin).
+            D("capred", C(.45f, .06f, .08f), C(.85f, .14f, .12f), C(.95f, .10f, .75f), .45f);
+            D("capspot", C(.78f, .74f, .66f), C(.98f, .95f, .86f), C(1f, .95f, .55f), .3f);
+            D("gills", C(.42f, .36f, .30f), C(.80f, .72f, .58f), C(.55f, .35f, .75f));
+            D("mouth", C(.10f, .02f, .04f), C(.30f, .05f, .08f), C(.20f, .02f, .25f));
+            D("teeth", C(.85f, .84f, .78f), C(1f, 1f, .96f), C(1f, 1f, 1f), .6f);
+            D("blush", C(.70f, .30f, .32f), C(1f, .52f, .55f), C(1f, .40f, .85f), .2f);
+            D("nose", C(.72f, .42f, .40f), C(.98f, .58f, .52f), C(1f, .55f, .30f), .5f);
+            // The dragon that circles the island (Will, 18 Dec 2026).
+            D("dragon", C(.10f, .16f, .12f), C(.22f, .40f, .24f), C(.35f, .10f, .55f), .45f);
+            D("dragonbelly", C(.40f, .32f, .20f), C(.80f, .66f, .40f), C(.95f, .55f, .20f), .3f);
+            D("wing", C(.22f, .08f, .08f), C(.55f, .20f, .14f), C(.10f, .55f, .60f), .25f);
+            D("pupil", C(.02f, .02f, .03f), C(.04f, .04f, .05f), C(.05f, .02f, .10f), .8f);
             E("orb", C(.30f, 1f, .55f), C(.30f, 1f, .55f), C(1f, .40f, .95f), C(.6f, 2.4f, 1.1f), C(.5f, 2.0f, .9f), C(2.4f, .7f, 2.2f), .7f);
             E("fireball", C(1f, .50f, .15f), C(1f, .50f, .15f), C(.70f, .30f, 1f), C(4f, 1.6f, .4f), C(4f, 1.6f, .4f), C(2.5f, .8f, 4f), .2f);
         }

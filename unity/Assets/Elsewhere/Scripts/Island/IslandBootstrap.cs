@@ -34,6 +34,7 @@ namespace Elsewhere
             terrain.Build(world);
             CastleBuilder.Make(world);
             IslandBuilder.Make(world);
+            Dragon.Make(world);
 
             // The warlock starts on the front lane, facing the homestead.
             float x = -10.55f, z = 5.8f;

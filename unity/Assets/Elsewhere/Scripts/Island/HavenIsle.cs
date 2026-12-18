@@ -165,6 +165,11 @@ namespace Elsewhere
                 float inner = Hypot(Mathf.Max(0, Mathf.Abs(x + 3f) - 15f), Mathf.Max(0, Mathf.Abs(z + 121.75f) - 12.25f));
                 h = Lerp(h, CastleGround, 1 - SS(0f, 1.0f, inner));
 
+                // Fix (Will, 18 Dec: "the gate is sort of blocked"): the crags rose about 2 m above the floor
+                // inside the gate passage and the postern. Keep the rock under the floor there.
+                if (x > -5.1f && x < 1.5f && z > -110.5f && z < -106.9f) h = Mathf.Min(h, CastleFloor - 0.15f);
+                if (x > 11.0f && x < 14.6f && z > -125.6f && z < -121.0f) h = Mathf.Min(h, CastleFloor - 0.15f);
+
                 // New: a deep chasm between the castle's east wall and the east bridgehead.
                 float cm = SS(14.2f, 15.4f, x) * SS(22.6f, 21.6f, x) * (1 - SS(7f, 9f, Mathf.Abs(z + 123.3f)));
                 if (cm > 0) h = Mathf.Min(h, Lerp(h, 6.0f, cm));
