@@ -1,1 +1,82 @@
-PLACEHOLDER_FULL_8
+[
+  {
+    "id": "fireball",
+    "name": "Fireball",
+    "school": "Evocation",
+    "description": "A compact sphere of painterly flame that seeks the nearest hostile and blooms on impact. Leaves warm soot and the smell of singed rosemary.",
+    "tooltip": "Hurls a seeking flame that bursts on contact.",
+    "cast_lines": ["Right then, something warm.", "Mind the feathers.", "This one prefers open air.", "Hold still, it curves.", "There. Bloom."],
+    "fail_lines": ["It wandered off toward the hives.", "Only smoke. The bees are unimpressed.", "It popped early and warmed my sleeve."],
+    "islander_reaction": "Bram squints at the scorch and mutters that the quiet hive felt that."
+  },
+  {
+    "id": "blink",
+    "name": "Blink",
+    "school": "Conjuration",
+    "description": "A short step through a fold in the air. You arrive a few paces away with frost on your cuffs and one shoe slightly turned.",
+    "tooltip": "Steps through a fold and reappears nearby.",
+    "cast_lines": ["Just a small fold.", "Excuse the frost.", "There and back, mostly.", "Watch the step that isn't.", "Done. Mostly upright."],
+    "fail_lines": ["I arrived facing the wrong cliff.", "Left a glove in the fold.", "The fold closed on my hat brim."],
+    "islander_reaction": "Elowen notes the tiller twitched when you vanished."
+  },
+  {
+    "id": "polymorph-chicken",
+    "name": "Turn to Chicken",
+    "school": "Transmutation",
+    "description": "The target becomes a slightly indignant chicken for a short while. Feathers match their original colours. Redmorn takes personal offence.",
+    "tooltip": "Turns one target into a temporary chicken.",
+    "cast_lines": ["Cluck, if you would.", "Feathers suit you.", "Only for a minute.", "Mind Captain Biddy.", "There. Poultry."],
+    "fail_lines": ["Only the hat changed.", "It became a very angry gull instead.", "The chicken is wearing their boots."],
+    "islander_reaction": "Captain Biddy salutes the new recruit and immediately demotes it."
+  },
+  {
+    "id": "tide-step",
+    "name": "Tide Step",
+    "school": "Conjuration",
+    "description": "Pulls a thin sheet of seawater under your feet so you can cross wet rock or shallow cove without soaking your hems.",
+    "tooltip": "Walks a temporary path of held seawater.",
+    "cast_lines": ["The water owes me a favour.", "Keep your boots dry.", "It remembers the last tide.", "Step where it darkens.", "There. Firm enough."],
+    "fail_lines": ["It sank after two steps.", "Brought a confused crab with it.", "The sheet froze and cracked."],
+    "islander_reaction": "Quill marks the new high line where your path touched the sand."
+  },
+  {
+    "id": "moth-light",
+    "name": "Moth Light",
+    "school": "Illusion",
+    "description": "A soft, drifting glow that gathers pale moths and reveals hidden paths or footprints for a short while. The moths leave wing-dust that fades by dawn.",
+    "tooltip": "Summons a gentle light that draws moths and shows traces.",
+    "cast_lines": ["Come closer, little ones.", "Just enough to see by.", "They know the way already.", "Don't wave, they'll scatter.", "There. Soft enough."],
+    "fail_lines": ["Only one moth arrived. It looked disappointed.", "The light flickered and drew the wrong insects.", "It showed yesterday's footprints instead."],
+    "islander_reaction": "Moth Wren copies the dust pattern into their book and closes it carefully."
+  },
+  {
+    "id": "hive-hum",
+    "name": "Hive Hum",
+    "school": "Enchantment",
+    "description": "A low, calming vibration that soothes nearby bees or small animals and makes them briefly more curious than hostile. Leaves a faint honey scent on your sleeves.",
+    "tooltip": "Calms bees and small creatures with a quiet hum.",
+    "cast_lines": ["Easy now.", "They already know me.", "Just a little lower.", "Don't startle the quiet ones.", "There. They're listening."],
+    "fail_lines": ["The hum went sharp and they all lifted at once.", "It only worked on the one bee that was already asleep.", "Bram's veil started vibrating."],
+    "islander_reaction": "Bram nods once and leaves an extra jar on the step."
+  },
+  {
+    "id": "shadow-borrow",
+    "name": "Shadow Borrow",
+    "school": "Necromancy",
+    "description": "You briefly take a thin slice of someone's shadow and wear it as a cloak. The original owner feels a chill and loses a step of shade until it returns.",
+    "tooltip": "Borrows a thin shadow for a short cloak of quiet.",
+    "cast_lines": ["Just a sliver.", "It will come back.", "Stay still a moment.", "Don't look at your feet.", "There. Cooler."],
+    "fail_lines": ["I took too much and now they're shorter.", "The shadow refused and stuck to my boot.", "It brought the castle's shadow instead."],
+    "islander_reaction": "Vesper watches the ivy lean away from the missing shade."
+  },
+  {
+    "id": "root-whisper",
+    "name": "Root Whisper",
+    "school": "Transmutation",
+    "description": "You speak to the nearest living root or vine and ask it to shift a stone, clear a path, or hold something steady for a little while. It answers slowly.",
+    "tooltip": "Asks a root to move a small obstacle or hold fast.",
+    "cast_lines": ["If you wouldn't mind.", "Just a little further.", "Thank you, that will do.", "I brought water.", "There. Settled."],
+    "fail_lines": ["It grew the wrong direction and tripped me.", "The root wanted a story first.", "It moved the stone onto my foot."],
+    "islander_reaction": "Nessa's cows avoid the shifted stone and stare at the root."
+  }
+]
