@@ -34,6 +34,11 @@ namespace Elsewhere.EditorTools
             var scenes = EditorBuildSettings.scenes.Where(s => s.enabled && File.Exists(s.path)).Select(s => s.path).ToList();
             if (!scenes.Contains(ScenePath)) scenes.Insert(0, ScenePath);
 
+            // The island's materials are made in code with Shader.Find, so the build must keep those
+            // shaders even though no saved material uses them.
+            IncludeShaders("Universal Render Pipeline/Lit", "Universal Render Pipeline/Simple Lit",
+                           "Universal Render Pipeline/Unlit", "Universal Render Pipeline/Particles/Unlit");
+
             string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Builds/Windows"));
             Directory.CreateDirectory(outDir);
             PlayerSettings.productName = "Elsewhere";
@@ -49,6 +54,25 @@ namespace Elsewhere.EditorTools
             var s = report.summary;
             Debug.Log($"Elsewhere: Windows build {s.result}, {s.totalErrors} errors, {s.totalSize / (1024 * 1024)} MB, in {outDir}");
             if (Application.isBatchMode) EditorApplication.Exit(s.result == BuildResult.Succeeded ? 0 : 1);
+        }
+
+        static void IncludeShaders(params string[] names)
+        {
+            var so = new SerializedObject(UnityEngine.Rendering.GraphicsSettings.GetGraphicsSettings());
+            var list = so.FindProperty("m_AlwaysIncludedShaders");
+            foreach (var n in names)
+            {
+                var sh = Shader.Find(n);
+                if (sh == null) continue;
+                bool have = false;
+                for (int i = 0; i < list.arraySize; i++)
+                    if (list.GetArrayElementAtIndex(i).objectReferenceValue == sh) { have = true; break; }
+                if (have) continue;
+                list.InsertArrayElementAtIndex(list.arraySize);
+                list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = sh;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
         }
     }
 }

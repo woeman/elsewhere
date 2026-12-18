@@ -1,0 +1,81 @@
+# Builds Elsewhere for Windows on GitHub's computers, so Will can play it on his PC without Unity.
+# Needs three repository secrets that Will adds himself (Settings > Secrets and variables > Actions):
+#   UNITY_LICENSE   the whole text of Unity_lic.ulf from his Mac
+#   UNITY_EMAIL     his Unity account email
+#   UNITY_PASSWORD  his Unity account password
+# The finished game is the "Elsewhere-Windows" download at the bottom of the run's page.
+name: Windows build
+
+on:
+  push:
+    branches: [claude/warlock-unity-stage1]
+    paths: ['unity/**', '.github/workflows/windows-build.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check the Unity secrets are there
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=""
+          [ -z "$UNITY_LICENSE" ] && missing="$missing UNITY_LICENSE"
+          [ -z "$UNITY_EMAIL" ] && missing="$missing UNITY_EMAIL"
+          [ -z "$UNITY_PASSWORD" ] && missing="$missing UNITY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Add these repository secrets first:$missing"
+            exit 1
+          fi
+
+      - name: Free disk space for the Unity editor image
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: false
+          swap-storage: false
+
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - uses: actions/cache@v4
+        with:
+          path: unity/Library
+          key: Library-Windows-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
+          restore-keys: Library-Windows-
+
+      - name: Build with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          targetPlatform: StandaloneWindows64
+          buildMethod: Elsewhere.EditorTools.ElsewhereBuild.Windows
+          allowDirtyBuild: true
+
+      - name: Leave out Unity's debug folders
+        run: sudo rm -rf unity/Builds/Windows/*_DoNotShip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Elsewhere-Windows
+          path: unity/Builds/Windows
+          if-no-files-found: error
+          retention-days: 30
