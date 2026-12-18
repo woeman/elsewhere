@@ -43,6 +43,7 @@ namespace Elsewhere
             SeaRealms.Make(world);
             Longship.Make(world);
             PracticeRange.Make(world);
+            Folk.Make(world);
 
             // The warlock starts on the front lane, facing the homestead.
             float x = -10.55f, z = 5.8f;

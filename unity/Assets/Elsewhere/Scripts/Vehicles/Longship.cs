@@ -44,6 +44,14 @@ namespace Elsewhere
 
         static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
 
+        // The jetty's line, so others (the Slavic fellow on his crate) can find a place on it.
+        public static bool JettyReady;
+        public static float JettyStart;
+        public const float JettyEnd = 152f;
+        static Vector2 jDir, jSide;
+        /// <summary>A point on the jetty: r metres out along it, s across it (negative is the north side), y high.</summary>
+        public static Vector3 OnJetty(float r, float s, float y) => Build.U(jDir.x * r + jSide.x * s, y, jDir.y * r + jSide.y * s);
+
         // ------------------------------------------------------------------ building
 
         /// <summary>The jetty and the ship at her berth.</summary>
@@ -54,11 +62,12 @@ namespace Elsewhere
             Vector2 dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)), side = new Vector2(-dir.y, dir.x);
             float rStart = 80f;
             while (rStart < 140f && HavenIsle.Height(dir.x * rStart, dir.y * rStart) > 1.05f) rStart += 1f;
-            const float rEnd = 152f, deck = 1.3f, half = 1.7f;
+            const float rEnd = JettyEnd, deck = 1.3f, half = 1.7f;
 
             var g = Build.Group(parent, "Longship jetty");
 
             Vector3 P(float r, float s, float y) => Build.U(dir.x * r + side.x * s, y, dir.y * r + side.y * s);
+            jDir = dir; jSide = side; JettyStart = rStart; JettyReady = true;
             // A stone pier: flagstone deck on stone piers, with a kerb either side and a ramp up from the sand.
             var top = new MeshBuilder();
             var stone = new MeshBuilder();
