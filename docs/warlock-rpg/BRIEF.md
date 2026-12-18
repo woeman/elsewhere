@@ -43,8 +43,20 @@ Elsewhere grows into a Unity game for Windows and Mac. You play a **whimsical wa
 *Will said:* "figure out what my warlock looks like" and "convert the island with our farm and the castle, without the portals to the other stuff, for now, into this sort of RPG friendly file that can be in Unity."
 
 1. **The warlock's look — ChatGPT leads.** Will is brainstorming with you now. See the section below.
-2. **The island hub in Unity — Claude builds.** A Unity 6 (URP) project in `unity/` with the island, the farm and the castle (Château de Solenne) blocked out, a placeholder warlock with a third/first-person toggle and gamepad controls. **No portals yet.** It lives on a `claude/` branch and is not merged until Will has played it.
+2. **The island hub in Unity — Claude builds.** A Unity 6 (URP) project in `unity/` with the island, the farm and the castle (Haven Isle's citadel, rebuilt as a gothic castle) blocked out, a placeholder warlock with a third/first-person toggle and gamepad controls. **No portals yet.** It lives on a `claude/` branch and is not merged until Will has played it.
 3. When Will has a warlock design he likes, it replaces the placeholder.
+
+### Stage 1 in Unity: what Will asked for and what is built
+
+The build is on branch `claude/warlock-unity-stage1` as draft pull request #3 (https://github.com/woeman/elsewhere/pull/3). **Don't merge it**: *Will said* to keep it on its `claude/` branch, not merged, until he has played it. It has been checked to compile but has not been opened or played in Unity. Lore in it is PROPOSED.
+
+- **The island hub (CONFIRMED by Will):** Haven Isle, from Will's Gemini file (kept word for word in `realms/original/haven-isle-citadel-portal.html`). Will: use it as the island hub "with the farm and the castle/citadel, leaving the portal inactive for now". The portal is there but switched off.
+- **Views and themes:** *Will said:* "a button you could press to cycle through... perspectives. So like change what theme the game is." One button cycles five views (third person, first person, over the shoulder, top down, isometric); another cycles three looks (gothic night, sunny farm, psychedelic).
+- **Solid things stay solid:** *Will said:* "sometimes in Gemini... you can walk through something that is clearly there, and we don't want that." Every solid object has a collider, the warlock uses a CharacterController, and a collider check lists anything that looks solid but has no collider.
+- **The cliff and the path:** *Will said* he wants the castle's cliff "a lot more jagged, rockier" and the path up "a lot more clear and kind of dangerous". The cliff is sharp low-poly rock shards (no cubes or blocks); the switchback trail has flagstones, a rope rail on the drop side with snapped spans, and loose stones.
+- **A gothic castle with an interior:** *Will said:* "turn it into a proper, like, gothic castle... with interior castle, interior designs along that kind of theme." Curtain walls, towers, pointed windows, a walkable great hall and a tower stair.
+- **The courtyard:** *Will said:* "very College of Winterhold sort of vibe." A cold, stately college courtyard round an arcane well. Our own design: nothing copied from Skyrim, no Skyrim names or assets.
+- **Creepy, with a dungeon:** *Will said:* "a very creepy castle... some sort of dungeon in the bottom as well." Circling crows, flickering candles, drips, creaking doors and a low drone; under the hall a dungeon with cells (no torture) and a locked crypt door, kept for later.
 
 ## Designing the warlock — open for ChatGPT
 
@@ -82,7 +94,6 @@ Every AI works on its own branch and opens a pull request. Nothing goes to main 
 
 ## Open questions for Will
 
-- The island file he sent on 17 December hasn't been found. The island is a placeholder until he sends it again.
 - Is Stillness of the Void the planet-hopping file for the skate planets?
 - Is the spooky mansion Cathedral of the Pale Peak, and what is it called?
 - Which game is "Thule"?
