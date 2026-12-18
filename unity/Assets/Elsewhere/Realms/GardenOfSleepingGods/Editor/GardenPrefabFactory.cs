@@ -190,7 +190,7 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
                 ConfigureLit(mat, tex.Petal, null, GardenPalette.MoonbloomPetal, smoothness: 0.46f, metallic: 0.04f, bumpScale: 0.4f);
                 mat.EnableKeyword("_EMISSION");
                 mat.SetColor("_EmissionColor", new Color(0.24f, 0.16f, 0.26f, 1f));
-                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
             });
 
             m.MoonbloomCore = SaveMat("Mat_MoonbloomCore", litShader, mat =>
@@ -198,7 +198,7 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
                 ConfigureLit(mat, null, null, new Color(0.95f, 0.82f, 0.64f, 1f), smoothness: 0.55f, metallic: 0f, bumpScale: 0f);
                 mat.EnableKeyword("_EMISSION");
                 mat.SetColor("_EmissionColor", GardenPalette.MoonbloomCoreGlow);
-                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
             });
 
             m.OrchidPetal = SaveMat("Mat_OrchidPetal", litShader, mat =>
@@ -206,7 +206,7 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
                 ConfigureLit(mat, tex.Petal, null, GardenPalette.OrchidPetal, smoothness: 0.42f, metallic: 0.06f, bumpScale: 0.4f);
                 mat.EnableKeyword("_EMISSION");
                 mat.SetColor("_EmissionColor", new Color(0.18f, 0.10f, 0.24f, 1f));
-                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
             });
 
             m.OrchidCore = SaveMat("Mat_OrchidCore", litShader, mat =>
@@ -214,7 +214,7 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
                 ConfigureLit(mat, null, null, new Color(0.68f, 0.96f, 0.90f, 1f), smoothness: 0.55f, metallic: 0f, bumpScale: 0f);
                 mat.EnableKeyword("_EMISSION");
                 mat.SetColor("_EmissionColor", GardenPalette.OrchidCoreGlow);
-                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
             });
 
             // 6. Portal Vortex, Light Shafts, Glowing Pollen Particles

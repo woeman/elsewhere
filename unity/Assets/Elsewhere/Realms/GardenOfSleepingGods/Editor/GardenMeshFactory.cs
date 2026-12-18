@@ -72,7 +72,7 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
             EnsureDir(MeshFolder);
             var cat = new MeshCatalog
             {
-                Terrain = SaveMesh("M_GardenTerrain", BuildTerrainMesh(), generateUV2: true),
+                Terrain = SaveMesh("M_GardenTerrain", BuildTerrainMesh(), generateUV2: false),
                 BlackLakeSurface = SaveMesh("M_BlackLakeSurface", BuildLakeSurfaceMesh(), generateUV2: false),
                 LakeEdgeRim = SaveMesh("M_LakeEdgeRim", BuildLakeEdgeRimMesh(), generateUV2: true),
                 LakeEdgeCollider = SaveMesh("M_LakeEdgeCollider", BuildLakeEdgeColliderMesh(), generateUV2: false),
@@ -332,7 +332,13 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
                 }
             }
 
-            return b.ToMesh("M_GardenTerrain");
+            var mesh = b.ToMesh("M_GardenTerrain");
+            var uv2 = new Vector2[b.V.Count];
+            for (int iz = 0; iz <= N; iz++)
+                for (int ix = 0; ix <= N; ix++)
+                    uv2[iz * stride + ix] = new Vector2(ix / (float)N, iz / (float)N);
+            mesh.SetUVs(1, uv2);
+            return mesh;
         }
 
         static Mesh BuildLakeSurfaceMesh()
@@ -1391,7 +1397,7 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
                     {
                         float k = (t - 0.52f) / 0.48f;
                         float ang = k * Mathf.PI * 0.5f;
-                        float x = side * 1.98f * Mathf.Pow(Mathf.Cos(ang), 1.15f);
+                        float x = side * 1.98f * Mathf.Pow(Mathf.Max(0f, Mathf.Cos(ang)), 1.15f);
                         float y = 3.65f + 2.38f * Mathf.Sin(ang) + k * 0.22f;
                         pts[i] = new Vector3(x, y, 0f);
                         rads[i] = Mathf.Lerp(0.44f, 0.36f, k);
@@ -1434,7 +1440,7 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
                 float x = sx * 1.74f;
                 float y;
                 if (cy >= 0f)
-                    y = 2.85f + Mathf.Pow(cy, 0.78f) * 2.95f; // pointed gothic apex
+                    y = 2.85f + Mathf.Pow(Mathf.Max(0f, cy), 0.78f) * 2.95f; // pointed gothic apex
                 else
                     y = 2.85f + cy * 2.55f;
 

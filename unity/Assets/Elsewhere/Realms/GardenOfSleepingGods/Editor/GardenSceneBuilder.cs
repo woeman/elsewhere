@@ -995,7 +995,7 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
 
         static void SetStaticFlags(GameObject go, bool contributeGI)
         {
-            var solidFlags = StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.ReflectionProbeStatic;
+            var solidFlags = StaticEditorFlags.BatchingStatic | StaticEditorFlags.ReflectionProbeStatic;
             if (contributeGI) solidFlags |= StaticEditorFlags.ContributeGI;
 
             foreach (var t in go.GetComponentsInChildren<Transform>(true))
@@ -1003,7 +1003,7 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
                 // Keep passable animated foliage / shafts non-lightmapped so they sample LightProbes cleanly & sway smoothly
                 if (t.GetComponent<GardenPassable>() != null)
                 {
-                    GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.OccludeeStatic);
+                    GameObjectUtility.SetStaticEditorFlags(t.gameObject, (StaticEditorFlags)0);
                     continue;
                 }
                 GameObjectUtility.SetStaticEditorFlags(t.gameObject, solidFlags);

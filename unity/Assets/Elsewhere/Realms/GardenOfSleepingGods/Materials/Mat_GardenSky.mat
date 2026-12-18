@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Mat_GardenSky
+  m_Shader: {fileID: 4800000, guid: dfd3e06e298314c41925419902e8a6a6, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _AuroraIntensity: 0.46
+    - _SkyPhase: 0.25132743
+    - _StarIntensity: 0.9
+    m_Colors:
+    - _MoonColor: {r: 0.88, g: 0.9, b: 0.97999996, a: 1}
+    - _MoonDir: {r: 0.34, g: 0.62, b: 0.71, a: 0}
+    - _SkyAuroraA: {r: 0.28411648, g: 0.60548866, b: 0.5786278, a: 1}
+    - _SkyAuroraB: {r: 0.64137214, g: 0.27725568, b: 0.55176705, a: 1}
+    - _SkyHorizon: {r: 0.45108098, g: 0.25823295, b: 0.31617472, a: 1}
+    - _SkyMid: {r: 0.20588352, g: 0.13480255, b: 0.3, a: 1}
+    - _SkyNadir: {r: 0.04, g: 0.05, b: 0.07, a: 1}
+    - _SkyZenith: {r: 0.05931392, g: 0.07205824, b: 0.17, a: 1}
+    - _SunColor: {r: 0.9965696, g: 0.65205824, b: 0.42548862, a: 1}
+    - _SunDir: {r: 0.8367727, g: 0.27431938, b: 0.47387803, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
