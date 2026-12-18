@@ -302,7 +302,7 @@ namespace Elsewhere
             tower.Rock(tw + V(0, 2, 0), V(30, 16, 26), 77, 0.4f);
             tower.Tapered(tw + V(0, 10, 0), 7f, 6f, 28f, 10);
             for (int i = 0; i < 6; i++) tower.Slab(tw.x - 7 + i * 2.4f, tw.x - 6 + i * 2.4f, tw.z - 2, tw.z + 2, tw.y + 38, tw.y + 40 + (i % 2) * 2);
-            Piece(g, "Ruined tower", tower, Mats.Get("castledark"), null);
+            Piece(g, "Ruined tower", tower, Mats.Get("dungeonstone"), null);
             var win = new MeshBuilder();
             win.Slab(tw.x - 1.2f, tw.x + 1.2f, tw.z - 6.3f, tw.z - 5.9f, tw.y + 26, tw.y + 29.5f);
             Piece(g, "Lit window", win, Mats.Get("window"), "window");

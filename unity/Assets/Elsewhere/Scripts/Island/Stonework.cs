@@ -99,5 +99,71 @@ namespace Elsewhere
             k.S(stone).Slab(at.x - 0.36f, at.x + 0.36f, at.z - 0.36f, at.z + 0.36f, at.y + height, at.y + height + 0.1f);
             k.S(stone).Sphere(new Vector3(at.x, at.y + height + 0.32f, at.z), 0.22f, 7, 4);
         }
+        /// <summary>
+        /// A carved gothic archway standing proud of a wall: clustered shafts with bases and capitals, a pointed
+        /// (equilateral) arch with a moulded hood, crockets climbing the hood, a finial at the apex and pinnacles
+        /// over the shafts. baseCentre is on the wall face at floor level in the middle of the opening; along runs
+        /// along the wall, outward points away from it.
+        /// </summary>
+        public static void GothicArch(Kit k, string mat, Vector3 baseCentre, Vector3 along, Vector3 outward, float span, float spring, float depth = 0.32f)
+        {
+            var st = k.S(mat);
+            float half = span * 0.5f;
+            Vector3 front = outward * (depth * 0.5f);
+            foreach (float s in new[] { -1f, 1f })
+            {
+                var c = baseCentre + along * s * (half + 0.12f) + front;
+                // Plinth, three shafts, capital with a band of foliage.
+                st.Slab(c.x - 0.22f, c.x + 0.22f, c.z - 0.22f, c.z + 0.22f, c.y, c.y + 0.35f);
+                foreach (float o in new[] { -0.11f, 0f, 0.11f })
+                {
+                    var sh = c + along * o + outward * (o == 0f ? 0.08f : 0f);
+                    st.Cylinder(sh, o == 0f ? 0.1f : 0.075f, spring, 7);
+                }
+                st.Tapered(c + Vector3.up * (spring - 0.25f), 0.16f, 0.27f, 0.25f, 8);
+                st.Torus(c + Vector3.up * (spring - 0.12f), 0.2f, 0.06f, 10, 4);
+                st.Slab(c.x - 0.28f, c.x + 0.28f, c.z - 0.28f, c.z + 0.28f, c.y + spring, c.y + spring + 0.1f);
+            }
+            // The arch itself and the hood above it.
+            const int seg = 9;
+            float rise = span * 0.866f;
+            Vector3 Pt(float side, float t, float grow)
+            {
+                // Two-centred arch: each half is an arc centred on the opposite springing point.
+                float r = span + grow;
+                float a = Mathf.Lerp(Mathf.PI, Mathf.PI * 2f / 3f, t);
+                float x = half + Mathf.Cos(a) * r;
+                float y = Mathf.Sin(a) * r;
+                if (side > 0) x = -x;
+                return baseCentre + along * x + Vector3.up * (spring + 0.1f + y) + front;
+            }
+            foreach (float side in new[] { -1f, 1f })
+            {
+                for (int i = 0; i < seg; i++)
+                {
+                    float t0 = i / (float)seg, t1 = (i + 1) / (float)seg;
+                    st.Beam(Pt(side, t0, 0.14f), Pt(side, t1, 0.14f), 0.28f, depth, outward);
+                    st.Beam(Pt(side, t0, 0.42f) + outward * 0.06f, Pt(side, t1, 0.42f) + outward * 0.06f, 0.14f, depth + 0.1f, outward);
+                    if (i % 2 == 1)
+                    {
+                        // A crocket: a curled stone leaf on the back of the hood.
+                        var cp = Pt(side, t0, 0.5f) + outward * 0.1f;
+                        st.Sphere(cp, new Vector3(0.09f, 0.11f, 0.09f), 5, 3);
+                        st.Cone(cp + Vector3.up * 0.05f, 0.06f, 0.16f, 4);
+                    }
+                }
+            }
+            // Finial at the apex and pinnacles over the shafts.
+            var apex = baseCentre + Vector3.up * (spring + 0.1f + rise + 0.45f) + front + outward * 0.06f;
+            st.Cylinder(apex, 0.08f, 0.25f, 6);
+            st.Sphere(apex + Vector3.up * 0.32f, new Vector3(0.16f, 0.12f, 0.16f), 6, 3);
+            st.Cone(apex + Vector3.up * 0.38f, 0.1f, 0.4f, 6);
+            foreach (float s in new[] { -1f, 1f })
+            {
+                var c = baseCentre + along * s * (half + 0.12f) + front + Vector3.up * (spring + 0.1f);
+                st.Slab(c.x - 0.16f, c.x + 0.16f, c.z - 0.16f, c.z + 0.16f, c.y, c.y + 0.5f);
+                st.Cone(c + Vector3.up * 0.5f, 0.16f, 0.9f, 4);
+            }
+        }
     }
 }

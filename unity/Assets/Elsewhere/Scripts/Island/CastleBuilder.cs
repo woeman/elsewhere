@@ -266,11 +266,6 @@ namespace Elsewhere
                 k.S("gold").Beam(V(x0 - 0.15f, top + 0.05f, b.z), V(x1 + 0.15f, top + 0.05f, b.z), 0.07f, 0.07f, Vector3.forward);
             }
 
-            // Cobwebs in the high corners.
-            Web(k, V(-15.2f, HallTop - 0.1f, -133.2f), 1, 1, 1.4f);
-            Web(k, V(3.2f, HallTop - 0.1f, -133.2f), -1, 1, 1.2f);
-            Web(k, V(-15.2f, HallTop - 0.1f, -120.8f), 1, -1, 1.1f);
-            Web(k, V(3.2f, HallTop - 0.1f, -120.8f), -1, -1, 1.5f);
             k.Finish();
 
             // The hall door leaves, opened inwards; one creaks.
@@ -436,9 +431,14 @@ namespace Elsewhere
         {
             var k = new Kit(p, "Dungeon");
             var damp = k.S("damp");
-            var dk = k.S("castledark");
+            var dk = k.S("dungeonstone");
             var iron = k.S("iron");
             damp.Slab(-15.2f, 3.2f, -133.2f, -120.8f, G, D);
+            // The castle above is pristine white now; down here the walls stay dark and wet.
+            dk.Slab(-15.2f, -15.08f, -133.2f, -120.8f, D, FB);
+            dk.Slab(3.08f, 3.2f, -133.2f, -120.8f, D, FB);
+            dk.Slab(-15.08f, 3.08f, -133.2f, -133.08f, D, FB);
+            dk.Slab(-15.08f, 3.08f, -120.92f, -120.8f, D, FB);
 
             // Spiral stair down from the great hall: 18 thin steps, one and a half turns.
             var c = V(1.4f, 0, -131.6f);

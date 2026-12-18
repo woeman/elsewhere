@@ -33,6 +33,7 @@ namespace Elsewhere
             terrain = new TerrainBuilder();
             terrain.Build(world);
             CastleBuilder.Make(world);
+            CastleLibrary.Make(world);
             IslandBuilder.Make(world);
             Dragon.Make(world);
             LaunchPad.Make(world);

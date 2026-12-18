@@ -62,9 +62,18 @@ namespace Elsewhere
             E("falls", C(.55f, .65f, .72f), C(.85f, .95f, 1f), C(.80f, .50f, 1f), C(.10f, .14f, .18f), C(.20f, .25f, .30f), C(.40f, .10f, .60f), .7f);
 
             // Castle and cliff
-            D("castle", C(.24f, .24f, .27f), C(.60f, .57f, .52f), C(.30f, .20f, .45f));
-            D("castledark", C(.13f, .13f, .16f), C(.40f, .38f, .36f), C(.18f, .10f, .30f));
-            D("castleroof", C(.08f, .08f, .11f), C(.25f, .22f, .30f), C(.12f, .04f, .25f), .35f);
+            // Pristine white castle (Will, 18 Dec 2026): pale limestone, ivory dressings, blue-grey lead roofs.
+            D("castle", C(.80f, .80f, .78f), C(.97f, .96f, .93f), C(.95f, .92f, 1f), .25f);
+            D("castledark", C(.66f, .65f, .62f), C(.86f, .84f, .78f), C(.85f, .78f, .98f), .3f);
+            D("castleroof", C(.22f, .26f, .33f), C(.46f, .53f, .62f), C(.42f, .34f, .78f), .45f);
+            // The old dark stone, kept for the dungeon and ruins.
+            // Book bindings and pages for the castle library.
+            D("tomered", C(.30f, .05f, .06f), C(.55f, .10f, .10f), C(.70f, .05f, .35f), .35f);
+            D("tomegreen", C(.06f, .18f, .10f), C(.14f, .36f, .20f), C(.10f, .55f, .40f), .35f);
+            D("tomeblue", C(.06f, .09f, .22f), C(.14f, .20f, .45f), C(.25f, .15f, .70f), .35f);
+            D("tomeplum", C(.18f, .06f, .20f), C(.36f, .12f, .38f), C(.55f, .10f, .65f), .4f);
+            D("parchment", C(.70f, .64f, .50f), C(.94f, .88f, .72f), C(1f, .92f, .85f), .1f);
+            D("dungeonstone", C(.13f, .13f, .16f), C(.40f, .38f, .36f), C(.18f, .10f, .30f));
             D("flagstone", C(.20f, .20f, .22f), C(.55f, .52f, .48f), C(.28f, .18f, .40f));
             D("snowstone", C(.62f, .66f, .70f), C(.78f, .75f, .70f), C(.75f, .70f, .95f));
             D("cliff", C(.20f, .19f, .22f), C(.48f, .42f, .38f), C(.30f, .15f, .40f));
