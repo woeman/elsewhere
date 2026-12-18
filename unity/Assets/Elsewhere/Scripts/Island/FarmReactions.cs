@@ -181,7 +181,7 @@ namespace Elsewhere
         void Start()
         {
             home = transform.position;
-            rng = new System.Random(GetInstanceID());
+            rng = new System.Random(Mathf.RoundToInt(transform.position.x * 73f + transform.position.z * 191f));
             Pick();
         }
 
