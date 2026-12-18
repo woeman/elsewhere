@@ -1417,6 +1417,9 @@ namespace Elsewhere.Realms.GardenOfSleepingGods.Editor
             float ay = GardenNoise.TerrainHeight(0f, -54f);
             camGo.transform.position = new Vector3(1.4f, ay + 3.1f, -54.0f);
             camGo.transform.LookAt(new Vector3(-2.0f, 14f, 55f));
+            // Off in the saved scene: the castle's camera is used through the gateway (realm spec), and
+            // the bootstrap makes its own when the scene is played alone.
+            camGo.SetActive(false);
         }
 
         static void ConfigureLightmapping()

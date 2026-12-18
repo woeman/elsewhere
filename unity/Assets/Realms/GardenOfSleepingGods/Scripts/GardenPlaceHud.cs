@@ -175,6 +175,8 @@ namespace Elsewhere.Realms.GardenOfSleepingGods
 
         void OnGUI()
         {
+            // Only while the garden is where the player is (not during the walk home).
+            if (gameObject.scene != UnityEngine.SceneManagement.SceneManager.GetActiveScene()) return;
             EnsureStyles();
 
             if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.F1)
@@ -192,7 +194,7 @@ namespace Elsewhere.Realms.GardenOfSleepingGods
             GUI.Label(new Rect(cardRect.x + 14, cardRect.y + 8, cardRect.width - 28, 24), place + state, titleStyle);
             GUI.Label(new Rect(cardRect.x + 14, cardRect.y + 32, cardRect.width - 28, 36), whisper, subStyle);
 
-            string hint = "F1: Controls  ·  C: View (" + (rig != null ? rig.ViewName : "Third person") + ")  ·  H: Return to PortalArrival";
+            string hint = "F1: Controls  ·  C: View (" + (rig != null ? rig.ViewName : "Third person") + ")  ·  H: Back to arrival";
             var hintRect = new Rect(16, 94, 390, 24);
             GUI.Box(hintRect, GUIContent.none, panelStyle);
             GUI.Label(new Rect(hintRect.x + 12, hintRect.y + 3, hintRect.width - 24, 18), hint, subStyle);
@@ -214,7 +216,7 @@ namespace Elsewhere.Realms.GardenOfSleepingGods
                     "Jump (x5) & Hold to Glide: Space / A\n" +
                     "Toggle Wing Flight: F / B (Space up, Q/Ctrl down)\n" +
                     "Cast Fireball: Left Click / RT   ·   View: C\n" +
-                    "Interact with PortalReturn: E / X   ·   Respawn: H";
+                    "Home: walk into the return arch   ·   Back to arrival: H";
                 var hRect = new Rect(Screen.width - 376f, 16f, 360f, 148f);
                 GUI.DrawTexture(new Rect(hRect.x - 1, hRect.y - 1, hRect.width + 2, hRect.height + 2), borderTex);
                 GUI.Box(hRect, controls, helpStyle);

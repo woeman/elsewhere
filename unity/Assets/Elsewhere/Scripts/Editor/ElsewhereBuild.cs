@@ -39,6 +39,7 @@ namespace Elsewhere.EditorTools
                 EditorSceneManager.SaveScene(scene, ScenePath);
                 AssetDatabase.Refresh();
             }
+            ElsewhereSetup.AddRealmScenes();
             var scenes = EditorBuildSettings.scenes.Where(s => s.enabled && File.Exists(s.path)).Select(s => s.path).ToList();
             if (!scenes.Contains(ScenePath)) scenes.Insert(0, ScenePath);
 

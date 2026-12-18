@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace Elsewhere.Realms.GardenOfSleepingGods
 {
@@ -58,32 +57,12 @@ namespace Elsewhere.Realms.GardenOfSleepingGods
             delta.y *= 0.45f;
             float dist = delta.magnitude;
 
+            // Going home is the castle gateway's job (RealmGate): walking into this arch, where the
+            // RealmReturn marker is, takes the warlock back to the great hall. This only shows the way.
             if (dist < interactRadius)
-            {
-                GardenPlaceHud.PortalPrompt = "E / X: Step through PortalReturn to Haven Isle";
-                if (WarlockInput.Interact || dist < stepThroughRadius)
-                {
-                    TriggerReturn();
-                }
-            }
-        }
-
-        void TriggerReturn()
-        {
-            cooldownTimer = 3.5f;
-            ReturnRequested?.Invoke();
-
-            var audioSys = FindAnyObjectByType<GardenAudio>();
-            if (audioSys != null) audioSys.PlayPortalChime();
-
-            if (!string.IsNullOrEmpty(returnSceneName) && Application.CanStreamedLevelBeLoaded(returnSceneName))
-            {
-                SceneManager.LoadScene(returnSceneName);
-            }
-            else
-            {
-                GardenPlaceHud.ShowToast("The portal shimmers toward Haven Isle's castle...");
-            }
+                GardenPlaceHud.PortalPrompt = RealmGate.InRealm
+                    ? "Walk into the arch to return to Haven Isle"
+                    : "This arch leads home when you come through the castle gateway";
         }
     }
 }
