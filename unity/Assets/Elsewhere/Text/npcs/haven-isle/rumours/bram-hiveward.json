@@ -1,0 +1,14 @@
+[
+  {"text": "Elowen feeds the gulls burnt crusts. They land only on the ferry side facing the hives. Bees noticed first.", "about": "elowen-shore", "truth": "unknown"},
+  {"text": "The quiet hive has a frame that never fills. Empty cells held a miniature of the castle's upper walk last night.", "about": "hives", "truth": "true"},
+  {"text": "Captain Biddy asked for beeswax to polish brass. It melts at the temperature of a rooster's crow. Unused so far.", "about": "captain-biddy", "truth": "false"},
+  {"text": "Redmorn's favourite post has a honeycomb crack. Bees land in it and stay. They're measuring the wood.", "about": "redmorn", "truth": "unknown"},
+  {"text": "Nessa's cows avoid the meadow side facing the hives. Grass grows in hexagons there. Uncut.", "about": "nessa-low", "truth": "true"},
+  {"text": "Torren returned a smoker cleaner than it left. Bellows smell of salt now. No questions asked.", "about": "torren-plank", "truth": "unknown"},
+  {"text": "Vesper brought a cutting of castle ivy. It rooted in a hive frame overnight. Bees build comb around the leaves.", "about": "vesper-grange", "truth": "true"},
+  {"text": "Lira traded a fish scale for dark honey. The scale grew tiny legs. It lives under a jar in the toolshed.", "about": "lira-net", "truth": "unknown"},
+  {"text": "Moth Wren's night leaves make the bees fly slower circles. A row of them between hives and yard quiets the rooster.", "about": "moth-wren", "truth": "true"},
+  {"text": "Quill left a tide-marked stone on the hive roof. It stays cool in sun. Bees land and stay still for minutes.", "about": "quill-drift", "truth": "true"},
+  {"text": "Dark honey from the sea-facing hive glows after midnight. Tasted only on the new moon. It remembers crossings.", "about": "hives", "truth": "unknown"},
+  {"text": "Something rearranges spare frames in the loft into the chateau's frosted maze. Found at dawn and left alone.", "about": "castle", "truth": "false"}
+]
