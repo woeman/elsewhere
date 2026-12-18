@@ -16,12 +16,15 @@ namespace Elsewhere
         public static bool Run, JumpHeld, JumpPressed, Fire, CycleView, CycleTheme, Home, UnlockMouse, ClickedGame;
         public static bool UsingPad;
 
+        /// <summary>Degrees a second that I J K L turn the view.</summary>
+        public const float KeyLookSpeed = 140f;
+
         public static readonly string[] Help =
         {
             "Move: WASD / left stick",
-            "Look: mouse / right stick",
+            "Look: mouse / I J K L / right stick",
             "Run: Shift / L3",
-            "Jump, hold in the air to levitate: Space / A",
+            "Jump (up to five in a row), hold to glide: Space / A",
             "Fireball: left click / RT",
             "Change view: C / R3 / View button",
             "Change theme: T / Y",
@@ -50,6 +53,10 @@ namespace Elsewhere
                 CycleTheme |= kb.tKey.wasPressedThisFrame;
                 Home |= kb.hKey.wasPressedThisFrame;
                 UnlockMouse |= kb.escapeKey.wasPressedThisFrame;
+                // Look with I J K L: J and L turn, I looks up, K looks down.
+                float lx = (kb.lKey.isPressed ? 1 : 0) - (kb.jKey.isPressed ? 1 : 0);
+                float ly = (kb.iKey.isPressed ? 1 : 0) - (kb.kKey.isPressed ? 1 : 0);
+                Look += new Vector2(lx, ly) * KeyLookSpeed * Time.deltaTime;
             }
             if (mouse != null)
             {

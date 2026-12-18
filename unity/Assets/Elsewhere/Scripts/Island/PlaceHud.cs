@@ -45,7 +45,7 @@ namespace Elsewhere
             if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.F1) showHelp = !showHelp;
 
             string place = Where(out string about);
-            string state = body && body.Swimming ? "  (swimming)" : body && body.Levitating ? "  (levitating)" : "";
+            string state = body && body.Swimming ? "  (swimming)" : body && body.Gliding ? "  (gliding)" : body && body.JumpsUsed > 1 ? "  (jump " + body.JumpsUsed + " of 5)" : "";
             GUI.Box(new Rect(12, 12, 360, 64), place + state + "\n" + about, box);
             string view = rig ? rig.ViewName : "";
             GUI.Label(new Rect(12, 80, 420, 22), "View: " + view + "   Theme: " + Look.Names[(int)Mats.Current], small);

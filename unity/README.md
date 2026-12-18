@@ -15,15 +15,18 @@ Expect a first round of fixes when it is.
 3. When the editor opens it makes `Assets/Elsewhere/Scenes/Island.unity` and opens it.
    If it doesn't, use the menu **Elsewhere > Create or open Haven Isle scene**.
 4. Press **Play**. The whole island is built in code when Play starts, so the scene file stays tiny.
+   The first time, the view may be bright blue for a few seconds while Unity compiles its shaders.
+   That only happens once per computer.
 
 ## Controls
 
 | Action | Keyboard and mouse | Gamepad |
 |---|---|---|
-| Move | WASD | Left stick |
-| Look | Mouse (click the game first) | Right stick |
+| Move (walk 6.5 m/s, run 15 m/s) | WASD | Left stick |
+| Look | Mouse (click the game first), or I J K L (J and L turn, I up, K down) | Right stick |
 | Run | Shift | L3 |
-| Jump, hold in the air to levitate briefly | Space | A |
+| Jump, up to five in a row (four more in the air) | Space | A |
+| Glide: hold jump on the way down, steer with move | Hold Space | Hold A |
 | Fireball | Left click | RT |
 | Change view (third person, first person, over the shoulder, top down, isometric) | C | R3 or View |
 | Change theme (gothic night, sunny farm, psychedelic) | T | Y |
