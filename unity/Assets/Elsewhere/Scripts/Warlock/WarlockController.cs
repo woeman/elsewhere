@@ -36,8 +36,12 @@ namespace Elsewhere
         /// <summary>Jumps taken since last on the ground (0 to maxJumps).</summary>
         public int JumpsUsed => jumpsUsed;
 
+        /// <summary>The warlock in play, for things that react to him (fairies, folk).</summary>
+        public static WarlockController Current;
+
         void Awake()
         {
+            Current = this;
             cc = GetComponent<CharacterController>();
             cc.height = 1.8f; cc.radius = 0.35f; cc.center = new Vector3(0, 0.9f, 0);
             cc.slopeLimit = 55f; cc.stepOffset = 0.5f; cc.skinWidth = 0.04f;

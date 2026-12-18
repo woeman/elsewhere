@@ -67,6 +67,17 @@ namespace Elsewhere
             D("castledark", C(.66f, .65f, .62f), C(.86f, .84f, .78f), C(.85f, .78f, .98f), .3f);
             D("castleroof", C(.22f, .26f, .33f), C(.46f, .53f, .62f), C(.42f, .34f, .78f), .45f);
             // The old dark stone, kept for the dungeon and ruins.
+            // Tree pass and fairies.
+            D("birch", C(.62f, .62f, .60f), C(.90f, .89f, .85f), C(.85f, .85f, 1f), .2f);
+            D("birchleaf", C(.20f, .30f, .16f), C(.52f, .70f, .30f), C(.30f, .90f, .60f));
+            D("blossom", C(.50f, .30f, .38f), C(.98f, .72f, .80f), C(1f, .45f, .85f), .1f);
+            D("faeleaf", C(.16f, .10f, .26f), C(.36f, .55f, .52f), C(.55f, .20f, .80f));
+            D("fern", C(.10f, .20f, .12f), C(.25f, .48f, .20f), C(.10f, .55f, .40f));
+            E("glowcap", C(.20f, .70f, .70f), C(.50f, .90f, .80f), C(.90f, .40f, 1f), C(.3f, 1.4f, 1.5f), C(.2f, .7f, .6f), C(1.5f, .5f, 2.0f), .5f);
+            E("fairygold", C(1f, .90f, .55f), C(1f, .92f, .60f), C(1f, .85f, .40f), C(4f, 3.2f, 1.4f), C(3f, 2.5f, 1.1f), C(4f, 3f, 1f), .2f);
+            E("fairyteal", C(.55f, 1f, .95f), C(.60f, 1f, .95f), C(.50f, 1f, 1f), C(1.2f, 3.8f, 3.6f), C(1f, 2.8f, 2.7f), C(1f, 4f, 4f), .2f);
+            E("fairyrose", C(1f, .60f, .85f), C(1f, .65f, .85f), C(1f, .50f, 1f), C(3.8f, 1.4f, 3f), C(2.8f, 1.1f, 2.2f), C(4f, 1f, 4f), .2f);
+            E("fairylime", C(.80f, 1f, .55f), C(.85f, 1f, .60f), C(.70f, 1f, .40f), C(2.6f, 4f, 1.2f), C(2f, 3f, .9f), C(2.5f, 4f, 1f), .2f);
             // Book bindings and pages for the castle library.
             D("tomered", C(.30f, .05f, .06f), C(.55f, .10f, .10f), C(.70f, .05f, .35f), .35f);
             D("tomegreen", C(.06f, .18f, .10f), C(.14f, .36f, .20f), C(.10f, .55f, .40f), .35f);

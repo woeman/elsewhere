@@ -35,6 +35,7 @@ namespace Elsewhere
             CastleBuilder.Make(world);
             CastleLibrary.Make(world);
             IslandBuilder.Make(world);
+            Fairies.Make(world);
             Dragon.Make(world);
             LaunchPad.Make(world);
             Rooster.Make(world);

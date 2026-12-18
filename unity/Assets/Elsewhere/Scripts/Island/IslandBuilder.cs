@@ -279,7 +279,7 @@ namespace Elsewhere
             k.Finish();
         }
 
-        // ---------------------------------------------------------------- trees (solid trunks, soft crowns)
+        // ---------------------------------------------------------------- trees (Flora.cs: solid trunks, soft crowns)
         static readonly Rect[] Busy =
         {
             new Rect(-70, 8, 58, 48), new Rect(6, 8, 54, 44), new Rect(31, -26, 49, 34), new Rect(25, -60, 44, 34),
@@ -297,42 +297,36 @@ namespace Elsewhere
             return true;
         }
 
-        static void Tree(Kit k, float x, float z, bool pine, float s)
-        {
-            float g = G(x, z);
-            k.S("bark").Tapered(V(x, g - 0.4f, z), 0.32f * s, 0.18f * s, (pine ? 3.2f : 2.6f) * s, 6);
-            if (pine)
-                for (int i = 0; i < 3; i++)
-                    k.P("pine", "leaves").Cone(V(x, g + (1.6f + i * 1.3f) * s, z), (2.0f - i * 0.5f) * s, 2.0f * s, 7);
-            else
-                k.P("leaf", "leaves").Sphere(V(x, g + 3.2f * s, z), V(2.0f, 1.6f, 2.0f) * s, 7, 4);
-        }
-
         static void Trees(Transform p)
         {
             var k = new Kit(p, "Trees");
-            // Orchard by the foot of the trail.
+            Flora.Anchors.Clear();
+            // Orchard by the foot of the trail: blossom trees.
+            int seed = 500;
             for (int i = 0; i < 4; i++)
                 for (int j = 0; j < 3; j++)
                 {
                     float x = -4f + i * 4.5f, z = -60f + j * 4.5f;
                     if (HavenIsle.TrailDistance(x, z, out _) < 3.5f) continue;
-                    Tree(k, x, z, false, 0.8f);
+                    Flora.Tree(k, x, z, Flora.Kind.Blossom, 0.8f, seed++);
                 }
             // Weeping willow over the lagoon.
             float gw = G(-37.5f, -1.8f);
             k.S("bark").Tapered(V(-37.5f, gw - 0.4f, -1.8f), 0.55f, 0.3f, 4.2f, 7);
             k.P("leaf", "leaves").Lathe(V(-37.5f, gw + 1.4f, -1.8f), new[] { new Vector2(3.6f, 0), new Vector2(4.0f, 1.6f), new Vector2(3.0f, 3.6f), new Vector2(0f, 4.6f) }, 10);
-            // Scattered trees round the island, kept off fields, buildings, the trail and the castle.
+            Flora.Anchors.Add((Build.U(-37.5f, gw, -1.8f), 5f, true));
+            // Scattered trees round the island (oak, pine, birch, blossom and the odd fae tree),
+            // kept off fields, buildings, the trail and the castle.
             var rnd = new System.Random(23);
             int placed = 0;
-            for (int t = 0; t < 600 && placed < 46; t++)
+            for (int t = 0; t < 1200 && placed < 72; t++)
             {
                 float a = (float)rnd.NextDouble() * Mathf.PI * 2f;
                 float rr = 18f + (float)rnd.NextDouble() * (HavenIsle.CoastRadius(a) - 30f);
                 float x = Mathf.Cos(a) * rr, z = Mathf.Sin(a) * rr;
                 if (!Clear(x, z, 3f) || G(x, z) < 1.2f || z < -88f) continue;
-                Tree(k, x, z, rnd.NextDouble() < 0.5, 0.8f + (float)rnd.NextDouble() * 0.6f);
+                var kind = Flora.Pick(rnd, rnd.NextDouble() < 0.35);
+                Flora.Tree(k, x, z, kind, 0.8f + (float)rnd.NextDouble() * 0.6f, 1000 + t);
                 placed++;
             }
             k.Finish();
