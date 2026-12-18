@@ -229,6 +229,8 @@ namespace Elsewhere
         /// <summary>Named places for the HUD (island file coordinates), nearest one wins.</summary>
         public static readonly (string name, float x, float z, string about)[] Places =
         {
+            ("Launch pad", 68f, 22f, "The spaceship. E / X to board, then up into space"),
+            ("Rooster yard", -3f, 26f, "A massive, furious rooster. Don't make eye contact"),
             ("Homestead", -9.5f, -7.8f, "The farmhouse, the well and the front lane"),
             ("Red barn and silo", -12.5f, -34.5f, "Walk-in timber barn and the stone grain silo"),
             ("Windmill", -24f, -24.5f, "The old mill above the farmyard"),

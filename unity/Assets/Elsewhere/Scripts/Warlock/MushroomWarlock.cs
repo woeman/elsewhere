@@ -14,7 +14,9 @@ namespace Elsewhere
     {
         const float HeadY = 1.42f, HeadR = 0.46f;
 
-        public static GameObject Make(Transform parent)
+        public static GameObject Make(Transform parent) => Make(parent, out _);
+
+        public static GameObject Make(Transform parent, out WarlockWings wingRig)
         {
             var root = new GameObject("Buffoon warlock");
             root.transform.SetParent(parent, false);
@@ -137,6 +139,36 @@ namespace Elsewhere
             l.type = LightType.Point; l.color = new Color(0.35f, 1f, 0.6f); l.range = 5f; l.intensity = 1.2f;
             wisp.AddComponent<WispOrbit>();
 
+            // Dragon wings on his back (Will: "I want them on the back of my warlock so that I can fly
+            // myself"). Folded flat behind him until he flies. A stand-in until the Meshy wings arrive.
+            wingRig = body.AddComponent<WarlockWings>();
+            foreach (float s in new[] { -1f, 1f })
+            {
+                var wing = new GameObject(s < 0 ? "Left wing" : "Right wing");
+                wing.transform.SetParent(body.transform, false);
+                wing.transform.localPosition = new Vector3(s * 0.1f, 0.92f, -0.2f);
+                Vector3 elbow = new Vector3(s * 0.55f, 0.18f, -0.05f), wrist = new Vector3(s * 1.05f, 0.38f, 0.05f);
+                var tips = new[]
+                {
+                    new Vector3(s * 1.85f, 0.22f, -0.15f), new Vector3(s * 1.6f, -0.12f, -0.5f),
+                    new Vector3(s * 1.1f, -0.3f, -0.62f), new Vector3(s * 0.5f, -0.28f, -0.42f)
+                };
+                var bones = new MeshBuilder();
+                bones.Beam(Vector3.zero, elbow, 0.07f, 0.07f);
+                bones.Beam(elbow, wrist, 0.055f, 0.055f);
+                for (int f = 0; f < 3; f++) bones.Beam(wrist, tips[f], 0.03f, 0.03f);
+                bones.Cone(wrist, 0.035f, 0.14f, 5);
+                Part(wing, "Bones", bones, "dragon");
+                var skin = new MeshBuilder();
+                skin.TriBoth(Vector3.zero, elbow, tips[3]);
+                skin.TriBoth(elbow, wrist, tips[3]);
+                skin.TriBoth(wrist, tips[2], tips[3]);
+                skin.TriBoth(wrist, tips[1], tips[2]);
+                skin.TriBoth(wrist, tips[0], tips[1]);
+                Part(wing, "Membrane", skin, "wing");
+                if (s < 0) wingRig.left = wing.transform; else wingRig.right = wing.transform;
+            }
+
             body.AddComponent<Waddle>();
             return root;
         }
@@ -194,10 +226,20 @@ namespace Elsewhere
     public class Waddle : MonoBehaviour
     {
         CharacterController cc;
-        float phase, speed;
-        void Start() => cc = GetComponentInParent<CharacterController>();
+        WarlockController ctl;
+        float phase, speed, lean;
+        void Start() { cc = GetComponentInParent<CharacterController>(); ctl = GetComponentInParent<WarlockController>(); }
         void Update()
         {
+            if (ctl != null && ctl.Flying)
+            {
+                // In the air he leans into the flight and bobs with the wingbeats.
+                lean = Mathf.Lerp(lean, 25f, Time.deltaTime * 4f);
+                transform.localPosition = new Vector3(0, 0.35f + Mathf.Sin(Time.time * 7f) * 0.08f, 0);
+                transform.localRotation = Quaternion.Euler(lean, 0, Mathf.Sin(Time.time * 1.7f) * 4f);
+                return;
+            }
+            lean = 0f;
             float v = 0f;
             if (cc != null) { var h = cc.velocity; h.y = 0; v = h.magnitude; }
             speed = Mathf.Lerp(speed, Mathf.Min(v / 6.5f, 2.2f), Time.deltaTime * 6f);
@@ -206,6 +248,24 @@ namespace Elsewhere
             float bob = Mathf.Abs(Mathf.Sin(phase)) * 0.09f * Mathf.Min(speed, 1.4f) + Mathf.Sin(Time.time * 2f) * 0.02f;
             transform.localPosition = new Vector3(0, bob, 0);
             transform.localRotation = Quaternion.Euler(-4f * Mathf.Min(speed, 1f), 0, roll);
+        }
+    }
+
+    /// <summary>Folds the wings flat behind him, half opens them to glide, and beats them to fly.</summary>
+    public class WarlockWings : MonoBehaviour
+    {
+        public Transform left, right;
+        /// <summary>0 folded, 0.8 gliding, 1 flying.</summary>
+        public float target;
+        float open, beat;
+        void Update()
+        {
+            open = Mathf.MoveTowards(open, target, Time.deltaTime * 3f);
+            beat += Time.deltaTime * (target >= 1f ? 7f : 1.2f);
+            float flap = target >= 1f ? Mathf.Sin(beat) * 38f : Mathf.Sin(beat) * 4f * open;
+            float yaw = Mathf.Lerp(78f, 8f, open), roll = Mathf.Lerp(-20f, 10f, open) + flap;
+            if (left) { left.localRotation = Quaternion.Euler(0, -yaw, -roll); left.localScale = Vector3.one * Mathf.Lerp(0.55f, 1f, open); }
+            if (right) { right.localRotation = Quaternion.Euler(0, yaw, roll); right.localScale = Vector3.one * Mathf.Lerp(0.55f, 1f, open); }
         }
     }
 

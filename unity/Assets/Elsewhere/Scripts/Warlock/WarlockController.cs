@@ -26,6 +26,13 @@ namespace Elsewhere
 
         public bool Swimming { get; private set; }
         public bool Gliding { get; private set; }
+        /// <summary>Flying with the wings (F / B toggles).</summary>
+        public bool Flying { get; private set; }
+        /// <summary>The spaceship he is in, or null.</summary>
+        public Spaceship Riding { get; private set; }
+        public float flySpeed = 16f, flyBoost = 38f, flyClimb = 10f;
+        WarlockWings wings;
+        float flyTime;
         /// <summary>Jumps taken since last on the ground (0 to maxJumps).</summary>
         public int JumpsUsed => jumpsUsed;
 
@@ -35,7 +42,7 @@ namespace Elsewhere
             cc.height = 1.8f; cc.radius = 0.35f; cc.center = new Vector3(0, 0.9f, 0);
             cc.slopeLimit = 55f; cc.stepOffset = 0.5f; cc.skinWidth = 0.04f;
             gameObject.layer = 2; // Ignore Raycast: the camera and fireballs look past the warlock
-            model = MushroomWarlock.Make(transform);
+            model = MushroomWarlock.Make(transform, out wings);
         }
 
         public void SetFirstPerson(bool on) { if (model) model.SetActive(!on); }
@@ -47,6 +54,30 @@ namespace Elsewhere
             cc.enabled = true;
             velocity = Vector3.zero;
             Gliding = false;
+            Flying = false;
+        }
+
+        /// <summary>Climb into a spaceship: the warlock rides inside it and the camera follows the ship.</summary>
+        public void Board(Spaceship ship)
+        {
+            Riding = ship;
+            Flying = Gliding = false;
+            cc.enabled = false;
+            if (model) model.SetActive(false);
+            if (cam) cam.Follow(ship.transform, 15f, 2.2f);
+            ship.Launch();
+        }
+
+        /// <summary>Step out beside the ship (it has landed on its pad).</summary>
+        public void Alight(Vector3 at)
+        {
+            var ship = Riding;
+            Riding = null;
+            transform.position = at;
+            cc.enabled = true;
+            velocity = Vector3.zero;
+            if (model) model.SetActive(!cam || cam.view != View.FirstPerson);
+            if (cam) cam.Follow(transform, 6f, 1.6f);
         }
 
         void Update()
@@ -55,7 +86,26 @@ namespace Elsewhere
             if (WarlockInput.ClickedGame) Cursor.lockState = CursorLockMode.Locked;
             if (WarlockInput.UnlockMouse) Cursor.lockState = CursorLockMode.None;
             if (WarlockInput.CycleTheme) Look.Next();
+            PlaceHud.Prompt = "";
+            if (Riding != null)
+            {
+                // In the spaceship: it does the flying; the warlock rides along inside.
+                if (WarlockInput.Home) Riding.ReturnToPad(this);
+                else
+                {
+                    Riding.Drive(cam ? cam.yaw : 0f, cam ? cam.pitch : 0f, this);
+                    if (Riding != null) transform.position = Riding.transform.position;
+                }
+                if (wings) wings.target = 0f;
+                return;
+            }
             if (WarlockInput.Home || transform.position.y < -30f) Teleport(home);
+            var near = Spaceship.Nearest(transform.position, 6f);
+            if (near != null)
+            {
+                PlaceHud.Prompt = "E / X: board the spaceship";
+                if (WarlockInput.Interact) { Board(near); return; }
+            }
 
             float yaw = cam ? cam.yaw : 0f;
             var fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
@@ -66,11 +116,27 @@ namespace Elsewhere
 
             Swimming = transform.position.y < HavenIsle.SeaLevel - 1.05f;
             bool grounded = cc.isGrounded;
+            if (WarlockInput.FlyToggle)
+            {
+                Flying = !Flying;
+                flyTime = 0f;
+                if (Flying) velocity.y = Mathf.Max(velocity.y, 7f);
+            }
             if (grounded || Swimming) jumpsUsed = 0;
             bool wasGliding = Gliding;
             Gliding = false;
 
-            if (Swimming)
+            if (Flying)
+            {
+                // Wing flight: no gravity, WASD to fly, Space to climb, Q or Ctrl to drop, Shift for speed.
+                flyTime += Time.deltaTime;
+                horizontal = wish * (WarlockInput.Run ? flyBoost : flySpeed);
+                float up = WarlockInput.JumpHeld ? flyClimb : WarlockInput.DownHeld ? -flyClimb : 0f;
+                velocity.y = Mathf.MoveTowards(velocity.y, up, 20f * Time.deltaTime);
+                // Touching down while not climbing folds the wings again.
+                if (grounded && flyTime > 0.4f && !WarlockInput.JumpHeld) { Flying = false; velocity.y = -2f; }
+            }
+            else if (Swimming)
             {
                 horizontal *= 0.55f;
                 velocity.y = Mathf.MoveTowards(velocity.y, WarlockInput.JumpHeld ? 2.5f : 1.2f, 6f * Time.deltaTime);
@@ -110,6 +176,8 @@ namespace Elsewhere
                 }
                 else velocity.y += gravity * Time.deltaTime;
             }
+
+            if (wings) wings.target = Flying ? 1f : Gliding ? 0.8f : 0f;
 
             var move = horizontal + Vector3.up * velocity.y;
             cc.Move(move * Time.deltaTime);

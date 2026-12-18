@@ -3,10 +3,12 @@ using UnityEngine;
 namespace Elsewhere
 {
     /// <summary>
-    /// A dragon that circles and swoops over Haven Isle (Will, 18 Dec 2026: "a dragon that sort of flies
-    /// overhead ... on our island"). Ambient only: no colliders, no combat yet. Built in code: a scaled
-    /// body, a neck and horned head with glowing eyes, a swaying tail of segments, and two membrane
-    /// wings that flap, glide and beat harder as it climbs. About 14 m long with a 20 m wingspan.
+    /// A green dragon far off in the sky over Haven Isle (Will, 18 Dec 2026: "I just want him distant in
+    /// the sky. Really. You'll see him."). Ambient only: no colliders, no combat yet. A stand-in built in
+    /// code until Will's Meshy dragon arrives: a body, a neck and horned head with glowing eyes, a
+    /// swaying tail and two membrane wings that flap on the climbs and glide on the dives. Drawn three
+    /// times life size (about 42 m long, 60 m wingspan) and with fog-free materials, so it shows
+    /// clearly against the sky a few hundred metres out even in the gothic theme's fog.
     /// </summary>
     public static class Dragon
     {
@@ -15,8 +17,11 @@ namespace Elsewhere
             var root = new GameObject("Dragon");
             root.transform.SetParent(parent, false);
             root.AddComponent<Passable>().why = "the dragon flies overhead; ambient, never touchable";
+            var size = new GameObject("Size");
+            size.transform.SetParent(root.transform, false);
+            size.transform.localScale = Vector3.one * 3f;
             var model = new GameObject("Model");
-            model.transform.SetParent(root.transform, false);
+            model.transform.SetParent(size.transform, false);
 
             // Body, chest and belly.
             var body = new MeshBuilder();
@@ -136,28 +141,28 @@ namespace Elsewhere
             var go = new GameObject(name);
             go.transform.SetParent(root.transform, false);
             go.AddComponent<MeshFilter>().sharedMesh = mb.ToMesh(name);
-            go.AddComponent<MeshRenderer>().sharedMaterial = Mats.Get(mat);
+            go.AddComponent<MeshRenderer>().sharedMaterial = NoFog.Get(mat);
             go.layer = 2;
             return go;
         }
     }
 
     /// <summary>
-    /// Flies a looping figure over the island: a wide oval round the castle and the farm, climbing and
-    /// diving as it goes, banking into the turns, flapping on the climbs and gliding on the dives.
+    /// Flies a slow, wide loop well out from the island (300 to 400 m from its middle, 130 to 190 m up),
+    /// rising and falling as it goes, banking into the turns, flapping on the climbs and gliding down.
     /// </summary>
     public class DragonFlight : MonoBehaviour
     {
         public Transform model, neck, leftWing, rightWing;
-        public float lap = 75f;          // seconds for one lap
+        public float lap = 150f;          // seconds for one lap
         float t, flap, bank;
 
         // Path in island-file coordinates (three.js, north is -z), turned to Unity by Build.U.
         static Vector3 PathAt(float a)
         {
-            float x = Mathf.Cos(a) * 118f + Mathf.Sin(a * 2f) * 22f;
-            float z3 = -40f + Mathf.Sin(a) * 105f;
-            float y = 62f + Mathf.Sin(a * 3f + 0.6f) * 16f + Mathf.Sin(a * 5f) * 5f;
+            float x = Mathf.Cos(a) * 360f + Mathf.Sin(a * 2f) * 40f;
+            float z3 = -40f + Mathf.Sin(a) * 320f;
+            float y = 160f + Mathf.Sin(a * 3f + 0.6f) * 25f + Mathf.Sin(a * 5f) * 6f;
             return Build.U(x, y, z3);
         }
 

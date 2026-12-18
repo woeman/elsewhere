@@ -35,6 +35,10 @@ namespace Elsewhere
             CastleBuilder.Make(world);
             IslandBuilder.Make(world);
             Dragon.Make(world);
+            LaunchPad.Make(world);
+            Rooster.Make(world);
+            Cows.Make(world);
+            ChickenGuards.Make(world);
 
             // The warlock starts on the front lane, facing the homestead.
             float x = -10.55f, z = 5.8f;
@@ -45,6 +49,7 @@ namespace Elsewhere
             var body = player.AddComponent<WarlockController>();
             body.home = home;
 
+            camGo.AddComponent<SpaceSky>();
             var rig = camGo.AddComponent<WarlockCamera>();
             rig.target = player.transform;
             rig.body = body;

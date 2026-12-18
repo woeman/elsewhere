@@ -14,6 +14,8 @@ namespace Elsewhere
         public static Vector2 Move, Look;
         public static float Zoom;
         public static bool Run, JumpHeld, JumpPressed, Fire, CycleView, CycleTheme, Home, UnlockMouse, ClickedGame;
+        /// <summary>F / B toggles wing flight; E / X boards or leaves the spaceship; Q, Ctrl or LB goes down.</summary>
+        public static bool FlyToggle, Interact, DownHeld;
         public static bool UsingPad;
 
         /// <summary>Degrees a second that I J K L turn the view.</summary>
@@ -25,6 +27,8 @@ namespace Elsewhere
             "Look: mouse / I J K L / right stick",
             "Run: Shift / L3",
             "Jump (up to five in a row), hold to glide: Space / A",
+            "Fly with the wings: F / B, then Space up, Q or Ctrl down",
+            "Board or leave the spaceship: E / X",
             "Fireball: left click / RT",
             "Change view: C / R3 / View button",
             "Change theme: T / Y",
@@ -37,6 +41,7 @@ namespace Elsewhere
         {
             Move = Vector2.zero; Look = Vector2.zero; Zoom = 0f;
             Run = JumpHeld = JumpPressed = Fire = CycleView = CycleTheme = Home = UnlockMouse = ClickedGame = false;
+            FlyToggle = Interact = DownHeld = false;
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
             var mouse = Mouse.current;
@@ -53,6 +58,9 @@ namespace Elsewhere
                 CycleTheme |= kb.tKey.wasPressedThisFrame;
                 Home |= kb.hKey.wasPressedThisFrame;
                 UnlockMouse |= kb.escapeKey.wasPressedThisFrame;
+                FlyToggle |= kb.fKey.wasPressedThisFrame;
+                Interact |= kb.eKey.wasPressedThisFrame;
+                DownHeld |= kb.qKey.isPressed || kb.leftCtrlKey.isPressed;
                 // Look with I J K L: J and L turn, I looks up, K looks down.
                 float lx = (kb.lKey.isPressed ? 1 : 0) - (kb.jKey.isPressed ? 1 : 0);
                 float ly = (kb.iKey.isPressed ? 1 : 0) - (kb.kKey.isPressed ? 1 : 0);
@@ -82,6 +90,9 @@ namespace Elsewhere
                 CycleView |= pad.rightStickButton.wasPressedThisFrame || pad.selectButton.wasPressedThisFrame;
                 CycleTheme |= pad.buttonNorth.wasPressedThisFrame;
                 Home |= pad.startButton.wasPressedThisFrame;
+                FlyToggle |= pad.buttonEast.wasPressedThisFrame;
+                Interact |= pad.buttonWest.wasPressedThisFrame;
+                DownHeld |= pad.leftShoulder.isPressed;
                 if (pad.dpad.up.wasPressedThisFrame) Zoom -= 1f;
                 if (pad.dpad.down.wasPressedThisFrame) Zoom += 1f;
             }

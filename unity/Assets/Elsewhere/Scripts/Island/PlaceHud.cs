@@ -11,7 +11,10 @@ namespace Elsewhere
         public Transform player;
         public WarlockCamera rig;
         public WarlockController body;
+        /// <summary>A one-line prompt at the bottom of the screen (board the ship, land, and so on); set each frame.</summary>
+        public static string Prompt = "";
         bool showHelp = true;
+        GUIStyle promptStyle;
         GUIStyle box, small;
 
         string Where(out string about)
@@ -19,6 +22,8 @@ namespace Elsewhere
             about = "";
             if (!player) return "";
             float x = player.position.x, z = -player.position.z, y = player.position.y;
+            if (y > 600f) { about = "Stars, a ringed giant and two far worlds. Haven Isle is far below."; return "Space"; }
+            if (y > 120f) { about = "High above Haven Isle"; return "The sky"; }
             bool inCastle = x > HavenIsle.CastleX0 && x < HavenIsle.CastleX1 && z > HavenIsle.CastleZ0 && z < HavenIsle.CastleZ1;
             if (inCastle && y < 16.5f)
             {
@@ -45,7 +50,7 @@ namespace Elsewhere
             if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.F1) showHelp = !showHelp;
 
             string place = Where(out string about);
-            string state = body && body.Swimming ? "  (swimming)" : body && body.Gliding ? "  (gliding)" : body && body.JumpsUsed > 1 ? "  (jump " + body.JumpsUsed + " of 5)" : "";
+            string state = body && body.Riding != null ? "  (in the spaceship)" : body && body.Flying ? "  (flying)" : body && body.Swimming ? "  (swimming)" : body && body.Gliding ? "  (gliding)" : body && body.JumpsUsed > 1 ? "  (jump " + body.JumpsUsed + " of 5)" : "";
             GUI.Box(new Rect(12, 12, 360, 64), place + state + "\n" + about, box);
             string view = rig ? rig.ViewName : "";
             GUI.Label(new Rect(12, 80, 420, 22), "View: " + view + "   Theme: " + Look.Names[(int)Mats.Current], small);
@@ -55,6 +60,12 @@ namespace Elsewhere
             GUI.Label(new Rect(12, 100, 520, 22), "Collider check: " + check, small);
             if (Cursor.lockState != CursorLockMode.Locked)
                 GUI.Label(new Rect(12, 120, 420, 22), "Click the game to look around with the mouse.", small);
+
+            if (!string.IsNullOrEmpty(Prompt))
+            {
+                if (promptStyle == null) promptStyle = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.MiddleCenter, fontSize = 18 };
+                GUI.Box(new Rect(Screen.width * 0.5f - 260, Screen.height - 90, 520, 40), Prompt, promptStyle);
+            }
 
             if (showHelp)
             {

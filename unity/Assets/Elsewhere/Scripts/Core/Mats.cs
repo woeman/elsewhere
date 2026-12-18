@@ -98,11 +98,18 @@ namespace Elsewhere
             D("blush", C(.70f, .30f, .32f), C(1f, .52f, .55f), C(1f, .40f, .85f), .2f);
             D("nose", C(.72f, .42f, .40f), C(.98f, .58f, .52f), C(1f, .55f, .30f), .5f);
             // The dragon that circles the island (Will, 18 Dec 2026).
-            D("dragon", C(.10f, .16f, .12f), C(.22f, .40f, .24f), C(.35f, .10f, .55f), .45f);
+            D("dragon", C(.12f, .30f, .14f), C(.20f, .48f, .20f), C(.20f, .62f, .25f), .45f);
             D("dragonbelly", C(.40f, .32f, .20f), C(.80f, .66f, .40f), C(.95f, .55f, .20f), .3f);
-            D("wing", C(.22f, .08f, .08f), C(.55f, .20f, .14f), C(.10f, .55f, .60f), .25f);
+            D("wing", C(.08f, .20f, .10f), C(.30f, .52f, .22f), C(.15f, .45f, .20f), .25f);
             D("pupil", C(.02f, .02f, .03f), C(.04f, .04f, .05f), C(.05f, .02f, .10f), .8f);
             E("orb", C(.30f, 1f, .55f), C(.30f, 1f, .55f), C(1f, .40f, .95f), C(.6f, 2.4f, 1.1f), C(.5f, 2.0f, .9f), C(2.4f, .7f, 2.2f), .7f);
+            D("plumage", C(.03f, .04f, .04f), C(.06f, .07f, .07f), C(.08f, .04f, .14f), .65f);
+            D("plumagesheen", C(.03f, .08f, .07f), C(.05f, .16f, .14f), C(.20f, .05f, .30f), .75f);
+            D("comb", C(.45f, .04f, .05f), C(.85f, .10f, .08f), C(1f, .10f, .40f), .35f);
+            D("beak", C(.55f, .42f, .12f), C(.95f, .74f, .24f), C(1f, .70f, .20f), .5f);
+            D("cowpatch", C(.04f, .04f, .05f), C(.10f, .09f, .09f), C(.20f, .05f, .30f), .2f);
+            D("cowwhite", C(.62f, .60f, .58f), C(.96f, .94f, .90f), C(.95f, .85f, 1f), .2f);
+            E("angryeye", C(1f, .10f, .05f), C(1f, .10f, .05f), C(1f, .10f, .05f), C(4f, .3f, .15f), C(4f, .3f, .15f), C(4f, .3f, .15f), .8f);
             E("fireball", C(1f, .50f, .15f), C(1f, .50f, .15f), C(.70f, .30f, 1f), C(4f, 1.6f, .4f), C(4f, 1.6f, .4f), C(2.5f, .8f, 4f), .2f);
         }
 
