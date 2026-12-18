@@ -247,22 +247,34 @@ namespace Elsewhere
             if (signatureCooldown > 0f) return;
             var look = Appearance ? Appearance.Active : null;
             if (look == null) { CastFireball(); signatureCooldown = 0.3f; return; }   // the frog stand-in has no signature spell
-            if (look.TryCast(w => SignatureSpells.Release(w, AimDirection())))
+            if (look.TryCast(w => SignatureSpells.Release(w, AimDirection(w.SpellHead()))))
             {
                 signatureCooldown = SignatureSpells.Cooldown;
                 faceAim = 0.75f;
             }
         }
 
-        /// <summary>Where spells go: along the camera's view, from a little ahead of the warlock.</summary>
-        public Vector3 AimDirection()
+        /// <summary>Where spells go: to whatever is in the middle of the view (the camera's crosshair),
+        /// from where the spell starts. Aiming from the hand along the camera's own forward would send
+        /// spells into the ground a few metres ahead, because the camera sits above and behind him.</summary>
+        public Vector3 AimDirection(Vector3 from)
         {
             if (!cam) return transform.forward;
-            Vector3 d = cam.transform.forward;
             // In the top-down and isometric views, aim level along the warlock's facing instead.
-            if (cam.view == View.TopDown || cam.view == View.Isometric) { d = transform.forward; d.y = 0.05f; }
+            if (cam.view == View.TopDown || cam.view == View.Isometric) { var f = transform.forward; f.y = 0.03f; return f.normalized; }
+            Vector3 o = cam.transform.position, fwd = cam.transform.forward;
+            Vector3 target = o + fwd * 250f;
+            // Skip anything between the camera and the warlock (start the ray level with him).
+            float skip = Mathf.Max(0f, Vector3.Dot(transform.position + Vector3.up * 1.2f - o, fwd));
+            if (Physics.Raycast(o + fwd * skip, fwd, out var hit, 250f, ~(1 << 2), QueryTriggerInteraction.Ignore))
+                target = hit.point;
+            Vector3 d = target - from;
+            // Too close to tell (a wall in his face): just go where the camera looks.
+            if (d.sqrMagnitude < 4f || Vector3.Dot(d, fwd) <= 0f) return fwd;
             return d.normalized;
         }
+
+        public Vector3 AimDirection() => AimDirection(transform.position + Vector3.up * 1.4f + transform.forward * 0.6f);
 
         /// <summary>Tells the visible character what the body did this frame.</summary>
         void Animate(bool riding)

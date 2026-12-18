@@ -129,7 +129,7 @@ namespace Elsewhere
             swirl.localRotation = Quaternion.Euler(0f, 0f, t * 540f);
             look.localPosition = new Vector3(0f, Mathf.Sin(t * 6f) * 0.15f, 0f);
 
-            if (SignatureSpells.Step(transform, dir, Speed, 0.35f + g * 0.12f, out var p, out var n, out bool water))
+            if (SignatureSpells.Step(transform, dir, Speed, 0.3f + g * 0.05f, out var p, out var n, out bool water))
             { Burst(p, n, water); return; }
             life -= dt;
             if (life <= 0f) Burst(transform.position, Vector3.up, false);
@@ -232,7 +232,7 @@ namespace Elsewhere
             t += dt;
             look.localScale = Vector3.one * Mathf.Lerp(0.9f, 3.2f, 1f - Mathf.Pow(1f - Mathf.Clamp01(t / 0.3f), 3f));
             swirl.localRotation = Quaternion.Euler(0f, 0f, -t * 720f);
-            if (SignatureSpells.Step(transform, dir, Speed, 0.5f, out var p, out var n, out bool water)) { Land(p, n, water); return; }
+            if (SignatureSpells.Step(transform, dir, Speed, 0.35f, out var p, out var n, out bool water)) { Land(p, n, water); return; }
             life -= dt;
             if (life <= 0f) Land(transform.position, Vector3.up, false);
         }
