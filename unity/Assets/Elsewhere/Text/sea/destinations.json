@@ -1,0 +1,74 @@
+[
+  {
+    "id": "salt_graveyard",
+    "name": "The Salt Graveyard",
+    "portal_look": "A slow whirl of grey water that stands upright like a door, ringed with floating ribcages that knock together when the ship draws near.",
+    "arrival_text": "The longship slides through and the sea goes flat and pale. Every wave is the wrong height. Somewhere under the hull something taps the keel in a patient rhythm, as if counting the planks.",
+    "weather": "Still, cold fog that tastes of old coins. No wind. The fog parts only when the figurehead hums.",
+    "dangers": ["Bone shoals that rise without warning", "Drowned voices that try to finish your sentences"],
+    "treasure_hint": "A bell that only rings underwater lies half-buried where three wrecks lean against each other."
+  },
+  {
+    "id": "mirror_reach",
+    "name": "Mirror Reach",
+    "portal_look": "The water ahead turns perfectly still and silver, reflecting a sky that is not the one above you. Your own ship appears upside-down and slightly too close.",
+    "arrival_text": "You come out onto a sea that copies every movement a heartbeat late. The reflection of the longship sometimes steers itself. When it does, the real ship follows.",
+    "weather": "Bright and windless. The sun sits in two places at once and neither of them is warm.",
+    "dangers": ["Your reflection climbing out of the water", "Waves that only exist in the mirror"],
+    "treasure_hint": "A compass that points at whatever you are most afraid of losing floats just beneath the surface, always just out of easy reach."
+  },
+  {
+    "id": "black_lantern_sound",
+    "name": "Black Lantern Sound",
+    "portal_look": "A narrow channel of water that glows from below with steady black light. Lanterns made of nothing hang above it, unlit, swaying.",
+    "arrival_text": "The portal closes behind you with a soft click. The sea here is dark even at noon. Black lanterns drift on the swell, and each one contains a different kind of quiet.",
+    "weather": "Low cloud and no moon. The only light comes from the lanterns and the runes on the prow.",
+    "dangers": ["Lanterns that go out when you look at them", "Something large that swims only in the dark between lights"],
+    "treasure_hint": "One lantern never drifts. It is anchored to a chest that has not been opened since the last warlock who tried."
+  },
+  {
+    "id": "singing_shoals",
+    "name": "The Singing Shoals",
+    "portal_look": "A ring of pale rocks breaks the surface in a perfect circle. Water pours upward through the centre in a low, continuous note.",
+    "arrival_text": "The longship drops into a maze of half-submerged stones. Every rock hums a different pitch. Together they almost make a song you nearly remember from somewhere else.",
+    "weather": "Clear and sharp. Wind moves the notes around so the song never quite repeats.",
+    "dangers": ["Shoals that shift when the song changes key", "A high note that cracks the hull if you listen too long"],
+    "treasure_hint": "At the centre of the loudest cluster sits a shell that sings the missing line of the song. It only stops when held."
+  },
+  {
+    "id": "upside_current",
+    "name": "The Upside Current",
+    "portal_look": "A funnel of water that spirals the wrong way, pulling spray upward into a column that never falls. Fish swim through it in both directions at once.",
+    "arrival_text": "You emerge into a stretch of sea where the current runs toward the sky. The longship stays upright only because the runes insist. Below you, or above you, other ships hang motionless.",
+    "weather": "Confused. Rain falls up. The horizon is a suggestion the water keeps ignoring.",
+    "dangers": ["Currents that reverse without warning", "Falling upward into empty sky"],
+    "treasure_hint": "A locked sea-chest drifts in the middle of the upward spiral, heavier than it should be, ticking like a clock."
+  },
+  {
+    "id": "widow_market",
+    "name": "Widow Market Roads",
+    "portal_look": "A straight path of calm water cuts through rough sea. On either side, pale cloths hang from invisible lines, drying in a wind that does not touch the ship.",
+    "arrival_text": "The portal opens onto a broad road of still water lined with floating stalls. No one tends them. The goods are wrapped in the same pale cloth. Some of the bundles are breathing.",
+    "weather": "Soft overcast. A constant low breeze that smells of iron and clean linen.",
+    "dangers": ["Stalls that rearrange when you are not looking", "Cloth that tries to wrap itself around the mast"],
+    "treasure_hint": "The furthest stall sells maps that show harbours which have not been built yet. One of them has your island on it, labelled in a hand you recognise."
+  },
+  {
+    "id": "red_kelp_sea",
+    "name": "The Red Kelp Sea",
+    "portal_look": "Thick red kelp rises from the water in a slow spiral, braiding itself into an arch. The arch drips and the drips do not dilute.",
+    "arrival_text": "You pass under the arch and the sea turns the colour of old wine. Kelp forests move beneath the hull like slow animals. Occasionally one reaches up and taps the planks, politely.",
+    "weather": "Warm and heavy. The air is damp and everything tastes faintly of copper.",
+    "dangers": ["Kelp that knots itself around the rudder", "Patches of water that remember being blood"],
+    "treasure_hint": "Deep in the kelp a single white buoy marks a place where the plants will not grow. Something gold glints under it when the light is wrong."
+  },
+  {
+    "id": "last_harbour",
+    "name": "The Last Harbour",
+    "portal_look": "A simple stone arch stands in open water, half-sunk, covered in barnacles that are still moving. Beyond it the sea looks exactly like the sea you left.",
+    "arrival_text": "The longship glides through and the arch is gone. You are in a perfect harbour with empty docks and one lit window in a building that has no door. The water here does not ripple unless you speak.",
+    "weather": "Calm, late-afternoon light that never changes. No birds. No tide.",
+    "dangers": ["Docks that lengthen when you try to tie up", "A voice from the lit window that knows your name"],
+    "treasure_hint": "The building with the light contains a single chair, a cold cup, and a chart of every portal you have ever sailed through, including the ones you have not found yet."
+  }
+]
