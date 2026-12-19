@@ -63,3 +63,23 @@ low over the sea, in and above the cloud deck, at the ozone layer, at the Veil, 
 looking back, at all four times of day; a scripted climb reaches the Veil in about 35 s with boost;
 the radio starts, tunes and seeks without errors. Not tested: a real controller, real speakers, frame
 rate on a real GPU, and a real Rebethan.glb.
+
+## Unity port (claude/unity-polish-round2)
+
+- Code in `unity/Assets/Elsewhere/Scripts/Veil` (namespace `Elsewhere.Veil`), shaders in
+  `Resources/Veil`. VeilNoise (noise.js), VeilArt (art.js + stations), VeilWorld (world.js: sky, planet,
+  sea, islands, ten cloud layers, ozone, aurora, the ringed giant, puffs, the quarters and pad), VeilShip
+  (ship.js stand-in hull with The Commuter in the seat; drops in `Resources/Models/Rebethan` if a model is
+  added there), VeilRadio (radio.js at the sample level; Cadence tracks in `Resources/Veil/Radio/<key>`
+  play through the same radio chain), VeilSfx (engine, wind, rattle, chimes), VeilGame (main.js: flight,
+  cameras, spray, post, HUD, menu) and VeilTrip (runtime scene "Veil").
+- Wander card `space` ("a burn through the Veil") goes straight in. On Haven Isle a flight console stands
+  on the west side of the existing launch pad: E / X there. The island's own spaceship is unchanged.
+- Mirroring: numbers port as is; steer, roll and camera yaw flip at the input so nothing is inverted.
+- Post: ACES with `postExposure = log2(exposure / 0.6)` using the web's auto-exposure, Bloom, chromatic
+  aberration, vignette, grain. The cloud whiteout and ozone flash are screen overlays; the heat shimmer
+  is not ported.
+- One change from the web: the ozone chime and flash fire at the "ozone layer" entry (8,500 m); the web
+  compared with 9,000 m, which no layer has, so it never fired.
+- Compile-checked only (tools/unity-typecheck). Not run in the Unity editor yet: shaders, look, depth
+  precision with the 1e8 m far plane and frame rate are untested.
