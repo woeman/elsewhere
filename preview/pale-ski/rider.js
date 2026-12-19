@@ -485,7 +485,7 @@ export class Rider {
     out.multiply(_q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI));
     if (this.mode === 'air') {
       out.multiply(_q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -this.airYaw));
-      out.multiply(_q.setFromAxisAngle(new THREE.Vector3(1, 0, 0), this.airPitch));
+      out.multiply(_q.setFromAxisAngle(new THREE.Vector3(1, 0, 0), -this.airPitch));   // W tips you forward (frontflip)
     }
     out.multiply(_q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), this.lean * 0.45));
     if (this.mode === 'crash') {

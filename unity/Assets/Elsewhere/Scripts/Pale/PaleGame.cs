@@ -687,8 +687,10 @@ namespace Elsewhere.Pale
         {
             if (inp.camYaw != 0 || inp.camPitch != 0)
             {
-                camYaw += inp.camYaw * 1.8f * dt;
-                camPitch = Mathf.Clamp(camPitch + inp.camPitch * 1.2f * dt, -0.6f, 1.1f);
+                // Not inverted (Will: no inverted controls anywhere): L / stick right looks right, I / stick
+                // up looks up. Once the world has turned over the screen is upside down, so both follow the screen.
+                camYaw += inp.camYaw * FlipSign * 1.8f * dt;
+                camPitch = Mathf.Clamp(camPitch - inp.camPitch * FlipSign * 1.2f * dt, -0.6f, 1.1f);
                 camIdle = 0;
             }
             else

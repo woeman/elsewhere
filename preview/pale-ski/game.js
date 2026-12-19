@@ -560,8 +560,11 @@ const tmpUp = new THREE.Vector3();
 function lookCam(inp, dt) {
   const c = S.cam;
   if (inp.camYaw || inp.camPitch) {
-    c.yaw += inp.camYaw * 1.8 * dt;
-    c.pitch = Math.max(-0.6, Math.min(1.1, c.pitch + inp.camPitch * 1.2 * dt));
+    // Not inverted (Will: no inverted controls anywhere): L / stick right looks right, I / stick up
+    // looks up. Once the world has turned over the screen is upside down, so both follow the screen.
+    const s = flipSign();
+    c.yaw -= inp.camYaw * s * 1.8 * dt;
+    c.pitch = Math.max(-0.6, Math.min(1.1, c.pitch - inp.camPitch * s * 1.2 * dt));
     c.idle = 0;
   } else {
     c.idle += dt;
