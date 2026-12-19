@@ -354,11 +354,16 @@ export function buildCar(id) {
   // interior silhouette so the glass isn't see-through to nothing
   const seat = new THREE.Mesh(new THREE.BoxGeometry(hwAt(0.5) * 1.5, 0.3, 1.2), mat(col.interior));
   seat.position.set(0, topAt(0.5) - 0.1, -half + ((C.r0 + C.r1) / 2) * L); group.add(seat);
+  // Where the driver sits (right-hand drive) and how tall he may be under this roof.
+  const driverSeat = new THREE.Group();
+  driverSeat.position.set(-hwAt(0.5) * 0.34, R * 0.85, seat.position.z);
+  group.add(driverSeat);
+  const driverHeight = Math.max(0.7, Math.min(1.45, topAt(0.5) - R * 0.85 - 0.12));
 
   group.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
 
   return {
-    group, wheels, spec: A, track, wheelbase: WB, R,
+    group, wheels, spec: A, track, wheelbase: WB, R, driverSeat, driverHeight, interior: seat,
     setBrake(v) { tailMat.emissiveIntensity = 0.6 + v * 2.4; },
     setHeadlights(v) { headMat.emissiveIntensity = 0.4 + v * 2.5; },
     dispose() { group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); } }); },

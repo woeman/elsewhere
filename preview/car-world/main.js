@@ -8,12 +8,28 @@ import { Car } from './physics.js';
 import { input, usingPad } from './input.js';
 import { Sound } from './audio.js';
 import { makeGarage } from './garage.js';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
 
 const $ = id => document.getElementById(id);
 const SEASON_LEN = 2400; // metres of driving per season
 
 // ---------------------------------------------------------------------------------------------
 const renderer = new THREE.WebGLRenderer({ antialias: !LOW, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+// The driver: The Commuter (Elsewhere's warlock, the same model as the Unity game). He sits in
+// whichever car is out and waits beside it in the garage. See preview/shared/commuter.js.
+const driver = window.ElsewhereCommuter ? window.ElsewhereCommuter.create(THREE, GLTFLoader, { height: 1, renderer }) : null;
+if (driver) driver.root.visible = false;
+function seatDriver(model) {
+  if (!driver) return;
+  model.driverSeat.add(driver.root); driver.root.position.set(0, 0, 0); driver.root.rotation.set(0, 0, 0);
+  driver.root.scale.setScalar(model.driverHeight);
+}
+function standDriverInGarage() {
+  if (!driver || !garage) return;
+  const bay = garage.bays[garage.state.bay]; if (!bay) return;
+  if (driver.root.parent !== bay.g) bay.g.add(driver.root);
+  driver.root.position.set(2.15, 0, -7.4); driver.root.rotation.set(0, -0.15, 0); driver.root.scale.setScalar(1.75);
+}
 renderer.setPixelRatio(Math.min(devicePixelRatio, LOW ? 1 : 1.75));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -147,6 +163,7 @@ function startDrive(id) {
   if (car) { scene.remove(car.model.group); car.model.dispose(); }
   const model = buildCar(id);
   scene.add(model.group);
+  seatDriver(model);
   car = new Car(model, carSpec);
   // start on the road beside the portal lay-by, pointing along the road
   const q = roadAt(PORTAL.x, PORTAL.z, 80);
@@ -428,9 +445,14 @@ function loop(now) {
   } else if (mode === 'garage' || mode === 'leaving') {
     if (mode === 'garage' && input.pressed('ok')) goDrive();
     garage.update(dt, input);
+    if (driver) { standDriverInGarage(); driver.root.visible = driver.ready && mode === 'garage'; driver.update(dt, { speed: 0 }); }
     sound.update(null, dt, false);
     renderer.render(garage.scene, garage.camera);
   } else if (mode === 'drive' || mode === 'pause') {
+    if (driver && car && driver.root.parent === car.model.driverSeat) {
+      const c = CAMS[state.camMode]; driver.root.visible = driver.ready && !c.hood && !c.bumper;
+      driver.update(dt, { pose: 'ride' });
+    }
     if (mode === 'pause') {
       const e = input.stickEdge();
       if (input.pressed('down') || e.y > 0) { pauseSel = (pauseSel + 1) % PAUSE.length; drawPause(); }
