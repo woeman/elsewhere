@@ -33,5 +33,5 @@ cat > "$WORK/check.csproj" <<PROJ
   </ItemGroup>
 </Project>
 PROJ
-cd "$WORK" && dotnet build -nologo -v q 2>&1 | grep -E " error " | sed -E "s#.*/src/\./##; s#\[.*##" | sort -u || true
+cd "$WORK" && dotnet build -nologo -v q 2>&1 | grep -E " error " | sed -E "s#.*/src/(\./)?##; s#\[.*##" | sort -u || true
 echo "Done. No lines above means no compile errors."
