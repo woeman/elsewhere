@@ -139,21 +139,11 @@ namespace Elsewhere.Car
             doorGo.AddComponent<Passable>().why = "the roller door (you go through it by the portal, not by walking)";
 
             // the portal glow along the door's foot, a swirl seen through the gap as it lifts
-            var m = new CarMesh();
-            const int seg = 40, rings = 5;
-            Color a = CarTheme.Hex(t.PortalA), b = CarTheme.Hex(t.PortalB);
-            for (int r = 0; r < rings; r++)
-                for (int s = 0; s < seg; s++)
-                {
-                    float r0 = 1.4f * r / rings, r1 = 1.4f * (r + 1) / rings;
-                    float a0 = s * Mathf.PI * 2 / seg, a1 = (s + 1) * Mathf.PI * 2 / seg;
-                    Color col = Mathf.Repeat(s / (float)seg * 3 + r * 0.37f, 1) < 0.5f ? a : b;
-                    col *= 0.45f + 0.55f * r / rings;
-                    var p00 = new Vector3(Mathf.Cos(a0) * r0, Mathf.Sin(a0) * r0, 0); var p01 = new Vector3(Mathf.Cos(a1) * r0, Mathf.Sin(a1) * r0, 0);
-                    var p10 = new Vector3(Mathf.Cos(a0) * r1, Mathf.Sin(a0) * r1, 0); var p11 = new Vector3(Mathf.Cos(a1) * r1, Mathf.Sin(a1) * r1, 0);
-                    m.Paint(col); m.Tri(p00, p10, p11); m.Tri(p00, p11, p01);
-                }
-            swirlMat = CarArt.Fx(0, Color.white, 1.3f, true);
+            // (the Braes' portal shader, kind 0: a swirl drawn from the disc's UVs, in the portal's colours)
+            Color a = CarTheme.Hex(t.PortalA);
+            var m = new CarMesh().Disc(1.4f, 48);
+            swirlMat = CarArt.Fx(0, Color.white, 1.3f);
+            swirlMat.SetColor("_ColorA", a); swirlMat.SetColor("_ColorB", CarTheme.Hex(t.PortalB)); swirlMat.SetColor("_ColorC", CarTheme.Hex(t.PortalCore));
             var sg = m.Make(transform, "Portal swirl", swirlMat, false);
             sg.AddComponent<Passable>().why = "a portal of light";
             swirl = sg.transform;
