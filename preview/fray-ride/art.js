@@ -3,6 +3,7 @@
 // Mechanics (fields.js, army.js, main.js) only ask for things by name, so an art pass
 // (ChatGPT's directions, Meshy CC0 models later) can replace this file without touching gameplay.
 import * as THREE from 'three';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
 
 // ---------------------------------------------------------------------------
 // Palettes per place. Colours are hex strings so they are easy to review.
@@ -207,7 +208,7 @@ export function buildHorse() {
 }
 
 // The rider: a hooded warlock with a crooked hat and a glowing casting hand.
-export function buildRider() {
+export function buildRider(renderer) {
   const robe = new THREE.MeshStandardMaterial({ color: '#45335c', roughness: 0.85 });
   const trim = new THREE.MeshStandardMaterial({ color: '#b08a4a', roughness: 0.6, metalness: 0.4 });
   const skin = new THREE.MeshStandardMaterial({ color: '#b8957a', roughness: 0.8 });
@@ -225,7 +226,18 @@ export function buildRider() {
   const armL = new THREE.Group(); armL.position.set(-0.26, 0.68, 0); g.add(armL);
   const sleeveL = sleeve.clone(); armL.add(sleeveL);
   g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-  return { group: g, armR, armL, hand };
+  // The Commuter (Elsewhere's warlock, the same model as the Unity game) stands in the stirrups in
+  // place of the stand-in once his model loads; the glowing casting hand stays at his right hand.
+  // See preview/shared/commuter.js.
+  const standIn = [torso, cloak, head, brim, hat, band, sleeve, sleeveL];
+  const commuter = window.ElsewhereCommuter
+    ? window.ElsewhereCommuter.create(THREE, GLTFLoader, { height: 1.35, renderer, onReady: () => {
+      for (const o of standIn) o.visible = false;
+      armR.position.set(0.3, 0.95, 0.12); hand.position.y = -0.22; hand.scale.setScalar(0.7);
+    } })
+    : null;
+  if (commuter) { commuter.root.visible = false; commuter.whenReady.then((c) => { c.root.visible = c.ready; }); g.add(commuter.root); }
+  return { group: g, armR, armL, hand, commuter };
 }
 
 // Banner for each regiment: pole and a cloth that the main loop waves.

@@ -80,7 +80,7 @@ function readInput() {
 }
 
 // ------------------------------------------------------------------ the warlock's horse
-const horse = buildHorse(); const rider = buildRider();
+const horse = buildHorse(); const rider = buildRider(renderer);
 horse.body.add(rider.group); rider.group.position.set(0, 0.42, -0.05);
 scene.add(horse.group);
 const P = {
@@ -267,6 +267,7 @@ function animateHorse(dt) {
   // rider
   rider.group.position.y = 0.42 + (P.gait === 2 ? Math.max(0, Math.sin(ph * 2)) * 0.08 : 0);
   rider.group.rotation.x = P.gait >= 4 ? 0.35 : 0.05;
+  if (rider.commuter) { if (P.castT > 0 && !rider.commuter.casting) rider.commuter.cast(); rider.commuter.update(dt, { pose: 'ride' }); }
   P.castT = Math.max(0, P.castT - dt);
   rider.armR.rotation.x = lerp(rider.armR.rotation.x, P.castT > 0 ? -2.2 : -0.4, dt * 14);
   rider.armL.rotation.x = -0.5 + Math.sin(ph) * 0.05;
