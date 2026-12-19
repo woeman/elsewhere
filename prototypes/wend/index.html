@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Elsewhere: a rove on the Wend</title>
+<meta name="claude:search" content="A playable 3D sea-roaming prototype: sail a Norse longship steered by magic across an endless low-poly sea of archipelagos, whirlpools, giant sea creatures and albatrosses. Bend the waves into ramps, bowls and rollers, hop off onto a surfboard with a trail of pixies, and land skateboard-style flip tricks. Psychedelic dark fantasy, like an arcade surf and sailing game.">
+<meta name="theme-color" content="#0b0620">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel+Decorative:wght@700&family=Cinzel:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f2e9ff;--acc:#3ff2e0;--acc2:#ff4fd8;--panel:rgba(14,6,30,.62)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0620;color:var(--ink);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{display:block}
+#c{position:fixed;inset:0;width:100%;height:100%}
+.hud{position:fixed;pointer-events:none;text-shadow:0 1px 3px #000a}
+#place{top:14px;left:16px;font:600 15px Cinzel,Georgia,serif;letter-spacing:.03em}
+#place b{display:block;font:700 22px "Cinzel Decorative",Georgia,serif;color:var(--acc)}
+#score{top:14px;right:16px;text-align:right;font:600 15px Cinzel,Georgia,serif}
+#score b{display:block;font-size:26px;color:var(--acc2)}
+#feed{top:18%;left:0;right:0;text-align:center}
+.trick{font:700 clamp(22px,4.6vw,42px) "Cinzel Decorative",Georgia,serif;color:#fff;animation:pop 1.6s ease-out forwards;text-shadow:0 0 18px var(--acc2),0 2px 4px #000}
+.trick small{display:block;font:700 18px "Alegreya Sans",sans-serif;color:var(--acc)}
+.trick.bail{color:#ffb0b0;text-shadow:0 0 18px #ff3a3a}
+@keyframes pop{0%{transform:scale(.4);opacity:0}12%{transform:scale(1.12);opacity:1}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+#combo{top:calc(18% + 64px);left:0;right:0;text-align:center;font:700 20px "Alegreya Sans",sans-serif;color:var(--acc)}
+#prompt{top:64px;left:0;right:0;text-align:center;font-size:16px;opacity:.92;padding:0 12px}
+#say{bottom:22px;left:50%;transform:translateX(-50%);max-width:min(680px,92vw);background:var(--panel);border:1px solid #ff4fd855;border-radius:14px;padding:9px 16px;font-size:17px;opacity:0;transition:opacity .4s}
+#say.on{opacity:1}
+#say i{font-style:normal;color:#ffc860;font-weight:700;margin-right:6px}
+#map{top:70px;right:16px;width:132px;height:132px;border-radius:50%;background:#0b062088;border:1px solid #3ff2e055}
+#help{position:fixed;left:16px;bottom:16px;background:var(--panel);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.55;max-width:310px;pointer-events:none;border:1px solid #3ff2e033}
+#help h3{margin:0 0 4px;font:600 14px Cinzel,serif;color:var(--acc)}
+#help kbd{display:inline-block;min-width:20px;padding:0 5px;border-radius:5px;background:#ffffff1c;font:700 12px/18px system-ui,sans-serif;text-align:center}
+#help.min .full{display:none}
+#title{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#3a135299,#0b0620ee 70%);z-index:5;transition:opacity .8s}
+#title.gone{opacity:0;pointer-events:none}
+#title .card{text-align:center;padding:24px;max-width:720px}
+#title h1{font:700 clamp(36px,8vw,76px)/1.05 "Cinzel Decorative",Georgia,serif;margin:0 0 10px;color:#fff;text-shadow:0 0 30px #ff4fd8aa}
+#title h1 span{color:var(--acc)}
+#title p{font-size:19px;max-width:52ch;margin:0 auto 10px;opacity:.9}
+#title .blurb{font-style:italic;color:#ffc8f0}
+#go{pointer-events:auto;margin-top:18px;font:700 20px Cinzel,serif;color:#0b0620;background:linear-gradient(90deg,#3ff2e0,#ff4fd8);border:0;border-radius:999px;padding:14px 34px;cursor:pointer;min-height:44px}
+#go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#title .note{margin-top:14px;font-size:13px;opacity:.6}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .9s;z-index:4}
+#touch{display:none;position:fixed;inset:0;pointer-events:none;z-index:3}
+.touch #touch{display:block}
+.touch #help{display:none}
+#stick{position:absolute;left:22px;bottom:30px;width:140px;height:140px;border-radius:50%;background:#ffffff10;border:2px solid #3ff2e055;pointer-events:auto}
+#knob{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:#3ff2e077}
+#btns{position:absolute;right:12px;bottom:20px;display:grid;grid-template-columns:repeat(3,62px);gap:8px;pointer-events:auto}
+#btns button{height:52px;border-radius:14px;border:1px solid #ff4fd866;background:#0b0620aa;color:#fff;font:700 13px "Alegreya Sans",sans-serif;touch-action:none}
+#btns button.big{background:#3ff2e033}
+.touch #say{bottom:auto;top:62px}
+.touch #prompt{top:calc(18% + 96px)}
+@media (max-width:700px){#map{width:96px;height:96px}#place b{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.trick{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="place" class="hud"><b id="seaName">the Wend</b><span id="mode">aboard the longship</span><small id="drunk" style="display:block;font:13px 'Alegreya Sans',sans-serif;color:#ffc860;opacity:.85"></small></div>
+<div id="score" class="hud">Score<b id="pts">0</b><span id="best"></span></div>
+<canvas id="map" class="hud" width="264" height="264"></canvas>
+<div id="feed" class="hud"></div>
+<div id="combo" class="hud"></div>
+<div id="prompt" class="hud"></div>
+<div id="say" class="hud"></div>
+
+<div id="help" class="min">
+  <h3>Controls <span style="opacity:.6;font-size:12px">(? for more)</span></h3>
+  <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> sail or surf, <kbd>Shift</kbd> gale</div>
+  <div><kbd>E</kbd> hop off onto the surfboard, or back aboard</div>
+  <div><kbd>1</kbd> ramp <kbd>2</kbd> bowl <kbd>3</kbd> rolling wave</div>
+  <div><kbd>I</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> turn the camera</div>
+  <div class="full"><kbd>Space</kbd> hold and let go to ollie<br>
+  In the air: <kbd>Z</kbd> kickflip <kbd>X</kbd> heelflip <kbd>R</kbd> 360 flip <kbd>U</kbd> hardflip <kbd>O</kbd> impossible <kbd>G</kbd> ghetto bird <kbd>P</kbd> bigspin <kbd>N</kbd> shove-it, <kbd>A</kbd>/<kbd>D</kbd> spin<br>
+  Land straight (or fully switch) or you bail.<br>
+  <kbd>Y</kbd> go for a rove somewhere else &nbsp; <kbd>M</kbd> sound</div>
+</div>
+
+<div id="touch">
+  <div id="stick"><div id="knob"></div></div>
+  <div id="btns">
+    <button data-k="Digit1">Ramp</button><button data-k="Digit2">Bowl</button><button data-k="Digit3">Wave</button>
+    <button data-k="KeyZ">Kickflip</button><button data-k="KeyR">360 flip</button><button data-k="KeyU">Hardflip</button>
+    <button data-k="KeyG">Ghetto bird</button><button data-k="KeyE" class="big">Hop</button><button data-k="Space" class="big">Ollie</button>
+  </div>
+</div>
+
+<div id="fade"></div>
+<div id="title">
+  <div class="card">
+    <h1 id="tTitle">A rove on <span>the Wend</span></h1>
+    <p id="tIntro">The warlock was bored in his quarters. So he went for a rove on the Wend.</p>
+    <p class="blurb" id="tBlurb">An endless sea that bends wherever it likes.</p>
+    <button id="go">Cast off</button>
+    <div class="note">Elsewhere prototype. Placeholder seafarer and longship until the Meshy models are in.</div>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
