@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elsewhere · being built</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #ede3d1; overflow: hidden; font: 16px/1.5 Georgia, serif; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+  .say { position: fixed; left: 0; right: 0; bottom: 14vh; text-align: center; text-shadow: 0 2px 12px #000, 0 0 3px #000; }
+  h1 { font-weight: 400; font-size: clamp(40px, 7vw, 96px); margin: 0; }
+  p { margin: 6px 0; font-style: italic; font-size: clamp(16px, 2vw, 22px); }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="say"><h1 id="name"></h1><p id="note"></p></div>
+<script src="worlds.js"></script>
+<script src="cards.js"></script>
+<script src="wander-return.js"></script>
+<script>
+// Stand-in for a world that hasn't joined the Wander register yet: its card art, full screen.
+// It is here so the trip in and back out can be tried before the world exists.
+var id = new URLSearchParams(location.search).get("world");
+var w = (window.WANDER_WORLDS || []).find(function (x) { return x.id === id; }) || { activity: "somewhere", art: "space" };
+document.title = "Elsewhere · " + w.activity;
+document.getElementById("name").textContent = w.activity[0].toUpperCase() + w.activity.slice(1);
+document.getElementById("note").textContent = "This world is still being built. M, or hold Start, takes you back to Wander.";
+var c = document.getElementById("c"), x = c.getContext("2d");
+(function f(now) {
+  // paint at card size and stretch, so it looks like the card coming to life
+  var W = 640, H = Math.round(640 * innerHeight / innerWidth);
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  paintCard(x, W, H, w.art, now / 1000);
+  requestAnimationFrame(f);
+})(0);
+</script>
+</body>
+</html>

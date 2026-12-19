@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elsewhere · Wander</title>
+<style>
+  :root { color-scheme: dark; --ink: #ede3d1; --dim: #b8a69e; --gold: #f0cc8c; --bg: #0a090e; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; }
+  body { font: 16px/1.5 Georgia, "Times New Roman", serif; }
+  #sky { position: fixed; inset: 0; width: 100%; height: 100%; }
+  .page { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 3vh 3vw; }
+  .page.on { display: flex; animation: fade .45s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } }
+  h1 { font-weight: 400; font-size: clamp(56px, 11vw, 150px); letter-spacing: .06em; margin: 0; text-shadow: 0 0 40px rgba(240,204,140,.25); }
+  .tag { font-style: italic; color: var(--dim); font-size: clamp(16px, 2vw, 24px); margin: 0 0 6vh; }
+  .menu { display: flex; flex-direction: column; gap: 14px; width: min(440px, 80vw); }
+  .btn { font: inherit; font-size: clamp(24px, 3vw, 38px); color: var(--ink); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+         border-radius: 10px; padding: 10px 0; cursor: pointer; transition: transform .15s, background .15s; }
+  .btn.sel { background: var(--gold); color: #1b1216; border-color: var(--gold); transform: scale(1.04); box-shadow: 0 0 30px rgba(240,204,140,.35); }
+  .blurb { min-height: 1.6em; color: var(--dim); font-style: italic; margin-top: 18px; text-align: center; }
+  .foot { position: fixed; left: 0; right: 0; bottom: 16px; text-align: center; color: var(--dim); font: 14px system-ui, sans-serif; letter-spacing: .04em; }
+  h2 { font-weight: 400; font-size: clamp(36px, 5vw, 64px); margin: 0; letter-spacing: .05em; }
+  .sub { color: var(--dim); font-style: italic; margin: 2px 0 3vh; text-align: center; }
+  .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; max-width: 1680px; }
+  .card { width: clamp(200px, 21vw, 380px); background: #120f17; border-radius: 12px; overflow: hidden; cursor: pointer; position: relative;
+          outline: 3px solid transparent; transition: transform .18s, outline-color .18s, box-shadow .18s; }
+  .card.sel { outline-color: var(--gold); transform: translateY(-8px) scale(1.03); box-shadow: 0 18px 50px rgba(0,0,0,.6), 0 0 34px rgba(240,204,140,.3); }
+  .card .pic { position: relative; aspect-ratio: 16 / 10; }
+  .card canvas, .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card .name { position: absolute; left: 14px; right: 14px; bottom: 10px; font-size: clamp(18px, 1.7vw, 28px); font-weight: 700; line-height: 1.15;
+                text-shadow: 0 2px 6px rgba(0,0,0,.8), 0 0 2px #000; }
+  .card .blurb2 { padding: 10px 14px 14px; color: var(--dim); font-size: 14px; min-height: 3.6em; }
+  .badge { position: absolute; top: 10px; right: 10px; background: var(--gold); color: #1b1216; font: 700 11px system-ui, sans-serif; letter-spacing: .08em;
+           padding: 4px 8px; border-radius: 6px; }
+  .badge.wip { background: rgba(10,8,14,.75); color: var(--gold); border: 1px solid rgba(240,204,140,.5); }
+  .toast { position: fixed; left: 50%; bottom: 60px; transform: translateX(-50%); background: rgba(12,10,16,.9); border: 1px solid rgba(240,204,140,.35);
+           padding: 10px 18px; border-radius: 10px; color: var(--ink); opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+  .pad { position: fixed; top: 14px; right: 16px; color: var(--dim); font: 13px system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="pad" id="pad"></div>
+
+<section class="page" id="title">
+  <h1>Elsewhere</h1>
+  <p class="tag">A warlock, an island, and seven ways out</p>
+  <div class="menu" id="menu"></div>
+  <div class="blurb" id="tblurb"></div>
+  <div class="foot">Stick, d-pad or arrows to choose · A / Enter to go</div>
+</section>
+
+<section class="page" id="cards">
+  <h2>Wander</h2>
+  <p class="sub">Pick a world and you're in it. M, or hold Start, brings you back here.</p>
+  <div class="grid" id="grid"></div>
+  <div class="foot">A / Enter to go · B / Esc for the title screen</div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script src="worlds.js"></script>
+<script src="cards.js"></script>
+<script>
+(function () {
+  var worlds = window.WANDER_WORLDS || [];
+  var titleItems = [
+    { label: "Wander", blurb: "Straight into a world. No walking to your quarters." },
+    { label: "Haven Isle", blurb: "The whole island on foot, every portal where it always was." },
+  ];
+  var page = location.hash === "#cards" ? "cards" : "title", tSel = 0, cSel = 0;
+  try { cSel = Math.max(0, worlds.findIndex(function (w) { return w.id === sessionStorage.getItem("wander.last"); })); } catch (e) {}
+  var COLS = 4;
+
+  // ---------- build ----------
+  var menu = document.getElementById("menu");
+  titleItems.forEach(function (it, i) {
+    var b = document.createElement("button"); b.className = "btn"; b.textContent = it.label;
+    b.onmouseenter = function () { tSel = i; draw(); };
+    b.onclick = function () { tSel = i; choose(); };
+    menu.appendChild(b);
+  });
+  var grid = document.getElementById("grid"), canv = [];
+  worlds.forEach(function (w, i) {
+    var el = document.createElement("div"); el.className = "card";
+    var pic = document.createElement("div"); pic.className = "pic";
+    if (w.card) { var img = document.createElement("img"); img.src = w.card; img.alt = ""; pic.appendChild(img); }
+    else { var cv = document.createElement("canvas"); cv.width = 480; cv.height = 300; pic.appendChild(cv); canv.push({ cv: cv, w: w }); }
+    var name = document.createElement("div"); name.className = "name"; name.textContent = cap(w.activity);
+    pic.appendChild(name);
+    var badge = document.createElement("div"); badge.className = "badge" + (w.url ? "" : " wip");
+    badge.textContent = w.url ? "PLAY" : "BEING BUILT"; pic.appendChild(badge);
+    var bl = document.createElement("div"); bl.className = "blurb2"; bl.textContent = w.blurb + (w.working ? " Working name." : "");
+    el.appendChild(pic); el.appendChild(bl);
+    el.onmouseenter = function () { cSel = i; draw(); };
+    el.onclick = function () { cSel = i; choose(); };
+    grid.appendChild(el);
+  });
+  function cap(s) { return s ? s[0].toUpperCase() + s.slice(1) : s; }
+
+  // ---------- state ----------
+  function draw() {
+    document.getElementById("title").classList.toggle("on", page === "title");
+    document.getElementById("cards").classList.toggle("on", page === "cards");
+    [].forEach.call(menu.children, function (b, i) { b.classList.toggle("sel", i === tSel); });
+    document.getElementById("tblurb").textContent = titleItems[tSel].blurb;
+    [].forEach.call(grid.children, function (c, i) { c.classList.toggle("sel", i === cSel); });
+  }
+  function show(p) { page = p; history.replaceState(null, "", p === "cards" ? "#cards" : location.pathname + location.search); draw(); }
+  function toast(s) { var t = document.getElementById("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove("on"); }, 2600); }
+
+  function move(dx, dy) {
+    if (page === "title") { tSel = Math.max(0, Math.min(titleItems.length - 1, tSel + dx + dy)); draw(); return; }
+    var cols = colsNow(), row = Math.floor(cSel / cols), col = cSel % cols, rows = Math.ceil(worlds.length / cols);
+    col += dx; row = Math.max(0, Math.min(rows - 1, row + dy));
+    var inRow = Math.min(cols, worlds.length - row * cols);
+    col = Math.max(0, Math.min(inRow - 1, col));
+    cSel = row * cols + col; draw();
+  }
+  // How many cards fit across right now (the grid wraps on narrow screens).
+  function colsNow() {
+    var kids = grid.children; if (!kids.length) return COLS;
+    var top = kids[0].offsetTop, n = 0;
+    for (var i = 0; i < kids.length && kids[i].offsetTop === top; i++) n++;
+    return Math.max(1, n);
+  }
+  function choose() {
+    if (page === "title") {
+      if (tSel === 0) show("cards");
+      else toast("The whole walk is in the Unity game: Haven Isle, the castle, the jetty and every portal.");
+      return;
+    }
+    var w = worlds[cSel]; if (!w) return;
+    try { sessionStorage.setItem("wander.last", w.id); } catch (e) {}
+    location.href = w.url || ("standin.html?world=" + encodeURIComponent(w.id));
+  }
+  function back() { if (page === "cards") show("title"); }
+
+  // ---------- keyboard ----------
+  addEventListener("keydown", function (e) {
+    var k = e.code;
+    if (k === "ArrowLeft" || k === "KeyA") move(-1, 0);
+    else if (k === "ArrowRight" || k === "KeyD") move(1, 0);
+    else if (k === "ArrowUp" || k === "KeyW") move(0, -1);
+    else if (k === "ArrowDown" || k === "KeyS") move(0, 1);
+    else if (k === "Enter" || k === "NumpadEnter" || k === "Space") choose();
+    else if (k === "Escape" || k === "Backspace") back();
+    else return;
+    e.preventDefault();
+  });
+
+  // ---------- controller ----------
+  var prev = {}, lastDir = "", repeatAt = 0;
+  function pressed(p, i) { return p.buttons[i] && p.buttons[i].pressed; }
+  function poll(now) {
+    var pads = navigator.getGamepads ? navigator.getGamepads() : [], p = null;
+    for (var i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { p = pads[i]; break; }
+    document.getElementById("pad").textContent = p ? "Controller connected" : "";
+    if (p) {
+      var ax = p.axes[0] || 0, ay = p.axes[1] || 0;
+      var dx = (pressed(p, 15) || ax > 0.5) ? 1 : (pressed(p, 14) || ax < -0.5) ? -1 : 0;
+      var dy = (pressed(p, 13) || ay > 0.5) ? 1 : (pressed(p, 12) || ay < -0.5) ? -1 : 0;
+      var dir = dx + "," + dy;
+      if (dir !== "0,0" && (dir !== lastDir || now > repeatAt)) { repeatAt = now + (dir !== lastDir ? 380 : 130); move(dx, dy); }
+      lastDir = dir;
+      var a = pressed(p, 0), b = pressed(p, 1), st = pressed(p, 9);
+      if (a && !prev.a) choose();
+      if (st && !prev.st && page === "title") choose();
+      if (b && !prev.b) back();
+      prev = { a: a, b: b, st: st };
+    }
+    requestAnimationFrame(poll);
+  }
+  requestAnimationFrame(poll);
+
+  // ---------- art ----------
+  var sky = document.getElementById("sky"), sc = sky.getContext("2d");
+  var stars = []; for (var s = 0; s < 160; s++) stars.push([Math.random(), Math.random() * 0.85, Math.random() * 1.6 + 0.4, Math.random() * 6, Math.random() * 0.02 + 0.003]);
+  function frame(now) {
+    var t = now / 1000, W = sky.width = innerWidth, H = sky.height = innerHeight;
+    var g = sc.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#2b2033"); g.addColorStop(0.65, "#0e0c13"); g.addColorStop(1, "#07070a");
+    sc.fillStyle = g; sc.fillRect(0, 0, W, H);
+    stars.forEach(function (st) {
+      sc.globalAlpha = 0.25 + 0.55 * Math.abs(Math.sin(t * 0.7 + st[3]));
+      sc.fillStyle = "#fff4e0"; sc.fillRect(((st[0] + t * st[4]) % 1) * W, st[1] * H, st[2], st[2]);
+    });
+    sc.globalAlpha = 1;
+    if (page === "cards") canv.forEach(function (c, i) {
+      var x = c.cv.getContext("2d");
+      paintCard(x, c.cv.width, c.cv.height, c.w.art, i === cSel ? t : t * 0.25);
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  draw();
+})();
+</script>
+</body>
+</html>
