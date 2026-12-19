@@ -21,7 +21,8 @@ C.update(dt, { speed: 2 });    // m/s on foot; { pose: 'ride' } in a saddle, on 
 C.cast(() => fire());          // the Earl Grey Catastrophe; the callback runs at the release frame
 ```
 
-Where it looks for the model, in order: the world's own `models/Commuter.glb`,
+Where it looks for the model, in order: a `<meta name="elsewhere:commuter" content="url">` on the
+page (published previews use it for their own copy), the world's own `models/Commuter.glb`,
 `preview/shared/models/Commuter.glb`, then the Unity copy at
 `../../unity/Assets/Elsewhere/Resources/Models/Commuter/Commuter.glb` (which works when the repo
 is served from its root). Published previews carry `models/Commuter.glb` beside the page.
