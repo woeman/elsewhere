@@ -44,14 +44,15 @@ void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position,1.0); vN = normalize
   #include <logdepthbuf_vertex>
 }`;
 
-export function makeShip(envMap) {
+export function makeShip(envMap, renderer) {
   const root = new THREE.Group();
   const body = new THREE.Group(); // the stand-in look, hidden when the real model loads
   root.add(body);
   const tex = rustTexture();
   const hullM = new THREE.MeshStandardMaterial({ map: tex, metalness: 0.55, roughness: 0.55, envMap, envMapIntensity: 0.9 });
   const ironM = new THREE.MeshStandardMaterial({ color: 0x3a3634, metalness: 0.8, roughness: 0.4, envMap });
-  const glassM = new THREE.MeshStandardMaterial({ color: 0x0a1418, metalness: 1.0, roughness: 0.04, envMap, emissive: new THREE.Color(ART.hull.canopy), emissiveIntensity: 0.12 });
+  // See-through enough to show the pilot, still a dark mirror at a glance.
+  const glassM = new THREE.MeshStandardMaterial({ color: 0x0a1418, metalness: 1.0, roughness: 0.04, envMap, emissive: new THREE.Color(ART.hull.canopy), emissiveIntensity: 0.12, transparent: true, opacity: 0.42, depthWrite: false });
   const trimM = new THREE.MeshBasicMaterial({ color: new THREE.Color(ART.hull.trim).multiplyScalar(3.2) });
 
   const hullG = new THREE.LatheGeometry([
@@ -63,6 +64,14 @@ export function makeShip(envMap) {
 
   const canopy = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 14), glassM);
   canopy.scale.set(0.78, 0.55, 1.8); canopy.position.set(0, 0.72, 2.0); body.add(canopy);
+  canopy.renderOrder = 2;
+
+  // The pilot: The Commuter (Elsewhere's warlock, the same model as the Unity game) under the
+  // canopy, nightcap and all. See preview/shared/commuter.js. Hidden in the cockpit view.
+  const pilot = window.ElsewhereCommuter
+    ? window.ElsewhereCommuter.create(THREE, GLTFLoader, { height: 0.98, renderer, shadows: false })
+    : null;
+  if (pilot) { pilot.root.position.set(0, 0.26, 1.75); pilot.root.visible = false; body.add(pilot.root); }
 
   const wingShape = (s) => {
     const sh = new THREE.Shape();
@@ -185,6 +194,13 @@ export function makeShip(envMap) {
     },
     flipModel() { if (model) model.rotation.y += Math.PI; },
     hasModel: () => !!model,
+    // Per frame: the pilot breathes, reads his paper, and is hidden when the camera is in his seat.
+    tickPilot(dt, show) {
+      if (!pilot) return;
+      pilot.root.visible = show && pilot.ready;
+      if (pilot.ready) pilot.update(dt, { pose: 'ride' });
+    },
+    pilot,
   };
   root.traverse((o) => (o.frustumCulled = false));
   return api;

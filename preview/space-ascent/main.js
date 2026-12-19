@@ -53,7 +53,7 @@ const sunLight = new THREE.DirectionalLight(0xffffff, 3);
 const hemi = new THREE.HemisphereLight(0x8fb4ff, 0x203040, 0.6);
 scene.add(sunLight, sunLight.target, hemi);
 
-const ship = makeShip(envMap);
+const ship = makeShip(envMap, renderer);
 scene.add(ship.root);
 
 // Spray off the sea when skimming low.
@@ -295,6 +295,7 @@ let orbitT = 0, climbW = 0;
 const climbM = new THREE.Matrix4(), climbQ = new THREE.Quaternion();
 
 function step(dt) {
+  ship.tickPilot(dt, camMode !== 1);
   t += dt; U.uTime.value = t;
   readPad();
 
