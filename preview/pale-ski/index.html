@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A drop on the Pale</title>
+<meta name="claude:search" content="A playable 3D prototype: fly a small flying saucer over an endless, foggy glacial mountain range, drop out anywhere and ski or snowboard down. Loop ice tunnels, jump crevasses, grind frozen waterfalls and outrun avalanches, while the music swaps between liquid drum and bass and progressive metal. Low-poly, psychedelic dark fantasy look; also called a schuss on the Rime or a shred on the Hoar.">
+<meta name="theme-color" content="#1d1530">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f3efff;--dim:#c9c0e6;--accent:#9effe6;--hot:#ff5cc8;--panel:rgba(24,16,42,.62)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d1530;color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif}
+canvas{display:block;width:100vw;height:100vh}
+.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(40,10,60,.45) 100%);mix-blend-mode:multiply}
+.hud{position:fixed;pointer-events:none;text-shadow:0 1px 6px rgba(10,0,30,.8)}
+#tl{top:14px;left:16px}
+#place{font:700 clamp(22px,3.2vw,34px)/1.05 'Grenze Gotisch',Georgia,serif;letter-spacing:.01em}
+#sub{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;color:var(--dim);font-size:14px}
+#speed{font-weight:800;color:var(--ink);font-size:20px}
+#tr{top:14px;right:16px;text-align:right}
+#score{font-weight:800;font-size:clamp(22px,3vw,32px)}
+#combo{color:var(--hot);font-weight:800;font-size:20px;min-height:1.2em}
+#music{color:var(--accent);font-size:13px;margin-top:2px}
+#feed{position:fixed;top:24%;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:min(92vw,720px)}
+.pop{font-weight:800;font-size:clamp(17px,2.4vw,24px);text-align:center;text-shadow:0 2px 10px rgba(30,0,60,.9);transition:opacity .7s,transform .7s}
+.pop.big{font:700 clamp(26px,4vw,44px)/1.05 'Grenze Gotisch',Georgia,serif;color:#fff3c8}
+.pop.bad{color:#ff8fa3}
+.pop.out{opacity:0;transform:translateY(-14px)}
+#warn{position:fixed;top:12%;left:50%;transform:translateX(-50%);font-weight:800;font-size:22px;color:#fff;background:rgba(200,30,80,.55);padding:6px 16px;border-radius:999px;opacity:0;transition:opacity .4s;pointer-events:none}
+#warn.on{opacity:1;animation:pulse .8s infinite alternate}
+@keyframes pulse{to{background:rgba(255,60,120,.8)}}
+#flipmsg{position:fixed;bottom:18%;left:50%;transform:translateX(-50%);font:700 clamp(24px,3.6vw,40px) 'Grenze Gotisch',Georgia,serif;color:#fff3c8;opacity:0;transition:opacity 1.2s;pointer-events:none;text-align:center}
+#flipmsg.on{opacity:1}
+#bl{bottom:12px;left:16px;right:16px;display:flex;justify-content:space-between;gap:16px;align-items:flex-end}
+#hint{color:var(--dim);font-size:14px;max-width:820px}
+#gear{font-weight:800;color:var(--accent)}
+.panel{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,rgba(29,21,48,.25),rgba(29,21,48,.75));z-index:5}
+.panel[hidden]{display:none}
+.card{width:min(94vw,620px);background:var(--panel);backdrop-filter:blur(8px);border:1px solid rgba(200,180,255,.25);border-radius:18px;padding:clamp(20px,4vw,34px)}
+.card h1{font:700 clamp(40px,7vw,64px)/1 'Grenze Gotisch',Georgia,serif;margin:0 0 8px}
+.card p{color:var(--dim);margin:0 0 18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 16px;align-items:center}
+button,select{font:600 16px Figtree,system-ui,sans-serif;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(220,200,255,.35);border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{background:var(--accent);color:#1d1530;border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+#start{background:var(--hot);border-color:var(--hot);color:#1d1530;font-weight:800;font-size:18px;padding:12px 26px}
+label{color:var(--dim);font-size:14px}
+input[type=range]{accent-color:var(--hot);width:140px}
+.keys{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 18px;font-size:14px;color:var(--dim)}
+.keys b{color:var(--ink)}
+@media(max-width:600px){.keys{grid-template-columns:minmax(0,1fr)}#hint{display:none}}
+body[data-mode=title] .hud{display:none}
+</style>
+</head>
+<body data-mode="title">
+<canvas id="c"></canvas>
+<div class="vignette"></div>
+
+<div class="hud" id="tl"><div id="place">a drop on the Pale</div><div id="sub"><span id="speed"></span><span id="alt"></span><span id="turn"></span></div></div>
+<div class="hud" id="tr"><div id="score">0</div><div id="combo"></div><div id="music"></div></div>
+<div id="feed"></div>
+<div id="warn"></div>
+<div id="flipmsg"></div>
+<div class="hud" id="bl"><div id="hint"></div><div id="gear"></div></div>
+
+<div class="panel" id="title">
+  <div class="card">
+    <h1 id="title-name">a drop on the Pale</h1>
+    <p>Leave your quarters, take the little saucer out over the endless foggy ranges, and drop out wherever the valleys look good. Loop the ice tunnels, jump the crevasses, grind the frozen falls and outrun the avalanches. At the bottom, the world turns over.</p>
+    <div class="row" role="group" aria-label="Ride on">
+      <button data-gear="ski" aria-pressed="true">Skis</button>
+      <button data-gear="board" aria-pressed="false">Snowboard</button>
+      <label>World turning <select id="comfort"><option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="off">Off</option></select></label>
+      <label>Volume <input id="vol" type="range" min="0" max="1" step="0.05" value="0.8"></label>
+    </div>
+    <div class="row"><button id="start">Begin</button><span style="color:var(--dim);font-size:14px">or press Enter. Sound on: the music is made live.</span></div>
+    <div class="keys">
+      <div><b>Saucer</b>: W S fly, A D turn, R F climb, Shift boost, Space drop out</div>
+      <div><b>Riding</b>: A D carve, W tuck, S brake, Space jump, E call the saucer</div>
+      <div><b>In the air</b>: A D spin, W S flip, Shift grab</div>
+      <div><b>Look</b>: I J K L (or right stick). B skis or board, R reset, N music, H help</div>
+    </div>
+  </div>
+</div>
+<div class="panel" id="help" hidden><div class="card"><h1>Controls</h1>
+  <div class="keys">
+    <div><b>Saucer</b>: W S fly, A D turn, R F climb and sink, Shift boost, Space drop out</div>
+    <div><b>Riding</b>: A D carve, W tuck (and skate when slow), S brake, Space jump or ollie</div>
+    <div><b>In the air</b>: A D spin, W S flip, Shift grab. Land straight or switch.</div>
+    <div><b>Saucer pickup</b>: E (pad B)</div>
+    <div><b>Look</b>: I J K L or the right stick; it drifts back when you let go</div>
+    <div><b>Other</b>: B skis or snowboard, R reset to the last safe spot, N music, P pause, H this</div>
+    <div><b>Gamepad</b>: left stick steer, A jump, RT tuck, LT brake, bumpers grab or climb, X gear, Y reset</div>
+    <div><b>Score</b>: spins, flips, grabs, tunnel 360s, grinds, crevasse gaps, ice bridges, outrunning avalanches</div>
+  </div><p style="margin-top:14px">Press H to close.</p></div></div>
+<div class="panel" id="paused" hidden><div class="card"><h1>Paused</h1><p>Press P or Escape to carry on.</p></div></div>
+
+<script type="module">
+  // Show the page's first words before the 3D starts.
+  import('./game.js').catch((e) => { document.getElementById('hint').textContent = 'Could not start: ' + e.message; console.error(e); });
+</script>
+<!-- The Wander launcher's back key (M, or hold Start). Harmless if the launcher isn't beside this page. -->
+<script src="../wander/wander-return.js"></script>
+</body>
+</html>
