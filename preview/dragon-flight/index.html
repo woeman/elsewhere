@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100e14">
+<title>A soar on the Welkin</title>
+<meta name="claude:search" content="A 3D flying game prototype: ride a green dragon with a warlock on its back up from a gothic island, through a thick cloud layer and out into the thin dark sky at the edge of space. Played with a controller, keyboard or touch. Golden light on a sea of clouds, towering cumulus, stars, a ringed moon and drifting cloud rays.">
+<style>
+:root{color-scheme:dark;--ink:#efe6d6;--dim:#b9ab9c;--gold:#e9c98f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#100e14;color:var(--ink);font:16px/1.55 Georgia,"Times New Roman",serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+#grey{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 45%,rgba(236,238,242,.55),rgba(206,212,222,.92) 70%)}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1s}
+#zone{position:absolute;top:9vh;left:0;right:0;text-align:center;font-style:italic;font-size:clamp(22px,4vw,38px);letter-spacing:.02em;opacity:0;transition:opacity 1.6s;text-shadow:0 1px 18px rgba(0,0,0,.45)}
+#zone small{display:block;font-style:normal;font-size:14px;color:var(--dim);margin-top:2px}
+#gauge{position:absolute;left:18px;bottom:16px;font-size:14px;color:var(--dim);text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#gauge b{font-weight:400;color:var(--ink);font-size:20px}
+#hint{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:14px;color:var(--dim);transition:opacity 2s;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.card{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 20%,rgba(48,37,54,.92),rgba(16,14,20,.96) 70%);z-index:5;overflow:auto}
+.card[hidden]{display:none}
+.inner{max-width:640px;width:100%}
+h1{font-weight:400;font-style:italic;font-size:clamp(40px,8vw,64px);line-height:1.05;margin:0 0 .2em;color:var(--ink)}
+.sub{font-size:19px;color:#d9c7b8;margin:0 0 1.2em}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:4px 28px;font-size:15px;color:var(--dim);margin:0 0 1.4em}
+.keys h2{font-size:15px;font-weight:400;color:var(--gold);margin:.6em 0 .2em}
+.keys p{margin:0}
+button,.btn{font:inherit;font-size:17px;color:#1a1418;background:var(--gold);border:0;border-radius:999px;padding:12px 26px;min-height:44px;cursor:pointer}
+button.ghost,.btn.ghost{background:transparent;color:var(--ink);border:1px solid #6b5b5f}
+button:focus-visible,.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:.6em 0}
+.note{font-size:13px;color:#9d8f86;margin-top:1.4em}
+#load{font-size:14px;color:var(--dim);margin-left:6px}
+#touch{position:fixed;inset:0;pointer-events:none;display:none}
+#touch .pad{position:absolute;pointer-events:auto;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:var(--ink);display:grid;place-items:center;font-size:14px}
+#stickZone{position:absolute;left:0;top:30%;bottom:0;width:50%;pointer-events:auto}
+#knob{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);display:none}
+@media (prefers-reduced-motion:reduce){#zone,#hud,#hint{transition:none}}
+</style>
+</head>
+<body>
+<div id="grey"></div>
+<div id="hud"><div id="zone"></div><div id="gauge"></div><div id="hint"></div></div>
+<div id="touch"><div id="stickZone"></div><div id="knob"></div>
+  <div class="pad" id="tFlap" style="right:22px;bottom:110px;width:88px;height:88px">Flap</div>
+  <div class="pad" id="tDive" style="right:122px;bottom:40px;width:72px;height:72px">Dive</div>
+  <div class="pad" id="tBack" style="right:22px;bottom:22px;width:72px;height:72px">Look back</div>
+  <div class="pad" id="tPause" style="right:16px;top:16px;width:52px;height:52px">II</div>
+</div>
+
+<section class="card" id="title"><div class="inner">
+  <h1>a soar on the Welkin</h1>
+  <p class="sub">Ride the dragon up off Haven Isle, through the grey and out over the Fleece, to where the sky runs thin.</p>
+  <div class="keys">
+    <div><h2>Controller</h2>
+      <p>Left stick: climb, dive and bank</p>
+      <p>A or right trigger: flap</p>
+      <p>B or left trigger: tuck the wings and stoop</p>
+      <p>Right stick: camera · RB: look back</p>
+      <p>X: roar · Y: light · Back: home · Start: pause</p></div>
+    <div><h2>Keyboard</h2>
+      <p>W and S: climb and dive · A and D: bank</p>
+      <p>Space: flap · Shift: stoop</p>
+      <p>I, J, K, L: camera · B: look back</p>
+      <p>E: roar · T: light · R: home · Esc: pause</p></div>
+  </div>
+  <div class="row"><button id="go" disabled>Mount the dragon</button><span id="load">Loading the sky…</span></div>
+  <p class="note">Prototype preview. The art is placeholder and easy to swap, and music will come from Cadence.</p>
+</div></section>
+
+<section class="card" id="pause" hidden><div class="inner">
+  <h1>Hovering</h1>
+  <div class="row"><button id="resume">Back to the sky</button><button class="ghost" id="home">Return to the isle</button></div>
+  <div class="row"><button class="ghost" id="light">Light: golden hour</button><button class="ghost" id="invert">Pitch: stick up climbs</button><button class="ghost" id="quality">Quality: high</button></div>
+  <div class="row"><label class="btn ghost" for="music">Try a music track…</label><input id="music" type="file" accept="audio/*" multiple hidden><span id="musicName" class="note" style="margin:0"></span></div>
+  <p class="note">Music: pick one track, or several named with sea, cloud, above and edge to hear them crossfade as you climb.</p>
+</div></section>
+
+<!-- The Commuter, Elsewhere's warlock (shared with every world: ../shared/commuter.js). -->
+<script src="commuter.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+// ---------------------------------------------------------------------------------------------
+// ART: every colour and the main shapes of the world in one place, so the look can be swapped
+// after an art review without touching the code below. Colours are sRGB hex.
+// ---------------------------------------------------------------------------------------------
+const ART = {
+  lights: {
+    golden: { label: 'golden hour', sunElev: 11, sunAzim: 205, sun: '#ffd2a0', sunPower: 3.4,
+      zen0: '#4d7fbf', hor0: '#e8d9c8', zen1: '#03040c', hor1: '#3a64a8', limb: '#9fd0ff', glow: '#ffb36b',
+      cloudLit: '#fff3e2', cloudShade: '#8a93a8', cloudUnder: '#7d8494', cloudGrey: '#c9ccd3',
+      deep: '#123a4c', overcast: 0.42, stars: 0.0 },
+    day: { label: 'high noon', sunElev: 52, sunAzim: 160, sun: '#fff6e6', sunPower: 3.0,
+      zen0: '#3f7fd0', hor0: '#cfe2f3', zen1: '#02030a', hor1: '#3d72c0', limb: '#a8dcff', glow: '#fff1d6',
+      cloudLit: '#ffffff', cloudShade: '#9aa6bb', cloudUnder: '#8790a0', cloudGrey: '#d2d6dc',
+      deep: '#0e4a5e', overcast: 0.5, stars: -0.15 },
+    dusk: { label: 'dusk', sunElev: 1.5, sunAzim: 250, sun: '#ff9a62', sunPower: 2.6,
+      zen0: '#2a2f62', hor0: '#e79a7a', zen1: '#020210', hor1: '#3b2f6e', limb: '#c9a6ff', glow: '#ff7a4a',
+      cloudLit: '#ffc8a8', cloudShade: '#5a5577', cloudUnder: '#4c4a5e', cloudGrey: '#8f8a9c',
+      deep: '#1c3354', overcast: 0.3, stars: 0.35 },
+  },
+  dragon: { scale: 1, body: '#5a9e57', belly: '#d8bb82', wing: '#7fa66a', spines: '#5f4632', bone: '#e9e0cc', eyes: '#ff3a2a' },
+  isle: { sand: '#c9b48a', grass: '#4d6b3a', rock: '#5d5a56', stone: '#3b3a40', roof: '#2a2733', window: '#ffb45e' },
+  rays: { body: '#cfe6ff', glow: '#9fe6ff' },
+};
+
+// World shape (metres).
+const W = { cloudBase: 300, cloudTop: 470, space: 2800, R: 80000, seaR: 30000, isleR: 300 };
+
+// ---------------------------------------------------------------------------------------------
+// Noise shared by JS and GLSL, so the cloud puffs, the far cloud sheet, the shadows on the sea
+// and the "am I inside a cloud" test all agree.
+// ---------------------------------------------------------------------------------------------
+const fract = x => x - Math.floor(x);
+const h2 = (x, y) => fract(Math.sin(x * 127.1 + y * 311.7) * 43758.5453);
+function vnoise(x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+  const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  const a = h2(ix, iy), b = h2(ix + 1, iy), c = h2(ix, iy + 1), d = h2(ix + 1, iy + 1);
+  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+}
+function fbm(x, y) { let s = 0, a = 0.5; for (let i = 0; i < 4; i++) { s += a * vnoise(x, y); x = x * 2.03 + 17.1; y = y * 2.03 + 9.2; a *= 0.5; } return s; }
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+// Cloud cover 0..1 at a point. Mostly covered, with rivers of open sky where the sea shows through.
+function cover(x, z) { return smooth(0.30, 0.52, fbm(x / 1700 + 3.3, z / 1700 - 1.7)) * (0.35 + 0.65 * smooth(900, 3200, Math.hypot(x, z))); }
+const GLSL_NOISE = `
+float h2(vec2 p){ return fract(sin(p.x*127.1+p.y*311.7)*43758.5453); }
+float vnoise(vec2 p){ vec2 i=floor(p), f=p-i; vec2 u=f*f*(3.-2.*f);
+  float a=h2(i), b=h2(i+vec2(1,0)), c=h2(i+vec2(0,1)), d=h2(i+vec2(1,1));
+  return a+(b-a)*u.x+(c-a)*u.y+(a-b-c+d)*u.x*u.y; }
+float fbm(vec2 p){ float s=0., a=.5; for(int i=0;i<4;i++){ s+=a*vnoise(p); p=p*2.03+vec2(17.1,9.2); a*=.5; } return s; }
+float cover(vec2 p){ return smoothstep(.30,.52, fbm(p/1700.+vec2(3.3,-1.7)))*(.35+.65*smoothstep(900.,3200.,length(p))); }
+`;
+const GLSL_FOG = `
+uniform vec3 uFogColor; uniform float uFogDensity;
+vec3 fogIt(vec3 col, float d){ float f = 1.-exp(-d*uFogDensity); return mix(col, uFogColor, clamp(f,0.,1.)); }
+`;
+const GLSL_CURVE = `uniform float uR; vec3 curve(vec3 w){ vec2 d=w.xz-cameraPosition.xz; w.y -= dot(d,d)/(2.*uR); return w; }`;
+
+// ---------------------------------------------------------------------------------------------
+// Renderer, scene, shared uniforms
+// ---------------------------------------------------------------------------------------------
+const lowEnd = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.hardwareConcurrency || 8) <= 4;
+let quality = lowEnd ? 'low' : 'high';
+const renderer = new THREE.WebGLRenderer({ antialias: !lowEnd, powerPreference: 'high-performance' });
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 120000);
+scene.fog = new THREE.FogExp2(0xffffff, 0.00004);
+
+const C = hex => new THREE.Color(hex); // sRGB hex -> linear working colour
+const U = { // shared uniforms (objects are shared by reference across materials)
+  uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() },
+  uFogColor: { value: new THREE.Color() }, uFogDensity: { value: 0.00004 },
+  uR: { value: W.R }, uTime: { value: 0 }, uAlt: { value: 0 },
+  uCloudLit: { value: new THREE.Color() }, uCloudShade: { value: new THREE.Color() }, uCloudUnder: { value: new THREE.Color() },
+  uDragon: { value: new THREE.Vector3() }, uGlory: { value: 0 },
+};
+
+// ---------------------------------------------------------------------------------------------
+// Sky: altitude-aware gradient, sun, ringed moon, stars, a thin blue limb at the planet's edge.
+// ---------------------------------------------------------------------------------------------
+const skyU = {
+  uZen0: { value: new THREE.Color() }, uHor0: { value: new THREE.Color() }, uZen1: { value: new THREE.Color() }, uHor1: { value: new THREE.Color() },
+  uLimb: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() }, uStarBoost: { value: 0 }, uSpace: { value: W.space },
+  uMoon: { value: new THREE.Vector3(-0.55, 0.42, 0.72).normalize() },
+};
+const skyMat = new THREE.ShaderMaterial({
+  uniforms: { ...U, ...skyU }, depthWrite: false, depthTest: false, side: THREE.BackSide,
+  vertexShader: `varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position = p.xyww; }`,
+  fragmentShader: `
+  uniform vec3 uSun, uSunCol, uZen0,uHor0,uZen1,uHor1,uLimb,uGlow,uFogColor,uMoon; uniform float uAlt,uR,uSpace,uStarBoost,uTime;
+  varying vec3 vDir;
+  float hash3(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+  vec3 stars(vec3 d){ vec3 p=d*300.; vec3 c=floor(p); vec3 f=fract(p)-.5; float h=hash3(c); if(h<.92) return vec3(0.);
+    vec3 o=vec3(hash3(c+7.1),hash3(c+3.3),hash3(c+1.7))-.5; float r=length(f-o*.6);
+    float b=smoothstep(.16,0.,r)*pow((h-.92)/.08,2.5)*2.6*(.75+.25*sin(uTime*2.+h*60.));
+    return b*mix(vec3(1.,.82,.7),vec3(.75,.85,1.),hash3(c+2.2)); }
+  float band(vec3 d){ vec3 ax=normalize(vec3(.3,.25,-.92)); float g=1.-abs(dot(d,ax)); return pow(g,6.); }
+  void main(){
+    vec3 d=normalize(vDir);
+    float t=clamp(uAlt/uSpace,0.,1.); float tt=smoothstep(0.,1.,pow(t,.8));
+    float dip=acos(clamp(uR/(uR+max(uAlt,0.)),0.,1.));
+    float a=asin(clamp(d.y,-1.,1.))+dip;
+    vec3 zen=mix(uZen0,uZen1,tt), hor=mix(uHor0,uHor1,tt);
+    float k=clamp(a/(1.5708+dip),0.,1.);
+    vec3 col=mix(hor,zen,pow(k,mix(.42,.22,tt)));
+    float sd=max(dot(d,uSun),0.);
+    col+=uLimb*exp(-max(a,0.)*mix(9.,70.,tt))*(.15+.85*tt);
+    col+=uGlow*(pow(sd,5.)*.38*(1.-.5*tt)+pow(sd,48.)*.7);
+    col+=uSunCol*smoothstep(.99962,.99985,sd)*30.;
+    // ringed moon
+    float md=dot(d,uMoon); float mr=.045;
+    vec3 mx=normalize(cross(uMoon,vec3(0,1,0))), my=cross(mx,uMoon);
+    vec2 q=vec2(dot(d,mx),dot(d,my));
+    float moonVis=mix(.18,1.,tt+uStarBoost*.5);
+    if(md>0.){ float r=length(q);
+      vec2 rq=vec2(q.x*.94+q.y*.34,(q.y*.94-q.x*.34)*3.4); float rr=length(rq);
+      float ring=smoothstep(.074,.07,rr)*smoothstep(.058,.062,rr)*(r>mr||rq.y>0.?1.:0.);
+      if(r<mr){ vec3 n=normalize(q.x*mx+q.y*my+uMoon*sqrt(max(mr*mr-r*r,0.))/mr*mr); float l=clamp(dot(normalize(uMoon*.6+(q.x*mx+q.y*my)/mr),uSun)*.8+.25,0.,1.);
+        col=mix(col,vec3(.86,.82,.78)*(.15+l)*1.2,moonVis*smoothstep(mr,mr*.96,r)); }
+      col+=vec3(.9,.8,.7)*ring*.45*moonVis; }
+    float sv=clamp(smoothstep(.3,.95,t)+uStarBoost,0.,1.)*smoothstep(0.,.06,a)*(1.-pow(sd,3.));
+    col+=stars(d)*sv;
+    col+=vec3(.55,.5,.7)*band(d)*.12*sv*(.6+.4*fbm(vec2(atan(d.z,d.x)*8.,d.y*20.)));
+    if(a<0.) col=mix(uFogColor,uFogColor*.8,smoothstep(0.,-.4,a));
+    gl_FragColor=vec4(col,1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`.replace('varying vec3 vDir;', 'varying vec3 vDir;' + GLSL_NOISE),
+});
+const sky = new THREE.Mesh(new THREE.SphereGeometry(50000, 48, 24), skyMat);
+sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
+
+// A polar grid that is dense near its middle and sparse far out (used for the sea and the far cloud sheet).
+function polarGrid(rMax, rings, segs, r0 = 4) {
+  const pos = [], idx = [];
+  pos.push(0, 0, 0);
+  for (let i = 0; i < rings; i++) {
+    const r = r0 * Math.pow(rMax / r0, i / (rings - 1));
+    for (let j = 0; j < segs; j++) { const a = j / segs * Math.PI * 2; pos.push(Math.cos(a) * r, 0, Math.sin(a) * r); }
+  }
+  for (let j = 0; j < segs; j++) idx.push(0, 1 + (j + 1) % segs, 1 + j);
+  for (let i = 0; i < rings - 1; i++) for (let j = 0; j < segs; j++) {
+    const a = 1 + i * segs + j, b = 1 + i * segs + (j + 1) % segs, c = a + segs, d = b + segs;
+    idx.push(a, b, c, b, d, c);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  return g;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Sea: waves, sky reflection, sun glitter, and sunlight falling through the gaps in the clouds.
+// ---------------------------------------------------------------------------------------------
+const seaU = { uDeep: { value: new THREE.Color() }, uSkyRefl: { value: new THREE.Color() }, uOvercast: { value: 0.4 } };
+const seaMat = new THREE.ShaderMaterial({
+  uniforms: { ...U, ...seaU },
+  vertexShader: GLSL_CURVE + `varying vec3 vW; void main(){ vec3 w=(modelMatrix*vec4(position,1.)).xyz; w=curve(w); vW=w; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
+  fragmentShader: GLSL_NOISE + GLSL_FOG + `
+  uniform vec3 uSun,uSunCol,uDeep,uSkyRefl; uniform float uTime,uOvercast; varying vec3 vW;
+  vec2 wave(vec2 p, vec2 dir, float f, float sp, float amp){ float ph=dot(p,dir)*f+uTime*sp; return dir*cos(ph)*amp*f; }
+  void main(){
+    vec2 p=vW.xz; float dist=distance(cameraPosition,vW);
+    vec2 g=wave(p,normalize(vec2(1.,.3)),.045,1.1,1.)+wave(p,normalize(vec2(-.4,1.)),.09,1.7,.5)+wave(p,normalize(vec2(.7,-.6)),.21,2.6,.22)+wave(p,normalize(vec2(-.9,-.2)),.5,3.9,.08);
+    g*=exp(-dist/2500.);
+    vec3 n=normalize(vec3(-g.x,1.,-g.y));
+    vec3 V=normalize(cameraPosition-vW);
+    float fres=.02+.98*pow(1.-max(dot(n,V),0.),5.);
+    vec2 sp=p+uSun.xz/max(uSun.y,.08)*385.; float lit=1.-smoothstep(.25,.6,cover(sp))*.88;
+    vec3 deep=uDeep*mix(uOvercast,1.,lit)*(.6+.4*max(uSun.y,0.));
+    vec3 col=mix(deep,uSkyRefl*mix(.5,1.,lit),fres);
+    vec3 r=reflect(-V,n); float s=max(dot(r,uSun),0.);
+    col+=uSunCol*(pow(s,420.)*14.+pow(s,40.)*.25)*lit;
+    gl_FragColor=vec4(fogIt(col,dist),1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`,
+});
+const sea = new THREE.Mesh(polarGrid(W.seaR, 90, 96, 3), seaMat);
+sea.frustumCulled = false; scene.add(sea);
+
+// ---------------------------------------------------------------------------------------------
+// Far cloud sheet (the Fleece seen from afar): fades in where the near puffs fade out.
+// Also draws the glory (a small rainbow ring round the dragon's shadow, opposite the sun).
+// ---------------------------------------------------------------------------------------------
+const GLSL_GLORY = `
+uniform vec3 uDragon; uniform float uGlory;
+vec3 glory(vec3 w, vec3 V){ // V = direction camera->fragment
+  float ang=acos(clamp(dot(V,-uSun),-1.,1.));
+  vec3 rb=vec3(smoothstep(.045,.06,ang)*smoothstep(.085,.07,ang), smoothstep(.035,.05,ang)*smoothstep(.07,.055,ang), smoothstep(.025,.04,ang)*smoothstep(.058,.045,ang));
+  rb+=vec3(smoothstep(.1,.115,ang)*smoothstep(.14,.125,ang))*vec3(.6,.4,.7);
+  return rb*uGlory; }
+float dragonShadow(vec3 w){ vec3 toSun=uSun; float t=(w.y-uDragon.y)/max(toSun.y,.05); vec3 c=uDragon+toSun*t; // point on the sun line at this height
+  float d=distance(w.xz,c.xz); float h=uDragon.y-w.y; return (1.-smoothstep(5.,11.+h*.02,d))*smoothstep(400.,40.,abs(h)); }
+`;
+const deckMat = new THREE.ShaderMaterial({
+  uniforms: { ...U }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  vertexShader: GLSL_CURVE + `varying vec3 vW; void main(){ vec3 w=(modelMatrix*vec4(position,1.)).xyz; w=curve(w); vW=w; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
+  fragmentShader: GLSL_NOISE + GLSL_FOG + `uniform vec3 uSun,uSunCol,uCloudLit,uCloudShade,uCloudUnder; uniform float uTime;` + GLSL_GLORY + `
+  varying vec3 vW;
+  void main(){
+    vec2 p=vW.xz+vec2(uTime*1.5,0.); float dist=distance(cameraPosition,vW);
+    float c=cover(p); float a=smoothstep(.12,.45,c);
+    float e=90.; float cx=cover(p+vec2(e,0.))-cover(p-vec2(e,0.)), cz=cover(p+vec2(0.,e))-cover(p-vec2(0.,e));
+    float dn=fbm(p/180.); float dx=fbm((p+vec2(25.,0.))/180.)-dn, dz=fbm((p+vec2(0.,25.))/180.)-dn;
+    vec3 n=normalize(vec3(-cx*4.-dx*11.,1.,-cz*4.-dz*11.));
+    vec3 V=normalize(vW-cameraPosition);
+    bool above=cameraPosition.y>vW.y;
+    vec3 col;
+    if(above){ float l=clamp(dot(n,uSun)*.9+.35,0.,1.); col=mix(uCloudShade,uCloudLit,clamp(l*(.65+.5*dn)*(.8+.2*c),0.,1.));
+      col+=uSunCol*pow(max(dot(V,uSun),0.),8.)*.25; col+=glory(vW,V); col*=1.-dragonShadow(vW)*.55; }
+    else { col=uCloudUnder*(.75+.35*(1.-c))*(.85+.3*dn); }
+    a*=smoothstep(2300.,3000.,length(vW.xz-cameraPosition.xz));
+    gl_FragColor=vec4(fogIt(col,dist),a);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`,
+});
+const deck = new THREE.Mesh(polarGrid(W.seaR, 70, 96, 200), deckMat);
+deck.frustumCulled = false; deck.renderOrder = 1; scene.add(deck);
+
+// ---------------------------------------------------------------------------------------------
+// Near cloud puffs: thousands of soft billboards in a grid that follows the dragon, sorted back
+// to front. Ordinary cloud deck, low scattered cumulus, and towering cumulus to weave between.
+// ---------------------------------------------------------------------------------------------
+function puffTexture() {
+  const s = 128, cv = document.createElement('canvas'); cv.width = cv.height = s;
+  const g = cv.getContext('2d'), img = g.createImageData(s, s);
+  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+    const u = x / s - 0.5, v = y / s - 0.5, r = Math.hypot(u, v * 1.15) * 2;
+    const n = fbm(u * 5 + 11, v * 5 + 3), n2 = fbm(u * 12 + 40, v * 12 - 7);
+    const a = Math.max(0, Math.min(1, (1 - r) * 1.9 + (n - 0.5) * 1.6 + (n2 - 0.5) * 0.5 - 0.25));
+    const lum = Math.max(0, Math.min(1, 0.55 + (n2 - 0.5) * 0.9 - v * 0.7)); // brighter on top, lumpy
+    const i = (y * s + x) * 4; img.data[i] = lum * 255; img.data[i + 1] = lum * 255; img.data[i + 2] = lum * 255; img.data[i + 3] = Math.pow(a, 1.4) * 255 * Math.min(1, (1 - r) * 4);
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.NoColorSpace; return t;
+}
+const CELL = 300, GN = 19, CAP = 12, TCELL = 1500, TN = 7, TCAP = 54;
+const NPUFF = GN * GN * CAP + TN * TN * TCAP;
+const mPos = new Float32Array(NPUFF * 3), mDat = new Float32Array(NPUFF * 4);
+const pGeo = new THREE.InstancedBufferGeometry();
+pGeo.setAttribute('position', new THREE.Float32BufferAttribute([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0], 3));
+pGeo.setIndex([0, 1, 2, 0, 2, 3]);
+const aPos = new THREE.InstancedBufferAttribute(new Float32Array(NPUFF * 3), 3).setUsage(THREE.DynamicDrawUsage);
+const aDat = new THREE.InstancedBufferAttribute(new Float32Array(NPUFF * 4), 4).setUsage(THREE.DynamicDrawUsage);
+pGeo.setAttribute('aPos', aPos); pGeo.setAttribute('aDat', aDat); pGeo.instanceCount = 0;
+const puffMat = new THREE.ShaderMaterial({
+  uniforms: { ...U, uTex: { value: puffTexture() }, uRight: { value: new THREE.Vector3() }, uUp: { value: new THREE.Vector3() }, uFwd: { value: new THREE.Vector3() }, uFar: { value: CELL * GN / 2 } },
+  transparent: true, depthWrite: false,
+  vertexShader: GLSL_CURVE + `attribute vec3 aPos; attribute vec4 aDat; uniform vec3 uRight,uUp; uniform float uFar;
+  varying vec2 vUv, vScr; varying float vShade, vAlpha; varying vec3 vW;
+  void main(){ vec3 w=curve(aPos); float s=aDat.x, r=aDat.y; vec2 c=position.xy;
+    vec2 rc=vec2(c.x*cos(r)-c.y*sin(r), c.x*sin(r)+c.y*cos(r));
+    float d=distance(w,cameraPosition);
+    w+= (uRight*c.x+uUp*c.y)*s; vW=w; vUv=rc+.5; vScr=c; vShade=aDat.z;
+    float far=aDat.w>0.?aDat.w:uFar; vAlpha=smoothstep(s*.3,s*1.05,d)*(1.-smoothstep(far*.78,far*.97,length(aPos.xz-cameraPosition.xz)))*step(.5,s);
+    gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
+  fragmentShader: GLSL_NOISE + GLSL_FOG + `uniform sampler2D uTex; uniform vec3 uSun,uSunCol,uCloudLit,uCloudShade,uRight,uUp,uFwd;` + GLSL_GLORY + `
+  varying vec2 vUv, vScr; varying float vShade, vAlpha; varying vec3 vW;
+  void main(){ vec4 tx=texture2D(uTex,vUv); float a=tx.a*vAlpha; if(a<.003) discard;
+    vec2 q=vScr*2.; vec3 n=normalize(uRight*q.x+uUp*q.y-uFwd*sqrt(max(0.,1.-dot(q,q))));
+    float l=dot(n,uSun)*.5+.5;
+    float amt=clamp(vShade*.75+l*.4-.15+(tx.r-.55)*.7,0.,1.);
+    vec3 col=mix(uCloudShade,uCloudLit,amt);
+    vec3 V=normalize(vW-cameraPosition);
+    col+=uSunCol*pow(max(dot(V,uSun),0.),10.)*(1.-tx.a)*.6*vShade; // silver lining
+    if(cameraPosition.y>vW.y){ col+=glory(vW,V)*.8; col*=1.-dragonShadow(vW)*.5; }
+    gl_FragColor=vec4(fogIt(col,distance(cameraPosition,vW)),min(a*1.15,1.));
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`,
+});
+const puffs = new THREE.Mesh(pGeo, puffMat);
+puffs.frustumCulled = false; puffs.renderOrder = 2; scene.add(puffs);
+
+const slots = new Array(GN * GN).fill(null).map(() => ({ ci: 1e9, cj: 1e9 }));
+const tslots = new Array(TN * TN).fill(null).map(() => ({ ci: 1e9, cj: 1e9, tower: null }));
+function rng(a, b, salt) { let s = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ salt) >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const islandNear = (x, z) => Math.hypot(x, z) < W.isleR + 200;
+function putPuff(i, x, y, z, size, rot, shade, far = 0) { mPos[i * 3] = x; mPos[i * 3 + 1] = y; mPos[i * 3 + 2] = z; mDat[i * 4] = size; mDat[i * 4 + 1] = rot; mDat[i * 4 + 2] = shade; mDat[i * 4 + 3] = far; }
+function fillCell(slot, ci, cj) {
+  const r = rng(ci, cj, 1234), base = slot * CAP; let k = 0;
+  const B = W.cloudBase, T = W.cloudTop;
+  for (; k < CAP - 5; k++) {
+    const x = (ci + r()) * CELL, z = (cj + r()) * CELL, c = cover(x, z);
+    if (r() > c * 1.15 || c < 0.28) { mDat[(base + k) * 4] = 0; continue; }
+    const top = B + (T - B) * (0.45 + 0.55 * c);
+    const u = Math.pow(r(), 0.6), size = (120 + r() * 120) * (0.6 + 0.5 * c);
+    const y = Math.min(B + 25 + (top - B - 25) * u, top - size * 0.28);
+    putPuff(base + k, x, y, z, size, r() * 6.28, Math.max(0, Math.min(1, (y - B) / (top - B))) * 0.9 + 0.1);
+  }
+  { // a small fair-weather cumulus under the deck, sometimes
+    const x = (ci + 0.2 + r() * 0.6) * CELL, z = (cj + 0.2 + r() * 0.6) * CELL, y = 150 + r() * 60, w = 80 + r() * 60, on = r() < 0.1 && !islandNear(x, z);
+    for (let m = 0; k < CAP; k++, m++) {
+      if (!on) { mDat[(base + k) * 4] = 0; continue; }
+      const a = m * 1.3 + r(), d = m === 0 ? 0 : w * (0.45 + r() * 0.3), h = m === 0 ? 0.35 : r();
+      putPuff(base + k, x + Math.cos(a) * d, y + h * w * 0.5, z + Math.sin(a) * d * 0.7, w * (1.2 - d / w * 0.4), r() * 6.28, 0.25 + h * 0.7);
+    }
+  }
+}
+function fillTower(ts, ci, cj) {
+  const r = rng(ci, cj, 999), base = GN * GN * CAP + ts * TCAP; ts = tslots[ts]; ts.tower = null;
+  for (let k = 0; k < TCAP; k++) mDat[(base + k) * 4] = 0;
+  if (r() > 0.42) return;
+  const x = (ci + 0.2 + r() * 0.6) * TCELL, z = (cj + 0.2 + r() * 0.6) * TCELL;
+  if (Math.hypot(x, z) < 1500) return;
+  const H = 500 + r() * 1700, y0 = W.cloudBase + 40, rad0 = 220 + r() * 160;
+  const levels = Math.min(17, Math.floor(H / 85) + 2), anvil = H > 1400;
+  const prof = t => anvil && t > 0.82 ? rad0 * (0.55 + (t - 0.82) * 5) : rad0 * (1 - t * 0.55);
+  ts.tower = { x, z, y0, y1: y0 + H, prof };
+  let k = 0;
+  for (let L = 0; L < levels && k < TCAP; L++) {
+    const t = L / (levels - 1), y = y0 + H * t, rr = prof(t), n = t > 0.82 && anvil ? 5 : 3;
+    for (let m = 0; m < n && k < TCAP; m++, k++) {
+      const a = r() * 6.28, d = rr * (0.25 + r() * 0.55);
+      putPuff(base + k, x + Math.cos(a) * d, y + (r() - 0.5) * 40, z + Math.sin(a) * d, rr * (1.3 + r() * 0.7), r() * 6.28, 0.3 + 0.7 * Math.min(1, t * 1.3 + 0.2), TCELL * TN / 2);
+    }
+  }
+}
+const mod = (a, n) => ((a % n) + n) % n;
+let cloudsDirty = true;
+function updateCloudGrid(px, pz) {
+  const ci0 = Math.floor(px / CELL), cj0 = Math.floor(pz / CELL), h = (GN - 1) / 2;
+  for (let a = -h; a <= h; a++) for (let b = -h; b <= h; b++) {
+    const ci = ci0 + a, cj = cj0 + b, s = mod(ci, GN) * GN + mod(cj, GN), sl = slots[s];
+    if (sl.ci !== ci || sl.cj !== cj) { sl.ci = ci; sl.cj = cj; fillCell(s, ci, cj); cloudsDirty = true; }
+  }
+  const ti0 = Math.floor(px / TCELL), tj0 = Math.floor(pz / TCELL), th = (TN - 1) / 2;
+  for (let a = -th; a <= th; a++) for (let b = -th; b <= th; b++) {
+    const ci = ti0 + a, cj = tj0 + b, s = mod(ci, TN) * TN + mod(cj, TN), sl = tslots[s];
+    if (sl.ci !== ci || sl.cj !== cj) { sl.ci = ci; sl.cj = cj; fillTower(s, ci, cj); cloudsDirty = true; }
+  }
+}
+const order = new Uint32Array(NPUFF), dist2 = new Float32Array(NPUFF);
+function sortPuffs(cam) {
+  let n = 0;
+  for (let i = 0; i < NPUFF; i++) if (mDat[i * 4] > 0.5) { const dx = mPos[i * 3] - cam.x, dy = mPos[i * 3 + 1] - cam.y, dz = mPos[i * 3 + 2] - cam.z; dist2[i] = dx * dx + dy * dy + dz * dz; order[n++] = i; }
+  const sub = order.subarray(0, n); const arr = Array.from(sub); arr.sort((p, q) => dist2[q] - dist2[p]);
+  const P = aPos.array, D = aDat.array;
+  for (let j = 0; j < n; j++) { const i = arr[j]; P[j * 3] = mPos[i * 3]; P[j * 3 + 1] = mPos[i * 3 + 1]; P[j * 3 + 2] = mPos[i * 3 + 2]; D[j * 4] = mDat[i * 4]; D[j * 4 + 1] = mDat[i * 4 + 1]; D[j * 4 + 2] = mDat[i * 4 + 2]; D[j * 4 + 3] = mDat[i * 4 + 3]; }
+  pGeo.instanceCount = n; aPos.needsUpdate = true; aDat.needsUpdate = true;
+}
+// How deep in cloud a point is, 0..1.
+function cloudAt(x, y, z) {
+  const c = cover(x, z), top = W.cloudBase + (W.cloudTop - W.cloudBase) * (0.45 + 0.55 * c);
+  let d = smooth(0.12, 0.45, c) * smooth(W.cloudBase, W.cloudBase + 45, y) * (1 - smooth(top - 35, top + 15, y));
+  for (const s of tslots) { const t = s.tower; if (!t || y < t.y0 || y > t.y1) continue;
+    const rr = t.prof((y - t.y0) / (t.y1 - t.y0)) * 0.9, dd = Math.hypot(x - t.x, z - t.z);
+    if (dd < rr) d = Math.max(d, smooth(rr, rr * 0.55, dd)); }
+  return d;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Haven Isle: the island we take off from, with the castle, the feasting hall and the jetty.
+// ---------------------------------------------------------------------------------------------
+function isleH(x, z) {
+  const r = Math.hypot(x, z) / W.isleR; if (r > 1.15) return -20;
+  const base = Math.max(0, 1 - r * r); return 78 * Math.pow(base, 1.25) + (vnoise(x / 40, z / 40) - 0.5) * 14 * base - 6 + (r > 1 ? -14 * (r - 1) : 0);
+}
+function buildIsle() {
+  const g = new THREE.PlaneGeometry(W.isleR * 2.4, W.isleR * 2.4, 120, 120); g.rotateX(-Math.PI / 2);
+  const p = g.attributes.position, col = [];
+  const sand = C(ART.isle.sand), grass = C(ART.isle.grass), rock = C(ART.isle.rock), tmp = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), y = isleH(x, z); p.setY(i, y);
+    const slope = Math.abs(isleH(x + 3, z) - y) + Math.abs(isleH(x, z + 3) - y);
+    tmp.copy(y < 4 ? sand : grass).lerp(rock, Math.min(1, Math.max(0, slope - 1.6) / 2.5)); col.push(tmp.r, tmp.g, tmp.b);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+  const isle = new THREE.Group();
+  isle.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true })));
+  const stone = new THREE.MeshStandardMaterial({ color: C(ART.isle.stone), roughness: 0.9 });
+  const roof = new THREE.MeshStandardMaterial({ color: C(ART.isle.roof), roughness: 0.7 });
+  const win = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: C(ART.isle.window), emissiveIntensity: 3 });
+  const add = (geo, mat, x, y, z, ry = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; isle.add(m); return m; };
+  const gy = isleH(0, -30) - 2;
+  // Castle keep, four towers with spires, a cathedral spire, the feasting hall.
+  add(new THREE.BoxGeometry(34, 30, 26), stone, 0, gy + 15, -30);
+  for (const [dx, dz] of [[-22, -48], [22, -48], [-22, -12], [22, -12]]) {
+    add(new THREE.CylinderGeometry(6, 7, 44, 12), stone, dx, gy + 22, dz);
+    add(new THREE.ConeGeometry(7.5, 22, 12), roof, dx, gy + 55, dz);
+    for (let k = 0; k < 3; k++) add(new THREE.BoxGeometry(1.2, 2.4, 0.4), win, dx + Math.sin(k * 2.1) * 6.6, gy + 28 + k * 4, dz + Math.cos(k * 2.1) * 6.6, k * 2.1);
+  }
+  add(new THREE.CylinderGeometry(3, 4, 60, 8), stone, 0, gy + 30, -30);
+  add(new THREE.ConeGeometry(4.5, 40, 8), roof, 0, gy + 80, -30);
+  const hall = add(new THREE.BoxGeometry(22, 12, 44), stone, 48, isleH(48, 20) + 4, 20);
+  const hr = new THREE.CylinderGeometry(0.01, 15.5, 11, 4, 1); hr.rotateY(Math.PI / 4); hr.scale(1, 1, 2);
+  add(hr, roof, 48, isleH(48, 20) + 15.5, 20);
+  for (let k = 0; k < 5; k++) add(new THREE.BoxGeometry(0.4, 3, 1.6), win, 59.2, isleH(48, 20) + 6, 4 + k * 8);
+  // Jetty out to sea on the south shore: the shared waterside start for the roaming worlds.
+  const wood = new THREE.MeshStandardMaterial({ color: 0x4a3626, roughness: 0.9 });
+  add(new THREE.BoxGeometry(6, 1, 70), wood, 30, 1.6, W.isleR * 0.95 + 25);
+  for (let k = 0; k < 8; k++) { add(new THREE.CylinderGeometry(0.4, 0.4, 8, 6), wood, 27, -1, W.isleR * 0.95 - 6 + k * 9); add(new THREE.CylinderGeometry(0.4, 0.4, 8, 6), wood, 33, -1, W.isleR * 0.95 - 6 + k * 9); }
+  isle.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+  return isle;
+}
+const isle = buildIsle(); scene.add(isle);
+
+// ---------------------------------------------------------------------------------------------
+// The dragon: the same shapes as Dragon.cs on the warlock branch (MeshBuilder parts), at riding size.
+// ---------------------------------------------------------------------------------------------
+function scaleTexture() { // overlapping scales, used as a bump and roughness map
+  const s = 256, cv = document.createElement('canvas'); cv.width = cv.height = s; const g = cv.getContext('2d');
+  g.fillStyle = '#808080'; g.fillRect(0, 0, s, s);
+  const R = 14;
+  for (let row = -1; row < s / (R * 0.8) + 1; row++) for (let i = -1; i < s / R + 1; i++) {
+    const x = i * R * 2 * 0.5 * 2 + (row % 2) * R, y = row * R * 0.8;
+    const gr = g.createRadialGradient(x, y - R * 0.3, 1, x, y, R * 1.05);
+    gr.addColorStop(0, '#d8d8d8'); gr.addColorStop(0.75, '#8a8a8a'); gr.addColorStop(1, '#3a3a3a');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, R * 1.05, 0, Math.PI); g.fill();
+  }
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 3); t.colorSpace = THREE.NoColorSpace; return t;
+}
+const scales = scaleTexture();
+const dMat = {
+  dragon: new THREE.MeshPhysicalMaterial({ color: C(ART.dragon.body), roughness: 0.42, metalness: 0.15, clearcoat: 0.55, clearcoatRoughness: 0.35, bumpMap: scales, bumpScale: 0.06, roughnessMap: scales, sheen: 0.4, sheenColor: C('#c8ff9a') }),
+  belly: new THREE.MeshStandardMaterial({ color: C(ART.dragon.belly), roughness: 0.6, bumpMap: scales, bumpScale: 0.03 }),
+  wing: new THREE.MeshStandardMaterial({ color: C(ART.dragon.wing), roughness: 0.65, side: THREE.DoubleSide, emissive: C('#000000') }),
+  spines: new THREE.MeshStandardMaterial({ color: C(ART.dragon.spines), roughness: 0.6 }),
+  bone: new THREE.MeshStandardMaterial({ color: C(ART.dragon.bone), roughness: 0.45 }),
+  eyes: new THREE.MeshStandardMaterial({ color: 0x000000, emissive: C(ART.dragon.eyes), emissiveIntensity: 6 }),
+  saddle: new THREE.MeshStandardMaterial({ color: C('#3a2218'), roughness: 0.55 }),
+  gold: new THREE.MeshStandardMaterial({ color: C('#c9a24a'), roughness: 0.3, metalness: 0.9 }),
+};
+class MB { // a tiny port of MeshBuilder: collect pieces, merge into one mesh
+  constructor() { this.parts = []; }
+  sphere(c, r, seg = 16, rings = 10) { const g = new THREE.SphereGeometry(1, seg, rings); g.scale(r[0], r[1], r[2]); g.translate(...c); this.parts.push(g); }
+  cone(b, r, h, seg = 8) { const g = new THREE.ConeGeometry(r, Math.abs(h), seg); if (h < 0) g.rotateX(Math.PI); g.translate(b[0], b[1] + h / 2, b[2]); this.parts.push(g); }
+  beam(a, b, w, t) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), L = A.distanceTo(B); const g = new THREE.BoxGeometry(w, t, L);
+    const m = new THREE.Matrix4().lookAt(A, B, Math.abs(B.clone().sub(A).normalize().y) > 0.98 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0));
+    g.applyMatrix4(new THREE.Matrix4().makeTranslation(0, 0, -L / 2)); g.applyMatrix4(m); g.translate(...a); this.parts.push(g); }
+  tris(list) { const pos = []; for (const t of list) for (const v of t) pos.push(...v); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(pos.length / 3 * 2).fill(0).map((_, i) => (i % 2 ? pos[(i >> 1) * 3 + 2] : pos[(i >> 1) * 3]) * 0.1), 2)); g.computeVertexNormals(); this.parts.push(g); }
+  mesh(mat) { const geos = this.parts.map(g => { const n = g.index ? g.toNonIndexed() : g; if (!n.attributes.uv) n.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(n.attributes.position.count * 2), 2)); return n; });
+    const g = mergeGeometries(geos, false); g.computeVertexNormals(); return new THREE.Mesh(g, mat); }
+}
+function buildDragon() {
+  const root = new THREE.Group(), model = new THREE.Group(); root.add(model);
+  const part = (parent, mb, mat) => { const m = mb.mesh(mat); parent.add(m); return m; };
+  let mb = new MB(); mb.sphere([0, 0, 0], [1.5, 1.3, 3.6], 24, 14); mb.sphere([0, 0.2, 2.4], [1.3, 1.25, 1.8], 20, 12); part(model, mb, dMat.dragon);
+  mb = new MB(); mb.sphere([0, -0.45, 0.6], [1.15, 0.95, 3.2], 20, 10); part(model, mb, dMat.belly);
+  mb = new MB(); for (let i = 0; i < 7; i++) { if (i === 1) continue; mb.cone([0, 1.15 - Math.abs(i - 2) * 0.05, 3 - i * 0.9], 0.22, 0.7 - i * 0.05, 6); } part(model, mb, dMat.spines);
+  mb = new MB(); for (const s of [-1, 1]) { mb.sphere([s, -0.9, 2.1], [0.35, 0.35, 0.8], 8, 6); mb.sphere([s, -0.8, -1.8], [0.45, 0.45, 1.0], 8, 6); for (let c = -1; c <= 1; c++) mb.cone([s + c * 0.12, -0.95, -2.7], 0.06, -0.35, 5); } part(model, mb, dMat.dragon);
+  // Saddle (new: a seat for the warlock, between the first spines).
+  mb = new MB(); mb.sphere([0, 1.32, 2.05], [0.72, 0.2, 0.85], 14, 8); part(model, mb, dMat.saddle);
+  mb = new MB(); mb.beam([-0.75, 1.3, 2.05], [0.75, 1.3, 2.05], 0.08, 0.08); mb.sphere([0, 1.5, 2.75], [0.12, 0.18, 0.1], 8, 6); part(model, mb, dMat.gold);
+  const neck = new THREE.Group(); neck.position.set(0, 0.6, 3.6); model.add(neck);
+  mb = new MB(); for (let i = 0; i < 6; i++) { const t = i / 5, r = 0.85 + (0.5 - 0.85) * t; mb.sphere([0, t * 1.3, t * 2.6], [r, r, r], 14, 9); } part(neck, mb, dMat.dragon);
+  mb = new MB(); mb.sphere([0, 1.55, 3.2], [0.65, 0.6, 0.85], 16, 10); mb.sphere([0, 1.35, 4.1], [0.45, 0.35, 0.8], 14, 9); part(neck, mb, dMat.dragon);
+  mb = new MB(); mb.sphere([0, 1.08, 3.9], [0.4, 0.16, 0.75], 12, 6); part(neck, mb, dMat.belly);
+  mb = new MB(); for (const s of [-1, 1]) { mb.beam([s * 0.35, 1.95, 2.9], [s * 0.55, 2.6, 1.9], 0.14, 0.14); mb.beam([s * 0.55, 2.6, 1.9], [s * 0.5, 2.85, 1.3], 0.08, 0.08); } part(neck, mb, dMat.bone);
+  mb = new MB(); for (const s of [-1, 1]) mb.sphere([s * 0.42, 1.72, 3.65], [0.08, 0.1, 0.14], 8, 5); part(neck, mb, dMat.eyes);
+  const tail = []; let link = model;
+  for (let i = 0; i < 9; i++) {
+    const seg = new THREE.Group(); seg.position.set(0, i === 0 ? 0.1 : 0, i === 0 ? -3.3 : -1.1); link.add(seg);
+    const r = 0.8 + (0.18 - 0.8) * i / 8; mb = new MB(); mb.sphere([0, 0, -0.55], [r, r * 0.9, 0.75], 12, 7);
+    part(seg, mb, dMat.dragon);
+    if (i === 8) { mb = new MB(); mb.tris([[[0, 0, -0.9], [-0.7, 0, -1.5], [0, 0, -2.3]], [[0, 0, -0.9], [0, 0, -2.3], [0.7, 0, -1.5]]]); part(seg, mb, dMat.wing); }
+    tail.push({ g: seg, phase: i * 0.45, amount: (3 + i * 1.2) * Math.PI / 180 }); link = seg;
+  }
+  const wings = [], tips = [];
+  for (const s of [-1, 1]) {
+    const w = new THREE.Group(); w.position.set(s * 1.1, 0.85, 1.6); model.add(w);
+    const elbow = [s * 3.6, 0.6, 0.4], wrist = [s * 6.2, 0.9, 1.2];
+    const tp = [[s * 10.2, 0.3, -0.2], [s * 9.0, 0.1, -2.6], [s * 6.6, 0, -4.4], [s * 3.0, 0, -4.6]];
+    mb = new MB(); mb.beam([0, 0, 0], elbow, 0.32, 0.32); mb.beam(elbow, wrist, 0.24, 0.24); for (let f = 0; f < 3; f++) mb.beam(wrist, tp[f], 0.12, 0.12); mb.cone(wrist, 0.12, 0.6, 5); part(w, mb, dMat.dragon);
+    mb = new MB(); mb.tris([[[0, 0, 0], elbow, tp[3]], [elbow, wrist, tp[3]], [wrist, tp[2], tp[3]], [wrist, tp[1], tp[2]], [wrist, tp[0], tp[1]], [[0, 0, 0], tp[3], [s * 0.2, -0.2, -2.6]]]); part(w, mb, dMat.wing);
+    const tip = new THREE.Object3D(); tip.position.set(...tp[0]); w.add(tip); tips.push(tip);
+    wings.push({ g: w, s });
+  }
+  // Fallback rider: a hooded warlock in a dark robe, replaced by The Commuter if the model loads.
+  const rider = new THREE.Group(); rider.position.set(0, 1.42, 2.0); model.add(rider);
+  const robe = new THREE.MeshStandardMaterial({ color: C('#2c2238'), roughness: 0.8 });
+  const r1 = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.2, 10), robe); r1.position.y = 0.5; rider.add(r1);
+  const hood = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), robe); hood.position.y = 1.2; rider.add(hood);
+  const cloak = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.2, 1, 6), new THREE.MeshStandardMaterial({ color: C('#4a1f3a'), roughness: 0.8, side: THREE.DoubleSide }));
+  cloak.position.set(0, 0.6, -0.3); rider.add(cloak);
+  root.scale.setScalar(ART.dragon.scale);
+  return { root, model, neck, wings, tail, tips, rider, cloak, fallback: [r1, hood, cloak] };
+}
+const D = buildDragon(); scene.add(D.root);
+let rider = null;   // The Commuter (see loadRider)
+
+// ---------------------------------------------------------------------------------------------
+// Cloud rays: a pod of pale, slow sky creatures that drift above the Fleece (a creative extra).
+// ---------------------------------------------------------------------------------------------
+const rayMat = new THREE.ShaderMaterial({
+  uniforms: { ...U, uCol: { value: C(ART.rays.body) }, uGlowC: { value: C(ART.rays.glow) }, uSpots: { value: 0 } }, transparent: true, side: THREE.DoubleSide, depthWrite: false,
+  vertexShader: `attribute float aPhase; uniform float uTime; varying vec2 vP, vUv; varying float vF;
+    void main(){ vec3 p=position; float f=sin(uTime*1.1+aPhase+abs(p.x)*.08)*abs(p.x)*.22; p.y+=f; p.y-=sin(p.z*.15+uTime*1.3+aPhase)*1.2; vP=p.xz; vF=f; vUv=uv;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,
+  fragmentShader: GLSL_FOG + `uniform vec3 uCol,uGlowC,uSunCol; uniform float uSpots,uTime; varying vec2 vP, vUv; varying float vF;
+    void main(){ float ex=min(vUv.x,1.-vUv.x), ez=min(vUv.y,1.-vUv.y); float e=1.-smoothstep(0.,.3,ex)*smoothstep(0.,.25,ez); float a=(1.-e)*.38*(.55+.45*smoothstep(.5,0.,abs(vUv.x-.5)));
+      vec3 c=uCol*(.7+.3*smoothstep(-3.,3.,vF));
+      float sp=step(.82,fract(sin(dot(floor(vP*.35),vec2(12.9,78.2)))*437.5))*uSpots*(.6+.4*sin(uTime*2.+vP.x));
+      c+=uGlowC*sp*2.5*(1.-e); c+=uGlowC*smoothstep(.4,1.,e)*.5; c*=1.-.25*smoothstep(.06,0.,abs(vUv.x-.5));
+      gl_FragColor=vec4(c,a);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+});
+function rayGeo() {
+  const g = new THREE.PlaneGeometry(52, 36, 24, 12); g.rotateX(-Math.PI / 2);
+  const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); const zz = z / 18, w = Math.sqrt(Math.max(0, 1 - zz * zz)) * (1 - 0.35 * Math.max(0, -zz)); p.setX(i, x * Math.max(0.04, w)); p.setZ(i, z - Math.pow(Math.abs(x * w) / 26, 2) * 9); }
+  return g;
+}
+const rays = [];
+{ const g = rayGeo(); for (let i = 0; i < 7; i++) { const geo = g.clone(); geo.setAttribute('aPhase', new THREE.Float32BufferAttribute(new Array(geo.attributes.position.count).fill(i * 0.9), 1));
+    const m = new THREE.Mesh(geo, rayMat); m.renderOrder = 3; scene.add(m); rays.push({ m, off: new THREE.Vector3((i % 3 - 1) * 90, (i % 2) * 25, Math.floor(i / 3) * -80), s: 1 + (i % 4) * 0.35 }); } }
+const podCentre = new THREE.Vector3(0, 545, 0); // they circle the isle, 2 km out
+
+// ---------------------------------------------------------------------------------------------
+// Wingtip vapour trails, and sea spray when skimming the water.
+// ---------------------------------------------------------------------------------------------
+const TRAIL = 70;
+const trails = D.tips.map(() => {
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL * 3), 3)); g.setAttribute('a', new THREE.BufferAttribute(new Float32Array(TRAIL), 1));
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uK: { value: 0 } },
+    vertexShader: 'attribute float a; varying float vA; void main(){ vA=a; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: 'uniform float uK; varying float vA; void main(){ gl_FragColor=vec4(1.,1.,1.,vA*uK); }' });
+  const line = new THREE.Line(g, m); line.frustumCulled = false; line.renderOrder = 4; scene.add(line);
+  return { g, m, pts: [] };
+});
+const SPRAY = 300, sprayGeo = new THREE.BufferGeometry(), sprayPos = new Float32Array(SPRAY * 3), sprayVel = new Float32Array(SPRAY * 3), sprayLife = new Float32Array(SPRAY);
+sprayGeo.setAttribute('position', new THREE.BufferAttribute(sprayPos, 3));
+const spray = new THREE.Points(sprayGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.6, transparent: true, opacity: 0.8, depthWrite: false }));
+spray.frustumCulled = false; scene.add(spray); let sprayNext = 0;
+
+// ---------------------------------------------------------------------------------------------
+// Lights and the sky reflection on the dragon.
+// ---------------------------------------------------------------------------------------------
+const sun = new THREE.DirectionalLight(0xffffff, 3); scene.add(sun); scene.add(sun.target);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x445566, 0.8); scene.add(hemi);
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envScene = new THREE.Scene(); const envSky = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), skyMat); envScene.add(envSky);
+let envRT = null, envKey = '';
+function refreshEnv(alt) {
+  const key = currentLight + Math.round(alt / 300);
+  if (key === envKey) return; envKey = key;
+  const old = envRT; envRT = pmrem.fromScene(envScene, 0.04, 0.1, 1000); scene.environment = envRT.texture; if (old) old.dispose();
+}
+
+// ---------------------------------------------------------------------------------------------
+// Light presets
+// ---------------------------------------------------------------------------------------------
+const lightKeys = Object.keys(ART.lights);
+let currentLight = 'golden';
+const L = {};
+function applyLight(key) {
+  currentLight = key; const a = ART.lights[key];
+  const el = a.sunElev * Math.PI / 180, az = a.sunAzim * Math.PI / 180;
+  U.uSun.value.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)).normalize();
+  U.uSunCol.value.copy(C(a.sun)).multiplyScalar(a.sunPower / 3);
+  for (const k of ['zen0', 'hor0', 'zen1', 'hor1', 'limb', 'glow']) skyU['u' + k[0].toUpperCase() + k.slice(1)].value.copy(C(a[k]));
+  skyU.uStarBoost.value = a.stars;
+  U.uCloudLit.value.copy(C(a.cloudLit)); U.uCloudShade.value.copy(C(a.cloudShade)); U.uCloudUnder.value.copy(C(a.cloudUnder));
+  seaU.uDeep.value.copy(C(a.deep)); seaU.uOvercast.value = a.overcast;
+  Object.assign(L, a, { grey: C(a.cloudGrey) });
+  rayMat.uniforms.uSpots.value = key === 'dusk' ? 1 : 0.15;
+  envKey = ''; document.getElementById('light').textContent = 'Light: ' + a.label;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Audio: wind that rises with speed, muffles in cloud and falls to near silence above it;
+// wingbeats; a roar. Plus the music hook for Cadence.
+// ---------------------------------------------------------------------------------------------
+const Audio = { ctx: null };
+function startAudio() {
+  if (Audio.ctx) return; const ctx = new (window.AudioContext || window.webkitAudioContext)(); Audio.ctx = ctx;
+  const len = ctx.sampleRate * 3, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+  let last = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; }
+  const white = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), wd = white.getChannelData(0); for (let i = 0; i < wd.length; i++) wd[i] = Math.random() * 2 - 1;
+  Audio.white = white;
+  const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.6;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
+  const g = ctx.createGain(); g.gain.value = 0;
+  src.connect(bp); bp.connect(lp); lp.connect(g); g.connect(ctx.destination); src.start();
+  Object.assign(Audio, { bp, lp, g });
+  // Music bus: anything Cadence plays goes through here (gain + cloud muffle).
+  Audio.musicLP = ctx.createBiquadFilter(); Audio.musicLP.type = 'lowpass'; Audio.musicLP.frequency.value = 20000;
+  Audio.music = ctx.createGain(); Audio.music.gain.value = 0.8; Audio.music.connect(Audio.musicLP); Audio.musicLP.connect(ctx.destination);
+  Flight.musicInput = Audio.music;
+}
+function whoosh(power) {
+  const ctx = Audio.ctx; if (!ctx) return; const s = ctx.createBufferSource(); s.buffer = Audio.white;
+  const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380 + power * 300; const g = ctx.createGain(); const t = ctx.currentTime;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.25 * power, t + 0.08); g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+  s.connect(f); f.connect(g); g.connect(Audio.lp); s.start(t); s.stop(t + 0.6);
+}
+function roarSound() {
+  const ctx = Audio.ctx; if (!ctx) return; const t = ctx.currentTime;
+  const out = ctx.createGain(); out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(0.5, t + 0.15); out.gain.exponentialRampToValueAtTime(0.001, t + 2.0);
+  const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(1400, t + 0.4); f.frequency.linearRampToValueAtTime(300, t + 2);
+  for (const [fr, det] of [[72, 0], [108, 7], [55, -5]]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(fr * 1.3, t); o.frequency.exponentialRampToValueAtTime(fr, t + 1.6); o.detune.value = det * 10;
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 23; lg.gain.value = 9; lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(t + 2.1); o.connect(f); o.start(t); o.stop(t + 2.1); }
+  const n = ctx.createBufferSource(); n.buffer = Audio.white; const nf = ctx.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 900; const ng = ctx.createGain(); ng.gain.value = 0.35; n.connect(nf); nf.connect(ng); ng.connect(f); n.start(t); n.stop(t + 2);
+  f.connect(out); out.connect(ctx.destination);
+}
+
+// Music hook. Cadence (or anything else) can listen for zone changes and feed audio in.
+//   window.ElsewhereFlight.onZone(fn)        fn({zone, previous, altitude, speed}) when the zone changes
+//   window.addEventListener('elsewhere:flight-zone', e => e.detail)   the same, as a DOM event
+//   window.ElsewhereFlight.state             live {zone, altitude, speed, inCloud, climb, flapping}
+//   window.ElsewhereFlight.musicInput        a Web Audio node to connect music into (muffled in cloud)
+//   window.ElsewhereFlight.setStems({sea, cloud, above, edge})   AudioBuffers, crossfaded by zone
+// Zones: 'sea' (under the clouds), 'cloud' (inside the grey), 'above' (over the Fleece), 'edge' (thin sky, stars).
+const Flight = {
+  state: { zone: 'sea', altitude: 0, speed: 0, inCloud: 0, climb: 0, flapping: 0 }, musicInput: null, listeners: [], stems: null,
+  onZone(fn) { this.listeners.push(fn); },
+  setStems(bufs) { const ctx = Audio.ctx; if (!ctx) return; if (this.stems) for (const s of Object.values(this.stems)) try { s.src.stop(); } catch (e) {}
+    this.stems = {}; const t0 = ctx.currentTime + 0.1;
+    for (const [z, b] of Object.entries(bufs)) { if (!b) continue; const src = ctx.createBufferSource(); src.buffer = b; src.loop = true; const g = ctx.createGain(); g.gain.value = z === this.state.zone || Object.keys(bufs).length === 1 ? 1 : 0; src.connect(g); g.connect(Audio.music); src.start(t0); this.stems[z] = { src, g }; } },
+};
+window.ElsewhereFlight = Flight;
+addEventListener('wander:leaving', () => { if (Audio.ctx) Audio.ctx.close(); });
+function emitZone(zone, prev) {
+  const ev = { zone, previous: prev, altitude: Flight.state.altitude, speed: Flight.state.speed };
+  for (const f of Flight.listeners) try { f(ev); } catch (e) { console.error(e); }
+  window.dispatchEvent(new CustomEvent('elsewhere:flight-zone', { detail: ev }));
+  if (Flight.stems && Audio.ctx && Object.keys(Flight.stems).length > 1) { const t = Audio.ctx.currentTime;
+    for (const [z, s] of Object.entries(Flight.stems)) s.g.gain.setTargetAtTime(z === zone ? 1 : 0, t, 1.2); }
+}
+document.getElementById('music').addEventListener('change', async e => {
+  startAudio(); const files = [...e.target.files]; if (!files.length) return; const bufs = {};
+  for (const f of files) { const b = await Audio.ctx.decodeAudioData(await f.arrayBuffer()); const z = ['sea', 'cloud', 'above', 'edge'].find(k => f.name.toLowerCase().includes(k)); bufs[z || (files.length === 1 ? 'all' : f.name)] = b; }
+  Flight.setStems(bufs); document.getElementById('musicName').textContent = files.map(f => f.name).join(', ');
+});
+
+// ---------------------------------------------------------------------------------------------
+// Input: controller first, then keyboard (camera on I J K L, never the mouse), then touch.
+// ---------------------------------------------------------------------------------------------
+const keys = new Set();
+addEventListener('keydown', e => { keys.add(e.code); if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault(); onPress(e.code); });
+addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+const touch = { x: 0, y: 0, flap: false, dive: false, back: false, id: null, ox: 0, oy: 0 };
+const isTouch = matchMedia('(pointer:coarse)').matches;
+let invert = false, paused = false, started = false, hudHidden = false;
+const prevPad = []; let startHeld = -1;
+function startTap(down) { // a quick tap of Start pauses; holding it is the Wander launcher's back key
+  const now = performance.now();
+  if (down && startHeld < 0) startHeld = now;
+  if (!down && startHeld >= 0) { const tap = now - startHeld < 450; startHeld = -1; return tap; }
+  return false; }
+function readPad() {
+  const pads = navigator.getGamepads ? navigator.getGamepads() : []; let p = null; for (const q of pads) if (q && q.connected) { p = q; break; }
+  if (!p) return null; const dz = v => Math.abs(v) < 0.12 ? 0 : (v - Math.sign(v) * 0.12) / 0.88;
+  const b = i => p.buttons[i] ? p.buttons[i].value : 0; const pressed = i => p.buttons[i] && p.buttons[i].pressed;
+  const edge = i => { const now = pressed(i), was = prevPad[i]; prevPad[i] = now; return now && !was; };
+  return { lx: dz(p.axes[0] || 0), ly: dz(p.axes[1] || 0), rx: dz(p.axes[2] || 0), ry: dz(p.axes[3] || 0),
+    flap: Math.max(b(0), b(7)), tuck: Math.max(b(1), b(6)), back: pressed(5),
+    roar: edge(2), light: edge(3), home: edge(8), start: startTap(pressed(9)), a: edge(0) };
+}
+function onPress(code) {
+  if (!started) { if (code === 'Enter' || code === 'Space') begin(); return; }
+  if (code === 'Escape' || code === 'KeyP') togglePause();
+  if (paused) return;
+  if (code === 'KeyE') roar();
+  if (code === 'KeyT') cycleLight();
+  if (code === 'KeyR') home();
+  if (code === 'KeyV') toggleInvert();
+  if (code === 'KeyH') { hudHidden = !hudHidden; document.getElementById('hud').style.opacity = hudHidden ? 0 : 1; }
+  if (code === 'KeyQ') toggleQuality();
+}
+function getInput() {
+  const k = c => keys.has(c) ? 1 : 0, pad = readPad();
+  const inp = {
+    pitch: k('KeyW') + k('ArrowUp') - k('KeyS') - k('ArrowDown'), roll: k('KeyD') + k('ArrowRight') - k('KeyA') - k('ArrowLeft'),
+    flap: k('Space'), tuck: Math.max(k('ShiftLeft'), k('ShiftRight')), camX: k('KeyL') - k('KeyJ'), camY: k('KeyI') - k('KeyK'), back: k('KeyB') };
+  if (pad) {
+    inp.pitch += -pad.ly; inp.roll += pad.lx; inp.flap = Math.max(inp.flap, pad.flap); inp.tuck = Math.max(inp.tuck, pad.tuck);
+    inp.camX += pad.rx; inp.camY += -pad.ry; inp.back = inp.back || pad.back;
+    if (pad.start) { if (!started) begin(); else togglePause(); }
+    else if (!started && pad.a) begin();
+    if (started && !paused) { if (pad.roar) roar(); if (pad.light) cycleLight(); if (pad.home) home(); }
+  }
+  if (isTouch) { inp.pitch += touch.y; inp.roll += touch.x; inp.flap = Math.max(inp.flap, touch.flap ? 1 : 0); inp.tuck = Math.max(inp.tuck, touch.dive ? 1 : 0); inp.back = inp.back || touch.back; }
+  inp.pitch = Math.max(-1, Math.min(1, inp.pitch)) * (invert ? -1 : 1); inp.roll = Math.max(-1, Math.min(1, inp.roll));
+  return inp;
+}
+if (isTouch) {
+  document.getElementById('touch').style.display = 'block';
+  const zoneEl = document.getElementById('stickZone'), knob = document.getElementById('knob');
+  zoneEl.addEventListener('pointerdown', e => { touch.id = e.pointerId; touch.ox = e.clientX; touch.oy = e.clientY; knob.style.display = 'block'; knob.style.left = e.clientX + 'px'; knob.style.top = e.clientY + 'px'; zoneEl.setPointerCapture(e.pointerId); });
+  zoneEl.addEventListener('pointermove', e => { if (e.pointerId !== touch.id) return; const dx = (e.clientX - touch.ox) / 60, dy = (e.clientY - touch.oy) / 60;
+    touch.x = Math.max(-1, Math.min(1, dx)); touch.y = Math.max(-1, Math.min(1, -dy)); knob.style.left = (touch.ox + touch.x * 60) + 'px'; knob.style.top = (touch.oy - touch.y * 60) + 'px'; });
+  const end = e => { if (e.pointerId !== touch.id) return; touch.id = null; touch.x = touch.y = 0; knob.style.display = 'none'; };
+  zoneEl.addEventListener('pointerup', end); zoneEl.addEventListener('pointercancel', end);
+  const hold = (id, key) => { const el = document.getElementById(id); el.addEventListener('pointerdown', e => { touch[key] = true; el.setPointerCapture(e.pointerId); }); const off = () => touch[key] = false; el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); };
+  hold('tFlap', 'flap'); hold('tDive', 'dive'); hold('tBack', 'back');
+  document.getElementById('tPause').addEventListener('click', () => togglePause());
+}
+
+// ---------------------------------------------------------------------------------------------
+// Flight model: arcade but weighty. Diving trades height for speed, climbing spends it, flapping
+// buys it back, and the air thins as you go up, so the sky has a soft ceiling near space.
+// ---------------------------------------------------------------------------------------------
+const START = { x: 40, y: 70, z: W.isleR + 60, yaw: 0.25 };
+const F = { pos: new THREE.Vector3(), yaw: 0, pitch: 0, bank: 0, v: 36, flapPhase: 0, effort: 0, fold: 0, roarT: 0, lastBeat: 0, shake: 0 };
+function home() { F.pos.set(START.x, START.y, START.z); F.yaw = START.yaw; F.pitch = 0.08; F.bank = 0; F.v = 36; cam.init = false; }
+function roar() { F.roarT = 2.2; F.shake = 1; roarSound(); if (rider) rider.cast(); }
+const fwd = new THREE.Vector3();
+function stepFlight(dt, inp) {
+  const alt = F.pos.y, dens = Math.exp(-Math.max(0, alt - 600) / 2600);
+  const tuck = inp.tuck; F.fold += ((tuck > 0.3 ? 1 : 0) - F.fold) * Math.min(1, dt * 4);
+  // pitch
+  if (Math.abs(inp.pitch) > 0.05) F.pitch += inp.pitch * (1.25 - F.fold * 0.3) * dt;
+  else F.pitch += (-0.08 - F.pitch) * 0.5 * dt; // settle into a shallow glide
+  if (F.v < 16) F.pitch -= (16 - F.v) * 0.07 * dt; // stall: the nose drops
+  F.pitch = Math.max(-1.35, Math.min(1.15, F.pitch));
+  // bank and turn
+  F.bank += (inp.roll * 1.1 - F.bank) * Math.min(1, dt * 2.6);
+  F.yaw -= F.bank * 0.95 * dt * Math.max(0.55, Math.min(1.3, F.v / 36));
+  // energy
+  const want = Math.max(inp.flap, alt < 3 ? 0.3 : 0); F.effort += (want - F.effort) * Math.min(1, dt * 3);
+  const thrust = F.effort * 30 * dens * (1 - F.fold * 0.8) * Math.max(0, 1 - F.v / 70); // wingbeats push less the faster you go
+  const drag = (0.0009 - 0.0005 * F.fold) * F.v * F.v;
+  F.v += (thrust - 9.8 * Math.sin(F.pitch) - drag) * dt; F.v = Math.max(8, Math.min(105, F.v));
+  const sink = Math.max(0, 15 - F.v) * 0.9;
+  fwd.set(Math.sin(F.yaw) * Math.cos(F.pitch), Math.sin(F.pitch), Math.cos(F.yaw) * Math.cos(F.pitch));
+  F.pos.addScaledVector(fwd, F.v * dt); F.pos.y -= sink * dt;
+  // ground and sea
+  const floor = Math.max(2.4, isleH(F.pos.x, F.pos.z) + 5);
+  if (F.pos.y < floor) { F.pos.y = floor; if (F.pitch < 0.05) F.pitch += (0.12 - F.pitch) * Math.min(1, dt * 6); }
+  F.climb = fwd.y * F.v;
+}
+
+// Animate the dragon from the flight state (the same beat as DragonFlight.cs, driven by the stick).
+function animateDragon(dt, t) {
+  D.root.position.copy(F.pos);
+  D.root.rotation.set(-F.pitch, F.yaw, F.bank, 'YXZ');
+  const e = F.effort;
+  F.flapPhase += dt * (0.55 + 2.2 * e) * (1 - F.fold * 0.8);
+  const s = Math.sin(F.flapPhase * Math.PI * 2);
+  const amp = (0.12 + 0.62 * e) * (1 - F.fold);
+  const beat = s * amp + 0.06 - F.fold * 0.25;
+  if (e > 0.25 && s < 0 && F.lastBeat >= 0) whoosh(e * (1 - F.fold));
+  F.lastBeat = s;
+  for (const w of D.wings) {
+    w.g.rotation.set(0, w.s * F.fold * 1.05, -w.s * beat);
+    w.g.scale.x = 1 - F.fold * 0.35;
+  }
+  D.model.position.y = -s * 0.35 * e;
+  D.neck.rotation.set(Math.sin(F.flapPhase * Math.PI * 2 + 1) * 0.05 - (F.roarT > 0 ? 0.35 * Math.min(1, F.roarT) : 0), -F.bank * 0.4, 0);
+  for (const tl of D.tail) { const q = t * 1.6 + tl.phase; tl.g.rotation.set(Math.sin(q * 0.7) * tl.amount * 0.4 + F.fold * 0.03, Math.sin(q) * tl.amount + F.bank * 0.05, 0); }
+  D.rider.rotation.z = -F.bank * 0.25; D.rider.rotation.x = F.pitch * 0.3;
+  if (D.cloak.visible) { D.cloak.rotation.x = -0.4 - Math.min(1.1, F.v / 60) + Math.sin(t * 13) * 0.05; }
+  // wing membranes glow when the sun shines through them toward the camera
+  const back = Math.max(0, camera.getWorldDirection(tmpV).dot(U.uSun.value)) * sunVis;
+  dMat.wing.emissive.copy(U.uSunCol.value).multiply(dMat.wing.color).multiplyScalar(back * 0.9);
+}
+const tmpV = new THREE.Vector3();
+
+// ---------------------------------------------------------------------------------------------
+// Camera: chase behind, orbit on the right stick or I J K L, look back on RB or B.
+// ---------------------------------------------------------------------------------------------
+const cam = { yawOff: 0, pitchOff: 0.12, idle: 0, init: false, pos: new THREE.Vector3(), look: new THREE.Vector3() };
+function stepCamera(dt, inp) {
+  if (Math.abs(inp.camX) + Math.abs(inp.camY) > 0.05) { cam.yawOff -= inp.camX * 2.2 * dt; cam.pitchOff = Math.max(-0.6, Math.min(1.25, cam.pitchOff - inp.camY * 1.6 * dt)); /* up looks up: the camera dips below */ cam.idle = 0; }
+  else { cam.idle += dt; if (cam.idle > 1.8) { cam.yawOff *= Math.exp(-dt * 1.4); cam.pitchOff += (0.12 - cam.pitchOff) * Math.min(1, dt * 1.2); } }
+  let yo = cam.yawOff, po = cam.pitchOff + F.pitch * 0.35, dist = 19 + F.v * 0.09;
+  if (inp.back) { yo = Math.PI + cam.yawOff * 0.3; po = 0.3; dist = 24; }
+  const a = F.yaw + yo;
+  const want = tmpV.set(-Math.sin(a) * Math.cos(po), Math.sin(po), -Math.cos(a) * Math.cos(po)).multiplyScalar(dist).add(F.pos); want.y += 3.2;
+  const floor = Math.max(1.2, isleH(want.x, want.z) + 2); if (want.y < floor) want.y = floor;
+  if (!cam.init) { cam.pos.copy(want); cam.init = true; } else cam.pos.lerp(want, 1 - Math.exp(-dt * (inp.back ? 3 : 6)));
+  const look = new THREE.Vector3().copy(F.pos).addScaledVector(fwd, inp.back ? 0 : 7); look.y += 2.2;
+  camera.position.copy(cam.pos);
+  if (F.shake > 0) { camera.position.x += (Math.random() - 0.5) * F.shake * 0.5; camera.position.y += (Math.random() - 0.5) * F.shake * 0.5; F.shake = Math.max(0, F.shake - dt * 0.8); }
+  const sp = Math.max(0, F.v - 60) / 45; if (sp > 0) { camera.position.x += (Math.random() - 0.5) * sp * 0.12; camera.position.y += (Math.random() - 0.5) * sp * 0.12; }
+  camera.up.set(Math.sin(F.bank) * 0.25, 1, 0).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), F.yaw);
+  camera.lookAt(look);
+  const fov = 58 + Math.max(0, F.v - 30) * 0.32 + F.fold * 6; camera.fov += (Math.min(84, fov) - camera.fov) * Math.min(1, dt * 2); camera.updateProjectionMatrix();
+}
+
+// ---------------------------------------------------------------------------------------------
+// Atmosphere each frame: sky by altitude, fog and light by cloud cover, zones, the grey.
+// ---------------------------------------------------------------------------------------------
+let sunVis = 1, zone = 'sea', zoneShownT = 0, inCloudSm = 0, wasInCloud = false;
+const fogCol = new THREE.Color(), horNow = new THREE.Color(), zenNow = new THREE.Color();
+const ZONES = { sea: ['Low over the Wend', 'under the grey'], cloud: ['In the grey', ''], above: ['Above the Fleece', 'the Welkin opens'], edge: ['The thin sky', 'where the Welkin ends'] };
+function stepAtmosphere(dt, t) {
+  const p = camera.position, alt = Math.max(0, p.y);
+  U.uAlt.value = alt; U.uTime.value = t;
+  const tt = Math.pow(Math.min(1, alt / W.space), 0.8), ts = tt * tt * (3 - 2 * tt);
+  horNow.copy(skyU.uHor0.value).lerp(skyU.uHor1.value, ts); zenNow.copy(skyU.uZen0.value).lerp(skyU.uZen1.value, ts);
+  const inC = cloudAt(p.x, p.y, p.z); inCloudSm += (inC - inCloudSm) * Math.min(1, dt * 5);
+  const dIn = cloudAt(F.pos.x, F.pos.y, F.pos.z);
+  // sunlight at the dragon: full above the deck, patchy (through the gaps) below it, dim inside
+  const B = W.cloudBase, T = W.cloudTop;
+  const sx = F.pos.x + U.uSun.value.x / Math.max(U.uSun.value.y, 0.08) * (385 - F.pos.y), sz = F.pos.z + U.uSun.value.z / Math.max(U.uSun.value.y, 0.08) * (385 - F.pos.y);
+  const below = 1 - smooth(0.25, 0.6, cover(sx, sz)) * 0.88;
+  const s0 = F.pos.y > T + 20 ? 1 : F.pos.y < B ? below : 1 - (1 - below) * (1 - smooth(B, T + 20, F.pos.y));
+  sunVis += (s0 * (1 - dIn * 0.8) - sunVis) * Math.min(1, dt * 3);
+  sun.color.copy(U.uSunCol.value); sun.intensity = 3 * sunVis * L.sunPower / 3;
+  sun.position.copy(F.pos).addScaledVector(U.uSun.value, 100); sun.target.position.copy(F.pos);
+  const aboveDeck = smooth(B, T + 40, F.pos.y);
+  hemi.color.copy(zenNow).lerp(L.grey, (1 - aboveDeck) * 0.6); hemi.groundColor.copy(seaU.uDeep.value).lerp(U.uCloudLit.value, aboveDeck * 0.8);
+  hemi.intensity = 0.55 + aboveDeck * 0.5;
+  // fog: thin blue haze that thins with height, thick grey inside cloud
+  fogCol.copy(horNow).lerp(L.grey, Math.min(1, inCloudSm * 1.4));
+  if (p.y < B) fogCol.lerp(L.grey, 0.35 * (1 - smooth(B - 200, B, p.y)) + 0.2);
+  const dens = 0.000045 * Math.exp(-alt / 1400) + inCloudSm * 0.02;
+  U.uFogColor.value.copy(fogCol); U.uFogDensity.value = dens; scene.fog.color.copy(fogCol); scene.fog.density = dens;
+  seaU.uSkyRefl.value.copy(p.y < T ? L.grey : horNow).lerp(zenNow, 0.25);
+  document.getElementById('grey').style.opacity = Math.min(0.92, Math.pow(inCloudSm, 0.8) * 0.95).toFixed(3);
+  // glory and dragon shadow on the cloud tops (sun behind you, cloud below)
+  U.uDragon.value.copy(F.pos); U.uGlory.value = smooth(T - 20, T + 40, p.y) * (1 - smooth(T + 300, T + 900, p.y)) * Math.min(1, L.sunElev / 6 + 0.3) * 0.5;
+  // zones
+  const nz = inC > 0.35 ? 'cloud' : p.y < B ? 'sea' : p.y > 1700 ? 'edge' : p.y > T - 10 ? 'above' : zone === 'cloud' ? 'cloud' : zone;
+  if (nz !== zone) { const prev = zone; zone = nz; if (started) emitZone(zone, prev); if (zone !== 'cloud') showZone(); }
+  if (wasInCloud && inC < 0.1 && p.y > T - 20 && F.climb > 0) { /* the burst through */ F.shake = Math.max(F.shake, 0.35); }
+  wasInCloud = inC > 0.5;
+  // wind: louder with speed, muffled inside the grey, hushed above
+  if (Audio.ctx) { const at = Audio.ctx.currentTime; const hush = 1 - aboveDeck * 0.7;
+    Audio.g.gain.setTargetAtTime(Math.min(0.9, (0.05 + F.v / 90) * hush * (1 + inCloudSm * 0.4)), at, 0.2);
+    Audio.bp.frequency.setTargetAtTime(220 + F.v * 14, at, 0.2); Audio.lp.frequency.setTargetAtTime(inCloudSm > 0.3 ? 700 : 4000, at, 0.3);
+    Audio.musicLP.frequency.setTargetAtTime(inCloudSm > 0.3 ? 900 : 18000, at, 0.6); }
+  Object.assign(Flight.state, { zone, altitude: Math.round(F.pos.y), speed: Math.round(F.v), inCloud: +inCloudSm.toFixed(2), climb: +F.climb.toFixed(1), flapping: +F.effort.toFixed(2) });
+}
+function showZone() { const z = ZONES[zone]; const el = document.getElementById('zone'); el.innerHTML = ''; el.append(z[0]); if (z[1]) { const s = document.createElement('small'); s.textContent = z[1]; el.append(s); } el.style.opacity = 1; zoneShownT = 4.5; }
+
+// ---------------------------------------------------------------------------------------------
+// Frame loop
+// ---------------------------------------------------------------------------------------------
+let composer = null, bloom = null;
+function setupPost() {
+  composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+  bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.32, 0.6, 0.92); composer.addPass(bloom); composer.addPass(new OutputPass());
+}
+function resize() {
+  const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, quality === 'high' ? 1.75 : 1)); renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix(); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); bloom.resolution.set(w / 2, h / 2); }
+}
+addEventListener('resize', resize);
+function toggleQuality() { quality = quality === 'high' ? 'low' : 'high'; document.getElementById('quality').textContent = 'Quality: ' + quality; resize(); }
+function toggleInvert() { invert = !invert; document.getElementById('invert').textContent = invert ? 'Pitch: stick up dives' : 'Pitch: stick up climbs'; }
+function cycleLight() { applyLight(lightKeys[(lightKeys.indexOf(currentLight) + 1) % lightKeys.length]); }
+function togglePause() { paused = !paused; document.getElementById('pause').hidden = !paused; if (paused) document.getElementById('resume').focus(); }
+document.getElementById('resume').onclick = () => togglePause();
+document.getElementById('home').onclick = () => { home(); togglePause(); };
+document.getElementById('light').onclick = () => cycleLight();
+document.getElementById('invert').onclick = () => toggleInvert();
+document.getElementById('quality').onclick = () => toggleQuality();
+document.getElementById('quality').textContent = 'Quality: ' + quality;
+function begin() {
+  if (started) return; started = true; startAudio(); document.getElementById('title').hidden = true; document.getElementById('hud').style.opacity = 1;
+  const hint = document.getElementById('hint'); hint.textContent = isTouch ? 'Drag on the left to steer. Hold Flap to climb.' : 'Hold Space or A to flap and climb up into the grey.'; setTimeout(() => hint.style.opacity = 0, 12000);
+  showZone(); emitZone(zone, null);
+}
+document.getElementById('go').onclick = begin;
+
+const clock = new THREE.Clock(); let frame = 0, simT = 0;
+function tick(dt) {
+  frame++; simT += dt;
+  const inp = started && !paused ? getInput() : (readPad(), { pitch: 0, roll: 0, flap: 0, tuck: 0, camX: 0, camY: 0, back: false });
+  if (!started) { inp.flap = 0.5; inp.roll = 0.18; } // title screen: the dragon circles out at sea
+  if (!paused) stepFlight(dt, inp);
+  animateDragon(dt, simT);
+  if (rider) rider.update(dt, { pose: 'ride' });
+  stepCamera(dt, inp);
+  sky.position.copy(camera.position);
+  sea.position.set(Math.round(camera.position.x / 8) * 8, 0, Math.round(camera.position.z / 8) * 8);
+  deck.position.set(Math.round(camera.position.x / 50) * 50, W.cloudBase + (W.cloudTop - W.cloudBase) * 0.7, Math.round(camera.position.z / 50) * 50);
+  updateCloudGrid(camera.position.x, camera.position.z);
+  if (cloudsDirty || frame % 10 === 0) { sortPuffs(camera.position); cloudsDirty = false; }
+  camera.updateMatrixWorld();
+  const m = camera.matrixWorld.elements; puffMat.uniforms.uRight.value.set(m[0], m[1], m[2]); puffMat.uniforms.uUp.value.set(m[4], m[5], m[6]); puffMat.uniforms.uFwd.value.set(-m[8], -m[9], -m[10]);
+  stepAtmosphere(dt, simT);
+  refreshEnv(camera.position.y);
+  // cloud rays drift in a slow circle above the Fleece
+  const pa = simT * 0.012; const pc = tmpV.set(podCentre.x + Math.cos(pa) * 2000, podCentre.y, podCentre.z + Math.sin(pa) * 2000);
+  for (const r of rays) { r.m.position.copy(pc).add(r.off); r.m.rotation.set(0, -pa + Math.PI, Math.sin(simT * 0.3 + r.off.x) * 0.08); r.m.scale.setScalar(r.s); }
+  // trails
+  const k = Math.max(smooth(55, 80, F.v), inCloudSm > 0.2 ? 0.6 : 0, F.fold * smooth(40, 70, F.v));
+  D.tips.forEach((tip, i) => { const tr = trails[i]; const wp = tip.getWorldPosition(new THREE.Vector3()); tr.pts.unshift(wp); if (tr.pts.length > TRAIL) tr.pts.pop();
+    const P = tr.g.attributes.position.array, A = tr.g.attributes.a.array; for (let j = 0; j < TRAIL; j++) { const q = tr.pts[Math.min(j, tr.pts.length - 1)]; P[j * 3] = q.x; P[j * 3 + 1] = q.y; P[j * 3 + 2] = q.z; A[j] = (1 - j / TRAIL) * 0.55; }
+    tr.g.attributes.position.needsUpdate = true; tr.g.attributes.a.needsUpdate = true; tr.m.uniforms.uK.value += (k - tr.m.uniforms.uK.value) * Math.min(1, dt * 3); });
+  // spray when skimming the sea
+  if (F.pos.y < 9 && isleH(F.pos.x, F.pos.z) < 0) for (let n = 0; n < 6; n++) { const i = sprayNext++ % SPRAY; sprayPos[i * 3] = F.pos.x + (Math.random() - 0.5) * 6; sprayPos[i * 3 + 1] = 0.5; sprayPos[i * 3 + 2] = F.pos.z + (Math.random() - 0.5) * 6;
+    sprayVel[i * 3] = (Math.random() - 0.5) * 6 - fwd.x * 6; sprayVel[i * 3 + 1] = 5 + Math.random() * 7; sprayVel[i * 3 + 2] = (Math.random() - 0.5) * 6 - fwd.z * 6; sprayLife[i] = 1.4; }
+  for (let i = 0; i < SPRAY; i++) { if (sprayLife[i] <= 0) { sprayPos[i * 3 + 1] = -100; continue; } sprayLife[i] -= dt; sprayVel[i * 3 + 1] -= 9.8 * dt; sprayPos[i * 3] += sprayVel[i * 3] * dt; sprayPos[i * 3 + 1] += sprayVel[i * 3 + 1] * dt; sprayPos[i * 3 + 2] += sprayVel[i * 3 + 2] * dt; }
+  sprayGeo.attributes.position.needsUpdate = true;
+  F.roarT = Math.max(0, F.roarT - dt);
+  // HUD
+  if (zoneShownT > 0) { zoneShownT -= dt; if (zoneShownT <= 0) document.getElementById('zone').style.opacity = 0; }
+  if (frame % 6 === 0) document.getElementById('gauge').innerHTML = `<b>${Math.round(F.pos.y)}</b> m up · ${Math.round(F.v * 3.6)} km/h`;
+  if (quality === 'high' && composer) composer.render(); else renderer.render(scene, camera);
+}
+function loop() {
+  requestAnimationFrame(loop);
+  if (document.hidden) { clock.getDelta(); return; }
+  const dt = Math.min(0.05, clock.getDelta()); tick(dt);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Boot: the rider model (The Commuter) loads in the background; the sky doesn't wait for it.
+// ---------------------------------------------------------------------------------------------
+function loadRider() {
+  // The shared Commuter loader (../shared/commuter.js, copied beside this page): same model, clips
+  // and tuning as the Unity game, the spell meshes hidden until he casts, and his own studio light.
+  // The published preview serves its copy at /_blob/...; a repo checkout uses models/ or the Unity copy.
+  const status = document.getElementById('load');
+  if (!window.ElsewhereCommuter) { status.textContent = 'Ready (the warlock is a stand-in today).'; return; }
+  rider = ElsewhereCommuter.create(THREE, GLTFLoader, { height: 1.7, renderer, urls: ['/_blob/16e7a3e985afa3834a53b62f22fbbb37'] });
+  rider.root.position.y = -0.1; rider.root.visible = false; D.rider.add(rider.root);
+  rider.whenReady.then((c) => {
+    if (!c.ready) { status.textContent = 'Ready (the warlock is a stand-in today).'; return; }
+    for (const o of D.fallback) o.visible = false; c.root.visible = true;
+    status.textContent = 'Ready. The Commuter is in the saddle.';
+  });
+}
+applyLight('golden');
+home(); F.pos.set(START.x - 400, 140, START.z + 500);
+setupPost(); resize();
+document.getElementById('go').disabled = false; document.getElementById('load').textContent = 'Ready.';
+loadRider();
+window.__dragon = { F, tick, applyLight, home, begin, cloudAt, Flight, camera, renderer, set paused(v) { paused = v; } }; // for tests
+if (!new URLSearchParams(location.search).has('noloop')) loop();
+</script>
+<script src="../wander/wander-return.js"></script>
+</body>
+</html>
