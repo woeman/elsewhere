@@ -13,7 +13,7 @@ namespace Elsewhere
     ///   In the air: Z kickflip, X heelflip, R 360 flip, U hardflip, O impossible, G ghetto bird,
     ///   P bigspin, N shove-it.  Pad: B kickflip, X heelflip, RB 360 flip, LB hardflip, LT ghetto bird,
     ///   right stick click impossible.
-    ///   Y: go for a rove on the next sea (keyboard).  M: accordion on or off.
+    ///   Y: go for a rove on the next sea (keyboard).  0: accordion on or off (M is the Wander back key).
     /// </summary>
     public static class WendInput
     {
@@ -38,7 +38,7 @@ namespace Elsewhere
                 Bowl |= kb.digit2Key.wasPressedThisFrame;
                 Roller |= kb.digit3Key.wasPressedThisFrame;
                 NextSea |= kb.yKey.wasPressedThisFrame;
-                Mute |= kb.mKey.wasPressedThisFrame;
+                Mute |= kb.digit0Key.wasPressedThisFrame;   // M is the Wander back key
                 if (kb.zKey.wasPressedThisFrame) Trick = 0;
                 else if (kb.xKey.wasPressedThisFrame) Trick = 1;
                 else if (kb.rKey.wasPressedThisFrame) Trick = 2;

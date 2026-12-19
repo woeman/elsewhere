@@ -868,7 +868,7 @@ function frame(now) {
     if (pressed.has('Digit2')) shapeSea('bowl');
     if (pressed.has('Digit3')) shapeSea('roller');
     if (pressed.has('KeyY')) newRove();
-    if (pressed.has('KeyM')) feed(sound.toggle() ? 'Sound on' : 'Sound off');
+    if (pressed.has('Digit0')) feed(sound.toggle() ? 'Sound on' : 'Sound off');   // M is the Wander back key
   }
 
   if (mode === 'ship') { sail(dt, a, false); }
@@ -962,3 +962,6 @@ window.__wend = { get mode() { return mode; }, ship, surfer, sea, world, shapeSe
   start: () => $('go').click(), step: (n = 1, dt = 1 / 60) => { for (let i = 0; i < n; i++) { last -= dt * 1000; frame(performance.now()); } }, encounter, startEncounter };
 const hot = window.claude?.hot;
 if (hot?.ready) hot.ready(boot); else boot(hot?.data ?? {});
+
+// Wander launcher: hush the accordion before the page goes back to the cards.
+addEventListener('wander:leaving', () => { if (sound.ctx) sound.ctx.close(); });
