@@ -88,8 +88,15 @@
   worlds.forEach(function (w, i) {
     var el = document.createElement("div"); el.className = "card";
     var pic = document.createElement("div"); pic.className = "pic";
-    if (w.card) { var img = document.createElement("img"); img.src = w.card; img.alt = ""; pic.appendChild(img); }
-    else { var cv = document.createElement("canvas"); cv.width = 480; cv.height = 300; pic.appendChild(cv); canv.push({ cv: cv, w: w }); }
+    // A painted card sits underneath; a picture, once it loads, covers it (and a missing picture leaves the painting).
+    var cv = document.createElement("canvas"); cv.width = 480; cv.height = 300; pic.appendChild(cv);
+    var entry = { cv: cv, w: w }; canv.push(entry);
+    if (w.card) {
+      var img = document.createElement("img"); img.alt = "";
+      img.onload = function () { entry.off = true; cv.remove(); };
+      img.onerror = function () { img.remove(); };
+      img.src = w.card; pic.appendChild(img);
+    }
     var name = document.createElement("div"); name.className = "name"; name.textContent = cap(w.activity);
     pic.appendChild(name);
     var badge = document.createElement("div"); badge.className = "badge" + (w.url ? "" : " wip");
@@ -190,8 +197,9 @@
     });
     sc.globalAlpha = 1;
     if (page === "cards") canv.forEach(function (c, i) {
+      if (c.off) return;
       var x = c.cv.getContext("2d");
-      paintCard(x, c.cv.width, c.cv.height, c.w.art, i === cSel ? t : t * 0.25);
+      paintCard(x, c.cv.width, c.cv.height, c.w.art, worlds.indexOf(c.w) === cSel ? t : t * 0.25);
     });
     requestAnimationFrame(frame);
   }
