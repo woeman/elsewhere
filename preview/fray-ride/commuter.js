@@ -109,7 +109,10 @@
     var fx = [], phase = 0, castT = -1, castLen = 3, w = { idle: 1, walk: 0, run: 0 };
     var shadows = opts.shadows !== false;
 
-    api.whenReady = loadFirst(GLTFLoader, (opts.urls || []).concat(URLS)).then(function (gltf) {
+    // A published preview names its own copy of the model in <meta name="elsewhere:commuter" content="url">.
+    var meta = document.querySelector && document.querySelector('meta[name="elsewhere:commuter"]');
+    var first = meta && meta.content ? [meta.content] : [];
+    api.whenReady = loadFirst(GLTFLoader, first.concat(opts.urls || [], URLS)).then(function (gltf) {
       // Each world gets its own copy so two Commuters can animate apart.
       var src = gltf.scene, m;
       if (THREE.SkeletonUtils && THREE.SkeletonUtils.clone) m = THREE.SkeletonUtils.clone(src);
