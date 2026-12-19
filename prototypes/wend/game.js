@@ -530,7 +530,8 @@ function sail(dt, a, autopilot) {
     if (ahead) steer = wrapPi(Math.atan2(ahead.x - ship.x, ahead.z - ship.z) - ship.yaw) > 0 ? -1 : 1;
   } else {
     target = a.y > 0.1 ? (a.boost ? F.gale : F.cruise) * a.y : a.y < -0.1 ? -4 : 0;
-    steer = a.x;
+    // Heading grows anticlockwise seen from above (three.js), so D (+x) turns right by lowering it.
+    steer = -a.x;
   }
   ship.speed += clamp(target - ship.speed, -F.accel * dt, F.accel * dt * (target > ship.speed ? 1 : 0.7));
   const rate = lerp(F.steerSlow, F.steerFast, clamp(Math.abs(ship.speed) / F.cruise, 0, 1));
@@ -692,7 +693,7 @@ function surf(dt, a) {
     f2 *= Math.exp(-dt * (0.16 + (a.y < -0.1 ? 1.4 : 0)));
     s.vx = fwd[0] * f2 + fwd[1] * l; s.vz = fwd[1] * f2 - fwd[0] * l;
     sp = Math.abs(f2);
-    s.yaw += a.x * lerp(F.turn, F.turn * 0.55, clamp(sp / 30, 0, 1)) * dt;
+    s.yaw -= a.x * lerp(F.turn, F.turn * 0.55, clamp(sp / 30, 0, 1)) * dt;   // D turns right
     // Ollie: hold Space to crouch, let go to pop.
     if (keys.has('Space')) s.crouch = Math.min(F.crouchFull, s.crouch + dt);
     if (released.has('Space')) pop = lerp(F.popMin, F.popMax, s.crouch / F.crouchFull);
@@ -725,7 +726,7 @@ function surf(dt, a) {
     s.vy -= F.airG * dt;
     s.y += s.vy * dt;
     // Spins and tricks.
-    s.spin += a.x * 6.5 * dt;
+    s.spin -= a.x * 6.5 * dt;   // D spins right
     if (!s.trick) for (const key in TRICKS) if (pressed.has(key)) { s.trick = TRICKS[key]; s.trickT = 0; sound.chime(700 + Math.random() * 300, 0.07); break; }
     if (s.trick) {
       s.trickT += dt;
@@ -794,7 +795,7 @@ function placeBoard(dt, gx, gz) {
   const h = s.yaw + s.spin, f = [Math.sin(h), Math.cos(h)];
   const along = gx * f[0] + gz * f[1], across = gx * f[1] - gz * f[0];
   tiltX = lerp(tiltX, -Math.atan(along), 1 - Math.exp(-dt * 10));
-  tiltZ = lerp(tiltZ, Math.atan(across) + (s.air ? 0 : -axes().x * 0.35), 1 - Math.exp(-dt * 8));
+  tiltZ = lerp(tiltZ, Math.atan(across) + (s.air ? 0 : axes().x * 0.35), 1 - Math.exp(-dt * 8));
   boardTilt.rotation.set(tiltX, 0, tiltZ);
   const crouch = s.crouch / FEEL.surf.crouchFull;
   warlock.scale.set(0.85, 0.85 * (1 - crouch * 0.25), 0.85);
