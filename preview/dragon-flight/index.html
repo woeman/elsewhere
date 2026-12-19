@@ -77,6 +77,8 @@ button:focus-visible,.btn:focus-visible{outline:2px solid #fff;outline-offset:3p
   <p class="note">Music: pick one track, or several named with sea, cloud, above and edge to hear them crossfade as you climb.</p>
 </div></section>
 
+<!-- The Commuter, Elsewhere's warlock (shared with every world: ../shared/commuter.js). -->
+<script src="commuter.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -570,7 +572,7 @@ function buildDragon() {
   return { root, model, neck, wings, tail, tips, rider, cloak, fallback: [r1, hood, cloak] };
 }
 const D = buildDragon(); scene.add(D.root);
-let riderMixer = null, riderActions = {};
+let rider = null;   // The Commuter (see loadRider)
 
 // ---------------------------------------------------------------------------------------------
 // Cloud rays: a pod of pale, slow sky creatures that drift above the Fleece (a creative extra).
@@ -790,7 +792,7 @@ if (isTouch) {
 const START = { x: 40, y: 70, z: W.isleR + 60, yaw: 0.25 };
 const F = { pos: new THREE.Vector3(), yaw: 0, pitch: 0, bank: 0, v: 36, flapPhase: 0, effort: 0, fold: 0, roarT: 0, lastBeat: 0, shake: 0 };
 function home() { F.pos.set(START.x, START.y, START.z); F.yaw = START.yaw; F.pitch = 0.08; F.bank = 0; F.v = 36; cam.init = false; }
-function roar() { F.roarT = 2.2; F.shake = 1; roarSound(); if (riderActions.Cast) { riderActions.Cast.reset().setLoop(THREE.LoopOnce, 1).fadeIn(0.2).play(); setTimeout(() => riderActions.Cast && riderActions.Cast.fadeOut(0.4), 1500); } }
+function roar() { F.roarT = 2.2; F.shake = 1; roarSound(); if (rider) rider.cast(); }
 const fwd = new THREE.Vector3();
 function stepFlight(dt, inp) {
   const alt = F.pos.y, dens = Math.exp(-Math.max(0, alt - 600) / 2600);
@@ -949,7 +951,7 @@ function tick(dt) {
   if (!started) { inp.flap = 0.5; inp.roll = 0.18; } // title screen: the dragon circles out at sea
   if (!paused) stepFlight(dt, inp);
   animateDragon(dt, simT);
-  if (riderMixer) riderMixer.update(dt);
+  if (rider) rider.update(dt, { pose: 'ride' });
   stepCamera(dt, inp);
   sky.position.copy(camera.position);
   sea.position.set(Math.round(camera.position.x / 8) * 8, 0, Math.round(camera.position.z / 8) * 8);
@@ -989,19 +991,18 @@ function loop() {
 // Boot: the rider model (The Commuter) loads in the background; the sky doesn't wait for it.
 // ---------------------------------------------------------------------------------------------
 function loadRider() {
-  // The published preview serves its copy at /_blob/...; a repo checkout uses models/ or the warlock branch's Unity copy.
-  const urls = ['/_blob/16e7a3e985afa3834a53b62f22fbbb37', 'models/Commuter.glb', '../../unity/Assets/Elsewhere/Resources/Models/Commuter/Commuter.glb'];
-  const loader = new GLTFLoader(); const status = document.getElementById('load');
-  const tryUrl = i => { if (i >= urls.length) { status.textContent = 'Ready (the warlock is a stand-in today).'; return; }
-    loader.load(urls[i], g => {
-      const m = g.scene; const box = new THREE.Box3().setFromObject(m); const h = box.max.y - box.min.y || 1.7; m.scale.setScalar(1.7 / h); m.position.y = -box.min.y * (1.7 / h) - 0.1;
-      m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; } });
-      for (const o of D.fallback) o.visible = false; D.rider.add(m);
-      riderMixer = new THREE.AnimationMixer(m); for (const c of g.animations) riderActions[c.name] = riderMixer.clipAction(c);
-      if (riderActions.Idle) riderActions.Idle.play();
-      status.textContent = 'Ready. The Commuter is in the saddle.';
-    }, ev => { if (ev.total) status.textContent = `Bringing the warlock… ${Math.round(ev.loaded / ev.total * 100)}%`; }, () => tryUrl(i + 1)); };
-  tryUrl(0);
+  // The shared Commuter loader (../shared/commuter.js, copied beside this page): same model, clips
+  // and tuning as the Unity game, the spell meshes hidden until he casts, and his own studio light.
+  // The published preview serves its copy at /_blob/...; a repo checkout uses models/ or the Unity copy.
+  const status = document.getElementById('load');
+  if (!window.ElsewhereCommuter) { status.textContent = 'Ready (the warlock is a stand-in today).'; return; }
+  rider = ElsewhereCommuter.create(THREE, GLTFLoader, { height: 1.7, renderer, urls: ['/_blob/16e7a3e985afa3834a53b62f22fbbb37'] });
+  rider.root.position.y = -0.1; rider.root.visible = false; D.rider.add(rider.root);
+  rider.whenReady.then((c) => {
+    if (!c.ready) { status.textContent = 'Ready (the warlock is a stand-in today).'; return; }
+    for (const o of D.fallback) o.visible = false; c.root.visible = true;
+    status.textContent = 'Ready. The Commuter is in the saddle.';
+  });
 }
 applyLight('golden');
 home(); F.pos.set(START.x - 400, 140, START.z + 500);
