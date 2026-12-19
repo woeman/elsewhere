@@ -67,6 +67,10 @@ Sources: [EA, skate. "Get control"](https://www.ea.com/games/skate/skate/news/ge
 - **A board wall** of 48 decks: 12 designs (Black Gyre, Bone Choir, Vesper Bell, Funeral Express…) in two colourways, drawn in code.
 - **The rider** is a hooded warlock with glowing eyes, a cape and a lantern orb that lights the ground around you.
 
+## Wander launcher
+
+The page loads `../wander/wander-return.js` (from the launcher, draft PR 12 on `claude/wander-launcher`), so once both are merged **M** or **holding Start** goes back to the Wander cards. A quick tap of Start still opens the board room. The launcher's `preview/wander/worlds.js` entry for `skate` needs `url: "../planet-skate/index.html"`; that file is on the launcher's branch, so the launcher thread sets it. Nothing is registered in Unity yet, because the skate world isn't in Unity.
+
 ## The shared waterside start (for the Unity hub later)
 
 Agreed with the other world threads on 19 Dec 2026, in metres from the root of the Wend's jetty (the jetty runs out to sea along +Z; it is a 3.4 m wide stone pier from `Longship.cs` on bearing 1.0 rad):

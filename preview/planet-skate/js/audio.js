@@ -39,6 +39,7 @@
       drone.gain.linearRampToValueAtTime(0.5, ctx.currentTime + 3);
       Sound.on = true;
     },
+    stop() { if (ctx) ctx.suspend(); },
     tick(speed, grounded, grinding) {
       if (!ctx) return;
       const t = ctx.currentTime;

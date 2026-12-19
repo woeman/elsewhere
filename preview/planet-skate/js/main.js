@@ -519,6 +519,7 @@
     get orbitT() { return orbitT; }, get windows() { return windows; }, gyre
   };
 
+  addEventListener('wander:leaving', () => { try { SND.stop && SND.stop(); } catch (e) { /* ignore */ } });
   buildPlanets().then(() => { computeWindows(); });
   requestAnimationFrame(frame);
 })();

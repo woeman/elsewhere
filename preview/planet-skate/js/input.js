@@ -178,7 +178,9 @@
         if (pressed(PAD.RB)) out.push({ type: 'spin', dir: -1 });
         if (pressed(PAD.Y)) out.push({ type: 'respawn' });
         if (pressed(PAD.VIEW)) out.push({ type: 'help' });
-        if (pressed(PAD.MENU)) out.push({ type: 'room' });
+        // Start: a quick tap opens the board room; holding it is Wander's back key
+        if (pressed(PAD.MENU)) Input._menuAt = now;
+        if (b(PAD.MENU) <= 0.5 && prevPad[PAD.MENU] > 0.5 && Input._menuAt && now - Input._menuAt < 0.35) out.push({ type: 'room' });
         if (pressed(PAD.A)) out.push({ type: 'confirm', pad: true });
         if (pressed(PAD.X)) out.push({ type: 'stance' });
         // menu nav from the stick / d-pad
