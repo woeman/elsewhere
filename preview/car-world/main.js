@@ -209,7 +209,7 @@ function driveCamera(dt) {
   state.camYaw += dy * Math.min(1, dt * (car.air > 0.2 ? 1.5 : 5));
   // look around with I/J/K/L or the right stick, springs back when released (photo mode keeps it)
   const lx = input.lookX, ly = input.lookY;
-  if (lx || ly) { state.lookYaw -= lx * dt * 2.4; state.lookPitch = Math.max(-0.35, Math.min(1.1, state.lookPitch - ly * dt * 1.6)); }
+  if (lx || ly) { state.lookYaw -= lx * dt * 2.4; state.lookPitch = Math.max(-0.35, Math.min(1.1, state.lookPitch + ly * dt * 1.6)); } // I / stick up looks up
   else if (!state.photo) { state.lookYaw *= 1 - Math.min(1, dt * 3); state.lookPitch *= 1 - Math.min(1, dt * 3); }
   const back = input.lookBack ? Math.PI : 0;
   const yaw = state.camYaw + state.lookYaw + back;
@@ -236,7 +236,7 @@ function driveCamera(dt) {
   // a whisper of shake at high speed and on rough ground
   const shake = Math.max(0, sp - 45) * 0.0009 + (car.wheels.some(w => w.contact && w.surface === 'gravel') ? sp * 0.0004 : 0);
   if (shake && !state.photo) camera.position.add(tmpV.set((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake, 0));
-  lookAt.set(p.x, p.y + cam.look, p.z);
+  lookAt.set(p.x, p.y + cam.look + Math.max(0, -state.lookPitch) * 10, p.z);
   camera.lookAt(lookAt);
 }
 

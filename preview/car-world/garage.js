@@ -404,8 +404,9 @@ function build(scene, renderer, sound) {
       if (state.camPos.lengthSq() === 0) { state.camPos.copy(desired); state.camLook.copy(look); }
       state.camPos.lerp(desired, k); state.camLook.lerp(look, k);
       // gentle I/J/K/L peek
-      camera.position.copy(state.camPos).add(new THREE.Vector3(inp.lookX * 1.2, -inp.lookY * 0.6, 0));
-      camera.lookAt(state.camLook);
+      // gentle I/J/K/L peek: L looks right, I looks up (never inverted)
+      camera.position.copy(state.camPos);
+      camera.lookAt(state.camLook.clone().add(new THREE.Vector3(inp.lookX * 1.6, -inp.lookY * 1.0, 0)));
     }
   }
 
