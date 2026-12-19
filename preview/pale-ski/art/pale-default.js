@@ -9,6 +9,7 @@
 // voxels, blocky terrain or pixel textures.
 
 import * as THREE from '../vendor/three.module.min.js';
+import { GLTFLoader } from '../vendor/GLTFLoader.js';
 
 export const name = 'Pale dusk';
 
@@ -280,7 +281,7 @@ export function makeSaucer() {
 // ---- The warlock rider ---------------------------------------------------------
 // Faces +z. Feet at y = 0. Gear is swapped with setGear('ski' | 'board').
 
-export function makeRider() {
+export function makeRider(renderer) {
   const g = new THREE.Group();
   const robe = new THREE.MeshLambertMaterial({ color: palette.robe, flatShading: true });
   const trim = new THREE.MeshLambertMaterial({ color: palette.robeTrim, flatShading: true });
@@ -372,12 +373,38 @@ export function makeRider() {
   }
   setGear('ski');
 
+  // The Commuter (Elsewhere's warlock, the same model as the Unity game) takes the place of the
+  // hooded stand-in above as soon as his model loads; the stand-in stays if it can't.
+  const commuter = window.ElsewhereCommuter
+    ? window.ElsewhereCommuter.create(THREE, GLTFLoader, { height: 1.85, renderer, onReady: () => {
+      for (const o of [robeMesh, hem, hood, hat]) o.visible = false;
+      for (const e of body.children) if (e.geometry && e.geometry.type === 'OctahedronGeometry') e.visible = false;
+      for (const a of arms) a.children[0].visible = false;   // sleeves; the poles stay in his hands
+    } })
+    : null;
+  if (commuter) { commuter.root.visible = false; commuter.whenReady.then((c) => { c.root.visible = c.ready; }); body.add(commuter.root); }
+  let lastT = null;
+
   g.userData = {
     shadow,
     setGear,
-    // crouch 0..1, grab 0..1, t = seconds
-    animate(t, crouch, grab, speed) {
+    commuter,
+    // crouch 0..1, grab 0..1, t = seconds; walking = on foot (speed in m/s), else on the gear
+    animate(t, crouch, grab, speed, walking) {
       const c = Math.max(crouch, grab);
+      const dt = lastT === null ? 0 : Math.min(0.1, Math.max(0, t - lastT)); lastT = t;
+      if (commuter && commuter.ready) {
+        commuter.root.scale.set(1, 1 - c * 0.28, 1);
+        commuter.root.rotation.x = gear === 'ski' && !walking ? Math.min(0.35, speed / 90) : 0;  // tuck into speed
+        commuter.update(dt, walking ? { speed } : { pose: 'ride' });
+        arms.forEach((a, i) => {
+          const s = i ? 1 : -1;
+          a.position.set(s * 0.3, 1.0 - c * 0.3, 0.12);
+          a.rotation.x = gear === 'ski' ? -0.25 + Math.sin(t * 3 + i) * 0.05 : 0;
+          a.rotation.z = s * 0.15;
+        });
+        return;
+      }
       robeMesh.scale.y = 1 - c * 0.22;
       robeMesh.position.y = -c * 0.05;
       hood.position.y = 1.68 - c * 0.36;

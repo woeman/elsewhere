@@ -89,9 +89,42 @@ namespace Elsewhere.Pale
             // Board riders stand sideways on the deck.
             body.localRotation = Quaternion.Euler(0, b ? 76.5f : 0, 0);
         }
-        public void Animate(float t, float crouch, float grab, float speed)
+        /// <summary>The Commuter (the player's warlock model, as on Haven Isle) once UseCommuter has found him.</summary>
+        public GltfWarlock commuter;
+
+        /// <summary>Puts The Commuter in place of the hooded stand-in. Keeps the stand-in if his model is missing.</summary>
+        public void UseCommuter()
+        {
+            commuter = GltfWarlock.Load(body, "Models/Commuter/Commuter", WarlockKind.Commuter, "The Commuter");
+            if (!commuter) return;
+            commuter.transform.localPosition = Vector3.zero;
+            commuter.transform.localScale = Vector3.one * 1.06f;   // a touch over his Haven Isle size, to suit the long skis
+            robe.gameObject.SetActive(false); hood.gameObject.SetActive(false); hat.gameObject.SetActive(false);
+            foreach (var a in arms) { var sl = a.Find("Sleeve"); if (sl) sl.gameObject.SetActive(false); }
+        }
+
+        public void Animate(float t, float crouch, float grab, float speed, bool walking = false)
         {
             float c = Mathf.Max(crouch, grab);
+            if (commuter)
+            {
+                // On foot he walks at the given speed; on skis or the board he stands and rides (Idle).
+                commuter.transform.localScale = new Vector3(1.06f, 1.06f * (1 - c * 0.28f), 1.06f);
+                commuter.transform.localRotation = Quaternion.Euler(!isBoard && !walking ? Mathf.Min(20f, speed * 0.65f) : 0f, 0, 0);
+                commuter.Drive(new WarlockMotion
+                {
+                    velocity = walking ? root.forward * speed : Vector3.zero,
+                    grounded = true,
+                    riding = !walking,
+                });
+                for (int i = 0; i < arms.Length; i++)
+                {
+                    float s = i == 0 ? -1 : 1;
+                    arms[i].localPosition = new Vector3(s * 0.3f, 1.0f - c * 0.3f, 0.12f);
+                    arms[i].localRotation = Quaternion.Euler((!isBoard ? 0.25f - Mathf.Sin(t * 3 + i) * 0.05f : 0f) * Mathf.Rad2Deg, 0, -s * 0.15f * Mathf.Rad2Deg);
+                }
+                return;
+            }
             robe.localScale = new Vector3(1, 1 - c * 0.22f, 1);
             hood.localPosition = new Vector3(0, -c * 0.36f, 0);
             hat.localPosition = new Vector3(0, 1.86f - c * 0.36f, 0);

@@ -99,6 +99,7 @@ namespace Elsewhere.Pale
 
             land = new PaleStreamer(art, transform);
             riderLook = art.MakeRider(transform);
+            riderLook.UseCommuter();
             riderLook.SetGear(board);
             rider.SetGear(board);
             saucerLook = art.MakeSaucer(transform);
@@ -342,7 +343,7 @@ namespace Elsewhere.Pale
                 rider.pos = Vector3.Lerp(door, new Vector3(parked.x, padTop, parked.z), u * 0.92f);
                 riderLook.root.position = rider.pos + Vector3.up * Mathf.Abs(Mathf.Sin(modeT * 9)) * 0.08f;
                 riderLook.root.rotation = Quaternion.Euler(0, 90, 0);
-                riderLook.Animate(t, 0, 0, 3);
+                riderLook.Animate(t, 0, 0, 3, true);
                 saucerLook.Tick(t, false, 0);
             }
             else if (modeT < beamEnd)

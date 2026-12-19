@@ -98,6 +98,8 @@ body[data-mode=title] .hud{display:none}
   </div><p style="margin-top:14px">Press H to close.</p></div></div>
 <div class="panel" id="paused" hidden><div class="card"><h1>Paused</h1><p>Press P or Escape to carry on.</p></div></div>
 
+<!-- The Commuter, Elsewhere's warlock (shared with every world: ../shared/commuter.js). -->
+<script src="commuter.js"></script>
 <script type="module">
   // Show the page's first words before the 3D starts.
   import('./game.js').catch((e) => { document.getElementById('hint').textContent = 'Could not start: ' + e.message; console.error(e); });

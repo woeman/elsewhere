@@ -48,7 +48,7 @@ resize();
 
 // ---- Actors -------------------------------------------------------------------------
 const rider = new Rider();
-const riderModel = ART.makeRider();
+const riderModel = ART.makeRider(renderer);
 scene.add(riderModel);
 scene.add(riderModel.userData.shadow);
 const saucer = new Saucer();
@@ -280,7 +280,7 @@ function intro(dt, inp) {
     rider.pos.lerpVectors(door, new THREE.Vector3(parked.x, padTop, parked.z), u * 0.92);
     riderModel.position.copy(rider.pos);
     riderModel.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
-    riderModel.userData.animate(S.t, 0, 0, 3);
+    riderModel.userData.animate(S.t, 0, 0, 3, true);
     riderModel.position.y += Math.abs(Math.sin(t * 9)) * 0.08;
     saucerModel.userData.update(S.t, false, 0);
   } else if (t < beamEnd) {
