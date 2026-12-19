@@ -35,6 +35,9 @@ namespace Elsewhere
         /// <summary>Whirlpools: x, z and radius; they spin the ship round.</summary>
         public readonly List<Vector3> Whirls = new List<Vector3>();
         public float Range = 2600f;
+        /// <summary>An endless sea (the Wend): no edge, and it draws its own water and streams its own
+        /// props round the ship (Scripts/Wend). Wave() asks WendSea for its height.</summary>
+        public bool Endless;
 
         internal Transform root;
         internal Material water, portalMat;
@@ -69,6 +72,8 @@ namespace Elsewhere
                 Arrive = off, ArriveYaw = Mathf.Atan2(-off.x, -off.z) * Mathf.Rad2Deg,
                 PortalColour = new Color(0.45f, 1f, 0.6f), Range = 2200f, Build = HomeWaters
             });
+            // ---- The Wend: endless, first through the portal (Scripts/Wend/WendRove.cs). ----
+            All.Add(WendRove.MakeRealm());
             // ---- The far seas. Add new ones here. ----
             All.Add(new SeaRealm
             {
@@ -117,11 +122,14 @@ namespace Elsewhere
                 }
             }
             // A wide flat sea; Haven Isle's sits just under the island's own.
-            var mb = new MeshBuilder();
-            float top = r == All[0] ? HavenIsle.SeaLevel - 0.06f : HavenIsle.SeaLevel;
-            float R = r.Range + 900f;
-            mb.Slab(r.Centre.x - R, r.Centre.x + R, r.Centre.z - R, r.Centre.z + R, top - 0.3f, top);
-            Piece(r.root, "Open sea", mb, r.water, "water: sail it");
+            if (!r.Endless)
+            {
+                var mb = new MeshBuilder();
+                float top = r == All[0] ? HavenIsle.SeaLevel - 0.06f : HavenIsle.SeaLevel;
+                float R = r.Range + 900f;
+                mb.Slab(r.Centre.x - R, r.Centre.x + R, r.Centre.z - R, r.Centre.z + R, top - 0.3f, top);
+                Piece(r.root, "Open sea", mb, r.water, "water: sail it");
+            }
             r.Build?.Invoke(r.root, r);
         }
 
@@ -151,6 +159,7 @@ namespace Elsewhere
         public static float Wave(float x, float z, float time)
         {
             var r = Current ?? (All.Count > 0 ? All[0] : null);
+            if (r != null && r.Endless) return HavenIsle.SeaLevel + WendSea.Sample(x, z, time, false);
             float A = (r != null ? r.Swell : 0.5f) * Calm(new Vector3(x, 0, z));
             float w = (r != null ? r.WindYaw : 0f) * Mathf.Deg2Rad;
             float d1 = Mathf.Sin(w) * x + Mathf.Cos(w) * z;

@@ -1,0 +1,216 @@
+{
+ "look": {
+  "selfLight": 0.32,
+  "seaSelfLight": 0.3
+ },
+ "seas": [
+  {
+   "id": "wend",
+   "verb": "A rove",
+   "name": "the Wend",
+   "blurb": "An endless sea that bends wherever it likes.",
+   "skyTop": "#0b0620",
+   "skyMid": "#3a1352",
+   "skyHorizon": "#ff6a9a",
+   "skyBand": "#3ff2e0",
+   "fog": "#4a1c5c",
+   "fogDensity": 0.0042,
+   "waterDeep": "#10406a",
+   "waterShallow": "#23a6b0",
+   "waterCrest": "#9ffcff",
+   "waterGlow": "#4a1a8a",
+   "foam": "#f2e9ff",
+   "sun": "#ff9ad6",
+   "sunIntensity": 1.4,
+   "ambient": "#5a3a8a",
+   "ambientIntensity": 0.9,
+   "moon": "#ffe6b0",
+   "moon2": "#7ff6ff",
+   "aurora": [
+    "#3ff2e0",
+    "#ff4fd8",
+    "#8a5bff"
+   ],
+   "swell": 1.25,
+   "windYaw": 35
+  },
+  {
+   "id": "hush",
+   "verb": "A drift",
+   "name": "the Hush",
+   "blurb": "A glass-calm sea where nothing speaks above a whisper.",
+   "skyTop": "#10142a",
+   "skyMid": "#4a4a7a",
+   "skyHorizon": "#d8c8ff",
+   "skyBand": "#b0fff0",
+   "fog": "#7a7aa6",
+   "fogDensity": 0.0055,
+   "waterDeep": "#24385e",
+   "waterShallow": "#6a8cbc",
+   "waterCrest": "#e8f0ff",
+   "waterGlow": "#2a3a7a",
+   "foam": "#ffffff",
+   "sun": "#e0e0ff",
+   "sunIntensity": 1.1,
+   "ambient": "#7a7aa8",
+   "ambientIntensity": 1,
+   "moon": "#ffffff",
+   "moon2": "#d0b0ff",
+   "aurora": [
+    "#b0fff0",
+    "#d8c8ff",
+    "#9ab8ff"
+   ],
+   "swell": 0.7,
+   "windYaw": -20
+  },
+  {
+   "id": "brine",
+   "verb": "A reave",
+   "name": "the Brine",
+   "blurb": "A red-black sea with teeth, and a storm that never quite breaks.",
+   "skyTop": "#080305",
+   "skyMid": "#3a0a14",
+   "skyHorizon": "#ff5a2a",
+   "skyBand": "#ffd25a",
+   "fog": "#4a1418",
+   "fogDensity": 0.0048,
+   "waterDeep": "#10241e",
+   "waterShallow": "#2a6a52",
+   "waterCrest": "#ffb89a",
+   "waterGlow": "#5a0a1a",
+   "foam": "#ffe0d0",
+   "sun": "#ff7a4a",
+   "sunIntensity": 1.5,
+   "ambient": "#6a2a2a",
+   "ambientIntensity": 0.8,
+   "moon": "#ff9a6a",
+   "moon2": "#ffd25a",
+   "aurora": [
+    "#ff3a3a",
+    "#ffb02a",
+    "#ff4fd8"
+   ],
+   "swell": 1.9,
+   "windYaw": 80
+  }
+ ],
+ "isles": {
+  "sand": "#d8b8a0",
+  "rock": "#2a2238",
+  "rockLight": 4864602,
+  "moss": "#1fbf8f",
+  "mossGlow": "#3ff2c0",
+  "pine": "#0f3a3a",
+  "mushroomCap": [
+   "#ff4fd8",
+   "#8a5bff",
+   "#3ff2e0",
+   "#ffb02a"
+  ],
+  "mushroomStem": "#f0e0ff",
+  "ruin": "#6a5a7a",
+  "ruinGlow": "#ff9ad6",
+  "crystal": "#7ff6ff",
+  "spireChance": 0.35,
+  "mushroomChance": 0.55,
+  "crystalChance": 0.3,
+  "arch": 0.25
+ },
+ "longship": {
+  "hull": "#3a2418",
+  "hullDark": "#24140c",
+  "trim": "#c8a050",
+  "sail": [
+   "#8a1a3a",
+   "#f0e0c0"
+  ],
+  "shield": [
+   "#c8303a",
+   "#2a6ab0",
+   "#e0c050",
+   "#2a8a5a"
+  ],
+  "shieldBoss": "#d8c8a0",
+  "dragon": "#2a5a4a",
+  "dragonEye": "#ff4fd8",
+  "runes": "#3ff2e0",
+  "oarGlow": "#7ff6ff"
+ },
+ "warlock": {
+  "robe": "#2a1a4a",
+  "robeTrim": "#ff4fd8",
+  "skin": "#c8a8a0",
+  "hat": "#1a1030",
+  "orb": "#7ff6ff"
+ },
+ "seafarer": {
+  "coat": "#6a3a1a",
+  "beard": "#e0a040",
+  "skin": "#e0a090",
+  "helm": "#8a8a9a",
+  "tankard": "#c8a050",
+  "nose": "#ff6a6a"
+ },
+ "surfboard": {
+  "deck": "#f0e0ff",
+  "rail": "#ff4fd8",
+  "stripe": "#3ff2e0",
+  "glow": "#7ff6ff"
+ },
+ "pixies": {
+  "count": 14,
+  "colours": [
+   "#ff4fd8",
+   "#3ff2e0",
+   "#ffe06a",
+   "#9a7aff",
+   "#7aff9a"
+  ],
+  "size": 0.55,
+  "sparkle": "#ffffff",
+  "trailSpacing": 0.9
+ },
+ "creatures": {
+  "serpent": {
+   "body": "#1a3a4a",
+   "belly": "#3ff2c0",
+   "fin": "#ff4fd8",
+   "eye": "#ffe06a"
+  },
+  "whale": {
+   "body": "#2a2a4a",
+   "belly": "#b0a0d0",
+   "glow": "#3ff2e0"
+  },
+  "kraken": {
+   "body": "#5a1a3a",
+   "sucker": "#ffb0d0",
+   "glow": "#ff4fd8"
+  },
+  "albatross": {
+   "body": "#f0f0f0",
+   "wingTip": "#1a1a2a",
+   "beak": "#ffc860"
+  }
+ },
+ "bottle": {
+  "glass": "#7ff6c0",
+  "cork": "#c8a050",
+  "glow": "#3ff2e0"
+ },
+ "magic": {
+  "ramp": "#3ff2e0",
+  "bowl": "#ff4fd8",
+  "roller": "#ffe06a",
+  "whirl": "#9a7aff"
+ },
+ "hud": {
+  "font": "\"Cinzel Decorative\", \"Cinzel\", Georgia, serif",
+  "bodyFont": "\"Alegreya Sans\", system-ui, sans-serif",
+  "ink": "#f2e9ff",
+  "accent": "#3ff2e0",
+  "accent2": "#ff4fd8",
+  "panel": "rgba(14,6,30,0.62)"
+ }
+}

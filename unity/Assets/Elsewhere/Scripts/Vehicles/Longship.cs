@@ -41,6 +41,11 @@ namespace Elsewhere
         public float FollowHeight => 5f;
         public Transform Seat => seat;
         public bool Docked => mode == Mode.Docked;
+        /// <summary>Heading in degrees and speed in m/s (the Wend's surfboard starts with them).</summary>
+        public float Yaw => yaw;
+        public float Speed => speed;
+        /// <summary>The longship (there is one).</summary>
+        public static Longship Main => all.Count > 0 ? all[0] : null;
 
         static Vector3 V(float x, float y, float z) => new Vector3(x, y, z);
 
@@ -381,6 +386,8 @@ namespace Elsewhere
 
         public void Launch()
         {
+            // Climbing back aboard at sea (from the Wend's surfboard): carry on sailing.
+            if (mode == Mode.Sailing) { Say("Back aboard."); return; }
             mode = Mode.CastOff; t = 0f; speed = 0f;
             from = transform.position; fromYaw = yaw;
             magic.gameObject.SetActive(true);
@@ -429,9 +436,37 @@ namespace Elsewhere
         {
             Vector2 m = WarlockInput.Move;
             float target = m.y > 0.1f ? (WarlockInput.Run ? Gale : Cruise) * m.y : m.y < -0.1f ? -4f : 0f;
+            Move(target, m.x, dt, true);
+            SailExtras();
+        }
+
+        /// <summary>
+        /// The Wend: while the warlock is off surfing, the seafarer sails her after him (roughly; he's
+        /// had a few), trailing behind and beside him and steering round rocks. travel is the way he's
+        /// going (unit, flat); wobble grows as the seafarer drinks. Called each frame by WendSurfboard.
+        /// </summary>
+        public void SailTowards(Vector3 target, Vector3 travel, float dt, float wobble = 1f)
+        {
+            if (mode != Mode.Sailing) { mode = Mode.Sailing; magic.gameObject.SetActive(true); if (waves) waves.gameObject.SetActive(true); }
+            // Aim for a spot trailing behind and beside him, not at him.
+            Vector3 aim = target - travel * 30f + new Vector3(travel.z, 0f, -travel.x) * 14f;
+            Vector3 d = aim - transform.position; d.y = 0f;
+            float dist = d.magnitude;
+            bool close = new Vector2(target.x - transform.position.x, target.z - transform.position.z).magnitude < 16f;
+            float want = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg + Mathf.Sin(Time.time * 0.3f) * 8f * wobble;
+            float steer = Mathf.Clamp(Mathf.DeltaAngle(yaw, want) / 35f, -1f, 1f);
+            float go = close ? 0f : dist > 140f ? Gale + 4f : dist > 30f ? Mathf.Clamp(dist * 0.3f, 6f, Gale) : dist > 10f ? 5f : 0f;
+            Vector3 fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+            if (SeaRealms.Blocked(transform.position + fwd * 30f, 6f)) steer = steer >= 0f ? -1f : 1f;
+            Move(go, steer, dt, false);
+            Magic(dt);
+        }
+
+        void Move(float target, float steerIn, float dt, bool player)
+        {
             speed = Mathf.MoveTowards(speed, target, (target > speed ? 3.5f : 2.5f) * dt);
             float steer = Mathf.Lerp(9f, 30f, Mathf.Clamp01(Mathf.Abs(speed) / Cruise));
-            turn = Mathf.Lerp(turn, m.x * steer, dt * 2.5f);
+            turn = Mathf.Lerp(turn, steerIn * steer, dt * 2.5f);
             yaw += turn * dt;
             lean = Mathf.Lerp(lean, -turn * 0.35f, dt * 2f);
 
@@ -448,7 +483,7 @@ namespace Elsewhere
                     float pull = 1f - dist / (w.z * 1.6f);
                     yaw += 55f * pull * dt;
                     next += new Vector3(d.x, 0, d.y).normalized * 3f * pull * dt;
-                    if (dist < w.z * 0.5f) Prompt("The whirlpool has you! Call a gale (Shift) to break free");
+                    if (player && dist < w.z * 0.5f) Prompt("The whirlpool has you! Call a gale (Shift) to break free");
                 }
             }
             // Rocks and shore: bounce off gently.
@@ -457,7 +492,7 @@ namespace Elsewhere
             {
                 speed = -speed * 0.3f;
                 next = transform.position;
-                Say("Thud. Rocks.");
+                if (player) Say("Thud. Rocks.");
             }
             // The edge of this sea: an invisible current turns her back.
             Vector3 fromC = next - realm.Centre; fromC.y = 0f;
@@ -465,10 +500,15 @@ namespace Elsewhere
             {
                 next = realm.Centre + fromC.normalized * realm.Range;
                 yaw = Mathf.MoveTowardsAngle(yaw, Mathf.Atan2(-fromC.x, -fromC.z) * Mathf.Rad2Deg, 30f * dt);
-                Say("A strange current turns you back. Open a portal (F) to go further.");
+                if (player) Say("A strange current turns you back. Open a portal (F) to go further.");
             }
             transform.position = V(next.x, transform.position.y, next.z);
             Float(dt);
+        }
+
+        void SailExtras()
+        {
+            var realm = SeaRealms.Current;
 
             // Portal.
             if (WarlockInput.FlyToggle)
@@ -763,6 +803,10 @@ namespace Elsewhere
 
         public void Follow(Vector3 ship)
         {
+            // The Wend draws its own water (WendWater).
+            bool endless = SeaRealms.Current != null && SeaRealms.Current.Endless;
+            if (rend.enabled == endless) rend.enabled = !endless;
+            if (endless) return;
             float step = Size / N;
             float ox = Mathf.Round(ship.x / step) * step - Size * 0.5f, oz = Mathf.Round(ship.z / step) * step - Size * 0.5f;
             float tm = Time.time;
