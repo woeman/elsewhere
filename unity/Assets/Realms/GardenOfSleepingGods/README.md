@@ -24,3 +24,12 @@ Everything solid has a collider.
 
 Once the scene is in the build list, the gateway loads it and this stand-in is no longer used.
 Large models (over 100 MB) need Git LFS.
+
+## Gemini's scene (branch claude/garden-mushroom-gateway)
+
+`GardenOfSleepingGods.unity` here is Gemini's mushroom-forest build (from `gemini/realm-garden-of-sleeping-gods`),
+hooked up by Claude: the bootstrap makes `RealmArrival` (7.2 m in front of the arrival arch) and `RealmReturn`
+(the return arch) when the scene loads, leaves the warlock and camera to the castle, only sets the twilight sky
+while the garden is the active scene, and walking into the return arch goes home through the gateway. The
+scene's own camera is off. Not yet opened in Unity after these changes. Missing from the spec: the six vigil
+lanterns. The nameless knight is held until Will decides who he is.
