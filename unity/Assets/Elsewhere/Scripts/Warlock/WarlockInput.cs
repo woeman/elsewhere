@@ -112,6 +112,7 @@ namespace Elsewhere
             }
 #endif
             DemoAutopilot.Apply();   // the recorded tour drives instead of the devices (only with -elsewhereDemo)
+            RealmTripAutopilot.Apply();   // the realm-trip test drives instead (only with -elsewhereRealmTrip)
             if (Move.sqrMagnitude > 1f) Move.Normalize();
         }
     }
