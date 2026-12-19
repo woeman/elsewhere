@@ -4,9 +4,10 @@
 
 export const WORDS = {
   // Activity + world, in the style of "a rove on the Wend" and "a drop on the Pale".
-  // "Braes" are Scottish hillsides; a "burn" is a Highland stream and a fast drive.
-  activity: 'a burn on the Braes',
-  rotating: ['a burn on the Braes', 'a tear on the Fells', 'a run on the Strath'],
+  // "Braes" are Scottish hillsides; a "hoon" is a fast, loose, slightly reckless drive.
+  // ("burn" was the first idea, but the space world already uses "a burn through the Veil".)
+  activity: 'a hoon on the Braes',
+  rotating: ['a hoon on the Braes', 'a tear on the Fells', 'a run on the Strath'],
   world: 'the Braes',
   tagline: 'Highland roads, chalk cliffs, four seasons. Drive and the year turns.',
 

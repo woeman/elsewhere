@@ -1,7 +1,7 @@
-# a burn on the Braes (car world prototype)
+# a hoon on the Braes (car world prototype)
 
-PROPOSED names: activity **"a burn on the Braes"**, world **the Braes** (braes are Scottish hillsides; a burn is a
-Highland stream). Rotating alternatives in the Wend style: "a tear on the Fells", "a run on the Strath". Will hasn't picked.
+PROPOSED names: activity **"a hoon on the Braes"**, world **the Braes** (braes are Scottish hillsides; a hoon is a fast,
+loose drive). Rotating alternatives in the Wend style: "a tear on the Fells", "a run on the Strath". Will hasn't picked.
 
 A playable web preview of Elsewhere's fourth roaming world: open-world driving in the spirit of a festival road-trip
 racer, set in Scottish Highlands with chalk sea cliffs. Built 19 Dec 2026 from Will's voice brief. Not canon until Will
