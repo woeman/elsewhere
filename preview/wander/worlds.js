@@ -14,5 +14,5 @@ window.WANDER_WORLDS = [
   { id: "car",    activity: "a spin on the Long Road",  blurb: "Drive, fast and far.",                                             url: null, card: null, art: "road",  working: true },
   { id: "horse",  activity: "a charge on the Field",    blurb: "Battle on horseback.",                                             url: null, card: null, art: "field", working: true },
   { id: "dragon", activity: "a soar on the Cloudreach", blurb: "Fly a dragon through the clouds.",                                 url: "../dragon-flight/index.html", card: null, art: "cloud", working: true },
-  { id: "space",  activity: "a voyage on the Dark",     blurb: "Lift off in the Rebethan ship and roam the stars.",                url: null, card: null, art: "space", working: true },
+  { id: "space",  activity: "a voyage on the Dark",     blurb: "Lift off in the Rebethan, punch through the clouds and the ozone layer, and look back at the world.", url: "../space-ascent/index.html", card: null, art: "space", working: true },
 ];
