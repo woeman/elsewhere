@@ -98,3 +98,12 @@ Assumed / not yet checked:
 - Touch controls on a phone are basic: a stick plus ollie, kick, heel, 180 and push buttons.
 - No collisions with props (spires, crystals, trees): you ride through them.
 - Nothing is in Unity yet.
+
+## Unity port (19 Dec 2026, branch `claude/unity-polish-round2`)
+
+The game is ported to Unity in `unity/Assets/Elsewhere/Scripts/Skate/`, built in code in a runtime scene called "Skate" (the same way as the Pale and the Welkin). It has not been opened in the editor yet.
+
+- **Mechanics** (`SkateWorld.cs`, `SkateSkater.cs`, `SkateInput.cs`) are this preview's `world.js`, `skate.js` and `input.js` number for number. A console check gave the same terrain heights as the web build to four decimal places. Unity draws the world mirrored (it is left-handed), so steering, spins and the camera have the opposite sign in code. On screen it's still A / stick left turns left, L looks right and I looks up.
+- **Look** (`SkateTheme.cs`, `SkateArt.cs`, `SkateRider.cs`, shaders in `Resources/Skate/`) holds the same "Black Gyre Nocturne" values as `theme.js`. To restyle, change `SkateTheme` (one object of data) or set `SkateTheme.Current`. The rider is The Commuter on a board. Deck graphics are simple patterns drawn from each board's recipe until ChatGPT draws real ones.
+- **Way in**: the Wander card "skate", or the board shed on the shore beside the longship jetty (on the side away from the vesper bell). Press E / X at its portal. "Ride the portal home" in the pause menu brings you back outside the shed.
+- **Changes from the web**: the skate room is now a board rack at the start (left / right picks a board, Q / E picks the stance). Esc / P and a tap of Start open the pause menu, and H / View shows the controls. M and holding Start are Wander's back key.
