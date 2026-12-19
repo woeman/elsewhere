@@ -9,7 +9,7 @@
 //   working   true while the name is a stand-in that Will hasn't picked
 window.WANDER_WORLDS = [
   { id: "wend",   activity: "a rove on the Wend",       blurb: "Sail the longship, surf the swell, portal to another sea.",        url: null, card: null, art: "sea" },
-  { id: "pale",   activity: "a drop on the Pale",       blurb: "Fall from the saucer and ski the white slope to the bottom of the world.", url: null, card: null, art: "snow" },
+  { id: "pale",   activity: "a drop on the Pale",       blurb: "Fall from the saucer and ski the white slope to the bottom of the world.", url: "../pale-ski/index.html", card: "../pale-ski/card.jpg", art: "snow" },
   { id: "skate",  activity: "a sesh on the Orrery",     blurb: "Skate parks on planets orbiting a black hole.",                    url: "../planet-skate/index.html", card: null, art: "orbit", working: true },
   { id: "car",    activity: "a spin on the Long Road",  blurb: "Highland roads and white sea cliffs. Drive and the seasons turn.", url: "../car-world/index.html", card: null, art: "road",  working: true },
   { id: "horse",  activity: "a charge on the Field",    blurb: "Battle on horseback.",                                             url: "../fray-ride/index.html", card: null, art: "field", working: true },
