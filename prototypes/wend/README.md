@@ -26,7 +26,8 @@ Two builds share one design:
 | Tricks in the air | Z kickflip, X heelflip, R 360 flip, U hardflip, O impossible, G ghetto bird, P bigspin, N shove-it | B, X, RB, LB, LT, R3 |
 | Spin in the air | A / D | left stick |
 | Another sea (next mood) | Y | |
-| Accordion on or off | M | |
+| Accordion on or off | 0 | |
+| Back to the Wander cards | M | hold Start |
 | Home to the jetty (Unity) | H | Start |
 
 Land with the board straight or fully switch (a whole number of half turns), and with every trick
