@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A ride on the Fray</title>
+<meta name="claude:search" content="A playable 3D prototype for the Elsewhere game: a warlock rides a horse through vast battles in highland glens, autumn woods, golden steppe and a torchlit mountain pass. Ride around and enjoy the scenery, or meddle with fireballs, lightning, wind and a blessing that turns the tide. Controller first, keyboard with I J K L camera, no mouse needed.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f1e6d2;--dim:#b9a995;--panel:rgba(18,14,20,.62);--accent:#e8c27a;--hostA:#2c4d8c;--hostB:#8a2626}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#0c0a0e;color:var(--ink);font:16px/1.45 'IM Fell English',Georgia,serif}
+#game{position:fixed;inset:0}
+#game canvas{display:block}
+.hud{position:fixed;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+body.photo .hud,body.photo #toasts,body.titling .hud{display:none}
+#where{top:18px;left:22px;max-width:28vw}
+#activity{font-style:italic;color:var(--dim);font-size:15px}
+#place{font:clamp(18px,2vw,28px)/1.1 'IM Fell English SC',Georgia,serif;letter-spacing:.02em}
+#battle{top:16px;left:50%;transform:translateX(-50%);width:min(600px,40vw);text-align:center}
+@media(max-width:800px){#where{max-width:none}#battle{top:70px;width:92vw}}
+#battle.hide{display:none}
+#battleName{font-style:italic;color:var(--accent);font-size:15px}
+.hosts{display:flex;justify-content:space-between;gap:10px;font-size:15px;margin-top:2px}
+.hosts span:last-child{text-align:right}
+.tide{height:9px;border-radius:5px;background:var(--hostB);overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 2px 8px rgba(0,0,0,.5);margin-top:4px}
+#tideA{height:100%;background:var(--hostA);transition:width .4s;border-right:2px solid #f1e6d2}
+.counts{display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}
+#eye{margin-top:4px;font-size:13px;color:#ffb38a;opacity:0;transition:opacity .4s}#eye.on{opacity:1}
+#ridebox{left:22px;bottom:22px;width:210px}
+#pace{font:22px 'IM Fell English SC',Georgia,serif}
+.bar{height:6px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden;margin-top:6px}
+#stam{height:100%;background:linear-gradient(90deg,#c9a24a,#f1d48a);width:100%}
+#spells{right:22px;bottom:22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.spell{position:relative;width:86px;padding:8px 6px 7px;border-radius:10px;background:var(--panel);text-align:center;overflow:hidden;border:1px solid rgba(232,194,122,.25)}
+.spell.ready{border-color:rgba(232,194,122,.8)}
+.spell i{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55)}
+.spell .nm{display:block;font-size:13px;margin-top:3px}
+.key{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:13px;font:bold 13px system-ui,sans-serif;color:#111;background:#ddd}
+.k-x{background:#5a8fe0;color:#fff}.k-y{background:#e8c23a}.k-b{background:#d9534a;color:#fff}.k-lb{background:#cfcfcf;border-radius:6px}
+#hint{bottom:20px;left:50%;transform:translateX(-50%);font-size:14px;color:var(--dim);white-space:nowrap}
+#toasts{position:fixed;top:30%;left:50%;transform:translateX(-50%);width:min(640px,90vw);text-align:center;pointer-events:none}
+.toast{font-size:clamp(18px,2.4vw,24px);font-style:italic;margin:6px 0;opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s;text-shadow:0 2px 6px rgba(0,0,0,.8)}
+.toast.on{opacity:1;transform:none}
+#bard{top:50%;left:50%;transform:translate(-50%,-50%);font-style:italic;color:var(--dim);opacity:0;transition:opacity 1.5s;font-size:14px;margin-top:38vh}
+#bard.on{opacity:.8}
+#hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 160px rgba(160,20,10,.0);transition:box-shadow .15s}
+#hurt.on{box-shadow:inset 0 0 160px rgba(160,20,10,.65)}
+#fade{position:fixed;inset:0;background:radial-gradient(circle,#dff6ff,#5aa6c8 60%,#0f2230);opacity:0;pointer-events:none;transition:opacity .6s;display:grid;place-items:center}
+#fade.on{opacity:1}
+#loading{font:26px 'IM Fell English SC',Georgia,serif;color:#0d2230}
+#debug{position:fixed;left:22px;top:90px;font:12px ui-monospace,monospace;color:#cfe;display:none}#debug.on{display:block}
+#title{position:fixed;inset:0;display:none;place-items:center;background:linear-gradient(180deg,rgba(12,10,14,.15),rgba(12,10,14,.75))}
+#title.on{display:grid}
+#title .card{text-align:center;padding:24px}
+#titleName{font:clamp(44px,8vw,92px)/1 'IM Fell English',Georgia,serif;font-style:italic}
+#tagline{color:var(--dim);font-size:clamp(16px,2vw,21px);margin:14px auto 26px;max-width:36ch}
+#titleStart{font:inherit;font-size:20px;color:var(--ink);background:rgba(232,194,122,.15);border:1px solid var(--accent);border-radius:30px;padding:12px 26px;cursor:pointer}
+#titleStart:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#menu{position:fixed;inset:0;display:none;place-items:center;background:rgba(8,6,10,.55)}
+#menu.on{display:grid}
+#menu .card{width:min(980px,94vw);max-height:90vh;overflow:auto;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:26px;background:rgba(20,16,24,.92);border:1px solid rgba(232,194,122,.35);border-radius:16px;padding:26px}
+@media(max-width:760px){#menu .card{grid-template-columns:minmax(0,1fr)}}
+#menuTitle{font:30px 'IM Fell English SC',Georgia,serif;margin:0 0 10px}
+#menuList{list-style:none;margin:0;padding:0}
+#menuList li{padding:10px 14px;border-radius:10px;margin:3px 0;border:1px solid transparent}
+#menuList li b{font-weight:400;font-size:20px}
+#menuList li em{font-size:13px;color:var(--accent);margin-left:8px}
+#menuList li span{display:block;color:var(--dim);font-size:14px}
+#menuList li.sel{background:rgba(232,194,122,.14);border-color:rgba(232,194,122,.6)}
+#menu h3{font:18px 'IM Fell English SC',Georgia,serif;margin:4px 0 6px;color:var(--accent)}
+#help{width:100%;border-collapse:collapse;font-size:14px}#help td{padding:3px 6px;border-bottom:1px solid rgba(255,255,255,.08)}#help td:first-child{color:var(--accent);white-space:nowrap}
+#chron{padding-left:18px;font-size:14px;color:var(--dim)}
+.nav{font-size:13px;color:var(--dim);margin-top:12px}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body class="titling">
+<div id="game"></div>
+<div class="hud" id="where"><div id="activity"></div><div id="place"></div></div>
+<div class="hud hide" id="battle"><div id="battleName"></div><div class="hosts"><span id="hostA"></span><span id="hostB"></span></div><div class="tide"><div id="tideA" style="width:50%"></div></div><div class="counts"><span id="countA"></span><span id="countB"></span></div><div id="eye">Their archers are watching you.</div></div>
+<div class="hud" id="ridebox"><div id="pace">Standing</div><div class="bar"><div id="stam"></div></div></div>
+<div class="hud" id="spells"></div>
+<div class="hud" id="hint"></div>
+<div class="hud" id="bard">The bard's eye wanders. Touch anything to ride on.</div>
+<div id="toasts"></div>
+<div id="hurt"></div>
+<div id="debug"></div>
+<div id="title" class="on"><div class="card"><div id="titleName"></div><div id="tagline"></div><button id="titleStart">Press A or Space to ride</button><div class="nav">Controller first · keyboard camera on I J K L · no mouse needed</div></div></div>
+<div id="menu"><div class="card"><div><h2 id="menuTitle"></h2><ul id="menuList"></ul><div class="nav">Up and down to choose · A or Space to go · B or Esc to close</div></div><div><h3>How to ride</h3><table id="help"></table><h3 style="margin-top:16px">Chronicle</h3><ul id="chron"></ul></div></div></div>
+<div id="fade"><div id="loading"></div></div>
+<!-- The Commuter, Elsewhere's warlock (shared with every world: ../shared/commuter.js). -->
+<script src="commuter.js"></script>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+<script type="module" src="./main.js"></script>
+<!-- Wander launcher back key (M, or hold Start). Lives on the launcher branch in preview/wander/. -->
+<script src="../wander/wander-return.js"></script>
+</body>
+</html>
