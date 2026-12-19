@@ -15,7 +15,7 @@ Press H in the page for the full control list.
 | Lift off, thrust | RT | Space |
 | Boost | A | Shift |
 | Brake | LT | X |
-| Pitch, turn | Left stick | W A S D or arrows (V inverts pitch) |
+| Pitch, turn | Left stick | W A S D or arrows; up raises the nose (V switches to flight-style) |
 | Roll | LB / RB | Q / E |
 | Camera | Right stick | I J K L |
 | Look back at the world | hold B | hold B |

@@ -207,7 +207,7 @@ function onPress(code) {
     case 'Minus': radio && radio.volume(-0.1); break;
     case 'Equal': radio && radio.volume(0.1); break;
     case 'KeyH': $('help').classList.toggle('show'); break;
-    case 'KeyV': invert = !invert; caption(invert ? 'Pitch inverted' : 'Pitch normal'); break;
+    case 'KeyV': invert = !invert; caption(invert ? 'Flight-style pitch (push to dive)' : 'Up is up'); break;
     case 'KeyF': ship.flipModel(); break;
     case 'KeyP': case 'pad11': hudOff = !hudOff; document.body.classList.toggle('photo', hudOff); break;
   }
@@ -305,7 +305,8 @@ function step(dt) {
   sunFromAngles(sunEl, sunAz);
 
   // Controls.
-  let pitchIn = (K('KeyS', 'ArrowDown') ? 1 : 0) - (K('KeyW', 'ArrowUp') ? 1 : 0) + axis(1);
+  // Up is up: W, the up arrow and the left stick pushed up all raise the nose (V switches to flight-style).
+  let pitchIn = (K('KeyW', 'ArrowUp') ? 1 : 0) - (K('KeyS', 'ArrowDown') ? 1 : 0) - axis(1);
   if (invert) pitchIn = -pitchIn;
   const steer = (K('KeyD', 'ArrowRight') ? 1 : 0) - (K('KeyA', 'ArrowLeft') ? 1 : 0) + axis(0);
   const rollIn = (K('KeyE') ? 1 : 0) - (K('KeyQ') ? 1 : 0) + btn(5) - btn(4);
