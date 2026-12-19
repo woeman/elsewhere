@@ -38,6 +38,23 @@ namespace Elsewhere.Car
         public static Color Lin(string hex) => CarTheme.Hex(hex).linear;
 
         /// <summary>The Braes' everyday material. Colours in sRGB, as written in the theme.</summary>
+        /// <summary>
+        /// On Haven Isle (the garage door, the Hoofstone) nothing runs the Braes' seasons, so the lit shaders'
+        /// globals would sit at zero and draw black. Give them the island's own ambient light, once per load.
+        /// </summary>
+        public static void HubGlobals()
+        {
+            float k = 0.9f;
+            Color sky = RenderSettings.ambientSkyColor, ground = RenderSettings.ambientGroundColor;
+            if (sky.maxColorComponent < 0.05f) sky = CarTheme.Hex("#9fb4cc");
+            if (ground.maxColorComponent < 0.02f) ground = CarTheme.Hex("#3a342a");
+            Shader.SetGlobalVector("_CwHemiSky", (Vector4)(sky.linear * k));
+            Shader.SetGlobalVector("_CwHemiGround", (Vector4)(ground.linear * k));
+            Shader.SetGlobalVector("_CwSkyTop", (Vector4)sky.linear); Shader.SetGlobalVector("_CwSkyHor", (Vector4)RenderSettings.fogColor.linear);
+            Shader.SetGlobalFloat("_CwSnowCover", 0);
+            Shader.SetGlobalFloat("_CwExposure", 1);
+        }
+
         public static Material Lit(Color baseColor, float smooth = 0.15f, float metal = 0, float snowTake = 0, Color? glow = null, bool twoSided = false)
         {
             var m = new Material(Find("CarLit", ref shLit)) { name = "Braes lit", enableInstancing = true };

@@ -106,6 +106,7 @@ namespace Elsewhere.Car
             Vector3 side = Longship.OnJetty(0, 1, 0) - Longship.OnJetty(0, 0, 0); side.y = 0;
             transform.position = spot;
             transform.rotation = Quaternion.LookRotation(side.normalized, Vector3.up);   // the door faces back toward the jetty
+            CarArt.HubGlobals();
             BuildFront();
             StartCoroutine(PlaceReturningWarlock());
         }
