@@ -989,7 +989,8 @@ function loop() {
 // Boot: the rider model (The Commuter) loads in the background; the sky doesn't wait for it.
 // ---------------------------------------------------------------------------------------------
 function loadRider() {
-  const urls = ['models/Commuter.glb', '../../unity/Assets/Elsewhere/Resources/Models/Commuter/Commuter.glb'];
+  // The published preview serves its copy at /_blob/...; a repo checkout uses models/ or the warlock branch's Unity copy.
+  const urls = ['/_blob/16e7a3e985afa3834a53b62f22fbbb37', 'models/Commuter.glb', '../../unity/Assets/Elsewhere/Resources/Models/Commuter/Commuter.glb'];
   const loader = new GLTFLoader(); const status = document.getElementById('load');
   const tryUrl = i => { if (i >= urls.length) { status.textContent = 'Ready (the warlock is a stand-in today).'; return; }
     loader.load(urls[i], g => {
