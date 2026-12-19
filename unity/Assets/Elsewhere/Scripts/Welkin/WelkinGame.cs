@@ -55,8 +55,8 @@ namespace Elsewhere.Welkin
         // ---- Flight state (same names as the preview's F) -------------------------------------------
         Vector3 pos; float yaw, pitch, bank, v = 36f, flapPhase, effort, fold, roarT, lastBeat, shake, climb;
         Vector3 fwd = Vector3.forward;
-        static readonly Vector3 StartPos = new Vector3(40, 70, -(WelkinArt.IsleR + 60));
-        const float StartYaw = 180f - 14f;   // heading away from the isle, out over the sea
+        static readonly Vector3 StartPos = new Vector3(40, 70, WelkinArt.IsleR + 60);   // off the jetty, south of the isle
+        const float StartYaw = 14f;   // heading away from the isle, out over the sea
 
         // ---- Camera --------------------------------------------------------------------------------
         float camYawOff, camPitchOff = 0.12f, camIdle; bool camInit; Vector3 camPos;
@@ -113,12 +113,12 @@ namespace Elsewhere.Welkin
 
             Shader.SetGlobalFloat("_WkR", WelkinArt.PlanetR);
             Shader.SetGlobalFloat("_WkSpace", WelkinArt.Space);
-            Shader.SetGlobalVector("_WkMoon", new Vector3(-0.55f, 0.42f, -0.72f).normalized);
+            Shader.SetGlobalVector("_WkMoon", new Vector3(-0.55f, 0.42f, 0.72f).normalized);
             ApplyLight(0);
 
             Home();
             if (fromHorn) Begin();
-            else pos = new Vector3(StartPos.x - 400, 140, StartPos.z - 500);   // title: circling out at sea
+            else pos = new Vector3(StartPos.x - 400, 140, StartPos.z + 500);   // title: circling out at sea
             greyTex = Texture2D.whiteTexture;
         }
 
@@ -246,8 +246,9 @@ namespace Elsewhere.Welkin
             lightIdx = (i % WelkinArt.Lights.Length + WelkinArt.Lights.Length) % WelkinArt.Lights.Length;
             L = WelkinArt.Lights[lightIdx];
             float el = L.SunElev * Mathf.Deg2Rad, az = L.SunAzim * Mathf.Deg2Rad;
-            // The preview's sun direction, mirrored into Unity's left-handed world (z flipped).
-            var sunDir = new Vector3(Mathf.Cos(el) * Mathf.Sin(az), Mathf.Sin(el), -Mathf.Cos(el) * Mathf.Cos(az)).normalized;
+            // The preview's sun direction. The Welkin keeps the preview's numbers as they are (so its world
+            // is the preview's mirror image, which nobody can tell), and the sun sits where it did.
+            var sunDir = new Vector3(Mathf.Cos(el) * Mathf.Sin(az), Mathf.Sin(el), Mathf.Cos(el) * Mathf.Cos(az)).normalized;
             Shader.SetGlobalVector("_WkSun", sunDir);
             var sc = WelkinArt.Lin(L.Sun) * (L.SunPower / 3f);
             Shader.SetGlobalVector("_WkSunCol", (Vector4)sc);
