@@ -77,8 +77,8 @@ namespace Elsewhere.Car
 
     /// <summary>
     /// The garage door on Haven Isle (the web garage sits "off the boat shed, by the water"): a stone
-    /// and timber garage front on the shore behind the longship jetty, on the bell's side but well past
-    /// it, with a ribbed roller door that glows with the portal's colours at its foot. E / X by the door:
+    /// and timber garage front on the shore behind the longship jetty, the next add-on past the board
+    /// shed, with a ribbed roller door that glows with the portal's colours at its foot. E / X by the door:
     /// it rolls up and you're through to the garage.
     /// </summary>
     [DefaultExecutionOrder(100)]   // after WarlockController, which clears the prompt each frame
@@ -93,18 +93,19 @@ namespace Elsewhere.Car
             float wait = 0;
             while (!Longship.JettyReady && wait < 5) { wait += Time.deltaTime; yield return null; }
             if (!Longship.JettyReady) yield break;
-            // On the shore behind the jetty's root, on the bell's side (+s) but twelve metres out.
+            // On the shore behind the jetty's root, past the board shed on the side away from the bell (agreed
+            // with the skate thread: the car garage is the next add-on along from the board shed).
             Vector3 spot = Vector3.zero; bool found = false;
             for (float r = Longship.JettyStart - 6; r > Longship.JettyStart - 40 && !found; r -= 1.5f)
             {
-                var p = Longship.OnJetty(r, 12, 0);
+                var p = Longship.OnJetty(r, -26, 0);
                 float g = HavenIsle.HeightUnity(p.x, p.z);
                 if (g > HavenIsle.SeaLevel + 0.4f) { spot = new Vector3(p.x, g, p.z); found = true; }
             }
             if (!found) yield break;
-            Vector3 side = Longship.OnJetty(0, -1, 0) - Longship.OnJetty(0, 0, 0); side.y = 0;
+            Vector3 side = Longship.OnJetty(0, 1, 0) - Longship.OnJetty(0, 0, 0); side.y = 0;
             transform.position = spot;
-            transform.rotation = Quaternion.LookRotation(side.normalized, Vector3.up);   // the door faces the jetty
+            transform.rotation = Quaternion.LookRotation(side.normalized, Vector3.up);   // the door faces back toward the jetty
             BuildFront();
             StartCoroutine(PlaceReturningWarlock());
         }

@@ -89,7 +89,7 @@ code like the Pale and the Orrery (runtime scene "Braes"):
   engines and one-shots (music clips go in Resources/Car/Music).
 - CarGame: garage, driving, cameras, speed traps, danger signs, drift zones, skill chains, minimap and map,
   pause menu, controls card. CarTrip: the Wander card "car" and a garage door on Haven Isle, on the shore
-  behind the longship jetty (bell side, 12 m out). E / X opens it.
+  behind the longship jetty, the next add-on past the board shed (26 m along the shore). E / X opens it.
 
 Unity is left-handed, so the same numbers draw the world mirrored; only input-to-rotation signs flip, so
 nothing is inverted (A / stick left turns left, L looks right, I looks up). Compile-checked with
