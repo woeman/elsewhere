@@ -848,7 +848,7 @@ const tmpV = new THREE.Vector3();
 // ---------------------------------------------------------------------------------------------
 const cam = { yawOff: 0, pitchOff: 0.12, idle: 0, init: false, pos: new THREE.Vector3(), look: new THREE.Vector3() };
 function stepCamera(dt, inp) {
-  if (Math.abs(inp.camX) + Math.abs(inp.camY) > 0.05) { cam.yawOff -= inp.camX * 2.2 * dt; cam.pitchOff = Math.max(-0.6, Math.min(1.25, cam.pitchOff + inp.camY * 1.6 * dt)); cam.idle = 0; }
+  if (Math.abs(inp.camX) + Math.abs(inp.camY) > 0.05) { cam.yawOff -= inp.camX * 2.2 * dt; cam.pitchOff = Math.max(-0.6, Math.min(1.25, cam.pitchOff - inp.camY * 1.6 * dt)); /* up looks up: the camera dips below */ cam.idle = 0; }
   else { cam.idle += dt; if (cam.idle > 1.8) { cam.yawOff *= Math.exp(-dt * 1.4); cam.pitchOff += (0.12 - cam.pitchOff) * Math.min(1, dt * 1.2); } }
   let yo = cam.yawOff, po = cam.pitchOff + F.pitch * 0.35, dist = 19 + F.v * 0.09;
   if (inp.back) { yo = Math.PI + cam.yawOff * 0.3; po = 0.3; dist = 24; }
