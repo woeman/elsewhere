@@ -124,6 +124,8 @@
       m.scale.setScalar(s);
       m.position.y = -box.min.y * s;
 
+      var linearOut = !!(opts.renderer && THREE.LinearEncoding !== undefined && THREE.sRGBEncoding !== undefined &&
+        opts.renderer.outputEncoding === THREE.LinearEncoding && opts.renderer.outputColorSpace === undefined);
       var env = null;
       try { if (opts.renderer && THREE.PMREMGenerator) env = studioEnv(THREE, opts.renderer); } catch (e) { env = null; }
       m.traverse(function (o) {
@@ -136,6 +138,9 @@
             if (!mt) return;
             if (env && 'envMap' in mt && !mt.envMap) { mt.envMap = env; mt.envMapIntensity = opts.envIntensity || 0.85; mt.needsUpdate = true; }
             if (mt.map && THREE.SRGBColorSpace && mt.map.colorSpace !== undefined) mt.map.colorSpace = THREE.SRGBColorSpace;
+            // Older three.js worlds that draw without sRGB output (r128-era defaults): show his
+            // colour maps as painted rather than decoded twice dark.
+            if (linearOut) ['map', 'emissiveMap'].forEach(function (k) { if (mt[k]) { mt[k].encoding = THREE.LinearEncoding; mt[k].needsUpdate = true; } });
             if (mt.map && opts.anisotropy) mt.map.anisotropy = opts.anisotropy;
           });
         }
