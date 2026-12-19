@@ -92,3 +92,29 @@ an avalanche chase, wisps, and the world turning over at the Turn and the name r
 
 Not tested: real-time feel at 60 fps on a real GPU, real speakers (the music was checked for errors,
 not listened to), a physical gamepad, and phones (there are no touch controls).
+
+## In Unity (Haven Isle)
+
+The same world is ported to C# in `unity/Assets/Elsewhere/Scripts/Pale/` (namespace `Elsewhere.Pale`).
+Nothing needs setting up in the editor: no scene file, prefab or asset besides the Wander card picture.
+
+- **Getting there**: a floating pad on the water at about (86, 34) in the island file's coordinates, with
+  floating stepping stones from the shore and a small one-person saucer parked on it. E / X beside the
+  saucer boards it; it beams you up and lifts off, and the Pale opens. Or pick the Pale card in Wander.
+- **Getting back**: H (or View on a controller) while flying the saucer lands you back on the pad.
+  M / hold Start goes back to Wander as everywhere else.
+- `PaleLand.cs` / `PaleNoise.cs` are the world; checked against `world.js` at 35,000 points (identical
+  heights, features in the same places). `PaleRider.cs` and `PaleSaucer.cs` are the physics.
+- `PaleArt.cs` is **all the looks** (the `PaleDusk` pack mirrors `art/pale-default.js`). Make a subclass
+  and set `PaleArt.Current` to restyle. Facet colours come from one palette texture (`PaleMesh.cs`), so
+  any colour works on URP Lit without vertex-colour shaders.
+- `PaleMusic.cs` + `PaleSynth.cs`: the same score, synthesised live in `OnAudioFilterRead`. Cadence hook:
+  put clips in `Resources/Pale/Music/` named `ufo…`, `dnb…` or `metal…` (or call `PaleMusic.Use`).
+- `PaleGame.cs`: modes, cameras (I J K L), HUD, the Turn, avalanche, wisps, the Hoarwalker.
+- `PaleTrip.cs`: makes a "Pale" scene at runtime, and registers the Wander card. `PaleSaucerPad.cs`: the pad.
+
+Unity side tested: compiles against Unity's reference assemblies (with and without the Input System);
+the world matches the web version; the rider runs 2.4 km down a valley by autopilot without leaving it;
+the synth renders 60 s per style with no NaNs or clipping and switches metal and DnB every 16 bars.
+Not tested: anything in the real Unity editor (Will's Mac was offline), so the look, lighting,
+transparent ice, particles and audio levels there are unseen.
