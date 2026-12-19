@@ -133,7 +133,7 @@ async function loadPlace(id) {
   if (field.portal) { portal.group.position.set(field.portal.x, world.groundY(field.portal.x, field.portal.z), field.portal.z); portal.group.rotation.y = field.portal.yaw; }
   else { const px = s.x - Math.sin(s.yaw) * 14, pz = s.z - Math.cos(s.yaw) * 14; portal.group.position.set(px, world.groundY(px, pz) - 0.3, pz); portal.group.rotation.y = s.yaw; }
   P.pos.set(s.x, world.groundY(s.x, s.z), s.z); P.yaw = s.yaw; P.speed = 0; P.vy = 0; P.air = false; P.stamina = 1;
-  camYaw = s.yaw; camPitch = 0.22; portalArmed = false; cinematic = 0; camIdle = 0;
+  camYaw = s.yaw; camPitch = 0.12; portalArmed = false; cinematic = 0; camIdle = 0;
   for (const k in cooldown) cooldown[k] = 0;
   visit = { place: id, battle: id === 'home' ? null : FIELDS[id].battle, felled: [0, 0], heartened: null, outcome: null, at: new Date().toLocaleString() };
   audio.music.setPlace(id); audio.music.cue('arrive');
@@ -178,7 +178,7 @@ function ride(dt) {
   const mag = Math.hypot(input.mx, input.my);
   let want = 0;
   if (mag > 0.12) {
-    const desired = camYaw + Math.atan2(input.mx, input.my);
+    const desired = camYaw - Math.atan2(input.mx, input.my); // D / stick right turns right
     const diff = angDiff(P.yaw, desired);
     const rate = lerp(2.8, 1.05, clamp(P.speed / 18, 0, 1)) * (P.air ? 0.3 : 1);
     const turn = clamp(diff, -rate * dt, rate * dt);
@@ -294,7 +294,7 @@ function updateCamera(dt) {
     target.lerp(mid, cin * 0.6); dist = lerp(dist, 70, cin); pitch = lerp(pitch, 0.38, cin); yaw = camYaw + (cinematic - 18) * 0.04 * cin;
     $('bard').classList.toggle('on', cin > 0.5);
   } else $('bard').classList.remove('on');
-  const dir = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+  const dir = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)); // pitch > 0: camera above, looking down. I / stick up looks up
   const want = target.clone().addScaledVector(dir, -dist);
   const minY = Math.max(world.groundY(want.x, want.z), field.water ?? -999) + 0.9;
   if (want.y < minY) want.y = minY;
