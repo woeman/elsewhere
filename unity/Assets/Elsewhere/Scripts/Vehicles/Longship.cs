@@ -523,7 +523,7 @@ namespace Elsewhere
             }
 
             // Prompts.
-            if (toast > 0f) { toast -= dt; PlaceHud.Prompt = toastText; }
+            if (toast > 0f) { toast -= Time.deltaTime; PlaceHud.Prompt = toastText; }
             else if (portal != null) Prompt("Sail through the portal to " + portal.Dest.Name + "  (F: another sea)");
             else if (realm == SeaRealms.Home && (transform.position - berth).magnitude < 40f)
             {
