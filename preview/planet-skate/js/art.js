@@ -756,7 +756,7 @@
   // with the board along Z; regular stance turns the body half round so the
   // left foot leads at the nose. Legs and arms are simple two-point limbs
   // re-aimed every frame, so crouch, lean and grabs read clearly.
-  function buildRider() {
+  function buildRider(renderer) {
     const th = T().rider;
     const root = new THREE.Group(); root.name = 'rider';
     const scaled = new THREE.Group(); scaled.scale.setScalar(1.25); root.add(scaled);
@@ -860,7 +860,32 @@
       body.rotation.z = b * 1.3 * (reg ? -1 : 1);
       body.position.y = -b * 0.35;
     }
-    return { root, body, boardPivot, setBoard, pose, lantern };
+    // The Commuter (Elsewhere's warlock, the same model as the Unity game: nightcap, newspaper,
+    // detached feet) rides in place of the stand-in limbs once his model loads; the lantern orb
+    // stays in his back hand. See preview/shared/commuter.js.
+    const standIn = thighs.concat(shins, shoes, uarms, hands, [torso, pelvis, cape, trim, headG]);
+    const commuter = (window.ElsewhereCommuter && THREE.GLTFLoader)
+      ? window.ElsewhereCommuter.create(THREE, THREE.GLTFLoader, { height: 1.3, renderer, onReady: () => { standIn.forEach(o => { o.visible = false; }); } })
+      : null;
+    if (commuter) {
+      commuter.root.rotation.y = Math.PI / 2;   // he faces +Z; the rider's chest faces +X
+      commuter.root.visible = false;
+      commuter.whenReady.then(c => { c.root.visible = c.ready; });
+      body.add(commuter.root);
+    }
+    let lastPose = 0;
+    const basePose = pose;
+    function poseAll(o) {
+      basePose(o);
+      if (!commuter || !commuter.ready) return;
+      const now = performance.now() / 1000, dt = lastPose ? Math.min(0.1, now - lastPose) : 0; lastPose = now;
+      const cr = Math.max(o.crouch || 0, (o.grab || 0) * 0.8);
+      commuter.root.scale.set(1, 1 - cr * 0.3, 1);
+      commuter.root.position.set((o.lean || 0) * 0.08 * (o.stance > 0 ? -1 : 1), (o.flip && o.flip.lift ? o.flip.lift * 0.6 : 0) + 0.06, 0);
+      commuter.update(dt, o.airy ? { pose: 'run', rate: 0.8 } : { pose: 'ride' });
+      orb.position.set(-0.05, 0.62 - cr * 0.2, (o.stance > 0 ? 1 : -1) * -0.32);
+    }
+    return { root, body, boardPivot, setBoard, pose: poseAll, lantern, commuter };
   }
 
   // ================================================================ FX

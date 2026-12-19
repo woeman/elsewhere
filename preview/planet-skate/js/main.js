@@ -34,7 +34,7 @@
   const starlight = new THREE.DirectionalLight(new THREE.Color(amb.starlight), amb.starlightIntensity);
   starlight.position.fromArray(TH.sky.milkyNormal).multiplyScalar(-100);
   scene.add(starlight);
-  const rider = A.buildRider(); scene.add(rider.root);
+  const rider = A.buildRider(renderer); scene.add(rider.root);
   const fx = A.buildFx(scene);
   const room = A.buildRoom(roomScene);
   const planetArt = [];
