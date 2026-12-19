@@ -13,6 +13,6 @@ window.WANDER_WORLDS = [
   { id: "skate",  activity: "a sesh on the Orrery",     blurb: "Skate parks on planets orbiting a black hole.",                    url: "../planet-skate/index.html", card: null, art: "orbit", working: true },
   { id: "car",    activity: "a spin on the Long Road",  blurb: "Drive, fast and far.",                                             url: null, card: null, art: "road",  working: true },
   { id: "horse",  activity: "a charge on the Field",    blurb: "Battle on horseback.",                                             url: null, card: null, art: "field", working: true },
-  { id: "dragon", activity: "a soar on the Cloudreach", blurb: "Fly a dragon through the clouds.",                                 url: null, card: null, art: "cloud", working: true },
+  { id: "dragon", activity: "a soar on the Cloudreach", blurb: "Fly a dragon through the clouds.",                                 url: "../dragon-flight/index.html", card: null, art: "cloud", working: true },
   { id: "space",  activity: "a voyage on the Dark",     blurb: "Lift off in the Rebethan ship and roam the stars.",                url: null, card: null, art: "space", working: true },
 ];
