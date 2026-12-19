@@ -127,8 +127,8 @@
       m.scale.setScalar(s);
       m.position.y = -box.min.y * s;
 
-      var linearOut = !!(opts.renderer && THREE.LinearEncoding !== undefined && THREE.sRGBEncoding !== undefined &&
-        opts.renderer.outputEncoding === THREE.LinearEncoding && opts.renderer.outputColorSpace === undefined);
+      var linearOut = !!(opts.renderer && opts.renderer.outputColorSpace === undefined &&
+        THREE.LinearEncoding !== undefined && opts.renderer.outputEncoding === THREE.LinearEncoding);
       var env = null;
       try { if (opts.renderer && THREE.PMREMGenerator) env = studioEnv(THREE, opts.renderer); } catch (e) { env = null; }
       m.traverse(function (o) {
