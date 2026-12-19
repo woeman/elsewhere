@@ -7,6 +7,7 @@
 // ============================================================================
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ART } from './art.js';
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -223,7 +224,7 @@ export function billowSail(sail, wind, t) {
 }
 
 // ---------------------------------------------------------------- the warlock
-export function buildWarlock() {
+export function buildWarlock(renderer) {
   const A = ART.warlock, g = new THREE.Group(), lit = [], glow = [];
   lit.push(paint(at(new THREE.ConeGeometry(0.62, 1.75, 7), 0, 0.875, 0), A.robe));
   glow.push(paint(at(new THREE.TorusGeometry(0.56, 0.05, 4, 14), 0, 0.12, 0, Math.PI / 2, 0, 0), A.robeTrim));
@@ -233,7 +234,14 @@ export function buildWarlock() {
   glow.push(paint(at(new THREE.TorusGeometry(0.33, 0.035, 4, 12), 0, 2.08, 0, Math.PI / 2, 0, 0), A.robeTrim));
   for (const s of [-1, 1]) lit.push(paint(at(new THREE.ConeGeometry(0.13, 0.85, 5), s * 0.42, 1.25, 0.25, 1.1, 0, s * 0.5), A.robe));
   glow.push(paint(at(new THREE.OctahedronGeometry(0.035), -0.09, 1.9, 0.25), A.orb), paint(at(new THREE.OctahedronGeometry(0.035), 0.09, 1.9, 0.25), A.orb));
-  g.add(merged(lit, MAT.lit), merged(glow, MAT.glow));
+  const standIn = [merged(lit, MAT.lit), merged(glow, MAT.glow)];
+  g.add(...standIn);
+  // The Commuter (the same warlock as the Unity game: nightcap, newspaper, detached feet) takes
+  // the stand-in's place once his model loads. See preview/shared/commuter.js.
+  const commuter = window.ElsewhereCommuter
+    ? window.ElsewhereCommuter.create(THREE, GLTFLoader, { height: 2.2, renderer, onReady: () => { for (const o of standIn) o.visible = false; } })
+    : null;
+  if (commuter) { commuter.root.visible = false; commuter.whenReady.then((c) => { c.root.visible = c.ready; }); g.add(commuter.root); }
   const orb = new THREE.Mesh(paint(new THREE.IcosahedronGeometry(0.17, 1), A.orb), MAT.glow);
   orb.position.set(0, 1.2, 0.62);
   orb.add(glowSprite(A.orb, 1.6, 0.9));
@@ -241,7 +249,7 @@ export function buildWarlock() {
   const light = new THREE.PointLight(A.orb, 3, 9, 1.5);
   light.position.copy(orb.position);
   g.add(light);
-  g.userData = { orb, light };
+  g.userData = { orb, light, commuter };
   return g;
 }
 

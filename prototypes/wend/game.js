@@ -154,7 +154,7 @@ const world = new World(scene);
 const sound = new Sound();
 
 const shipObj = M.buildLongship(); scene.add(shipObj);
-const warlock = M.buildWarlock();
+const warlock = M.buildWarlock(renderer);
 const seafarer = M.buildSeafarer();
 shipObj.add(seafarer); seafarer.position.set(1.3, 0.35, 3.2); seafarer.rotation.y = -0.6;
 const board = new THREE.Group(); scene.add(board);          // position + heading
@@ -591,6 +591,7 @@ function animateShip(dt, t) {
 let lastShape = -9;
 function shapeSea(kind) {
   if (sea.t - lastShape < FEEL.sculptGap) return;
+  if (warlock.userData.commuter) warlock.userData.commuter.cast();   // the sea bends to his spell
   lastShape = sea.t;
   const onBoard = mode !== 'ship';
   const x = onBoard ? surfer.x : ship.x, z = onBoard ? surfer.z : ship.z, yaw = onBoard ? headingOfTravel() : ship.yaw;
@@ -850,6 +851,7 @@ let camYawHold = 0;
 let started = false, last = performance.now(), clock = 0, isleBarkAt = 0, bottlesRead = 0, drunk = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (warlock.userData.commuter) warlock.userData.commuter.update(dt, { pose: 'ride' });
   clock += dt;
   sea.update(clock);
   const a = started ? axes() : { x: 0, y: 0, boost: false };
