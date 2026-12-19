@@ -134,8 +134,9 @@
 
   function updateCamera(dt, inp) {
     if (inp.camYaw || inp.camPitch || inp.zoom) cam.idle = 0; else cam.idle += dt;
-    cam.yaw += inp.camYaw * 2.1 * dt;
-    cam.pitch = Math.max(-0.15, Math.min(1.25, cam.pitch + inp.camPitch * 1.3 * dt));
+    // L / d-pad right turns the view right, I tilts it up (never inverted)
+    cam.yaw -= inp.camYaw * 2.1 * dt;
+    cam.pitch = Math.max(-0.15, Math.min(1.25, cam.pitch - inp.camPitch * 1.3 * dt));
     cam.dist = Math.max(3.2, Math.min(18, cam.dist + inp.zoom * 7 * dt));
     const speed = S.v.length();
     if (cam.idle > 3 && speed > 4) cam.yaw *= Math.exp(-0.7 * dt);
