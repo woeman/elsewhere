@@ -3,13 +3,12 @@ using UnityEngine;
 namespace Elsewhere
 {
     /// <summary>
-    /// The seven Wander cards as they stand today. Each world's own thread replaces its card by calling
-    /// Wander.Register with the same id from its own code (see docs/wander/HOW-TO-REGISTER.md);
-    /// a registration there wins over these because these run first (SubsystemRegistration, the earliest
-    /// load step), so register yours at BeforeSceneLoad.
-    /// Two cards already work on Haven Isle: the Wend puts you aboard the longship, and space flight
-    /// puts you in the Rebethan ship lifting off the launch pad.
-    /// Names marked "working name" are stand-ins until Will picks.
+    /// Fallback cards, used only if a world's own folder is missing from the build. Every world now registers
+    /// its real card from its own code at BeforeSceneLoad (PaleTrip, SkateTrip, SkateLabTrip, CarTrip, FrayTrip,
+    /// WelkinTrip, VeilTrip; the Wend keeps this one), which replaces these because these run first
+    /// (SubsystemRegistration, the earliest load step). See docs/wander/HOW-TO-REGISTER.md.
+    /// The Wend card here is the real one: it puts you aboard the longship. The space fallback boards the
+    /// island's own Rebethan ship if the Veil isn't in the build.
     /// </summary>
     public static class WanderWorlds
     {

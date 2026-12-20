@@ -24,6 +24,8 @@ namespace Elsewhere.Skate
         AudioClip[] music = new AudioClip[0];
         int musicIdx;
         bool quiet;
+        /// <summary>How loud the space drone settles (0.5 on the Orrery). Skate Lab sets 0: concrete, not space.</summary>
+        public float droneLevel = 0.5f;
 
         public static SkateAudio Make(Transform parent)
         {
@@ -53,7 +55,7 @@ namespace Elsewhere.Skate
         void Update()
         {
             if (quiet) return;
-            droneGain = Mathf.MoveTowards(droneGain, 0.5f, Time.unscaledDeltaTime / 3f * 0.5f);
+            droneGain = Mathf.MoveTowards(droneGain, droneLevel, Time.unscaledDeltaTime / 3f * 0.5f);
             if (music.Length > 0 && !musicSrc.isPlaying)
             {
                 musicSrc.clip = music[musicIdx % music.Length]; musicIdx++;

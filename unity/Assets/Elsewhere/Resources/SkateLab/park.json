@@ -1,0 +1,84 @@
+{
+  "format": "side-on-park@1",
+  "unit": "m",
+  "name": "Concrete Study 01",
+  "bounds": {
+    "minX": -8,
+    "maxX": 8,
+    "minZ": -8,
+    "maxZ": 31
+  },
+  "spawn": {
+    "x": 0,
+    "z": -1,
+    "yaw": 0
+  },
+  "ledge": {
+    "x": 0.85,
+    "width": 1.12,
+    "start": 5.2,
+    "end": 11.2,
+    "height": 0.39,
+    "edge": "left"
+  },
+  "ramp": {
+    "x": 3.1,
+    "width": 2.8,
+    "start": 17,
+    "end": 21.4,
+    "height": 0.85,
+    "runout": 24.0
+  },
+  "rails": [
+    {
+      "x": -3.4,
+      "start": 6.0,
+      "end": 12.3,
+      "height": 0.42
+    },
+    {
+      "x": 4.4,
+      "start": 9,
+      "end": 13,
+      "height": 0.31
+    }
+  ],
+  "ledges": [
+    {
+      "x": -5.8,
+      "start": 15,
+      "end": 20.7,
+      "height": 0.32,
+      "width": 1.05,
+      "edge": "right"
+    }
+  ],
+  "stairs": {
+    "x": -0.7,
+    "width": 2.3,
+    "approach": 17,
+    "start": 20,
+    "lip": 22,
+    "end": 23.5,
+    "height": 0.56,
+    "steps": 4
+  },
+  "quarters": [
+    {
+      "x": 0,
+      "width": 6,
+      "toe": -4.2,
+      "dir": -1,
+      "radius": 3.25,
+      "angle": 1.385
+    },
+    {
+      "x": 0,
+      "width": 6,
+      "toe": 26.4,
+      "dir": 1,
+      "radius": 3.25,
+      "angle": 1.385
+    }
+  ]
+}

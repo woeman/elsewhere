@@ -12,8 +12,8 @@ window.WANDER_WORLDS = [
   { id: "pale",   activity: "a drop on the Pale",       blurb: "Fall from the saucer and ski the white slope to the bottom of the world.", url: "../pale-ski/index.html", card: "../pale-ski/card.jpg", art: "snow" },
   { id: "skate",  activity: "a sesh on the Orrery",     blurb: "Skate parks on planets orbiting a black hole.",                    url: "../planet-skate/index.html", card: null, art: "orbit", working: true },
   { id: "skate-lab", activity: "a session at Skate Lab", blurb: "Skate with the Commuter through a concrete plaza of rails and quarter pipes.", url: "../skate-lab/index.html", card: null, art: "road" },
-  { id: "car",    activity: "a spin on the Long Road",  blurb: "Highland roads and white sea cliffs. Drive and the seasons turn.", url: "../car-world/index.html", card: null, art: "road",  working: true },
-  { id: "horse",  activity: "a charge on the Field",    blurb: "Battle on horseback.",                                             url: "../fray-ride/index.html", card: null, art: "field", working: true },
-  { id: "dragon", activity: "a soar on the Cloudreach", blurb: "Fly a dragon through the clouds.",                                 url: "../dragon-flight/index.html", card: null, art: "cloud", working: true },
-  { id: "space",  activity: "a voyage on the Dark",     blurb: "Lift off in the Rebethan, punch through the clouds and the ozone layer, and look back at the world.", url: "../space-ascent/index.html", card: null, art: "space", working: true },
+  { id: "car",    activity: "a hoon on the Braes",      blurb: "Highland roads and white sea cliffs. Drive and the seasons turn.", url: "../car-world/index.html", card: null, art: "road",  working: true },
+  { id: "horse",  activity: "a ride on the Fray",       blurb: "Ride Brannoch into battle on horseback.",                          url: "../fray-ride/index.html", card: null, art: "field", working: true },
+  { id: "dragon", activity: "a soar on the Welkin",     blurb: "Fly a dragon up through the cloud sea.",                           url: "../dragon-flight/index.html", card: null, art: "cloud", working: true },
+  { id: "space",  activity: "a burn through the Veil",  blurb: "Lift off in the Rebethan, punch through the clouds and the ozone layer, and look back at the world.", url: "../space-ascent/index.html", card: null, art: "space", working: true },
 ];

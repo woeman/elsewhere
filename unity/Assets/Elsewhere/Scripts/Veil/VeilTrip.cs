@@ -121,7 +121,7 @@ namespace Elsewhere.Veil
             sc.GetComponent<MeshRenderer>().sharedMaterial = screen;
             Build.PointLight(transform, "Console glow", new Vector3(0, 1.5f, -0.4f), new Color(0.45f, 0.75f, 1f), 4f, 0.8f, false);
 
-            var sign = new GameObject("Sign").AddComponent<TextMesh>();
+            var sign = Build.Font(new GameObject("Sign").AddComponent<TextMesh>());
             sign.transform.SetParent(transform, false);
             sign.transform.localPosition = new Vector3(0, 2.05f, 0.1f);
             sign.transform.localRotation = Quaternion.Euler(0, 180, 0);

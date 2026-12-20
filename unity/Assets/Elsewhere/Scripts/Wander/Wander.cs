@@ -11,7 +11,8 @@ namespace Elsewhere
     /// </summary>
     public class WanderWorld
     {
-        /// <summary>Short id, lower case, no spaces: "wend", "pale", "skate", "car", "horse", "dragon", "space".</summary>
+        /// <summary>Short id, lower case, no spaces: "wend", "pale", "skate", "skate-lab", "car", "horse", "dragon", "space".
+        /// Use the same id as the world's web card in preview/wander/worlds.js.</summary>
         public string Id;
         /// <summary>The big words on the card: the activity, such as "a rove on the Wend".</summary>
         public string Activity;
@@ -42,7 +43,7 @@ namespace Elsewhere
         public const string MenuScene = "Title";
         public const string IslandScene = "Island";
         /// <summary>The order the cards appear in. A world registered with an id not in this list goes at the end.</summary>
-        public static readonly string[] Order = { "wend", "pale", "skate", "car", "horse", "dragon", "space" };
+        public static readonly string[] Order = { "wend", "pale", "skate", "skate-lab", "car", "horse", "dragon", "space" };
 
         static readonly List<WanderWorld> worlds = new List<WanderWorld>();
         public static IReadOnlyList<WanderWorld> Worlds => worlds;

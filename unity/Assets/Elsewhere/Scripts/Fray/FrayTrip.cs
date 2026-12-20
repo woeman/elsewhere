@@ -103,7 +103,7 @@ namespace Elsewhere.Fray
             stones.localScale = Vector3.one * 0.5f;
             foreach (var r in stones.GetComponentsInChildren<Renderer>()) if (r.sharedMaterial == veil) r.gameObject.AddComponent<Passable>().why = "a portal veil";
             Build.PointLight(transform, "Hoofstone glow", new Vector3(0, 1.6f, 0.8f), FrayArt.Hex(FrayArt.PortalCol), 7f, 1.1f, false);
-            var sign = new GameObject("Sign").AddComponent<TextMesh>();
+            var sign = Build.Font(new GameObject("Sign").AddComponent<TextMesh>());
             sign.transform.SetParent(transform, false);
             sign.transform.localPosition = new Vector3(0, 4.6f, 0.4f);
             sign.transform.localRotation = Quaternion.Euler(0, 180, 0);
