@@ -257,6 +257,10 @@ export const CARS = {
   },
 };
 
+// The Rally Hall's real rally cars (legends-art.js) join the same table.
+import { LEGEND_CARS } from './legends-art.js';
+Object.assign(CARS, LEGEND_CARS);
+
 export const CAR_COMMON = {
   tyre: '#16171a', brake: '#d33a2b', disc: '#77797d', grille: '#0d0e10',
   head: '#fffbe8', tail: '#d0141a', plate: '#f4f1e6', chrome: '#d9dde2', interior: '#151619',

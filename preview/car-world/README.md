@@ -39,6 +39,36 @@ Run: serve this folder with any static server (`npx http-server preview/car-worl
 - **Music hook for Cadence**: `window.ElsewhereMusic.play(url | AudioBuffer)` and `.stop()`; the game ducks the engine
   under it. Cues fire as `elsewhere:music-cue` events (`garage`, `drive`, `season`).
 
+## The Rally Hall (prototype, 20 Dec 2026)
+
+Will asked (20 Dec, voice) for a showcase room in the garage with lots of real rally cars, naming the white Castrol
+Celica with red and green, the red-and-white Mitsubishi Lancer and a Marlboro car. Branch `claude/rally-hall`.
+
+- **Where**: a door at the back of the rally bay (west wall, lit sign "RALLY HALL"), or the **Rally Hall →** tab.
+  Press **E** or controller **Y** in the garage to walk in.
+- **The hall**: a long showroom with sixteen plinths down both sides of a timber-beamed aisle, oldest by the door,
+  newest at the far end, a stage-map mural on the end wall, a tall year banner in each car's colours on the wall
+  behind it, and a placard on a stand beside each plinth.
+- **The cars** (in `legends.js` with their placard words and handling, shapes and paint in `legends-art.js`):
+  1964 Mini Cooper S (Hopkirk, red with a white roof, #37), 1973 Alpine-Renault A110 (French blue),
+  1976 Lancia Stratos HF (Alitalia), 1981 Ford Escort RS1800 (Rothmans, Vatanen), 1983 Lancia 037 (Martini),
+  1985 Audi Sport quattro S1 E2, 1985 Peugeot 205 T16 E2, 1992 Lancia Delta HF Integrale (Martini),
+  **1993 Toyota Celica GT-Four ST185 (Castrol)**, 1995 Subaru Impreza 555 (McRae), 1999 Toyota Corolla WRC
+  (Castrol), **1999 Mitsubishi Lancer Evo VI (Marlboro, red with white, Mäkinen)**, **2003 Peugeot 206 WRC
+  (Marlboro)**, 2004 Citroën Xsara WRC (Loeb), 2013 VW Polo R WRC (Ogier), 2022 Toyota GR Yaris Rally1
+  (Rovanperä).
+- **Controls**: left/right (stick, D-pad, A/D) goes to the next car down the aisle, up/down skips two, right stick
+  or I/J/K/L looks round the car (L swings right, I looks up; never inverted), A / Enter takes it out on the Braes,
+  B / Esc back to the garage.
+- **Liveries** are painted on canvases that wrap each body (`livery.js`): the body is lofted as two halves with
+  UVs so the right side mirrors the left while words read the right way. Sponsor names are plain lettering, not
+  logos. `paint(P)` in `legends-art.js` is where to restyle one.
+- **Not for public release as is**: the makes, sponsors and liveries are real trademarks (and two are tobacco
+  brands). Fine for Will's private prototype; swap for originals before anything is shown in public.
+- Tested in headless Chrome (software WebGL): the hall builds on first entry in about 3 s there, every car
+  rendered and checked by screenshot, look-round keys, driving a hall car out onto the Braes. Not tested: a real
+  controller, frame rate on Will's Mac, how each car feels.
+
 ## Controls
 
 Controller first. Keyboard camera is I, J, K, L (no mouse).

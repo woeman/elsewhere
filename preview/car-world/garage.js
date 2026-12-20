@@ -167,6 +167,18 @@ function build(scene, renderer, sound) {
     const t = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.3, BAY_D + 0.6), std(S.beam)); t.position.set(x0 + k * BAY_W / 2, WALL_H + 1.0, -BAY_D / 2); scene.add(t);
   }
   const westWall = new THREE.Mesh(new THREE.PlaneGeometry(BAY_D, WALL_H + 1.4), wallMat); westWall.rotation.y = Math.PI / 2; westWall.position.set(x0, (WALL_H + 1.4) / 2, -BAY_D / 2); scene.add(westWall);
+  // the door at the back of the rally bay into the Rally Hall (hall.js)
+  {
+    const hz = -3.2;
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 2.6), new THREE.MeshBasicMaterial({ color: '#ffd9a0' }));
+    glow.rotation.y = Math.PI / 2; glow.position.set(x0 + 0.02, 1.3, hz); scene.add(glow);
+    for (const dz of [-0.92, 0.92]) { const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.8, 0.16), std(S.beam)); jamb.position.set(x0 + 0.08, 1.4, hz + dz); scene.add(jamb); }
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 2.0), std(S.beam)); lintel.position.set(x0 + 0.08, 2.8, hz); scene.add(lintel);
+    const st = signTex(['RALLY HALL', 'sixteen legends · E / Y'], '#101114', '#f2c014');
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.62), new THREE.MeshStandardMaterial({ map: st, emissiveMap: st, emissive: '#ffffff', emissiveIntensity: 0.7, roughness: 0.6 }));
+    sign.rotation.y = Math.PI / 2; sign.position.set(x0 + 0.04, 3.35, hz); scene.add(sign);
+    const hallLight = new THREE.PointLight('#ffcf8a', 8, 7, 2); hallLight.position.set(x0 + 0.8, 2.2, hz); scene.add(hallLight);
+  }
   // front wall above the doors and between them
   const header = new THREE.Mesh(new THREE.BoxGeometry(totalW, 1.4, 0.3), wallMat); header.position.set(0, WALL_H + 0.7, 0.15); scene.add(header);
   for (let k = 0; k <= BAYS.length; k++) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.4, WALL_H, 0.4), std(S.beam)); p.position.set(x0 + k * BAY_W, WALL_H / 2, 0.15); scene.add(p); }

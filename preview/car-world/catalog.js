@@ -32,5 +32,9 @@ export const CATALOG = [
   { id: 'comet', bay: 'vintage', name: 'Comet Fastback 390', year: 1968, mass: 1500, power: 11.0, top: 225, grip: 0.84, dirtGrip: 0.78, drive: 1.0, slide: 0.85, assist: 0.55, downforce: 0.0, susp: 0.85, sound: 'v8muscle' },
 ];
 
+// The Rally Hall's line-up drives on the same physics (legends.js). They are not in a bay.
+import { LEGENDS } from './legends.js';
+CATALOG.push(...LEGENDS);
+
 export const byId = Object.fromEntries(CATALOG.map(c => [c.id, c]));
 export const carsInBay = bay => CATALOG.filter(c => c.bay === bay);

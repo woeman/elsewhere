@@ -13,6 +13,7 @@
 //   B (hold) look back                       B (hold) look back
 //   View map, Menu (tap) pause               Tab map, Esc pause, P photo mode
 //   Menu (hold) / M: back to the Wander cards (handled by preview/wander/wander-return.js)
+// In the garage: E / Y walks into the Rally Hall.
 // In menus: D-pad / stick / arrows / WASD move, A / Enter / Space choose, B / Esc back.
 
 const keys = new Set();
@@ -96,6 +97,7 @@ export const input = {
       case 'down': return K('ArrowDown') || K('KeyS') || B(13);
       case 'ok': return K('Enter') || K('Space') || B(0);
       case 'back': return K('Escape') || K('Backspace') || B(1);
+      case 'hall': return K('KeyE') || B(3);
       case 'help': return K('Slash') || K('F1');
     }
     return false;

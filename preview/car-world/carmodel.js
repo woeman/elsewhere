@@ -2,6 +2,7 @@
 // origin on the ground under the middle of the wheelbase.
 import * as THREE from 'three';
 import { CARS, CAR_COMMON } from 'art';
+import { paintLivery, sideV, topV } from './livery.js';
 
 function interp(keys, u) {
   // smooth (cosine) interpolation through [u, value] keys
@@ -81,6 +82,46 @@ function loft(sections, colorFn) {
   return g;
 }
 
+// One side of the body (sign +1 right, -1 left) with UVs for a painted livery (livery.js).
+// Points of a half section: 0 bottom centre, 1..K+1 bottom corner, K+2..2K+2 top corner, last top centre.
+function loftHalf(sections, sign) {
+  const m = sections[0].half.length;
+  const pos = [], uv = [], idx = [];
+  const topFrom = (K + 1) + Math.ceil(K / 2) + 1; // first index painted from the top space
+  sections.forEach((s) => {
+    for (let k = 0; k < m; k++) {
+      const [x, y] = s.half[k];
+      pos.push(sign * x, y, s.z);
+      const U = sign > 0 ? 1 - s.u : s.u;
+      uv.push(U, k >= topFrom ? topV(x / Math.max(0.01, s.hw)) : sideV(y));
+    }
+  });
+  for (let si = 0; si < sections.length - 1; si++) {
+    for (let k = 0; k < m - 1; k++) {
+      const a = si * m + k, b = a + 1, d = a + m, e = d + 1;
+      if (sign > 0) idx.push(a, b, d, b, e, d); else idx.push(a, d, b, b, d, e);
+    }
+  }
+  // end caps (each half closes its own side of the nose and tail)
+  for (const [si, first] of [[0, true], [sections.length - 1, false]]) {
+    const s = sections[si];
+    let cy = 0; for (const p of s.half) cy += p[1]; cy /= s.half.length;
+    const centre = pos.length / 3;
+    pos.push(0, cy, s.z); uv.push(sign > 0 ? 1 - s.u : s.u, sideV(cy));
+    for (let k = 0; k < m - 1; k++) {
+      const a = si * m + k, b = a + 1;
+      const flip = (first ? 1 : -1) * sign > 0;
+      if (flip) idx.push(centre, b, a); else idx.push(centre, a, b);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
 function numberTexture(text, bg = '#f4f1e6', ink = '#111') {
   const c = document.createElement('canvas'); c.width = 128; c.height = 128;
   const g = c.getContext('2d');
@@ -149,8 +190,18 @@ export function buildCar(id) {
     // rear panel darker diffuser zone
     if (u < 0.015 && y01 < 0.35) c.copy(col.grille);
   };
-  const paint = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.08 });
-  const body = new THREE.Mesh(loft(bodySecs, bodyColor), paint);
+  let body;
+  if (A.paint) {
+    // a painted livery: two halves, each wrapped in its own canvas (livery.js)
+    body = new THREE.Group();
+    for (const sign of [1, -1]) {
+      const m = new THREE.MeshPhysicalMaterial({ map: paintLivery(A, sign > 0), roughness: 0.3, metalness: 0.12, clearcoat: 1, clearcoatRoughness: 0.06 });
+      body.add(new THREE.Mesh(loftHalf(bodySecs, sign), m));
+    }
+  } else {
+    const paint = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.08 });
+    body = new THREE.Mesh(loft(bodySecs, bodyColor), paint);
+  }
   group.add(body);
 
   // --- Cabin (glasshouse) ---
@@ -171,12 +222,13 @@ export function buildCar(id) {
   }
   const cabColor = (c, u, x, y, k, s) => {
     const y01 = (y - s.yb) / Math.max(0.01, s.yt - s.yb);
-    const isRoof = s.rise > 0.97 && k > 0.86;
+    const isRoof = s.rise > 0.97 && k > (A.roofK ?? 0.86); // roofK: how far down the sides the painted roof reaches
     c.copy(col.glass);
-    if (isRoof && !A.glassRoof) c.copy(col.body);
+    if (isRoof && !A.glassRoof) c.copy(col.roof || col.body);
     if (liv === 'rally' && isRoof) c.copy(col.accent);
     if (liv === 'stripes' && isRoof && Math.abs(x) / s.hw > 0.07 && Math.abs(x) / s.hw < 0.24) c.copy(col.stripe);
-    if (y01 < 0.06) c.copy(col.body);
+    if (y01 < 0.06) c.copy(col.belt || col.body);
+    if (A.banner && !isRoof && y01 > 0.82 && s.u > C.r1 - 0.01) c.copy(col.banner); // sponsor strip atop the windscreen
   };
   const glassMat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.5, clearcoat: 1, clearcoatRoughness: 0.03 });
   const cabin = new THREE.Mesh(loft(cabSecs, cabColor), glassMat);
@@ -366,6 +418,6 @@ export function buildCar(id) {
     group, wheels, spec: A, track, wheelbase: WB, R, driverSeat, driverHeight, interior: seat,
     setBrake(v) { tailMat.emissiveIntensity = 0.6 + v * 2.4; },
     setHeadlights(v) { headMat.emissiveIntensity = 0.4 + v * 2.5; },
-    dispose() { group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); } }); },
+    dispose() { group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.map?.isCanvasTexture) o.material.map.dispose(); } }); },
   };
 }

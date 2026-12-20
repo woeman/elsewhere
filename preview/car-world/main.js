@@ -8,6 +8,8 @@ import { Car } from './physics.js';
 import { input, usingPad } from './input.js';
 import { Sound } from './audio.js';
 import { makeGarage } from './garage.js';
+import { makeHall } from './hall.js';
+import { LEGENDS, HALL_WORDS } from './legends.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 
 const $ = id => document.getElementById(id);
@@ -46,6 +48,11 @@ function resize() {
   renderer.setSize(w, h);
   camera.aspect = w / h; camera.updateProjectionMatrix();
   if (garage) { garage.camera.aspect = w / h; garage.camera.updateProjectionMatrix(); }
+  if (hall) { // frame the car right of centre so the info card on the left doesn't cover it
+    hall.camera.aspect = w / h;
+    if (w > 760) hall.camera.setViewOffset(w, h, -w * 0.14, 0, w, h); else hall.camera.clearViewOffset();
+    hall.camera.updateProjectionMatrix();
+  }
 }
 addEventListener('resize', resize);
 
@@ -53,7 +60,7 @@ const say = t => { $('loadmsg').textContent = t; };
 const frame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
 
 // ---------------------------------------------------------------------------------------------
-let world, garage, car = null, carSpec = null;
+let world, garage, hall = null, car = null, carSpec = null;
 let mode = 'title';
 const state = {
   seasonT: 0.05, seasonTarget: null, camMode: 0, lookYaw: 0, lookPitch: 0, camYaw: 0, camPos: new THREE.Vector3(), camInit: false,
@@ -89,7 +96,7 @@ async function boot() {
   $('title').classList.add('show');
   mode = 'title';
   requestAnimationFrame(loop);
-  window.__braes = { get car() { return car; }, get mode() { return mode; }, state, world, garage, input, startDrive, enterGarage, sim(seconds, inp) { // test hook: step physics at a fixed 60 Hz without the render loop
+  window.__braes = { get car() { return car; }, get mode() { return mode; }, get hall() { return hall; }, enterHall, state, world, garage, input, startDrive, enterGarage, sim(seconds, inp) { // test hook: step physics at a fixed 60 Hz without the render loop
       const I = { steer: 0, throttle: 0, brake: 0, handbrake: false, analog: true, ...inp };
       for (let k = 0; k < Math.round(seconds * 60); k++) { car._thr = I.throttle; car.step(1 / 60, I, { frozen: world.isFrozen(), winter: winterness() }); }
       return { pos: car.pos.toArray().map(v => +v.toFixed(1)), mph: Math.round(mph(car.speed)), grounded: car.grounded, gear: car.gear, upY: +new THREE.Vector3(0, 1, 0).applyQuaternion(car.q).y.toFixed(2), drift: +car.drift.toFixed(2), heading: +car.heading().toFixed(2), comp: car.wheels.map(w => +w.comp.toFixed(2)) };
@@ -116,8 +123,10 @@ function renderGarageUI() {
   if (!garage) return;
   const gs = garage.state, bay = garage.bays[gs.bay];
   const c = bay.cars[bay.index];
-  $('tabs').innerHTML = BAYS.map((b, i) => `<button class="tab${i === gs.bay ? ' on' : ''}" data-bay="${i}">${WORDS.classes[b].name}</button>`).join('');
-  $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { garage.selectBay(+b.dataset.bay); });
+  $('tabs').innerHTML = BAYS.map((b, i) => `<button class="tab${i === gs.bay ? ' on' : ''}" data-bay="${i}">${WORDS.classes[b].name}</button>`).join('')
+    + `<button class="tab hall" id="hall-tab">${HALL_WORDS.enter} →</button>`;
+  $('tabs').querySelectorAll('button[data-bay]').forEach(b => b.onclick = () => { garage.selectBay(+b.dataset.bay); });
+  $('hall-tab').onclick = () => { if (mode === 'garage') enterHall(); };
   $('car-name').textContent = c.name;
   $('car-meta').textContent = `${c.year} · ${WORDS.classes[c.bay].name} · ${bay.index + 1} of ${bay.cars.length}`;
   $('car-blurb').textContent = WORDS.classes[c.bay].blurb;
@@ -127,8 +136,11 @@ function renderGarageUI() {
 function hints() {
   const pad = usingPad;
   if (mode === 'garage') $('ghint').innerHTML = pad
-    ? '<kbd>◀ ▶</kbd> bay &nbsp; <kbd>▲ ▼</kbd> swap car &nbsp; <kbd>A</kbd> drive out &nbsp; <kbd>R-stick</kbd> look'
-    : '<kbd>A</kbd><kbd>D</kbd> bay &nbsp; <kbd>W</kbd><kbd>S</kbd> swap car &nbsp; <kbd>Enter</kbd> drive out &nbsp; <kbd>I J K L</kbd> look';
+    ? '<kbd>◀ ▶</kbd> bay &nbsp; <kbd>▲ ▼</kbd> swap car &nbsp; <kbd>A</kbd> drive out &nbsp; <kbd>Y</kbd> Rally Hall &nbsp; <kbd>R-stick</kbd> look'
+    : '<kbd>A</kbd><kbd>D</kbd> bay &nbsp; <kbd>W</kbd><kbd>S</kbd> swap car &nbsp; <kbd>Enter</kbd> drive out &nbsp; <kbd>E</kbd> Rally Hall &nbsp; <kbd>I J K L</kbd> look';
+  if (mode === 'hall') $('hhint').innerHTML = pad
+    ? '<kbd>◀ ▶</kbd> next car &nbsp; <kbd>▲ ▼</kbd> skip two &nbsp; <kbd>R-stick</kbd> look round it &nbsp; <kbd>A</kbd> take it out &nbsp; <kbd>B</kbd> back to the garage'
+    : '<kbd>A</kbd><kbd>D</kbd> next car &nbsp; <kbd>W</kbd><kbd>S</kbd> skip two &nbsp; <kbd>I J K L</kbd> look round it &nbsp; <kbd>Enter</kbd> take it out &nbsp; <kbd>Esc</kbd> back to the garage';
 }
 $('swap-up').onclick = () => garage?.swapCar(-1);
 $('swap-down').onclick = () => garage?.swapCar(1);
@@ -148,6 +160,48 @@ function goDrive() {
   document.body.dataset.mode = 'leaving';
   sound.setEngine(garage.current().sound);
   garage.driveOut((spec) => { flash(() => startDrive(spec.id)); });
+}
+
+// ---------------------------------------------------------------------------------------------
+// The Rally Hall (hall.js): built the first time you walk in
+// ---------------------------------------------------------------------------------------------
+function renderHallUI() {
+  if (!hall) return;
+  const i = hall.state.index, c = LEGENDS[i];
+  $('hall-name').textContent = c.name;
+  $('hall-meta').textContent = `${c.year} · ${c.team}`;
+  $('hall-crew').textContent = c.crew;
+  $('hall-feat').textContent = c.feat;
+  $('hall-stats').innerHTML = Object.entries(STAT).map(([k, f]) => `<div class="stat"><span>${k}</span><i><b style="width:${Math.round(Math.max(0.08, f(c)) * 100)}%"></b></i></div>`).join('');
+  $('hall-strip').innerHTML = LEGENDS.map((l, k) => `<button class="${k === i ? 'on' : ''}" data-i="${k}" title="${l.year} ${l.name}">${String(l.year).slice(2)}</button>`).join('');
+  $('hall-strip').querySelectorAll('button').forEach(b => b.onclick = () => hall.select(+b.dataset.i));
+  hints();
+}
+$('hall-drive').onclick = () => { if (mode === 'hall') hallDrive(); };
+$('hall-back').onclick = () => { if (mode === 'hall') leaveHall(); };
+
+async function enterHall() {
+  mode = 'entering';
+  const f = $('flash'); f.classList.add('on');
+  await new Promise(r => setTimeout(r, 380));
+  if (!hall) {
+    hall = await makeHall(renderer);
+    hall.state.onChange = renderHallUI;
+    resize();
+    renderer.compile(hall.scene, hall.camera);
+  }
+  hall.enter();
+  sound.recordPlayer(false);
+  mode = 'hall'; document.body.dataset.mode = 'hall';
+  renderHallUI();
+  sound.cue('hall');
+  setTimeout(() => f.classList.remove('on'), 120);
+}
+function leaveHall() { mode = 'entering'; flash(() => enterGarage()); }
+function hallDrive() {
+  const spec = hall.current();
+  mode = 'entering';
+  flash(() => startDrive(spec.id));
 }
 
 function flash(mid) {
@@ -444,9 +498,21 @@ function loop(now) {
     renderer.render(garage.scene, garage.camera);
   } else if (mode === 'garage' || mode === 'leaving') {
     if (mode === 'garage' && input.pressed('ok')) goDrive();
+    else if (mode === 'garage' && input.pressed('hall')) enterHall();
     garage.update(dt, input);
     if (driver) { standDriverInGarage(); driver.root.visible = driver.ready && mode === 'garage'; driver.update(dt, { speed: 0 }); }
     sound.update(null, dt, false);
+    renderer.render(garage.scene, garage.camera);
+  } else if (mode === 'hall' || (mode === 'entering' && hall && document.body.dataset.mode === 'hall')) {
+    if (mode === 'hall') {
+      if (input.pressed('ok')) hallDrive();
+      else if (input.pressed('back') || input.pressed('pause')) leaveHall();
+    }
+    hall.update(dt, input, mode === 'hall');
+    sound.update(null, dt, false);
+    renderer.render(hall.scene, hall.camera);
+  } else if (mode === 'entering' && garage && document.body.dataset.mode === 'garage') {
+    garage.update(dt, input);
     renderer.render(garage.scene, garage.camera);
   } else if (mode === 'drive' || mode === 'pause') {
     if (driver && car && driver.root.parent === car.model.driverSeat) {

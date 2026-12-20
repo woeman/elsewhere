@@ -1,6 +1,7 @@
 // All the words the player sees, in one place, so names can change without touching mechanics.
-// Names are PROPOSED for Will to pick. No real car brands or models anywhere: every car is an
-// original design with an invented name.
+// Names are PROPOSED for Will to pick. The garage bays use no real car brands or models: every car
+// there is an original design with an invented name. (The Rally Hall is the exception: real rally
+// cars, at Will's request, private prototype only. Its words are in legends.js.)
 
 export const WORDS = {
   // Activity + world, in the style of "a rove on the Wend" and "a drop on the Pale".
