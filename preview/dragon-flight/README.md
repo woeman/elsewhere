@@ -1,7 +1,7 @@
 # A soar on the Welkin: dragon cloud flight (PROPOSED preview)
 
 Status: **PROPOSED**. Not canon, not merged. A web preview of the dragon-riding world, so Will can try it
-without his Mac. One page, `index.html` (three.js 0.160 from jsdelivr). The Unity version comes once Will likes the feel.
+without his Mac. One page, `index.html` (three.js 0.160 from jsdelivr). The Unity port is in `unity/Assets/Elsewhere/Scripts/Welkin/` (see the end of this file).
 
 Name ideas, in the style of "a rove on the Wend": **a soar on the Welkin** (used here; welkin = the vault of the sky),
 with the cloud sea called **the Fleece**. Others: "a stoop on the Fleece", "a wheel on the Lofts", "a climb on the Blanch".
@@ -55,3 +55,13 @@ Tested in headless Chrome (software GL): the page builds with no script errors; 
 deck, inside cloud, above the Fleece, 1,500 m and 2,600 m, in all three lights; a scripted flight with the keyboard
 (climb with flaps from 70 m to 2,450 m in 70 s, level flight about 210 km/h, stoop to the 380 km/h cap, glide recovery);
 zone events fire. Not tested: a real GPU, frame rate on a phone, a real controller, touch, the audio by ear.
+
+## Unity port (19 Dec 2026, not yet played in the editor)
+`Scripts/Welkin/` and `Resources/Welkin/` (five shaders and a shared `WelkinCommon.hlsl`). Built in code in a
+runtime scene called "Welkin", like the Pale. The flight model, camera, sky, cloud deck, towers, the grey,
+the glory, cloud rays, zones and audio use the same numbers as this page; `WelkinArt.cs` holds the same ART
+block (sRGB hex), so a palette can be pasted across. Two ways in: the Wander card "dragon", or on Haven Isle
+by blowing the dragon horn inside the twin peak lookout's stone ring (E / X). Landing (pause menu) goes back
+to Haven Isle beside the horn. Music hook: `WelkinGame.ZoneChanged` and clips in `Resources/Welkin/Music`
+named with a zone. Compile-checked with `tools/unity-typecheck`; the shaders and the look still need a run on
+Will's Mac. Left out for now: the pitch-invert switch (Will wants nothing inverted), the quality toggle, touch.

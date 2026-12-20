@@ -76,6 +76,16 @@ X +4..+20, Z -26..-6, with the Hoofstone at about X +12, Z -30 facing landward, 
 (X -8, Z -22). The boat shed, skate room and car garage are all west of X -2.
 
 ## Not done yet
-- Unity port (planned: `Scripts/Fray`, `Graphics.RenderMeshInstanced` for near soldiers, the same impostor bake for far ones, sim in a Burst job).
 - Real models: the horse, rider and soldiers are placeholder shapes in `art.js`, ready for Meshy CC0 swaps.
 - Tested in headless Chrome with software rendering (no GPU), so frame rates there say nothing about a real machine. The resolution drops a step on its own if a machine runs below about 38 fps.
+
+## Unity port (claude/unity-polish-round2)
+`unity/Assets/Elsewhere/Scripts/Fray` and `Resources/Fray` (shaders), built in code like the other worlds:
+- `FrayField`, `FrayArmy`, `FrayNoise`: fields.js, army.js and noise.js ported number for number (the battle sim runs on the main thread; plain arrays, no Burst yet).
+- `FrayWorld`, `FrayArt`, `FrayFx`, `FrayWords`: land, sky, grass, weather, the art builders, spell effects and the words. Art and words stay in their own files for ChatGPT.
+- `FrayCrowd` + `FrayCrowd.shader`: every soldier is an instance of his kind's mesh, posed in the vertex shader from a GraphicsBuffer (`Graphics.RenderMeshPrimitives`). No impostors: within 70 m they cast shadows, further out they don't. Arrows are instanced, torches are glow quads, banners wave per regiment.
+- `FrayAudio` (sfx.js) and `FrayMusic` (music.js's pipe band, synthesised sample by sample). Cadence hook: clips in `Resources/Fray/Music/<place>` or `Resources/Fray/Music` replace the band, or set `FrayMusic.Provider`. Recorded one-shots can go in `Resources/Fray/Sfx` by name.
+- `FrayGame`: main.js's loop, camera, Bard's eye, photo mode, spells, chronicle (PlayerPrefs) and menus. The menu adds "Home to Haven Isle", Controls and "Back to the Wander cards".
+- `FrayTrip`: runtime scene "Fray", the Wander card `horse`, and the Hoofstone on Haven Isle (stones at half size at about X +12, Z -30, a timber stable and a paddock with Brannoch grazing). E / X by the stones opens the battle list.
+- Mirroring: the world keeps the web's numbers and draws mirrored; only the input signs flip, so nothing is inverted (A left, L looks right, I looks up). M and holding Start stay Wander's back key; tap Start or Enter for the menu.
+- Compile-checked only (tools/unity-typecheck). Not yet run in the Unity editor: shaders, frame rate and the look are untested.

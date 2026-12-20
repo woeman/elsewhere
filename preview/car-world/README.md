@@ -74,3 +74,23 @@ seasons, frozen loch shader, HUD, minimap, toasts. **Not tested**: a real contro
 standard mapping), frame rate on Will's Mac, and how the handling feels in a human's hands. Expect tuning.
 
 See `ART-DIRECTION.md` for how to restyle it.
+
+## Unity port (claude/unity-polish-round2)
+
+`unity/Assets/Elsewhere/Scripts/Car/` and `unity/Assets/Elsewhere/Resources/Car/` hold a full port, built in
+code like the Pale and the Orrery (runtime scene "Braes"):
+
+- CarWorld / CarNoise: the land, loch, cliffs, roads, activities and scenery, number for number. A dotnet
+  harness matched the web's heights, road splines, activities and scenery counts exactly.
+- CarPhysics: the handling, matched against physics.js to float precision on three cars.
+- CarArt + shaders (CarLit, CarTerrain, CarWater, CarSky, CarFx): the four seasons, weather, castle,
+  cottages, lighthouse, standing stones, portal, trees, sheep and Highland cattle.
+- CarModel: the 12 original cars. CarGarage: the four bays, lifts and roller doors. CarAudio: synthesised
+  engines and one-shots (music clips go in Resources/Car/Music).
+- CarGame: garage, driving, cameras, speed traps, danger signs, drift zones, skill chains, minimap and map,
+  pause menu, controls card. CarTrip: the Wander card "car" and a garage door on Haven Isle, on the shore
+  behind the longship jetty, the next add-on past the board shed (26 m along the shore). E / X opens it.
+
+Unity is left-handed, so the same numbers draw the world mirrored; only input-to-rotation signs flip, so
+nothing is inverted (A / stick left turns left, L looks right, I looks up). Compile-checked with
+tools/unity-typecheck; not yet run in the editor, so the shaders and look are untested.
