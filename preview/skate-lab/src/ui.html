@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#151918"><title>Skate Lab</title><style>/*CSS*/</style></head>
+<body><main aria-label="Skate Lab prototype"><canvas id="view" aria-label="3D practice plaza, side-on skater, yellow-edged ledge and bank"></canvas>
+<header class="top"><div class="identity"><span class="stamp">SL</span><div><h1>Skate Lab</h1><p>CONCRETE STUDY 03</p></div></div><div class="actions"><a class="wanderBack" href="../wander/index.html#cards">Back to Wander</a><button id="viewBtn" aria-pressed="false">Side camera</button><button id="sound" aria-pressed="false">Sound off</button><button id="settings" aria-expanded="false" aria-controls="panel">Setup</button></div></header>
+<div class="readout"><span id="state" data-test="state">ROLL</span><span id="speed" data-test="speed">0.0 m/s</span><span id="inputDevice">KEYBOARD</span></div>
+<section id="guide" aria-label="How to play"><span class="tag">CONTROLLER-FIRST PROTOTYPE</span><h2>Find your line.</h2><p>Two quarter pipes, plus the ledges, rails, bank and stairs. Pick your line.</p><button id="start">Skate now</button> <button id="demo">Watch the ledge line</button><p class="micro">W push · A/D steer · Space ollie · T/L/H advanced flips · R reset</p></section>
+<aside id="panel" hidden aria-label="Skate setup">
+ <div class="panelHeader"><h2>Setup</h2><button id="close" aria-label="Close settings">Close</button></div>
+ <div class="form"><label>Rail forgiveness <output id="catchOut"></output><input id="catchWidth" type="range" min=".18" max=".8" step=".01"></label>
+ <label>Flick timing <output id="flickOut"></output><input id="flickWindow" type="range" min=".09" max=".38" step=".01"></label>
+ <label>Steering response <output id="turnOut"></output><input id="turnRate" type="range" min="1.1" max="3.3" step=".01"></label>
+ <label>Move ledge sideways <output id="ledgeOut"></output><input id="ledgeX" type="range" min=".2" max="3" step=".05"></label>
+ <button id="export">Export park &amp; tuning</button><button id="restore">Restore defaults</button></div>
+ <p><button id="northPipe">Start at north quarter</button> <button id="southPipe">Start at south quarter</button></p>
+ <p>Keyboard stick: hold <b>K</b>, release and tap <b>I</b> to pop. Hold <b>;</b> (virtual stick right) as you tap I for kickflip; hold <b>J</b> for heelflip. Shortcuts: <b>F</b> kickflip, <b>T</b> tre flip, <b>L</b> laser flip, <b>H</b> hardflip.</p>
+ <p>Gamepad: left stick steers, right stick loads and flicks, A/X push, B brakes. Hold LB and click right stick to set marker, or left stick to return.</p>
+</aside>
+<div id="cue" role="status" aria-live="polite"></div>
+<div id="line" data-test="line"></div>
+<footer><div class="keys"><b>W</b> push &nbsp; <b>A/D</b> carve &nbsp; <b>K→I</b> flick &nbsp; <b>Space</b> ollie &nbsp; <b>F/T/L/H</b> flips</div><div class="right"><button id="replay">Demo</button><button id="mark">P · Mark</button><button id="reset">R · Reset</button></div></footer>
+<div class="touch" aria-label="Touch controls"><button data-hold="left">Left</button><button data-hold="right">Right</button><button data-hold="push">Push</button><button data-pop="Ollie">Ollie</button><button data-pop="Kickflip">Flip</button></div>
+</main><script>/*PARK*/</script><script>/*CORE*/</script><script>/*COMMUTER*/</script><script>/*APP*/</script><script src="../wander/wander-return.js"></script></body></html>
