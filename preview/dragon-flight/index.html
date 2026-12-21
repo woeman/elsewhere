@@ -527,6 +527,279 @@ class MB { // a tiny port of MeshBuilder: collect pieces, merge into one mesh
   mesh(mat) { const geos = this.parts.map(g => { const n = g.index ? g.toNonIndexed() : g; if (!n.attributes.uv) n.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(n.attributes.position.count * 2), 2)); return n; });
     const g = mergeGeometries(geos, false); g.computeVertexNormals(); return new THREE.Mesh(g, mat); }
 }
+// Cloudreach • living wings. All anchors are in model space. Flight state is read-only.
+function createFlightWings(model) {
+  const V = THREE.Vector3, pi = Math.PI, {sin, cos, exp} = Math;
+  const wings = [], tips = [];
+  // A fixed seed keeps the mottling the same on both sides and leaves gameplay RNG alone.
+  function hideMap() {
+    let seed = 76349;
+    const rand = () => ((seed = Math.imul(1664525, seed)+1013904223 >>> 0) / 4294967296);
+    const cv = document.createElement('canvas'), n = 512;
+    cv.width = cv.height = n;
+    const ctx = cv.getContext('2d'), img = ctx.createImageData(n,n);
+    for (let y=0; y<n; ++y) for (let x=0; x<n; ++x) {
+      const u=x/n,v=y/n, i=4*(x+n*y);
+      const fibre = u*65 + 2.8*sin(v*4+u*8) + .6*sin(v*9+u*18);
+      const val = 202 + (fbm(u*9,v*18)-.5)*64 + (rand()-.5)*26
+        + 6*sin(fibre*4) + 3*sin(fibre*8+1) + (vnoise(u*89,v*181)-.5)*27;
+      img.data[i] = val+5; img.data[i+1] = val; img.data[i+2] = val-4; img.data[i+3]=255;
+    }
+    ctx.putImageData(img,0,0);
+    function vessel(x,y,dx,dy,depth) {
+      ctx.beginPath();ctx.moveTo(x,y);
+      ctx.bezierCurveTo(x+.58*dx,y+.25*dy, x+.6*dx+(rand()-.5)*32, y+.75*dy,x+dx,y+dy);
+      ctx.lineWidth=.65+depth*.7;ctx.strokeStyle='rgba(57,36,20,'+(.17+depth*.059)+')';ctx.stroke();
+      if(depth) {
+        vessel(x+dx,y+dy,dx*.54+(rand()-.5)*60,dy*.86,depth-1);
+        vessel(x+dx,y+dy,dx*.55-60*Math.sign(dx),dy*.73,depth-1);
+      }
+    }
+    for(const s of [-1,1]) for(let j=0;j<8;j++)
+      vessel(s===1 ? 2 : n-2, j*55+rand()*26, s*(34+rand()*70),47+rand()*65,2);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.flipY=false; tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4;
+    return tex;
+  }
+  const hide = hideMap();
+  const skin = new THREE.MeshStandardMaterial({ vertexColors:true, map:hide, side:THREE.DoubleSide,
+    bumpMap:hide, bumpScale:.018, roughness:.73 });
+  // Direct transmitted sunlight through the thinnest parts of the web. Keep the ribs opaque.
+  const sunlight = {value:0};
+  skin.onBeforeCompile = shader => {
+    shader.uniforms.wingLight = sunlight;
+    shader.uniforms.wingSun = U.uSun;
+    shader.fragmentShader = 'uniform float wingLight; uniform vec3 wingSun;\n' +
+      shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+        #include <emissivemap_fragment>
+        vec3 sunView = normalize(mat3(viewMatrix) * wingSun);
+        float backlit = smoothstep(-0.04,0.6,-dot(sunView,normal));
+        float tissue = smoothstep(0.03,0.39,diffuseColor.g);
+        float transmission = (0.16 + 0.84 * backlit) * tissue * wingLight;
+        totalEmissiveRadiance += vec3(0.65,0.285,0.065) * transmission;
+      `);
+  };
+  // Fine plate edges on the leading arm, independent from the torso material.
+  const mail = scales.clone();
+  mail.repeat.set(1.25,1.75);
+  const arm = new THREE.MeshStandardMaterial({vertexColors:true, side:THREE.DoubleSide,
+    bumpMap:mail, bumpScale:.062, roughness:.52, metalness:.03 });
+  arm.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
+      #include <color_fragment>
+      float scaleLight = texture2D(bumpMap, vBumpMapUv).r;
+      diffuseColor.rgb *= .71 + .49 * scaleLight + .17 * smoothstep(.57,.88,scaleLight);
+    `);
+  };
+  // Each surface is allocated once. Its edges share the same evaluated curves as the bones.
+  function sheet(parent, name, cols,rows, material, shade) {
+    const g = new THREE.BufferGeometry(), count=(cols+1)*(rows+1);
+    const positions = new THREE.BufferAttribute(new Float32Array(count*3),3).setUsage(THREE.DynamicDrawUsage);
+    const index=[], colors=[],uv=[];
+    for(let j=0;j<=rows;j++) for(let i=0;i<=cols;i++) {
+      const u=i/cols,v=j/rows,k=i+j*(cols+1);
+      const c=shade(u,v); colors.push(c.r,c.g,c.b); uv.push(u,v);
+      if(i<cols && j<rows) index.push(k,k+1,k+cols+1,k+1,k+cols+2,k+cols+1);
+    }
+    g.setIndex(index);
+    g.setAttribute('position',positions);
+    g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+    g.boundingSphere = new THREE.Sphere(new V(),16);
+    const mesh = new THREE.Mesh(g,material);
+    mesh.name=name;
+    parent.add(mesh);
+    return sample => {
+      let k=0;
+      for(let j=0;j<=rows;j++) for(let i=0;i<=cols;i++) {
+        const p=sample(i/cols,j/rows,i,j);
+        positions.setXYZ(k++,p.x,p.y,p.z);
+      }
+      positions.needsUpdate=true;
+      g.computeVertexNormals();
+    };
+  }
+  const deep=C('#193527'), moss=C('#49884c'), gild=C('#bdb869'), edge=C('#493c2d');
+  const membrane=C('#aeb05e'), rootTint=C('#4a693d'), border=C('#865631');
+  function webTint(u,v) {
+    const across=sin(pi*u), vein=Math.pow(across,.52);
+    const center=rootTint.clone().lerp(membrane,.19+.74*smooth(.06,.74,v));
+    center.lerp(border,.70*smooth(.78,1,v)).lerp(edge,.88*smooth(.947,1,v));
+    center.lerp(deep,1-vein).multiplyScalar(.73+.27*across+.07*sin(21*u+4*v));
+    return center;
+  }
+  function boneTint(u,v) {
+    const top=.5+.5*cos(2*pi*u);
+    return deep.clone().lerp(moss,.15+.74*top).lerp(gild,Math.pow(top,5)*(.17+.12*sin(v*13)))
+      .multiplyScalar(.87+.13*cos(v*19));
+  }
+  const clawTint=(u,v)=>C('#4b3823').lerp(C('#ffdf9b'),smooth(0,.83,v));
+  // All flexible spars are tapered elliptical lofts, with the section normal following the limb.
+  function buildSide(s) {
+    const group=new THREE.Group(), tip=new THREE.Object3D();
+    group.name=s>0 ? 'Port wing' : 'Starboard wing';
+    model.add(group); group.add(tip); tips.push(tip);
+    const A=new V(),B=new V(),Cw=new V(),H=new V(),flank=new V();
+    const end=Array.from({length:6},()=>new V());
+    const start=[A,B,Cw,Cw,Cw,Cw];
+    const tmp=new V(), up=new V(), axis=new V(), lateral=new V(), center=new V(), q=new V();
+    const X=new V(1,0,0), Y=new V(0,1,0);
+    let roll=0, phase=0, press=0, wind=0, fold=0, lift=0, action=0, curl=0;
+    function spar(name,curve,radius,aspect,segments=12,sides=9,tint=boneTint) {
+      const draw=sheet(group,name,sides,segments,arm,tint);
+      return () => draw((u,v,i)=>{
+        if(i===0) {
+          curve(Math.max(0,v-.008),axis);curve(Math.min(1,v+.008),q);
+          axis.subVectors(q,axis).normalize();
+          lateral.crossVectors(axis,Math.abs(axis.y)>.98 ? X:Y).normalize();
+          up.crossVectors(lateral,axis).normalize();
+          curve(v,center);
+        }
+        const r=radius(v);
+        return tmp.copy(center).addScaledVector(up,r*cos(u*2*pi)).addScaledVector(lateral,r*aspect*sin(u*2*pi));
+      });
+    }
+    function upper(v,p) {
+      p.lerpVectors(A,B,v); p.y+=.17*sin(v*pi); p.z-=.12*sin(v*pi);return p;
+    }
+    function lower(v,p) {
+      p.lerpVectors(B,Cw,v); p.y+=.11*sin(v*pi); p.z+=.29*sin(v*pi);return p;
+    }
+    function ray(i,v,p) {
+      const bow=sin(pi*v);
+      p.lerpVectors(start[i],end[i],v);
+      p.y+=bow*(i===0?.13:.37+press*.11-.12*fold)+.20*bow*v*curl;
+      p.x+=s*bow*[.21,.10,.08,.21,.38,.45][i]*(1-.8*fold);
+      p.z+=bow*[0,-.06,-.13,.03,.26,.45][i];
+      return p;
+    }
+    const bones=[];
+    // Scapular muscle sweeps back along the flank and compresses on the downstroke.
+    bones.push(spar('Scapula',(v,p)=>{
+      p.lerpVectors(H,A,v);p.x+=s*(.28+.09*press)*sin(pi*v);p.y+=.16*sin(pi*v);
+    },v=>.19+.45*sin(pi*v*.76)+.055*press,1.04,18,15));
+    bones.push(spar('Upper arm',upper,v=>.215+.36*(1-v)**2+.148*sin(v*pi)**2+.045*press*sin(pi*v),1.17,18,13));
+    bones.push(spar('Forearm',lower,v=>.135+.124*(1-v)+.06*cos(v*pi*1.6)**2,.97,14,12));
+    // Close the bending joints under rounded knuckles. A low overlapping crest
+    // carries the upper arm back into the scapula, clear of the rider's saddle.
+    function joint(name,pivot,rx,ry,rz,height=0,tip=0) {
+      const pad = sheet(group,name,14,10,arm,boneTint);
+      bones.push(()=>pad((u,v)=>{
+        const h=sin(pi*v),t=cos(pi*v);
+        return tmp.set(pivot.x+s*rx*h*sin(2*pi*u),pivot.y+height+ry*h*cos(2*pi*u)+tip*t,
+          pivot.z+rz*t);
+      }));
+    }
+    joint('Shoulder cap',A,.61,.57,.79,.01,.13);
+    joint('Elbow',B,.29,.29,.32,.012);
+    joint('Carpus',Cw,.23,.22,.31,.01);
+    const plateTint=(u,v)=>deep.clone().lerp(moss,.14+.52*cos(pi*(u-.5)))
+      .lerp(gild,.41*smooth(.54,.99,v)+.15*(1-Math.abs(2*u-1)));
+    for(let j=0;j<5;j++) {
+      const ridge=sheet(group,'Scapular scute',10,8,arm,plateTint);
+      bones.push(()=>ridge((u,v)=>{
+        const f=(j+.20+v*1.88)/6.7;
+        const x=2*u-1, w=.345*(1-.16*f)*(1-v**2);
+        const roof=.26*(1-x*x)+.09*(1-Math.abs(x));
+        tmp.lerpVectors(A,H,f);
+        tmp.x+=s*(.24+.39*sin(pi*f)+x*w);
+        tmp.y+=.36+.16*sin(f*pi)+roof*(1-v*.47)+.07*v-.22*x+.04*press;
+        tmp.z+=.16*x*x;
+        return tmp;
+      }));
+    }
+    bones.push(spar('Elbow hook',(v,p)=>{
+      p.copy(B);p.x+=s*(.045*v+.22*v*v);p.y+=.25*v-.22*v*v;p.z-=.67*v;
+    },v=>.169*(1-v)**1.2+.006,.83,9,8,clawTint));
+    bones.push(spar('Wrist spur',(v,p)=>{
+      p.copy(Cw);p.x+=s*(.36*v+.13*v*v);p.y+=.49*v-.22*v*v;p.z+=.52*v+.11*sin(v*pi);
+    },v=>.19*(1-v)**1.2+.007,.76,10,9,clawTint));
+    for(let k=1;k<=5;k++) {
+      bones.push(spar('Wing finger '+k,(v,p)=>ray(k,v,p),v=>
+        (.031+.089*(1-v)**1.52+.015*exp(-((v-.55)**2)/.002))*(k===5?1.46:1),.82,18,8));
+      bones.push(spar('Horn tip '+k,(v,p)=>{
+        ray(k,.94,p);
+        p.lerp(end[k],(v+.25)*1.8);
+        p.y-=.13*v*v;
+      },v=>.042*(1-v)+.004,.78,5,6,clawTint));
+    }
+    const left=new V(),right=new V(),rim=new V(),ridge=new V(),mid=new V();
+    const webs = [];
+    for(let k=0;k<5;k++) {
+      const draw=sheet(group,'Patagium '+k,14,20,skin,webTint);
+      const scallop=[.52,.87,.9,.79,.59][k];
+      webs.push(()=>draw((u,v,i)=>{
+        if(i===0) {ray(k,v,left);ray(k+1,v,right);}
+        tmp.lerpVectors(left,right,u);
+        const w=sin(pi*u);
+        if(k<2){
+          (k===0?upper:lower)(u,rim);
+          ridge.lerpVectors(start[k],start[k+1],u);
+          tmp.addScaledVector(rim.sub(ridge),(1-v)**2);
+        }
+        // The leech scoops in between fingers. Small worn notches stay fixed on the hide.
+        const wear=.075*exp(-((u-(k%2?.73:.29))**2)*840)+.028*cos(33*u+17*k);
+        mid.lerpVectors(start[k],start[k+1],u).sub(tmp).normalize();
+        tmp.addScaledVector(mid,w*v**3*(scallop+wear)*(1-.71*fold));
+        const flutter=sin(13*v-15*wind+3.3*k+u*3)*(.052+.025*action);
+        const camber=((.18+.10*press)*sin(pi*v)+.095*v+flutter*v**3)*w*(1-.72*fold);
+        tmp.y+=camber*cos(roll);
+        tmp.x+=s*camber*sin(roll);
+        return tmp;
+      }));
+    }
+    function pose(f,t) {
+      phase=f.flapPhase*2*pi;
+      fold=f.fold;
+      wind=t;
+      action=f.effort*(1-fold);
+      const inside=Math.max(0,-s*f.bank);
+      const power=cos(phase), recovery=Math.max(0,-power)*action;
+      press=.5*action*(1+power);
+      const amp=(.082+.60*f.effort)*(1-fold);
+      // Feather the downstroke close to the water without reducing the upstroke.
+      const surface = 1-smooth(2.5,13,f.pos.y);
+      const stroke = (offset, scale=1) => {
+        const a=amp*scale*sin(phase-offset);
+        return a>0 && surface>0 ? a+surface*(scale*.14*Math.tanh(a/(scale*.14))-a) : a;
+      };
+      lift=stroke(0);
+      // A slight phase lag travels down the leading edge to the long flexible fingers.
+      roll=lift+.035+.12*inside-.2*fold;
+      const wrist=stroke(.46,1.15)-.095+.15*inside+.03*sin(t*2.7+s)-.04*fold;
+      curl=stroke(.93);
+      const sweep=.87*fold+.19*recovery+.09*inside;
+      const span=1-.57*fold-.13*recovery-.06*inside;
+      A.set(s*1.09,.78+.14*lift,1.64-.14*press);
+      H.set(s*.74,.35,-.70);
+      B.set(s*(1.09+2.79*cos(roll)*span),A.y-2.79*sin(roll)+.38,.30-1.52*sweep);
+      // Draw the wrist back just before a steep dive meets the surface.
+      const skimSweep = 1.04*surface*smooth(.50,1.20,-f.pitch);
+      Cw.set(B.x+s*3.24*cos(wrist)*span,B.y-3.24*sin(wrist)+.41,2.86-5.6*sweep-skimSweep);
+      flank.set(s*1.05,.12,-2.23);
+      end[0].copy(flank);
+      end[1].set(s*(1.08+1.98*span),.07-.99*lift,-3.37-1.04*sweep);
+      const flex=1-.55*fold-.26*recovery-.095*inside;
+      const fall=sin(curl*1.19+.14*inside+.05);
+      function finger(i,length,depth,drop) {
+        end[i].set(Cw.x+s*length*cos(curl)*flex,Cw.y-drop-fall*length-.87*lift,
+          Cw.z-depth*(1-.47*fold)-(.7+length*.82)*sweep);
+      }
+      finger(2,-1.65,7.27,1.43);
+      finger(3, .94,6.93,1.38);
+      finger(4,3.17,5.53,1.19);
+      finger(5,4.83,2.62,.75);
+      tip.position.copy(end[5]);
+      for(const update of bones)update();
+      for(const update of webs)update();
+    }
+    wings.push({g:group,s,pose});
+  }
+  buildSide(-1); buildSide(1);
+  return {wings,tips,sunlight};
+}
+
+
 function buildDragon() {
   const root = new THREE.Group(), model = new THREE.Group(); root.add(model);
   const part = (parent, mb, mat) => { const m = mb.mesh(mat); parent.add(m); return m; };
@@ -551,16 +824,7 @@ function buildDragon() {
     if (i === 8) { mb = new MB(); mb.tris([[[0, 0, -0.9], [-0.7, 0, -1.5], [0, 0, -2.3]], [[0, 0, -0.9], [0, 0, -2.3], [0.7, 0, -1.5]]]); part(seg, mb, dMat.wing); }
     tail.push({ g: seg, phase: i * 0.45, amount: (3 + i * 1.2) * Math.PI / 180 }); link = seg;
   }
-  const wings = [], tips = [];
-  for (const s of [-1, 1]) {
-    const w = new THREE.Group(); w.position.set(s * 1.1, 0.85, 1.6); model.add(w);
-    const elbow = [s * 3.6, 0.6, 0.4], wrist = [s * 6.2, 0.9, 1.2];
-    const tp = [[s * 10.2, 0.3, -0.2], [s * 9.0, 0.1, -2.6], [s * 6.6, 0, -4.4], [s * 3.0, 0, -4.6]];
-    mb = new MB(); mb.beam([0, 0, 0], elbow, 0.32, 0.32); mb.beam(elbow, wrist, 0.24, 0.24); for (let f = 0; f < 3; f++) mb.beam(wrist, tp[f], 0.12, 0.12); mb.cone(wrist, 0.12, 0.6, 5); part(w, mb, dMat.dragon);
-    mb = new MB(); mb.tris([[[0, 0, 0], elbow, tp[3]], [elbow, wrist, tp[3]], [wrist, tp[2], tp[3]], [wrist, tp[1], tp[2]], [wrist, tp[0], tp[1]], [[0, 0, 0], tp[3], [s * 0.2, -0.2, -2.6]]]); part(w, mb, dMat.wing);
-    const tip = new THREE.Object3D(); tip.position.set(...tp[0]); w.add(tip); tips.push(tip);
-    wings.push({ g: w, s });
-  }
+  const { wings, tips, sunlight } = createFlightWings(model);
   // Fallback rider: a hooded warlock in a dark robe, replaced by The Commuter if the model loads.
   const rider = new THREE.Group(); rider.position.set(0, 1.42, 2.0); model.add(rider);
   const robe = new THREE.MeshStandardMaterial({ color: C('#2c2238'), roughness: 0.8 });
@@ -569,7 +833,7 @@ function buildDragon() {
   const cloak = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.2, 1, 6), new THREE.MeshStandardMaterial({ color: C('#4a1f3a'), roughness: 0.8, side: THREE.DoubleSide }));
   cloak.position.set(0, 0.6, -0.3); rider.add(cloak);
   root.scale.setScalar(ART.dragon.scale);
-  return { root, model, neck, wings, tail, tips, rider, cloak, fallback: [r1, hood, cloak] };
+  return { root, model, neck, wings, tail, tips, sunlight, rider, cloak, fallback: [r1, hood, cloak] };
 }
 const D = buildDragon(); scene.add(D.root);
 let rider = null;   // The Commuter (see loadRider)
@@ -826,14 +1090,10 @@ function animateDragon(dt, t) {
   const e = F.effort;
   F.flapPhase += dt * (0.55 + 2.2 * e) * (1 - F.fold * 0.8);
   const s = Math.sin(F.flapPhase * Math.PI * 2);
-  const amp = (0.12 + 0.62 * e) * (1 - F.fold);
-  const beat = s * amp + 0.06 - F.fold * 0.25;
   if (e > 0.25 && s < 0 && F.lastBeat >= 0) whoosh(e * (1 - F.fold));
   F.lastBeat = s;
-  for (const w of D.wings) {
-    w.g.rotation.set(0, w.s * F.fold * 1.05, -w.s * beat);
-    w.g.scale.x = 1 - F.fold * 0.35;
-  }
+  for (const w of D.wings) w.pose(F,t);
+  D.sunlight.value = sunVis;
   D.model.position.y = -s * 0.35 * e;
   D.neck.rotation.set(Math.sin(F.flapPhase * Math.PI * 2 + 1) * 0.05 - (F.roarT > 0 ? 0.35 * Math.min(1, F.roarT) : 0), -F.bank * 0.4, 0);
   for (const tl of D.tail) { const q = t * 1.6 + tl.phase; tl.g.rotation.set(Math.sin(q * 0.7) * tl.amount * 0.4 + F.fold * 0.03, Math.sin(q) * tl.amount + F.bank * 0.05, 0); }
