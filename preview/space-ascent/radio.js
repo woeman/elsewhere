@@ -260,6 +260,8 @@ export class Radio {
     this.stations = STATIONS.map((s) => ({ ...s }));
     this.freq = this.stations[HOME].freq;
     this.on = true; this.vol = 0.7; this.interference = 0;
+    // External attenuation is confined to the original pirate transmitter.
+    this.pirateReception = 1;
     const g = (v) => { const n = ctx.createGain(); n.gain.value = v; return n; };
     const f = (type, fr, q = 0.7) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = fr; b.Q.value = q; return b; };
 
@@ -333,7 +335,8 @@ export class Radio {
     let best = null, bestStr = 0;
     for (const s of this.stations) {
       const d = Math.abs(s.freq - this.freq);
-      const str = Math.pow(Math.max(0, 1 - Math.max(0, d - 0.06) / 0.38), 2);
+      const dial = Math.pow(Math.max(0, 1 - Math.max(0, d - 0.06) / 0.38), 2);
+      const str = s.gen === 'bossa' && s.freq === 99.3 ? dial * this.pirateReception : dial;
       s.str = str;
       s.gain.gain.setTargetAtTime(str * (1 - this.interference * 0.5), this.ctx.currentTime, 0.05);
       if (str > bestStr) { bestStr = str; best = s; }
