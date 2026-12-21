@@ -38,6 +38,7 @@
   const fx = A.buildFx(scene);
   const room = A.buildRoom(roomScene);
   const planetArt = [];
+  let slingshot = null;
 
   // ------------------------------------------------------------- state
   let mode = 'title'; // title | room | portal | world
@@ -68,6 +69,7 @@
       planetArt.push(a);
       $('tBar').style.width = ((i + 1) / PL.length * 100) + '%';
     }
+    slingshot = window.createVesperSlingshot(W, SK, scene, rider, planetArt, bestOpen);
     $('tStatus').textContent = IN.padName ? 'Controller found' : 'Controller or keyboard';
     $('tGo').style.display = 'inline-block';
     titleReady = true;
@@ -89,6 +91,7 @@
 
   // ------------------------------------------------------------- room
   function enterRoom() {
+    slingshot?.reset();
     SND.start();
     mode = 'room';
     $('title').style.display = 'none';
@@ -125,6 +128,7 @@
   const cam = { yaw: 0, pitch: 0.34, dist: 6.2, idle: 0, rel: new V3(), heading: new V3(0, 0, 1), up: new V3(0, 1, 0), fov: 70 };
   const riderWorld = new V3();
   function snapCamera() {
+    slingshot?.reset();
     const d = S.p.clone().normalize();
     cam.up.copy(d);
     cam.heading.copy(S.f);
@@ -220,6 +224,7 @@
     if (m0.length() > 40) m0.setLength(40);
     Object.assign(gyre, { A: Ap, B, t: 0, T, Srel: S.p.clone(), m0: m0.multiplyScalar(T * 0.9), nLand, Erel, upA: S.p.clone().normalize() });
     S.mode = 'gyre';
+    slingshot?.begin(gyre, S.launch);
     SND.blip('gyre');
     toast('Gyre leap → ' + B.name, '#8ef0ff');
     fx.ring(wp, gyre.upA, TH.fx.gyreReady, 14, 0.8);
@@ -375,7 +380,11 @@
       const wp = tmpA.copy(S.planet.center).add(S.p);
       switch (e.type) {
         case 'pop': SND.blip('pop'); fx.ring(wp, S.n, TH.fx.popRing, 2.5, 0.35); break;
-        case 'land': SND.blip('land'); fx.ring(tmpA.copy(S.planet.center).add(e.p), e.n, TH.fx.land, 3.5, 0.45); break;
+        case 'land':
+          slingshot?.touchdown(S.planet, e);
+          SND.blip('land');
+          fx.ring(tmpA.copy(S.planet.center).add(e.p), e.n, TH.fx.land, 3.5, 0.45);
+          break;
         case 'bail': SND.blip('bail'); toast(e.why || 'Bail!', TH.fx.bail); break;
         case 'bank': SND.blip('bank'); toast('+' + fmt(e.total), '#ffd27a'); break;
         case 'piece': if (/flip|Shove/i.test(e.name)) SND.blip('flip'); break;
@@ -413,7 +422,7 @@
         continue;
       }
       if (mode !== 'world') continue;
-      if (ev.type === 'room') { mode = 'room'; $('hud').style.display = 'none'; $('roomui').style.display = 'block'; updateRoomUi(); continue; }
+      if (ev.type === 'room') { slingshot?.reset(); mode = 'room'; $('hud').style.display = 'none'; $('roomui').style.display = 'block'; updateRoomUi(); continue; }
       if (ev.type === 'planet') { SK.respawn(S, PL[ev.n]); setPlanetHud(); computeWindows(); toast(S.planet.name, '#8ef0ff'); continue; }
       if (ev.type === 'recenter') { cam.yaw = 0; continue; }
       if (ev.type === 'nav' || ev.type === 'stanceNav' || ev.type === 'confirm') continue;
@@ -437,6 +446,7 @@
       drainSkaterEvents();
       placeRider(dt);
       updateCamera(dt, inp);
+      slingshot?.update(dt, S, gyre, camera, orbitT, warp, inp);
       if (S.mode !== 'gyre') fx.trailPush(tmpA.copy(S.planet.center).add(S.p).addScaledVector(riderUp, 0.1));
       fx.trailOpacity(Math.min(0.6, S.v.length() / 40));
       const open = windows.some(w => w.open);
