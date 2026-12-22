@@ -108,7 +108,7 @@ namespace Elsewhere.Pale
             // Cadence tracks, if any have been dropped in.
             var found = Resources.LoadAll<AudioClip>("Pale/Music");
             if (found != null && found.Length > 0) Use(found);
-            trackA = gameObject.AddComponent<AudioSource>(); trackB = gameObject.AddComponent<AudioSource>();
+            trackA = ChildAudio.Make(this, "Track A"); trackB = ChildAudio.Make(this, "Track B");
             foreach (var t in new[] { trackA, trackB }) { t.loop = true; t.playOnAwake = false; t.spatialBlend = 0; t.volume = 0; }
         }
 

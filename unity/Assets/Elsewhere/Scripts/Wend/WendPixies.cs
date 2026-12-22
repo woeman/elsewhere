@@ -10,7 +10,9 @@ namespace Elsewhere
     /// </summary>
     public class WendPixies : MonoBehaviour
     {
-        class Pixie { public Transform t, wl, wr; public float phase; public Color colour; }
+        class Pixie { public Transform t, wl, wr; public Quaternion wlRest = Quaternion.identity, wrRest = Quaternion.identity; public float phase; public Color colour; public bool fairy; public Vector3 last; }
+        /// <summary>How many of the pixies, the leaders, are ChatGPT's Daylily fairy (Resources/Models/Nouveau/fairy).</summary>
+        public const int Fairies = 3;
         readonly List<Pixie> pixies = new List<Pixie>();
         readonly List<Vector3> trail = new List<Vector3>();
         Vector3 lastTrail; float trailDist; bool hadTrail;
@@ -32,6 +34,24 @@ namespace Elsewhere
                 var c = WendArt.C(P.colours[i % P.colours.Length]);
                 var root = new GameObject("Pixie " + i).transform;
                 root.SetParent(transform, false);
+                if (i < Fairies && Nouveau.Model("fairy"))
+                {
+                    // The leaders are the Daylily: the fairy model, wings on her own pivots.
+                    var f = Nouveau.Place(root, "fairy", root.position, Nouveau.Fairy * 0.85f, 0, false);
+                    if (f)
+                    {
+                        f.localPosition = new Vector3(0, -0.16f, 0); f.localRotation = Quaternion.identity;
+                        var fp = new Pixie { t = root, phase = Random.value * 10f, colour = c, fairy = true };
+                        foreach (var ch in f.GetComponentsInChildren<Transform>(true))
+                        {
+                            if (ch.name.StartsWith("Wings.L")) { fp.wl = ch; fp.wlRest = ch.localRotation; }
+                            else if (ch.name.StartsWith("Wings.R")) { fp.wr = ch; fp.wrRest = ch.localRotation; }
+                        }
+                        MagicFx.Trail(root, c, Color.white, 14f, P.size * 0.5f, 0.9f, -0.05f, true, 0.2f);
+                        pixies.Add(fp);
+                        continue;
+                    }
+                }
                 var body = new MeshBuilder();
                 body.Sphere(Vector3.zero, new Vector3(0.11f, 0.16f, 0.11f), 4, 2);
                 WendLook.Piece(root, "Pixie body", body, WendLook.Lit(c, c * 2.5f));
@@ -81,10 +101,18 @@ namespace Elsewhere
                     target = mast + new Vector3(Mathf.Cos(a) * (3f + i % 3), Mathf.Sin(ph * 1.7f) * 1.5f - i % 4, Mathf.Sin(a) * (3f + i % 3));
                 }
                 p.t.position = Vector3.Lerp(p.t.position, target, 1f - Mathf.Exp(-dt * (surfer.HasValue ? 7f : 2.5f)));
-                if (cam) p.t.rotation = Quaternion.LookRotation(p.t.position - cam.transform.position);
-                float flap = Mathf.Sin(t * 38f + i) * 50f;
-                p.wl.localRotation = Quaternion.Euler(0f, flap, 0f);
-                p.wr.localRotation = Quaternion.Euler(0f, -flap, 0f);
+                if (p.fairy)
+                {
+                    // The Daylily faces where she flies (or the camera when she hangs still), leaning into it.
+                    Vector3 vel = (p.t.position - p.last) / Mathf.Max(dt, 1e-4f); p.last = p.t.position;
+                    Vector3 look = vel.sqrMagnitude > 0.5f ? vel : (cam ? cam.transform.position - p.t.position : Vector3.forward);
+                    look.y *= 0.3f;
+                    if (look.sqrMagnitude > 1e-4f) p.t.rotation = Quaternion.Slerp(p.t.rotation, Quaternion.LookRotation(look.normalized) * Quaternion.Euler(Mathf.Clamp(vel.magnitude * 2.5f, 0f, 40f), 0, 0), 1f - Mathf.Exp(-dt * 8f));
+                }
+                else if (cam) p.t.rotation = Quaternion.LookRotation(p.t.position - cam.transform.position);
+                float flap = Mathf.Sin(t * 38f + i) * (p.fairy ? 38f : 50f);
+                if (p.wl) p.wl.localRotation = p.wlRest * Quaternion.Euler(0f, flap, 0f);
+                if (p.wr) p.wr.localRotation = p.wrRest * Quaternion.Euler(0f, -flap, 0f);
             }
         }
 

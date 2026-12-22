@@ -45,6 +45,7 @@ namespace Elsewhere
             FeastHall.Make(world);
             SeaRealms.Make(world);
             Longship.Make(world);
+            Nouveau.Make(world);   // ChatGPT's fairy and Art Nouveau props (after the jetty: the vesper bell hangs by it)
             PracticeRange.Make(world);
             Folk.Make(world);
             FarmHen.Make(world);
