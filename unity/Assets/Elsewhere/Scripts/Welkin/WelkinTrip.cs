@@ -125,7 +125,7 @@ namespace Elsewhere.Welkin
             if (!WelkinTrip.ReturnToHorn) yield break;
             WelkinTrip.ReturnToHorn = false;
             yield return null; yield return null;   // let Haven Isle place the warlock first
-            var w = WarlockController.Current ? WarlockController.Current : FindFirstObjectByType<WarlockController>();
+            var w = WarlockController.Current ? WarlockController.Current : FindAnyObjectByType<WarlockController>();
             if (w) w.Teleport(transform.position + new Vector3(-1.6f, 0.3f, 0.8f));
         }
 

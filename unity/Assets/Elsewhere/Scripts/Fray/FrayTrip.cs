@@ -109,6 +109,8 @@ namespace Elsewhere.Fray
             sign.transform.localRotation = Quaternion.Euler(0, 180, 0);
             sign.text = "THE FRAY"; sign.anchor = TextAnchor.MiddleCenter; sign.characterSize = 0.06f; sign.fontSize = 64;
             sign.color = FrayArt.Hex("#d8c8a0");
+            // readable from both sides (TextMesh draws one face only)
+            Object.Instantiate(sign.gameObject, transform).transform.localRotation = Quaternion.identity;
             if (Land(-12, 16, -8, -24, out var stableSpot)) BuildStable(stableSpot, along);
             if (Land(-20, 6, -16, -30, out var paddock)) BuildPaddock(paddock, along);
             StartCoroutine(PlaceReturningWarlock());
@@ -181,7 +183,7 @@ namespace Elsewhere.Fray
             if (!FrayTrip.ReturnToStone) yield break;
             FrayTrip.ReturnToStone = false;
             yield return null; yield return null;   // let Haven Isle place the warlock first
-            var w = WarlockController.Current ? WarlockController.Current : FindFirstObjectByType<WarlockController>();
+            var w = WarlockController.Current ? WarlockController.Current : FindAnyObjectByType<WarlockController>();
             if (w) w.Teleport(transform.TransformPoint(new Vector3(0, 0.4f, 3.5f)));
         }
 

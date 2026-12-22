@@ -56,8 +56,8 @@ namespace Elsewhere.Car
             src = GetComponent<AudioSource>();
             src.playOnAwake = false; src.loop = true; src.spatialBlend = 0; src.volume = 1;
             src.Play();
-            fxSrc = gameObject.AddComponent<AudioSource>(); fxSrc.playOnAwake = false; fxSrc.spatialBlend = 0;
-            musicSrc = gameObject.AddComponent<AudioSource>(); musicSrc.playOnAwake = false; musicSrc.spatialBlend = 0; musicSrc.volume = 0.6f;
+            fxSrc = ChildAudio.Make(this, "Effects"); fxSrc.playOnAwake = false; fxSrc.spatialBlend = 0;
+            musicSrc = ChildAudio.Make(this, "Music"); musicSrc.playOnAwake = false; musicSrc.spatialBlend = 0; musicSrc.volume = 0.6f;
             try { music = Resources.LoadAll<AudioClip>("Car/Music"); } catch { }
             MakeClips();
         }

@@ -1,6 +1,6 @@
 # A soar on the Welkin: dragon cloud flight (PROPOSED preview)
 
-Status: **PROPOSED**. Not canon, not merged. A web preview of the dragon-riding world, so Will can try it
+Status: **PROPOSED**. Not canon. A web preview of the dragon-riding world, so Will can try it
 without his Mac. One page, `index.html` (three.js 0.160 from jsdelivr). The Unity port is in `unity/Assets/Elsewhere/Scripts/Welkin/` (see the end of this file).
 
 Name ideas, in the style of "a rove on the Wend": **a soar on the Welkin** (used here; welkin = the vault of the sky),
@@ -8,9 +8,10 @@ with the cloud sea called **the Fleece**. Others: "a stoop on the Fleece", "a wh
 The Wander launcher's placeholder card says "a soar on the Cloudreach".
 
 ## What's in it
-- **The dragon** from `Dragon.cs` on `claude/warlock-unity-stage1`, rebuilt shape for shape at riding size
-  (about 14 m long, 20 m wingspan), with a saddle added. Same wingbeat and tail sway, now driven by the stick:
-  flap to climb, tuck the wings to stoop, banking turns, neck turning into the bank.
+- **The dragon** uses the riding model from `Dragon.cs` as its base. Its shoulders, elbows, wrists and
+  wing fingers move in sequence. The membrane flexes between the fingers and transmits warm sunlight.
+  Flapping, banking and tucking use the existing flight state. Below 13 m the downstroke eases and
+  the wrist sweeps back in a steep dive. [Wing tests and limitations](handoffs/wing-anatomy.md).
 - **The rider** is The Commuter (`Commuter.glb`), playing Idle and Cast (when the dragon roars). If the model can't
   load, a hooded stand-in rides instead. The published preview carries a copy in `models/`; the repo copy is not
   duplicated here (see `.gitignore`).
@@ -51,7 +52,7 @@ R return, Esc pause, V invert pitch, Q quality, H hide the HUD. Touch: drag on t
   (one track, or files named with the zone).
 
 ## Tested vs assumed
-Tested in headless Chrome (software GL): the page builds with no script errors; screenshots from sea level, under the
+Earlier build tested in headless Chrome (software GL): the page builds with no script errors; screenshots from sea level, under the
 deck, inside cloud, above the Fleece, 1,500 m and 2,600 m, in all three lights; a scripted flight with the keyboard
 (climb with flaps from 70 m to 2,450 m in 70 s, level flight about 210 km/h, stoop to the 380 km/h cap, glide recovery);
 zone events fire. Not tested: a real GPU, frame rate on a phone, a real controller, touch, the audio by ear.

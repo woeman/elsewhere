@@ -79,7 +79,7 @@ namespace Elsewhere.Fray
             droneLp = new Biquad(Filt.Low, 1400, 0.7, 0, rate); pipePk1 = new Biquad(Filt.Peak, 1250, 1.4, 9, rate); pipePk2 = new Biquad(Filt.Peak, 2900, 2, 6, rate);
             pipeLp = new Biquad(Filt.Low, 5200, 0.7, 0, rate); hornLp = new Biquad(Filt.Low, 900, 1, 0, rate); strLp = new Biquad(Filt.Low, 900, 0.7, 0, rate); snareBp = new Biquad(Filt.Band, 3200, 0.6, 0, rate);
             src = GetComponent<AudioSource>(); src.playOnAwake = false; src.loop = true; src.spatialBlend = 0; src.volume = 0.8f; src.Play();
-            clipSrc = gameObject.AddComponent<AudioSource>(); clipSrc.playOnAwake = false; clipSrc.spatialBlend = 0; clipSrc.volume = 0.7f;
+            clipSrc = ChildAudio.Make(this, "Music clips"); clipSrc.playOnAwake = false; clipSrc.spatialBlend = 0; clipSrc.volume = 0.7f;
         }
 
         public bool Enabled { get => enabled; set { enabled = value; if (!value) clipSrc.Stop(); } }

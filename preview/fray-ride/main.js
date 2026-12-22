@@ -9,7 +9,7 @@ import { Crowd } from './crowd.js';
 import { Effects } from './fx.js';
 import { MusicDirector } from './music.js';
 import { Sfx } from './sfx.js';
-import { angDiff, clamp, lerp } from './noise.js';
+import { angDiff, clamp, lerp, smooth } from './noise.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -92,6 +92,8 @@ const GAIT_SPEED = [0, 1.9, 4.3, 8.2, 13.5, 18.5];
 // ------------------------------------------------------------------ state
 let place = null, field = null, world = null, army = null, crowd = null, fx = null, portal = null, look = null;
 let mode = 'title', time = 0, quality = Number(params.get('q')) || 1.3, portalArmed = false, travelling = false;
+const FOLLOW_RAMP = 0.3; // Seconds to restore automatic camera follow after lateral steering.
+let followElapsed = FOLLOW_RAMP;
 let camYaw = 0, camPitch = 0.2, camIdle = 0, camShake = 0, cinematic = 0, photo = null;
 const audio = { ctx: null, music: new MusicDirector(), sfx: null, on: true };
 window.ElsewhereMusic = audio.music; // Cadence hook (see music.js)
@@ -133,6 +135,7 @@ async function loadPlace(id) {
   if (field.portal) { portal.group.position.set(field.portal.x, world.groundY(field.portal.x, field.portal.z), field.portal.z); portal.group.rotation.y = field.portal.yaw; }
   else { const px = s.x - Math.sin(s.yaw) * 14, pz = s.z - Math.cos(s.yaw) * 14; portal.group.position.set(px, world.groundY(px, pz) - 0.3, pz); portal.group.rotation.y = s.yaw; }
   P.pos.set(s.x, world.groundY(s.x, s.z), s.z); P.yaw = s.yaw; P.speed = 0; P.vy = 0; P.air = false; P.stamina = 1;
+  followElapsed = FOLLOW_RAMP;
   camYaw = s.yaw; camPitch = 0.12; portalArmed = false; cinematic = 0; camIdle = 0;
   for (const k in cooldown) cooldown[k] = 0;
   visit = { place: id, battle: id === 'home' ? null : FIELDS[id].battle, felled: [0, 0], heartened: null, outcome: null, at: new Date().toLocaleString() };
@@ -279,7 +282,14 @@ function updateCamera(dt) {
   const look = input.lx || input.ly;
   if (look) { camYaw -= input.lx * 2.3 * dt; camPitch = clamp(camPitch + input.ly * 1.6 * dt, -0.35, 1.1); camIdle = 0; }
   else camIdle += dt;
-  if (!look && P.speed > 1.5 && camIdle > 1.0) camYaw += angDiff(camYaw, P.yaw) * Math.min(1, dt * (0.6 + P.speed * 0.08));
+  // Steering is camera-relative. Following a sideways turn would keep moving its target.
+  // Use the same post-dead-zone stick and movement threshold as ride().
+  const lateral = input.mx !== 0 && Math.hypot(input.mx, input.my) > 0.12;
+  followElapsed = lateral ? 0 : Math.min(FOLLOW_RAMP, followElapsed + dt);
+  if (!look && !lateral && P.speed > 1.5 && camIdle > 1.0) {
+    const gain = smooth(0, FOLLOW_RAMP, followElapsed);
+    camYaw += angDiff(camYaw, P.yaw) * Math.min(1, dt * (0.6 + P.speed * 0.08)) * gain;
+  }
   const anyInput = look || Math.hypot(input.mx, input.my) > 0.1 || input.gallop || Object.keys(input.tap).length;
   cinematic = anyInput ? 0 : cinematic + dt;
   const speedK = clamp(P.speed / 18, 0, 1);
