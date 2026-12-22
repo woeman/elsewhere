@@ -40,7 +40,7 @@ namespace Elsewhere.Welkin
             src = GetComponent<AudioSource>();
             src.playOnAwake = false; src.loop = true; src.spatialBlend = 0; src.volume = 1;
             src.Play();   // no clip: OnAudioFilterRead makes the wind
-            roarSrc = gameObject.AddComponent<AudioSource>();
+            roarSrc = ChildAudio.Make(this, "Roar");
             roarSrc.playOnAwake = false; roarSrc.spatialBlend = 0; roarSrc.volume = 0.9f;
             roarClip = MakeRoar(rate);
 

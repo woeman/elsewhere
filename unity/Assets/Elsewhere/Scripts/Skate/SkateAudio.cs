@@ -42,9 +42,9 @@ namespace Elsewhere.Skate
             src = GetComponent<AudioSource>();
             src.playOnAwake = false; src.loop = true; src.spatialBlend = 0; src.volume = 1;
             src.Play();
-            blipSrc = gameObject.AddComponent<AudioSource>();
+            blipSrc = ChildAudio.Make(this, "Blips");
             blipSrc.playOnAwake = false; blipSrc.spatialBlend = 0; blipSrc.volume = 0.8f;
-            musicSrc = gameObject.AddComponent<AudioSource>();
+            musicSrc = ChildAudio.Make(this, "Music");
             musicSrc.playOnAwake = false; musicSrc.spatialBlend = 0; musicSrc.volume = 0.55f;
             try { music = Resources.LoadAll<AudioClip>("Skate/Music"); } catch { }
             MakeBlips();

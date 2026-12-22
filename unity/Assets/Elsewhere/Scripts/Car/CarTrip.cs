@@ -168,7 +168,7 @@ namespace Elsewhere.Car
             if (!CarTrip.ReturnToGarage) yield break;
             CarTrip.ReturnToGarage = false;
             yield return null; yield return null;   // let Haven Isle place the warlock first
-            var w = WarlockController.Current ? WarlockController.Current : FindFirstObjectByType<WarlockController>();
+            var w = WarlockController.Current ? WarlockController.Current : FindAnyObjectByType<WarlockController>();
             if (w) w.Teleport(transform.TransformPoint(new Vector3(0, 0.4f, 3.6f)));
         }
 

@@ -39,7 +39,7 @@ namespace Elsewhere.Fray
             rate = AudioSettings.outputSampleRate;
             dinBp.Set(500, 0.8, 0, rate); waterHp.Set(1600, 0.7, 0, rate); windLp.Set(380, 0.5, 0, rate);
             bed = GetComponent<AudioSource>(); bed.playOnAwake = false; bed.loop = true; bed.spatialBlend = 0; bed.Play();
-            fxSrc = gameObject.AddComponent<AudioSource>(); fxSrc.playOnAwake = false; fxSrc.spatialBlend = 0;
+            fxSrc = ChildAudio.Make(this, "Effects"); fxSrc.playOnAwake = false; fxSrc.spatialBlend = 0;
             MakeClips();
             foreach (var c in Resources.LoadAll<AudioClip>("Fray/Sfx")) clips[c.name] = c;   // recorded sounds win
         }

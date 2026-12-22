@@ -112,7 +112,7 @@ namespace Elsewhere.Veil
             sc.name = "Console screen";
             sc.transform.SetParent(transform, false);
             sc.transform.localPosition = new Vector3(0, 1.45f, 0.1f);
-            sc.transform.localRotation = Quaternion.Euler(-20, 180, 0);
+            sc.transform.localRotation = Quaternion.Euler(20, 0, 0);   // faces the warlock, who stands on the far side from the pad
             sc.transform.localScale = new Vector3(0.9f, 0.55f, 1);
             var sh = Shader.Find("Universal Render Pipeline/Unlit");
             screen = new Material(sh) { name = "Veil console screen" };
@@ -127,6 +127,8 @@ namespace Elsewhere.Veil
             sign.transform.localRotation = Quaternion.Euler(0, 180, 0);
             sign.text = "THE VEIL"; sign.anchor = TextAnchor.MiddleCenter; sign.characterSize = 0.05f; sign.fontSize = 64;
             sign.color = new Color(0.6f, 0.85f, 1f);
+            // readable from both sides (TextMesh draws one face only)
+            Object.Instantiate(sign.gameObject, transform).transform.localRotation = Quaternion.identity;
             StartCoroutine(PlaceReturningWarlock());
         }
 
@@ -159,7 +161,7 @@ namespace Elsewhere.Veil
             if (!VeilTrip.ReturnToConsole) yield break;
             VeilTrip.ReturnToConsole = false;
             yield return null; yield return null;   // let Haven Isle place the warlock first
-            var w = WarlockController.Current ? WarlockController.Current : FindFirstObjectByType<WarlockController>();
+            var w = WarlockController.Current ? WarlockController.Current : FindAnyObjectByType<WarlockController>();
             if (w) w.Teleport(transform.TransformPoint(new Vector3(0, 0.4f, -1.6f)));
         }
 
