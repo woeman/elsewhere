@@ -60,9 +60,31 @@ namespace Elsewhere.EditorTools
         static void AddToBuild()
         {
             var list = EditorBuildSettings.scenes.ToList();
-            if (list.Any(s => s.path == ScenePath)) return;
-            list.Insert(0, new EditorBuildSettingsScene(ScenePath, true));
-            EditorBuildSettings.scenes = list.ToArray();
+            if (!list.Any(s => s.path == ScenePath))
+            {
+                list.Insert(0, new EditorBuildSettingsScene(ScenePath, true));
+                EditorBuildSettings.scenes = list.ToArray();
+            }
+            AddRealmScenes();
+        }
+
+        /// <summary>
+        /// Puts every built realm scene in the build list after Haven Isle, so the castle gateway can load it.
+        /// A realm's scene lives at Assets/Realms/&lt;Scene&gt;/&lt;Scene&gt;.unity (docs/realms/REALM-SPEC.md).
+        /// </summary>
+        public static void AddRealmScenes()
+        {
+            var list = EditorBuildSettings.scenes.ToList();
+            bool changed = false;
+            foreach (var realm in RealmGate.All)
+            {
+                if (string.IsNullOrEmpty(realm.Scene)) continue;
+                string path = "Assets/Realms/" + realm.Scene + "/" + realm.Scene + ".unity";
+                if (!File.Exists(path) || list.Any(s => s.path == path)) continue;
+                list.Add(new EditorBuildSettingsScene(path, true));
+                changed = true;
+            }
+            if (changed) EditorBuildSettings.scenes = list.ToArray();
         }
 
         [MenuItem("Elsewhere/Check colliders (in Play mode)")]

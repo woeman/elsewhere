@@ -9,6 +9,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ART } from './art.js';
 import { STATIONS, BAND } from './stations.js';
 import { Radio } from './radio.js';
+import { makePassView } from './pass.js';
+import { createRelay, PIRATE } from './relay.js';
 import { makeShip } from './ship.js';
 import {
   U, R, C, toWorld, altitudeOf, upAt, planOf, groundHeight, PAD,
@@ -55,6 +57,11 @@ scene.add(sunLight, sunLight.target, hemi);
 
 const ship = makeShip(envMap, renderer);
 scene.add(ship.root);
+const relay = createRelay(scene,C,R);
+const passView = makePassView();
+let passLookSign = 0;
+let tuned = false, guide = '', quiet = false;
+const dialled = () => !!(radio && radio.on && Math.abs(radio.freq - PIRATE) < 0.11);
 
 // Spray off the sea when skimming low.
 const SPRAY = 600;
@@ -161,6 +168,10 @@ function padQuat() {
 function toPad() {
   S.state = 'parked'; S.pos.copy(padTop); S.q.copy(padQuat()); S.vel.set(0, 0, 0); S.speed = 0; S.liftT = 0; S.reached = 0;
   shown.clear();
+  relay.reset();
+  passView.reset();
+  passLookSign = 0;
+  quiet = false;
 }
 const shown = new Set();
 toPad();
@@ -282,7 +293,7 @@ fetch('models/Rebethan.glb').then((r) => (r.ok ? r.arrayBuffer() : null)).then((
 
 // ---------- Captions ----------
 let capT = 0;
-function caption(text) { $('cap').textContent = text; $('cap').classList.add('on'); capT = 4.5; }
+function caption(text,duration=4.5) { $('cap').textContent = text; $('cap').classList.add('on'); capT = duration; }
 
 // ---------- Simulation ----------
 const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), up = new THREE.Vector3(), fwd = new THREE.Vector3();
@@ -335,6 +346,7 @@ function step(dt) {
   S.thrust += ((S.state === 'flying' || S.state === 'lifting' ? Math.max(thrust, S.state === 'lifting' ? 0.6 : 0.12) : 0) - S.thrust) * Math.min(1, dt * 5);
   S.boost += ((S.state === 'flying' ? boost * Math.max(thrust, 0.3) : 0) - S.boost) * Math.min(1, dt * 4);
 
+  const wasLifting = S.state === 'lifting';
   if (S.state === 'parked') {
     if (thrust > 0.2 && started) { S.state = 'lifting'; S.liftT = 0; caption('Lift-off'); }
   } else if (S.state === 'lifting') {
@@ -391,6 +403,11 @@ function step(dt) {
     alt = floor;
   }
   const overSea = gh < 0;
+  if (wasLifting && S.state === 'flying') caption('You have control', 3.1);
+  if (S.state === 'flying' && lastAlt < ART.veil && alt >= ART.veil) relay.place(S);
+  relay.measure(S,t,alt);
+  tuned=dialled();
+  if(radio) radio.pirateReception = relay.reception;
   if (S.state === 'flying' && overSea && alt < 16 && S.speed > 35) emitSpray(Math.min(1, (16 - alt) / 12) * Math.min(1, S.speed / 200), dt);
   updateSpray(dt);
 
@@ -408,7 +425,9 @@ function step(dt) {
     if (alt < 300) shown.clear();
     for (const L of ART.layers) {
       if (L.say && lastAlt < L.alt && alt >= L.alt && !shown.has(L.alt)) {
-        shown.add(L.alt); caption(L.say);
+        shown.add(L.alt);
+        if (L.alt===ART.veil && tuned) caption('The Veil',3.6);
+        else if(L.alt!==30000 || !tuned) caption(L.say);
         if (L.alt === ART.ozone) { ozFlash = 1; sfx && sfx.chime([76, 83, 88, 95]); }
         else if (L.alt === ART.veil) sfx && sfx.chime([64, 71, 76, 83]);
         else if (L.alt === ART.cloudTop) sfx && sfx.chime([72, 79]);
@@ -428,10 +447,17 @@ function step(dt) {
   ship.setLegs(S.state === 'parked' || (S.state === 'lifting' && S.liftT < 1.2), dt);
   ship.tick(t);
 
-  // Camera.
-  if (Math.abs(camX) + Math.abs(camY) > 0.05) { camYaw -= camX * 2.4 * dt; camPitch += camY * 1.7 * dt; camIdle = 0; }
+  // Camera. The only changes are to the chase view. The pilot owns all flight inputs.
+  const manual = Math.abs(camX) + Math.abs(camY) > 0.05;
+  const hand=passView.update(dt,S,relay,tuned,{manual,reverse:lb,cockpit:camMode===1,
+    turning:Math.abs(steer)+Math.abs(pitchIn)+Math.abs(rollIn)>.16,camIdle});
+  camYaw+=hand.handYaw; camPitch+=hand.handPitch;
+  if (manual) { camYaw -= camX * 2.4 * dt; camPitch += camY * 1.7 * dt; camIdle = 0; }
   else { camIdle += dt; if (camIdle > 1.8) { camYaw = Math.atan2(Math.sin(camYaw), Math.cos(camYaw)) * Math.exp(-dt * 1.4); camPitch *= Math.exp(-dt * 1.4); } }
   camPitch = Math.max(-1.3, Math.min(1.3, camPitch));
+  // Keep the same direction throughout a look-back gesture, including its release.
+  if(lb && !passLookSign && passView.weight>.001)passLookSign=passView.yaw<0?-1:1;
+  if(!lb && lookBack<.001)passLookSign=0;
   lookBack += ((lb ? 1 : 0) - lookBack) * Math.min(1, dt * 4);
 
   if (!started || (S.state === 'parked' && camIdle > 25)) {
@@ -445,20 +471,22 @@ function step(dt) {
     camQ.copy(S.q);
   } else {
     camQ.slerp(S.q, 1 - Math.exp(-dt * lerp(5, 2.5, space)));
-    const yaw = camYaw + lookBack * Math.PI;
+    const yaw=camYaw+(passLookSign ? lerp(passView.yaw,passLookSign*Math.PI,lookBack) : passView.yaw+Math.PI*lookBack);
     const view = qa.copy(camMode === 1 ? S.q : camQ)
       .multiply(new THREE.Quaternion().setFromAxisAngle(Y, yaw))
-      .multiply(new THREE.Quaternion().setFromAxisAngle(X, -camPitch - (camMode === 0 ? 0.1 : 0)));
+      .multiply(new THREE.Quaternion().setFromAxisAngle(X, -camPitch - passView.pitch - (camMode === 0 ? 0.1 : 0)));
     if (camMode === 0) {
       const dist = 19 + Math.min(S.speed, 700) * 0.012 + S.boost * 5;
-      camera.position.copy(tmp.set(0, 3.2, -dist).applyQuaternion(view).add(S.pos));
+      camera.position.copy(tmp.set(-passView.side*4.55*passView.weight, 3.2+5.65*passView.weight, -dist-11.5*passView.weight).applyQuaternion(view).add(S.pos));
     } else {
       camera.position.copy(tmp.copy(ship.cockpit).applyQuaternion(S.q).add(S.pos));
     }
     camera.quaternion.copy(view).multiply(new THREE.Quaternion().setFromAxisAngle(Y, Math.PI));
     // Climb cam: in a steep climb with the camera left alone, swing out beside the ship so the
     // horizon, the falling cloud deck and the darkening sky stay in the frame.
-    const steep = camMode === 0 ? smooth(fwd.dot(up), 0.5, 0.85) * smooth(camIdle, 0.5, 2.5) * (1 - lookBack) * (1 - smooth(alt, 30000, 60000)) : 0;
+    // When receiving the relay use the normal forward chase view beyond the Veil.
+    const easeForward = tuned && relay.placed ? smooth(alt,ART.veil,ART.veil + 2000) : 0;
+    const steep = camMode === 0 ? (1-easeForward) * smooth(fwd.dot(up), 0.5, 0.85) * smooth(camIdle, 0.5, 2.5) * (1 - lookBack) * (1 - smooth(alt, 30000, 60000)) : 0;
     climbW += (steep - climbW) * Math.min(1, dt * 1.2);
     if (climbW > 0.001) {
       const side = tmp.set(-1, 0, 0).applyQuaternion(S.q).projectOnPlane(up);
@@ -483,7 +511,7 @@ function step(dt) {
     camera.position.y += (Math.sin(t * 53.7) + Math.sin(t * 77.1)) * shake * 0.5;
     camera.rotateZ(Math.sin(t * 41) * shake * 0.01);
   }
-  camera.fov = 62 + S.boost * 8 * (1 - space * 0.5) + Math.min(S.speed, 400) * 0.006;
+  camera.fov = 62 + (9 + (camera.aspect<1.3?7:0))*passView.weight*(1-smooth(relay.distance,235,520)) + S.boost * 8 * (1 - space * 0.5) + Math.min(S.speed, 400) * 0.006;
   camera.updateProjectionMatrix();
 
   // Sky follows the camera; the near-planet discs follow the point under the camera.
@@ -526,7 +554,8 @@ function step(dt) {
 
   if (sfx) sfx.update(S.state === 'parked' ? 0 : S.thrust, S.boost, S.speed, density, S.rattle, white, space);
   if (radio) radio.update(dt);
-  hud(alt, dt, white);
+  guide=relay.guide(S,camera,alt,tuned);
+  hud(alt, dt, white, brake);
 }
 
 const sprayV = new THREE.Vector3();
@@ -555,7 +584,7 @@ function updateSpray(dt) {
 
 // ---------- HUD ----------
 const fmtAlt = (a) => (a < 10000 ? Math.round(a).toLocaleString() + ' m' : (a / 1000).toFixed(a < 100000 ? 1 : 0) + ' km');
-function hud(alt, dt, white) {
+function hud(alt, dt, white, brake=0) {
   let layer = ART.layers[0].name;
   for (const L of ART.layers) if (alt >= L.alt) layer = L.name;
   if (S.state === 'parked') layer = ART.layers[0].name;
@@ -566,7 +595,26 @@ function hud(alt, dt, white) {
   $('spd').textContent = Math.round(S.speed * 3.6).toLocaleString() + ' km/h';
   $('meter').style.setProperty('--a', Math.min(1, Math.log10(Math.max(1, alt)) / Math.log10(200000)));
   if (capT > 0) { capT -= dt; if (capT <= 0) $('cap').classList.remove('on'); }
-  $('hint').textContent = S.state === 'parked' ? 'Hold Space or RT to lift off' : '';
+  const handover = capT > 0 && $('cap').textContent === 'You have control';
+  const contact = relay.placed && alt>=ART.veil && relay.distance<40000;
+  let hint = '';
+  if (S.state==='parked') hint = 'Hold Space or RT to lift off';
+  else if (handover) hint = (pad ? 'Tip the left stick ' : 'Tap ')+(pad?(invert?'down':'up'):(invert?'S':'W'))+(pad?' to climb  ·  A to boost':' to climb  ·  Shift to boost');
+  else if (tuned && relay.distance<1500 && relay.ahead(S) && S.speed<20 && S.vel.length()<60)
+    hint=pad?'Feather RT to drift past':'Tap Space to drift past';
+  else if (tuned && relay.distance<1800 && brake>.05 && S.speed<100) hint=pad?'Release LT to coast':'Release X to coast';
+  else if (guide==='brake' && S.speed>60) hint = pad?'Feather LT  ·  aim for 175 km/h':'Tap X  ·  aim for 175 km/h';
+  else if (guide==='back' && !passView.watching && lookBack<.15) hint='Hold B to look back';
+  else if (tuned && contact && relay.ahead(S) && alt<19500 && S.thrust>.35) hint=pad?'Release RT to coast':'Release thrust to coast';
+  if(tuned && contact) quiet=true;
+  if (radio && actx.state==='suspended' && radio.on && !hint) hint='Click the flight view for sound';
+  $('hint').textContent=hint;
+  $('hint').classList.toggle('lit',!!hint);
+  const invite=contact && relay.ahead(S) && !quiet && radio && radio.on && alt<28500;
+  $('listen').hidden=!invite;
+  $('listen').textContent = '99.3 FM  ·  '+(pad?'D-pad ↓':'Press ]')+
+      (radio && Math.abs(radio.freq-90.1)<.05?' twice':' to seek');
+  $('radio').classList.toggle('faint',!!invite);
   if (radio) {
     const st = radio.locked || (radio.bestStr > 0.25 ? radio.best : null);
     $('rfreq').textContent = radio.freq.toFixed(1);
@@ -574,6 +622,10 @@ function hud(alt, dt, white) {
     $('rgenre').textContent = !radio.on ? 'N or Y to switch on' : st ? st.genre : 'Tune with , and . or the d-pad';
     $('needle').style.left = ((radio.freq - BAND[0]) / (BAND[1] - BAND[0]) * 100) + '%';
     $('radio').classList.toggle('locked', !!radio.locked && radio.on);
+    if(tuned && relay.placed){
+      $('rname').textContent='Low Orbit Bossa';
+      $('rgenre').textContent='Pirate relay   ·   '+relay.range+'   ·   '+Math.round(radio.bestStr*100)+'% signal';
+    }
     $('sig').style.width = (radio.on ? radio.bestStr * 100 : 0) + '%';
   }
 }

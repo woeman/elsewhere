@@ -39,9 +39,11 @@ This file says what each realm should feel like, what to leave out from Gemini's
 | Realm | Scene name | In the gateway |
 |---|---|---|
 | The Garden of Sleeping Gods | `GardenOfSleepingGods` | Playable now as a code stand-in |
-| The Funeral Express | `FuneralExpress` | "Not built yet" until the scene exists |
+| The Funeral Express | `FuneralExpress` | Playable: Gemini's scene, hooked up (see its README) |
 | The City of Stolen Shadows | `CityOfStolenShadows` | "Not built yet" until the scene exists |
 | The Ocean Above Heaven | `OceanAboveHeaven` | "Not built yet" until the scene exists |
+| The Drowned Cathedral | `DrownedCathedral` | Gemini's scene (docs/realms/drowned-cathedral.md) |
+| The Clockwork Orchard | `ClockworkOrchard` | Gemini's scene (docs/realms/clockwork-orchard.md) |
 
 To add another realm: one entry in `RealmGate.All` (`unity/Assets/Elsewhere/Scripts/Realms/RealmGate.cs`)
 and its scene.

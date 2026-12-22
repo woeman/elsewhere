@@ -72,6 +72,19 @@ namespace Elsewhere
                 Blurb = "An exposed seabed under an ocean that hangs in the sky, whales passing overhead",
                 Colour = new Color(0.35f, 0.75f, 0.85f)
             },
+            // Gemini's Antigravity realms, 19 Dec 2026 (Will said yes to adding both).
+            new RealmEntry
+            {
+                Id = "drowned-cathedral", Title = "The Drowned Cathedral", Scene = "DrownedCathedral",
+                Blurb = "A flooded gothic nave under violet light, submerged bronze bells, and a sealed crypt",
+                Colour = new Color(0.62f, 0.34f, 0.96f)
+            },
+            new RealmEntry
+            {
+                Id = "clockwork-orchard", Title = "The Clockwork Orchard", Scene = "ClockworkOrchard",
+                Blurb = "Ticking brass trees, pocket-watch fruit, a slow mechanical sunset, and a gardener automaton",
+                Colour = new Color(0.95f, 0.64f, 0.28f)
+            },
         };
 
         public static bool InRealm => current != null;
@@ -172,10 +185,9 @@ namespace Elsewhere
             var kb = UnityEngine.InputSystem.Keyboard.current;
             if (kb != null)
             {
-                if (kb.digit1Key.wasPressedThisFrame) choice = 0;
-                if (kb.digit2Key.wasPressedThisFrame) choice = 1;
-                if (kb.digit3Key.wasPressedThisFrame) choice = 2;
-                if (kb.digit4Key.wasPressedThisFrame) choice = 3;
+                // Number keys 1 to 9 pick a realm directly (as many as there are); the arrows reach any of them.
+                for (int n = 0; n < All.Count && n < 9; n++)
+                    if (kb[UnityEngine.InputSystem.Key.Digit1 + n].wasPressedThisFrame) choice = n;
                 if (kb.upArrowKey.wasPressedThisFrame) choice = (choice + All.Count - 1) % All.Count;
                 if (kb.downArrowKey.wasPressedThisFrame) choice = (choice + 1) % All.Count;
                 if (kb.escapeKey.wasPressedThisFrame) { ClosePicker(); return; }
@@ -313,7 +325,7 @@ namespace Elsewhere
             if (!picking) return;
             if (box == null) box = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.UpperLeft, fontSize = 16, wordWrap = true };
             float wdt = 520f, h = 64f, x = Screen.width * 0.5f - wdt * 0.5f, y = Screen.height * 0.5f - (All.Count * (h + 8f) + 40f) * 0.5f;
-            GUI.Box(new Rect(x, y, wdt, 34f), "The gateway wakes. Where to?  (1-4 or arrows, E to step through, Esc to close)", box);
+            GUI.Box(new Rect(x, y, wdt, 34f), "The gateway wakes. Where to?  (1-" + Mathf.Min(All.Count, 9) + " or arrows, E to step through, Esc to close)", box);
             y += 42f;
             for (int i = 0; i < All.Count; i++)
             {
