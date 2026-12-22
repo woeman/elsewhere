@@ -77,6 +77,7 @@ namespace Elsewhere
             hud.rig = rig;
             hud.body = body;
             DemoAutopilot.MaybeStart(gameObject);
+            RealmTripAutopilot.MaybeStart(gameObject);
         }
 
         void OnDestroy() { terrain?.Unhook(); }
