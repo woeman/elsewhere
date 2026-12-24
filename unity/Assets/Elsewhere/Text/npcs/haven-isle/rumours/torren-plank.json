@@ -1,0 +1,14 @@
+[
+  {"text": "Elowen's ferry sits quieter after the oar returned. The planks remember the weight. So does the mallet.", "about": "elowen-shore", "truth": "unknown"},
+  {"text": "Bram's smoker came back smelling of salt. The bellows prefer it. No one asked why.", "about": "bram-hiveward", "truth": "true"},
+  {"text": "Captain Biddy borrowed rope for the fence. It frayed itself by morning. She filed the report.", "about": "captain-biddy", "truth": "false"},
+  {"text": "Redmorn's post crack grew overnight. The mallet dent matches it. Coincidence, or not.", "about": "redmorn", "truth": "unknown"},
+  {"text": "Vesper cleared loose stones from the dock path. More appeared facing the water. The pitch stayed fresh.", "about": "vesper-grange", "truth": "true"},
+  {"text": "Lira's net tore on a crate edge. The tear mended itself. The crate had moved.", "about": "lira-net", "truth": "unknown"},
+  {"text": "Moth Wren dried herbs in the shed. The tools stopped rattling at night. The moths approved.", "about": "moth-wren", "truth": "true"},
+  {"text": "Quill reset a marker near the dock. The lines tightened themselves. The compass pointed true.", "about": "quill-drift", "truth": "true"},
+  {"text": "Nessa's cows avoid the wet planks. They know which ones shift. The milk stays cool anyway.", "about": "nessa-low", "truth": "unknown"},
+  {"text": "The dock shed lock is made of tarred rope. It turns only when the ferry is tied. Torren lost the key.", "about": "dock", "truth": "false"},
+  {"text": "The compass spins toward the castle. Then toward nothing. The tools have opinions.", "about": "castle", "truth": "unknown"},
+  {"text": "The warlock's weight shifted a crate. The measurement doesn't match. Tools keep their own inventory.", "about": "warlock", "truth": "true"}
+]

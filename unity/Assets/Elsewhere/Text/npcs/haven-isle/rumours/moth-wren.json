@@ -1,0 +1,14 @@
+[
+  {"text": "Elowen sweeps gull feathers from the mast. They reform the castle gate shape by noon. The herbs notice.", "about": "elowen-shore", "truth": "unknown"},
+  {"text": "Bram planted night leaves between the hives. Bees fly slower circles. The comb is darker.", "about": "bram-hiveward", "truth": "true"},
+  {"text": "Captain Biddy's younger birds stay calm near the garden. The moths remain until inspection ends.", "about": "captain-biddy", "truth": "false"},
+  {"text": "Redmorn's crowing is quieter on mornings after night leaves. The post stays occupied. Suspicious.", "about": "redmorn", "truth": "unknown"},
+  {"text": "Torren's tools stopped rattling after herbs dried in the shed. The moths approved the silence.", "about": "torren-plank", "truth": "true"},
+  {"text": "Vesper's terrace leaves bloom at the wrong hour. The moths stay until the moon sets. Longer here.", "about": "vesper-grange", "truth": "unknown"},
+  {"text": "Lira's sand patterns match the wing-dust. The tide does not erase them. The book gets heavier.", "about": "lira-net", "truth": "true"},
+  {"text": "Quill's markers face the garden. The soil listens harder on that side. The posts lean.", "about": "quill-drift", "truth": "true"},
+  {"text": "Nessa's little one rests her head longer near the night leaves. The moths stay. The milk is cool.", "about": "nessa-low", "truth": "unknown"},
+  {"text": "The rosemary knows names. It blooms early. The moths record everything. Short sentences only.", "about": "hives", "truth": "false"},
+  {"text": "The knight left no footprints in the garden. The moths did not report him. Unusual.", "about": "knight", "truth": "unknown"},
+  {"text": "The warlock's magic is noticeable to the plants. They step back. Or they don't. Depends.", "about": "warlock", "truth": "true"}
+]

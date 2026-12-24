@@ -1,0 +1,14 @@
+[
+  {"text": "Elowen's ferry rocks when the net is heavy. The water tells stories. Some are about the dock.", "about": "elowen-shore", "truth": "unknown"},
+  {"text": "Bram's dark honey glows after midnight. A spoon of it made the scale grow legs. Kept under a jar.", "about": "bram-hiveward", "truth": "true"},
+  {"text": "Captain Biddy feeds the guards fish heads. They peck the cliff path pattern. Formation holds.", "about": "captain-biddy", "truth": "false"},
+  {"text": "Redmorn left a red feather on the shore. It was warm. The tide did not take it.", "about": "redmorn", "truth": "unknown"},
+  {"text": "Torren's crate moved itself. The net tore on the edge. The tear mended before dawn.", "about": "torren-plank", "truth": "true"},
+  {"text": "Vesper's ivy cutting rooted in salt water. The leaves stayed green. The sea approved.", "about": "vesper-grange", "truth": "unknown"},
+  {"text": "Moth Wren's herbs dry faster near the tide line. The moths leave patterns in the sand.", "about": "moth-wren", "truth": "true"},
+  {"text": "Quill's markers show the true edge. The fish run toward them. Or away. Depends on the moon.", "about": "quill-drift", "truth": "true"},
+  {"text": "Nessa's trough water stays cool. The shore spring knows the cows. The milk fogs the pail.", "about": "nessa-low", "truth": "unknown"},
+  {"text": "The shell that sings has a voice from under the dock. Don't listen long. It knows names.", "about": "sea", "truth": "false"},
+  {"text": "The knight stood at the edge. The water did not ripple. The fish followed the wrong shadow.", "about": "knight", "truth": "unknown"},
+  {"text": "The warlock's company makes the waits shorter. Or stranger. The light knows when to be good.", "about": "warlock", "truth": "true"}
+]

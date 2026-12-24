@@ -29,6 +29,12 @@ namespace Elsewhere
         /// <summary>A jolt from a big spell nearby (0.2 small, 1 huge); it settles in under a second.</summary>
         public static void AddShake(float amount) { shake = Mathf.Min(1.5f, shake + amount); }
 
+        /// <summary>A set shot (a conversation, a battle): where the camera stands and what it looks at.
+        /// It eases in, and eases back to the player's own view when this is null again.</summary>
+        public static (Vector3 at, Vector3 look)? Stage;
+        float stageK;
+        Vector3 stageAt; Quaternion stageRot = Quaternion.identity;
+
         void Awake() { cam = GetComponent<Camera>(); }
 
         public void Cycle()
@@ -90,6 +96,19 @@ namespace Elsewhere
                 sprintFov = Mathf.Lerp(sprintFov, Mathf.Clamp01((body.Speed - 7f) / 10f) * 9f, Time.deltaTime * 3f);
             else sprintFov = Mathf.Lerp(sprintFov, 0f, Time.deltaTime * 3f);
             fov += sprintFov;
+            if (Stage.HasValue)
+            {
+                var to = Quaternion.LookRotation(Stage.Value.look - Stage.Value.at);
+                bool fresh = stageK <= 0f;
+                stageAt = fresh ? Stage.Value.at : Vector3.Lerp(stageAt, Stage.Value.at, 1f - Mathf.Exp(-4f * Time.deltaTime));
+                stageRot = fresh ? to : Quaternion.Slerp(stageRot, to, 1f - Mathf.Exp(-4f * Time.deltaTime));
+            }
+            stageK = Mathf.MoveTowards(stageK, Stage.HasValue ? 1f : 0f, Time.deltaTime * 1.8f);
+            if (stageK > 0f)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, stageK);
+                pos = Vector3.Lerp(pos, stageAt, k); rot = Quaternion.Slerp(rot, stageRot, k); fov = Mathf.Lerp(fov, 50f, k);
+            }
             transform.SetPositionAndRotation(pos, rot);
             if (cam) cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fov, 0.2f);
         }

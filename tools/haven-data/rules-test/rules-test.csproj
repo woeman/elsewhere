@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- test.sh copies this folder to a temporary one and passes Repo, so no bin or obj lands in the repository. -->
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>9.0</LangVersion><InvariantGlobalization>true</InvariantGlobalization></PropertyGroup>
+  <ItemGroup><Compile Include="$(Repo)/unity/Assets/Elsewhere/Scripts/Haven/BattleCore.cs;$(Repo)/unity/Assets/Elsewhere/Scripts/Haven/Json.cs" /></ItemGroup>
+</Project>

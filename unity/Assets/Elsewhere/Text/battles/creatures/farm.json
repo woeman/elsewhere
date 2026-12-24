@@ -1,0 +1,110 @@
+[
+  {
+    "id": "small-herdling",
+    "name": "Small Herdling",
+    "habitat": "farm",
+    "description": "One of the island’s small cows that has wandered from the meadow. It watches with too much understanding and steps carefully.",
+    "temperament": "shy",
+    "moves": [
+      {"name": "Soft Nudge", "effect": "A gentle push that still manages to unbalance."},
+      {"name": "Grass Whisper", "effect": "It lowers its head; nearby plants rustle without wind."},
+      {"name": "Herd Call", "effect": "A low sound that makes other animals nearby grow still."},
+      {"name": "Careful Step", "effect": "It moves aside, then back, forcing a change in footing."}
+    ],
+    "battle_start": [
+      "A small cow stands in the path and does not move aside.",
+      "It blinks slowly. The meadow behind it is quiet.",
+      "One ear flicks toward the castle."
+    ],
+    "on_win": [
+      "It turns and walks back toward the byre without hurry.",
+      "The grass where it stood is pressed flat in a perfect circle."
+    ],
+    "on_lose": [
+      "It lowers its head and begins to graze as if nothing happened.",
+      "A soft bell-like sound comes from nowhere."
+    ],
+    "befriend_line": "It rests its head briefly against your side, then returns to the herd."
+  },
+  {
+    "id": "guard-fledgling",
+    "name": "Guard Fledgling",
+    "habitat": "farm",
+    "description": "A young chicken from the guard line that has left formation. It still tries to stand at attention.",
+    "temperament": "curious",
+    "moves": [
+      {"name": "Peck Order", "effect": "A series of precise pecks that sting more than they should."},
+      {"name": "Strut Advance", "effect": "It marches forward; the ground feels claimed."},
+      {"name": "Alarm Scratch", "effect": "It rakes the dirt; other birds nearby grow restless."},
+      {"name": "Feather Flare", "effect": "It puffs up until it looks twice its size."}
+    ],
+    "battle_start": [
+      "A small chicken steps out of the grass and faces you.",
+      "It plants its feet and waits.",
+      "Somewhere in the yard a whistle is not blown."
+    ],
+    "on_win": [
+      "It turns sharply and marches back toward the coop.",
+      "A single white feather is left standing in the dirt."
+    ],
+    "on_lose": [
+      "It loses its posture and becomes an ordinary chick again.",
+      "It pecks once at your boot, then loses interest."
+    ],
+    "befriend_line": "It falls in beside you for three steps, then returns to the line."
+  },
+  {
+    "id": "hive-drone",
+    "name": "Hive Drone",
+    "habitat": "farm",
+    "description": "A single large bee that has left the frames. It hovers at eye level and does not land.",
+    "temperament": "grumpy",
+    "moves": [
+      {"name": "Warning Hum", "effect": "A rising note that makes the air feel thicker."},
+      {"name": "Sting Test", "effect": "It darts in and out; the threat is worse than the touch."},
+      {"name": "Pollen Cloud", "effect": "A burst of fine dust that coats and slows."},
+      {"name": "Frame Memory", "effect": "It circles once; the scent of wax and smoke follows."}
+    ],
+    "battle_start": [
+      "A low hum starts near the hives and moves closer.",
+      "One bee hangs in the air and does not join the others.",
+      "It turns so its eyes catch the light."
+    ],
+    "on_win": [
+      "It returns to the hive without looking back.",
+      "The humming of the frames changes pitch for a moment."
+    ],
+    "on_lose": [
+      "It lands on a nearby post and cleans its legs.",
+      "The hum drops back to ordinary."
+    ],
+    "befriend_line": "It lands on your sleeve, stays for three breaths, then flies home."
+  },
+  {
+    "id": "yard-shadow",
+    "name": "Yard Shadow",
+    "habitat": "farm",
+    "description": "A dark patch on the ground that moves when the rooster is not looking. It has the shape of something that once had feathers.",
+    "temperament": "vicious",
+    "moves": [
+      {"name": "Stretch Thin", "effect": "It lengthens across the dirt and trips footing."},
+      {"name": "Cold Peck", "effect": "A sharp chill strikes from below."},
+      {"name": "Rooster Mock", "effect": "It rises into a rough bird shape and crows off-key."},
+      {"name": "Swallow Light", "effect": "The patch darkens; nearby shadows grow longer."}
+    ],
+    "battle_start": [
+      "A shadow on the yard that does not match any bird.",
+      "It slides toward your boots.",
+      "From the fence post the real rooster goes still."
+    ],
+    "on_win": [
+      "It flattens and slips under the coop.",
+      "The real rooster crows once, short and sharp."
+    ],
+    "on_lose": [
+      "It shrinks until it is only an ordinary shadow again.",
+      "A single black feather lies where it was."
+    ],
+    "befriend_line": "It stays at your heel for a few steps, then fades into the grass."
+  }
+]

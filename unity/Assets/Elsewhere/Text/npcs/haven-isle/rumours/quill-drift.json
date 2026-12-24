@@ -1,0 +1,14 @@
+[
+  {"text": "Elowen's tide tables match the creaks under the ferry. The markers shift to match. She notices.", "about": "elowen-shore", "truth": "unknown"},
+  {"text": "Bram's hive roof stone stays cool. Bees land and stay still. The posts lean toward it.", "about": "bram-hiveward", "truth": "true"},
+  {"text": "Captain Biddy's fence line matches a tide mark. The guards refuse to cross it after dark.", "about": "captain-biddy", "truth": "false"},
+  {"text": "Redmorn's highest post is always dry. The tide marks stop there. The crowing does not.", "about": "redmorn", "truth": "unknown"},
+  {"text": "Torren's lines tighten when a marker is reset. The compass points true. Then it doesn't.", "about": "torren-plank", "truth": "true"},
+  {"text": "Vesper's warm stones face the new marker positions. The ivy grows toward them first.", "about": "vesper-grange", "truth": "unknown"},
+  {"text": "Lira's fish run toward the true edge. Or away. The moon decides. The net knows.", "about": "lira-net", "truth": "true"},
+  {"text": "Moth Wren's garden soil listens harder near the markers. The moths report the shifts.", "about": "moth-wren", "truth": "true"},
+  {"text": "Nessa's cows use the shore path only when the posts are true. The milk stays cool those days.", "about": "nessa-low", "truth": "unknown"},
+  {"text": "The shore keeps its own time. The markers move when no one looks. The birds read the new map.", "about": "sea", "truth": "false"},
+  {"text": "The knight stood at the high-tide line. The water did not climb. The posts stayed.", "about": "knight", "truth": "unknown"},
+  {"text": "The warlock's return makes the tide rise to meet. The markers face the portal. Then reset.", "about": "warlock", "truth": "true"}
+]

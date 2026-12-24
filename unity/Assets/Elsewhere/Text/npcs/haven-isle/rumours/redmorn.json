@@ -1,0 +1,14 @@
+[
+  {"text": "Elowen's ferry rocks when the yard gate opens. The water knows the borders better than the fence.", "about": "elowen-shore", "truth": "unknown"},
+  {"text": "Bram's bees measure the fence posts. One crack is honeycomb-shaped. They stay in it all day.", "about": "bram-hiveward", "truth": "true"},
+  {"text": "Captain Biddy salutes everyone except the highest post. The guards notice. So does the ground.", "about": "captain-biddy", "truth": "false"},
+  {"text": "Torren fixed the loose rail. It loosened again by dusk. The wood remembers who stands on it.", "about": "torren-plank", "truth": "unknown"},
+  {"text": "Vesper cleared stones from the cliff path. More fell facing the yard. The ivy pointed at the post.", "about": "vesper-grange", "truth": "true"},
+  {"text": "Lira's net caught a red feather. It was warm. She left it on the fence. It stayed.", "about": "lira-net", "truth": "unknown"},
+  {"text": "Moth Wren planted night leaves by the coop. The crowing is quieter those mornings. Suspicious.", "about": "moth-wren", "truth": "true"},
+  {"text": "Quill's tide marks appear on the fence rails. The highest post is always dry. For now.", "about": "quill-drift", "truth": "true"},
+  {"text": "Nessa's cows watch the yard. They turn when the post is occupied. They are not on anyone's side.", "about": "nessa-low", "truth": "unknown"},
+  {"text": "The special grain tastes like victory. Foxes avoid the yard after dusk. Or they don't.", "about": "coop", "truth": "false"},
+  {"text": "The castle watches the highest post. One window light moved when the crowing started.", "about": "castle", "truth": "unknown"},
+  {"text": "The warlock's footsteps are an alarm. The yard notices before the crow does.", "about": "warlock", "truth": "true"}
+]

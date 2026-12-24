@@ -1,0 +1,110 @@
+[
+  {
+    "id": "ledge-watcher",
+    "name": "Ledge Watcher",
+    "habitat": "cliff",
+    "description": "A hunched figure of weathered stone and old rope that sits on the narrowest ledges. It turns its head only when the wind stops.",
+    "temperament": "shy",
+    "moves": [
+      {"name": "Still Gaze", "effect": "Locks eyes; movement feels heavier while it watches."},
+      {"name": "Rope Lash", "effect": "A length of frayed cord snaps out and stings."},
+      {"name": "Edge Shift", "effect": "The ledge crumbles slightly under the target’s feet."},
+      {"name": "Wind Hold", "effect": "It raises a hand and the cliff wind dies for a moment."}
+    ],
+    "battle_start": [
+      "A shape on the ledge that was not there a moment ago.",
+      "It does not stand. It simply becomes harder to ignore.",
+      "The wind drops. The figure’s head turns."
+    ],
+    "on_win": [
+      "It folds back into the rock face until only the rope remains.",
+      "A single loose stone rolls down the path behind you."
+    ],
+    "on_lose": [
+      "It settles deeper into its crouch and looks out to sea again.",
+      "The rope it holds goes slack."
+    ],
+    "befriend_line": "It shifts sideways on the ledge, making just enough room for another to sit."
+  },
+  {
+    "id": "ivy-crawler",
+    "name": "Ivy Crawler",
+    "habitat": "cliff",
+    "description": "Dark ivy that moves against the wind and grows finger-length runners when disturbed. Pale flowers open and close like eyes.",
+    "temperament": "curious",
+    "moves": [
+      {"name": "Runner Snare", "effect": "Thin vines whip out and bind ankles briefly."},
+      {"name": "Bloom Stare", "effect": "The pale flowers open all at once; the light is wrong."},
+      {"name": "Root Drink", "effect": "It draws moisture from the ground; the air feels drier."},
+      {"name": "Climb Quiet", "effect": "It scales the nearest surface without a sound."}
+    ],
+    "battle_start": [
+      "The ivy on the cliff wall stirs though the air is still.",
+      "A pale flower opens. Then three more.",
+      "Runners creep across the path toward your boots."
+    ],
+    "on_win": [
+      "The vines retract into the cracks. The flowers stay open a little longer.",
+      "A single dark leaf lies on the path, still warm."
+    ],
+    "on_lose": [
+      "It stops moving and becomes ordinary ivy again.",
+      "One flower closes with a soft click."
+    ],
+    "befriend_line": "A short runner curls gently around your wrist and then lets go."
+  },
+  {
+    "id": "cliff-choir",
+    "name": "Cliff Choir",
+    "habitat": "cliff",
+    "description": "A cluster of small, pale birds that nest in the vertical cracks and sing only when someone stands still too long.",
+    "temperament": "grumpy",
+    "moves": [
+      {"name": "Sudden Song", "effect": "A burst of sharp notes that makes concentration slip."},
+      {"name": "Dive Peck", "effect": "They drop from the cracks in a tight group."},
+      {"name": "Nest Rattle", "effect": "Loose stones and shell fragments rain down."},
+      {"name": "Silence Cut", "effect": "They stop singing at once; the quiet is louder."}
+    ],
+    "battle_start": [
+      "The cracks in the cliff face go quiet.",
+      "Then every nest answers at once.",
+      "Small pale shapes shift in the shadows."
+    ],
+    "on_win": [
+      "They vanish back into the rock. The song cuts off mid-note.",
+      "A few white shell fragments scatter across the path."
+    ],
+    "on_lose": [
+      "The singing fades to ordinary seabird calls.",
+      "One bird remains on a ledge, watching."
+    ],
+    "befriend_line": "They resume their soft calls and do not mind if you pass close."
+  },
+  {
+    "id": "drop-maw",
+    "name": "Drop Maw",
+    "habitat": "cliff",
+    "description": "A vertical fissure in the cliff that widens when weight is placed near it. The inside is lined with smooth, tooth-like ridges.",
+    "temperament": "vicious",
+    "moves": [
+      {"name": "Ridge Snap", "effect": "The fissure closes partway; stone grinds against stone."},
+      {"name": "Fall Pull", "effect": "A sudden downward tug that threatens balance."},
+      {"name": "Echo Drop", "effect": "A hollow sound from deep inside that makes the knees weak."},
+      {"name": "Spit Stone", "effect": "It ejects a smooth pebble with surprising force."}
+    ],
+    "battle_start": [
+      "The crack in the path grows a fraction wider.",
+      "Air moves upward from it, cold and dry.",
+      "Something deep inside shifts with a soft grind."
+    ],
+    "on_win": [
+      "The fissure narrows until it is only a dark line again.",
+      "A smooth stone tooth rests on the edge of the path."
+    ],
+    "on_lose": [
+      "It settles and becomes an ordinary crack once more.",
+      "The cold air stops rising."
+    ],
+    "befriend_line": "The opening stays just wide enough to drop a hand in and feel steady stone."
+  }
+]

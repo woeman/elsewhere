@@ -1,0 +1,110 @@
+[
+  {
+    "id": "cellar-drip",
+    "name": "Cellar Drip",
+    "habitat": "castle",
+    "description": "A slow fall of water from the low ceiling that never hits the floor. It hangs in the air and turns when watched.",
+    "temperament": "shy",
+    "moves": [
+      {"name": "Hang Still", "effect": "It pauses mid-air; time feels slightly thicker."},
+      {"name": "Cold Touch", "effect": "A single drop lands and chills to the bone."},
+      {"name": "Echo Drip", "effect": "The sound repeats from every corner at once."},
+      {"name": "Reverse Fall", "effect": "It climbs back toward the ceiling, pulling moisture with it."}
+    ],
+    "battle_start": [
+      "Water gathers on the ceiling and does not fall.",
+      "A single drop detaches and hangs.",
+      "It turns, slowly, to face you."
+    ],
+    "on_win": [
+      "The drop rises and vanishes into the stone.",
+      "The cellar floor is drier than it was."
+    ],
+    "on_lose": [
+      "It falls at last and becomes an ordinary puddle.",
+      "The sound of dripping returns to normal."
+    ],
+    "befriend_line": "It settles into a small, still pool that reflects the lantern more clearly."
+  },
+  {
+    "id": "barrel-shift",
+    "name": "Barrel Shift",
+    "habitat": "castle",
+    "description": "An old wine barrel that rocks on its own and sometimes rolls a short distance when no one is near.",
+    "temperament": "curious",
+    "moves": [
+      {"name": "Slow Roll", "effect": "It advances a pace; the floorboards complain."},
+      {"name": "Stave Crack", "effect": "A sharp sound; splinters of old wood flick outward."},
+      {"name": "Wine Breath", "effect": "A sweet, heavy scent that dulls the edges of thought."},
+      {"name": "Tip Threat", "effect": "It leans as if about to fall, then rights itself."}
+    ],
+    "battle_start": [
+      "A barrel in the corner shifts its weight.",
+      "The bung pops once, softly.",
+      "It rolls half a turn toward the light."
+    ],
+    "on_win": [
+      "It settles back into its place and goes still.",
+      "A faint ring of damp remains on the stones."
+    ],
+    "on_lose": [
+      "It tips onto its side and does not move again.",
+      "The smell of old wine fades."
+    ],
+    "befriend_line": "It rolls gently to rest beside the door, as if keeping watch."
+  },
+  {
+    "id": "chain-rattle",
+    "name": "Chain Rattle",
+    "habitat": "castle",
+    "description": "A length of old iron chain that hangs from a beam and swings when the air is still. The links are warm.",
+    "temperament": "grumpy",
+    "moves": [
+      {"name": "Link Snap", "effect": "It lashes out; the impact rings through the cellar."},
+      {"name": "Weight Drop", "effect": "Several links fall and must be stepped over."},
+      {"name": "Warm Iron", "effect": "The metal grows hot; nearby air shimmers."},
+      {"name": "Echo Swing", "effect": "It moves without being touched; the sound arrives late."}
+    ],
+    "battle_start": [
+      "The chain on the beam begins to swing.",
+      "No draught moves it.",
+      "The lowest link glows faintly."
+    ],
+    "on_win": [
+      "It hangs straight again. The warmth fades.",
+      "One link is left on the floor, still warm."
+    ],
+    "on_lose": [
+      "It goes still and cold.",
+      "The beam creaks once and settles."
+    ],
+    "befriend_line": "The chain hangs motionless and does not swing when you pass beneath it."
+  },
+  {
+    "id": "root-mouth",
+    "name": "Root Mouth",
+    "habitat": "castle",
+    "description": "A tangle of pale roots that has pushed through the cellar wall. They part like lips when the lantern is raised.",
+    "temperament": "vicious",
+    "moves": [
+      {"name": "Root Bite", "effect": "The tangle snaps shut; the grip is fibrous and tight."},
+      {"name": "Wall Drink", "effect": "It pulls moisture and warmth from the surrounding stone."},
+      {"name": "Pale Reach", "effect": "Longer roots extend and probe for footing."},
+      {"name": "Soil Spit", "effect": "A spray of damp earth that blinds and coats."}
+    ],
+    "battle_start": [
+      "The roots in the wall shift and part.",
+      "A darker space opens between them.",
+      "They lean toward the light."
+    ],
+    "on_win": [
+      "The roots withdraw into the cracks.",
+      "A few pale fibres remain on the floor."
+    ],
+    "on_lose": [
+      "They close and become ordinary roots again.",
+      "The wall is solid once more."
+    ],
+    "befriend_line": "The roots part just enough to let a hand rest against cool, living wood."
+  }
+]

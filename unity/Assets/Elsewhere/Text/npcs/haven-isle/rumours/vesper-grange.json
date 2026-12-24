@@ -1,0 +1,14 @@
+[
+  {"text": "Elowen walks the cliff path after dark. The stones count her steps. The ivy grows toward them.", "about": "elowen-shore", "truth": "unknown"},
+  {"text": "Bram's bees build comb around the ivy cutting. The leaves stay green. The hive is warmer.", "about": "bram-hiveward", "truth": "true"},
+  {"text": "Captain Biddy stands watch at the lower gate. The paths stay clear. The stones do not.", "about": "captain-biddy", "truth": "false"},
+  {"text": "Redmorn watches the castle from the post. One window light moves when the ivy climbs.", "about": "redmorn", "truth": "unknown"},
+  {"text": "Torren's pitch on the path stays fresh. The stones avoid it. Or the pitch avoids them.", "about": "torren-plank", "truth": "true"},
+  {"text": "Lira's shell sings on the outer step. The wind carries the voice. The alcove has no wind.", "about": "lira-net", "truth": "unknown"},
+  {"text": "Moth Wren's night leaves bloom on the terrace. The moths stay until the moon sets. It takes longer.", "about": "moth-wren", "truth": "true"},
+  {"text": "Quill's markers appear on the cliff path. The warm stones face them. The posts lean toward the castle.", "about": "quill-drift", "truth": "true"},
+  {"text": "Nessa's cows graze where the ivy doesn't reach. The meadow stays quiet. The cliff listens.", "about": "nessa-low", "truth": "unknown"},
+  {"text": "The upper doors stay closed. The ivy climbs toward them anyway. Something lit the wall lantern.", "about": "castle", "truth": "false"},
+  {"text": "The knight stood on the outer step. The stones did not shift. The ivy grew a little less.", "about": "knight", "truth": "unknown"},
+  {"text": "The warlock's presence makes the ivy grow faster. The paths are clear of people. For now.", "about": "warlock", "truth": "true"}
+]

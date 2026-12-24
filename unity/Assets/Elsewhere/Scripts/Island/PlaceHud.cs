@@ -43,6 +43,7 @@ namespace Elsewhere
 
         void OnGUI()
         {
+            if (WarlockInput.Modal) return;   // a conversation, battle or the journal has the screen
             if (box == null)
             {
                 box = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.UpperLeft, fontSize = 15, wordWrap = true };
@@ -56,10 +57,11 @@ namespace Elsewhere
             string view = rig ? rig.ViewName : "";
             string who = body && body.Appearance ? "   Warlock: " + body.Appearance.Current.Name : "";
             GUI.Label(new Rect(12, 80, 560, 22), "View: " + view + "   Theme: " + Look.Names[(int)Mats.Current] + who, small);
+            // The collider check is for building, not playing: shown with the controls (F1), or when it finds something.
             string check = ColliderAudit.LastMissing < 0 ? "not run" :
                 ColliderAudit.LastMissing == 0 ? "every solid mesh has a collider (" + ColliderAudit.LastChecked + " checked)" :
                 ColliderAudit.LastMissing + " meshes with no collider (see Console)";
-            GUI.Label(new Rect(12, 100, 520, 22), "Collider check: " + check, small);
+            if (showHelp || ColliderAudit.LastMissing > 0) GUI.Label(new Rect(12, 100, 520, 22), "Collider check: " + check, small);
             string range = player ? PracticeRange.Readout(player.position) : "";
             if (range.Length > 0) GUI.Box(new Rect(12, 144, 420, 46), range, box);
             if (Cursor.lockState != CursorLockMode.Locked)

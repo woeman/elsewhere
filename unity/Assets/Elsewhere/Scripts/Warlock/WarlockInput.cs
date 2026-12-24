@@ -19,6 +19,11 @@ namespace Elsewhere
         /// <summary>Right click / RB: the character's signature spell. V or d-pad right / left: change warlock. F2: Lite or Detailed models.</summary>
         public static bool Signature, NextCharacter, PrevCharacter, ToggleDetail;
         public static bool UsingPad;
+        /// <summary>While a conversation, battle or the journal is open: the game's own controls read as untouched
+        /// and these work instead. Up is -1, down is 1; Pick is 1 to 9 for a number key.</summary>
+        public static bool Modal;
+        public static int MenuY, MenuX, Pick;
+        public static bool MenuOk, MenuBack, OpenJournal;
 
         /// <summary>Degrees a second that I J K L turn the view.</summary>
         public const float KeyLookSpeed = 140f;
@@ -37,7 +42,9 @@ namespace Elsewhere
             "Signature spell: right click / RB",
             "Change warlock: V / d-pad left and right",
             "Lite or detailed models: F2",
-            "Change view: C / R3 / View button",
+            "Talk, face a creature, pick things up: E / X",
+            "Journal: Tab / View button",
+            "Change view: C / R3",
             "Change theme: T / Y",
             "Zoom: scroll / d-pad up and down",
             "Back home: H / Start",
@@ -50,6 +57,8 @@ namespace Elsewhere
             Run = JumpHeld = JumpPressed = Fire = CycleView = CycleTheme = Home = UnlockMouse = ClickedGame = false;
             FlyToggle = Interact = DownHeld = false;
             Signature = NextCharacter = PrevCharacter = ToggleDetail = false;
+            MenuY = MenuX = Pick = 0;
+            MenuOk = MenuBack = OpenJournal = false;
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
             var mouse = Mouse.current;
@@ -71,6 +80,14 @@ namespace Elsewhere
                 DownHeld |= kb.qKey.isPressed || kb.leftCtrlKey.isPressed;
                 NextCharacter |= kb.vKey.wasPressedThisFrame;
                 ToggleDetail |= kb.f2Key.wasPressedThisFrame;
+                OpenJournal |= kb.tabKey.wasPressedThisFrame;
+                if (kb.wKey.wasPressedThisFrame || kb.upArrowKey.wasPressedThisFrame) MenuY = -1;
+                if (kb.sKey.wasPressedThisFrame || kb.downArrowKey.wasPressedThisFrame) MenuY = 1;
+                if (kb.aKey.wasPressedThisFrame || kb.leftArrowKey.wasPressedThisFrame) MenuX = -1;
+                if (kb.dKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame) MenuX = 1;
+                MenuOk |= kb.eKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame;
+                MenuBack |= kb.escapeKey.wasPressedThisFrame || kb.qKey.wasPressedThisFrame;
+                for (int n = 0; n < 9; n++) if (kb[Key.Digit1 + n].wasPressedThisFrame) Pick = n + 1;
                 // Look with I J K L: J and L turn, I looks up, K looks down.
                 float lx = (kb.lKey.isPressed ? 1 : 0) - (kb.jKey.isPressed ? 1 : 0);
                 float ly = (kb.iKey.isPressed ? 1 : 0) - (kb.kKey.isPressed ? 1 : 0);
@@ -98,7 +115,14 @@ namespace Elsewhere
                 JumpHeld |= pad.buttonSouth.isPressed;
                 JumpPressed |= pad.buttonSouth.wasPressedThisFrame;
                 Fire |= pad.rightTrigger.wasPressedThisFrame;
-                CycleView |= pad.rightStickButton.wasPressedThisFrame || pad.selectButton.wasPressedThisFrame;
+                CycleView |= pad.rightStickButton.wasPressedThisFrame;
+                OpenJournal |= pad.selectButton.wasPressedThisFrame;
+                if (pad.dpad.up.wasPressedThisFrame || pad.leftStick.up.wasPressedThisFrame) MenuY = -1;
+                if (pad.dpad.down.wasPressedThisFrame || pad.leftStick.down.wasPressedThisFrame) MenuY = 1;
+                if (pad.dpad.left.wasPressedThisFrame || pad.leftStick.left.wasPressedThisFrame) MenuX = -1;
+                if (pad.dpad.right.wasPressedThisFrame || pad.leftStick.right.wasPressedThisFrame) MenuX = 1;
+                MenuOk |= pad.buttonSouth.wasPressedThisFrame || pad.buttonWest.wasPressedThisFrame;
+                MenuBack |= pad.buttonEast.wasPressedThisFrame;
                 CycleTheme |= pad.buttonNorth.wasPressedThisFrame;
                 Home |= pad.startButton.wasPressedThisFrame;
                 FlyToggle |= pad.buttonEast.wasPressedThisFrame;
@@ -113,6 +137,12 @@ namespace Elsewhere
 #endif
             DemoAutopilot.Apply();   // the recorded tour drives instead of the devices (only with -elsewhereDemo)
             if (Move.sqrMagnitude > 1f) Move.Normalize();
+            if (Modal)
+            {
+                Move = Look = Vector2.zero; Zoom = 0f;
+                Run = JumpHeld = JumpPressed = Fire = Signature = CycleView = CycleTheme = Home = UnlockMouse = ClickedGame = false;
+                FlyToggle = Interact = DownHeld = NextCharacter = PrevCharacter = ToggleDetail = false;
+            }
         }
     }
 }

@@ -50,6 +50,7 @@ namespace Elsewhere
             Folk.Make(world);
             FarmHen.Make(world);
             LooseProp.Make(world);
+            HavenLife.Make(world);   // the islanders, the creatures and the journal (last: they look for clear ground)
 
             // The warlock starts on the front lane, facing the homestead.
             float x = -10.55f, z = 5.8f;
