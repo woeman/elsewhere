@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -47,6 +48,7 @@ namespace Elsewhere
             foreach (var p in HavenData.People) life.AddPerson(root, p);
             foreach (var c in HavenData.Creatures) life.AddBeast(root, c);
             foreach (var p in HavenData.People) life.PlaceThings(p);
+            HavenTour.MaybeStart(root.gameObject);
         }
 
         void Awake() { Current = this; battle = gameObject.AddComponent<BattleStage>(); }
@@ -328,13 +330,14 @@ namespace Elsewhere
             else Advance(owner, "Done.");
         }
 
-        void Fight(Beast b, WarlockController w)
+        void Fight(Beast b, WarlockController w, Action<BattleEnd> tell = null)
         {
             Hold(true);
             battle.Begin(b, w, end =>
             {
                 Hold(false);
                 foughtAt = Time.time;
+                tell?.Invoke(end);
                 if (end == BattleEnd.CreatureGivesIn) { Journal.Beat(b.C.Id); b.HiddenUntil = Time.time + 240f; }
                 if (end == BattleEnd.Befriended) Journal.Befriend(b.C.Id);
                 if (end == BattleEnd.WarlockGivesIn) w.Teleport(w.home);
@@ -345,6 +348,37 @@ namespace Elsewhere
                     if (s != null && s.Do == "battle" && s.Creature == b.C.Id) Advance(p, "That settles that.");
                 }
             });
+        }
+
+        // For HavenTour, the scripted check.
+        public IEnumerator TourTalk(string id)
+        {
+            var f = folk.Find(o => o.P.Id == id);
+            Beside(f.At, f.Tall > 3f ? 6f : 2.4f);
+            yield return new WaitForSeconds(0.6f);
+            Debug.Log($"Elsewhere tour: {f.P.Name} at {f.At}, warlock at {WarlockController.Current.transform.position}");
+            StartTalk(f, WarlockController.Current);
+        }
+        public void TourStop() { if (with != null) Close(); }
+        public void TourFight(Beast b, Action<BattleEnd> done)
+        {
+            b.HiddenUntil = 0f; b.Fig.gameObject.SetActive(true);
+            Beside(b.At, 3.4f);
+            Fight(b, WarlockController.Current, done);
+        }
+        static void Beside(Vector3 at, float gap)
+        {
+            for (int i = 0; i < 12; i++)
+            {
+                float a = i * Mathf.PI / 6f;
+                var from = at + new Vector3(Mathf.Cos(a) * gap, 1.8f, Mathf.Sin(a) * gap);
+                if (!Physics.Raycast(from, Vector3.down, out var hit, 3.2f, Solid, QueryTriggerInteraction.Ignore)) continue;
+                if (Physics.CheckCapsule(hit.point + Vector3.up * 0.7f, hit.point + Vector3.up * 1.5f, 0.4f, Solid, QueryTriggerInteraction.Ignore)) continue;
+                WarlockController.Current.Teleport(hit.point + Vector3.up * 0.05f);
+                return;
+            }
+            Debug.LogWarning("Elsewhere tour: nowhere to stand beside " + at);
+            WarlockController.Current.Teleport(at + Vector3.up * 0.5f);
         }
 
         /// <summary>Takes the controls and the mouse for a panel, or gives them back.</summary>

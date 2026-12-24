@@ -323,3 +323,18 @@ CREATURES["root-mouth"] = {"height": 1.6, "anim": "maw", "parts": [
     P("jaw", "stalk", [beam((-.36, 0, .16), (-.12, .1, .22), .1), beam((-.12, .1, .22), (.12, .1, .22), .1), beam((.12, .1, .22), (.36, 0, .16), .1)], at=(0, .92, 0), p="body"),
     P("fangs", "bonewhite", [["lathe", x, -.1 - abs(x) * .3, .22, 6, [[0, 0], [.045, .17]]] for x in (-.2, -.07, .07, .2)], p="jaw"),
     P("eyes", "glowcap", [sph(-.3, .22, .2, .05), sph(.3, .22, .2, .05), sph(0, .33, .18, .04)], p="jaw")]}
+
+# Redmorn already stands in the Unity island (four times life size). The web map has no model of him, so it draws this.
+REDMORN = {"height": 1.75, "scale": 3.4, "anim": "sway", "parts": [
+    P("body", "barnred", [sph(0, .72, -.02, .3, .34, .42), sph(0, .98, .16, .19, .3, .19)]),
+    P("breast", "obsidian", [sph(0, .62, .1, .25, .27, .3)], p="body"),
+    P("legs", "beak", [["taper", x, 0, 0, .03, .035, .42] for x in (-.13, .13)] + [beam((x, .03, 0), (x + dx, .02, dz), .035) for x in (-.13, .13) for dx, dz in ((-.08, .18), (0, .22), (.08, .18), (0, -.12))], p="body"),
+    P("tail", "obsidian", [beam((x * .5, .85, -.3), (x, 1.32 - abs(x) * .7, -.72), .09, .02) for x in (-.2, -.1, 0, .1, .2)] + [beam((x, 1.32 - abs(x) * .7, -.72), (x * 1.3, 1.05 - abs(x) * .9, -.98), .08, .02) for x in (-.2, -.1, 0, .1, .2)], p="body"),
+    P("wingL", "hide", [sph(-.03, -.12, -.06, .06, .2, .3)], at=(-.28, .86, 0), p="body"),
+    P("wingR", "hide", [sph(.03, -.12, -.06, .06, .2, .3)], at=(.28, .86, 0), p="body"),
+    P("head", "barnred", [sph(0, .12, .02, .13, .15, .15)], at=(0, 1.24, .2), p="body"),
+    P("beak", "beak", [["sphere", 0, .1, .19, .04, .035, .09]], p="head"),
+    P("comb", "crimson", [sph(0, .27 + .03 * math.sin(i * 1.1 + .4), .11 - i * .06, .025, .075, .045) for i in range(5)] + [sph(0, -.03, .14, .03, .075, .035)], p="head"),
+    eyes("sunhead", .16, .11, .085, .028),
+    P("pupils", "pupil", [sph(-.094, .16, .132, .013), sph(.094, .16, .132, .013)], p="head"),
+    P("brows", "obsidian", [beam((-.13, .225, .1), (-.05, .185, .155), .022), beam((.05, .185, .155), (.13, .225, .1), .022)], p="head")]}

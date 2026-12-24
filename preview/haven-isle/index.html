@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Haven Isle</title>
+<meta name="claude:search" content="Haven Isle: a small 3D fantasy game to play on a phone or computer. Tap an island map to meet ten odd islanders, hear their rumours and do them favours, and face sixteen creatures in turn-based battles you can win by magic or by kindness. Dark plum and gold, low-poly island with a castle, day and night, and a journal that remembers. Like a tiny creature-befriending RPG.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1c1426">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=IM+Fell+English&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Haven Isle, seen from above"></canvas>
+<div id="pins"></div>
+<div id="bark" hidden></div>
+<header id="top">
+  <h1>Haven Isle</h1>
+  <button id="sound" type="button" aria-pressed="false">Sound</button>
+  <button id="sky" type="button">Day</button>
+  <button id="book" type="button">Journal</button>
+</header>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<nav id="dock">
+  <button id="task" type="button"></button>
+  <div id="filter" role="group" aria-label="Show on the map">
+    <button type="button" data-f="people">Islanders</button><button type="button" data-f="beasts">Creatures</button>
+  </div>
+</nav>
+<section id="sheet" aria-live="polite" hidden></section>
+<section id="journal" role="dialog" aria-modal="true" aria-label="Journal" hidden></section>
+<p id="wait">Rowing out to the island…</p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- GLTFLoader from the same three.js release (r128, MIT), and The Commuter, shared with every world: ../shared/commuter.js -->
+<script src="vendor/GLTFLoader.js"></script>
+<script src="commuter.js"></script>
+<script src="haven.js"></script>
+<script src="battle.js"></script>
+<script src="kit.js"></script>
+<script src="island.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

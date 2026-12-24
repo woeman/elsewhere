@@ -24,7 +24,7 @@ PEOPLE = {
     "nessa-low": ("Nessa Low", "Tender of the small cows", (-12.6, 34), (-5, 37)),
     "captain-biddy": ("Captain Biddy", "Captain of the chicken guards", (0.5, 11), (-6, 6)),
     "redmorn": ("Redmorn", "The angry rooster", (-3, 24), (-3, 10)),
-    "vesper-grange": ("Vesper Grange", "Castle groundskeeper", (-8.5, -104.2), (-4, -98)),
+    "vesper-grange": ("Vesper Grange", "Castle groundskeeper", (-8.8, -105.4), (-4, -98)),
 }
 
 # One favour each, from Grok's haven-isle.md. Every keepsake adds 3 to the warlock's nerve.
@@ -117,11 +117,12 @@ for m in re.finditer(rf'\b([DE])\("(\w+)",\s*{col},\s*{col},\s*{col}(?:,\s*{col}
 for m in re.finditer(rf'\b(Same|Glow)\("(\w+)",\s*{col}(?:,\s*{col})?', mats):
     g = [float(v) if v else 0 for v in m.groups()[2:]]
     palette[m[2]] = {"c": [g[0:3]] * 2, "e": [g[3:6]] * 2}
+used |= {p["m"] for p in art.REDMORN["parts"]}
 missing = used - set(palette)
 assert not missing, f"no swatch in Mats.cs for {missing}"
 
 j = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
 u = E / "Resources/Haven"; u.mkdir(parents=True, exist_ok=True); (u / "haven.json").write_text(j, encoding="utf-8")
 w = ROOT / "preview/haven-isle"; w.mkdir(parents=True, exist_ok=True)
-(w / "haven.js").write_text("// Made by tools/haven-data/build.py. Don't edit by hand.\nwindow.HAVEN=" + json.dumps(dict(out, palette=palette), ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+(w / "haven.js").write_text("// Made by tools/haven-data/build.py. Don't edit by hand.\nwindow.HAVEN=" + json.dumps(dict(out, palette=palette, redmorn=art.REDMORN), ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
 print("people", len(out["people"]), "creatures", len(out["creatures"]), "mats", len(used), "json KB", len(j) // 1024)

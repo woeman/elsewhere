@@ -33,13 +33,25 @@ See "The playable warlocks" below for what has and hasn't been play-tested.
 | Change warlock (The Commuter, The Committee) | V | D-pad left and right |
 | Lite or Detailed character models | F2 | |
 | Board a ship, take the bow | E | X |
-| Change view (third person, first person, over the shoulder, top down, isometric) | C | R3 or View |
+| Change view (third person, first person, over the shoulder, top down, isometric) | C | R3 |
+| Talk to an islander, face a creature, take a favour's item | E | X |
+| Journal | Tab | View |
 | Change theme (gothic night, sunny farm, psychedelic) | T | Y |
 | Zoom | Scroll | D-pad up and down |
 | Back to the start | H | Start |
 | Free the mouse | Esc | |
 
 F1 hides the controls box. The top-left label names the nearest place.
+
+## Islanders, creatures and the journal
+
+`Scripts/Haven/` (branch `claude/haven-isle-alive`, PROPOSED). Ten islanders to talk to, each with rumours and one favour;
+sixteen creatures to beat or befriend in turn-based battles; and a journal saved in PlayerPrefs. The words, shapes, places and
+battle numbers all come from `Resources/Haven/haven.json`, which `tools/haven-data/build.py` makes: edit that, not the JSON.
+The rumours and creatures are Grok's text from branches that aren't merged. The same data drives `preview/haven-isle/`.
+
+Compile-checked only: **not yet played in Unity.** To check it, run a build with `-elsewhereHaven -havenOut DIR`. It visits
+everyone, saves a picture of each, plays every battle, logs the results and quits.
 
 ## The playable warlocks
 
