@@ -59,8 +59,8 @@
   for (const o of [...Object.values(folk), ...Object.values(beasts)]) o.home = o.f.root.rotation.y;
 
   // The Commuter, once his model is in; a hooded stand-in until then.
-  const meta = document.querySelector('meta[name="elsewhere:commuter"]');
-  const him = ElsewhereCommuter.create(T, T.GLTFLoader, { height: 1.8, renderer: gl, urls: meta ? [meta.content] : [] });
+
+  const him = ElsewhereCommuter.create(T, T.GLTFLoader, { height: 1.8, renderer: gl });
   scene.add(him.root); him.root.position.copy(stand(1.5, 72));
   him.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
   const turnHim = to => { him.root.rotation.y = Math.atan2(to.x - him.root.position.x, to.z - him.root.position.z); };
@@ -386,7 +386,7 @@
   }
   function step(dt) {
     clock += dt; if (view === "map") cheer(dt * .35);
-    if (view === "map" && $("journal").hidden) { map.yaw += ((held.l ? 1 : 0) - (held.j ? 1 : 0)) * -dt * 1.4; map.tilt = max(.25, min(1.35, map.tilt + ((held.k ? 1 : 0) - (held.i ? 1 : 0)) * -dt * .9)); }
+    if (view === "map" && $("journal").hidden) { map.yaw += ((held.l ? 1 : 0) - (held.j ? 1 : 0)) * -dt * 1.4; map.tilt = max(.25, min(1.35, map.tilt + ((held.k ? 1 : 0) - (held.i ? 1 : 0)) * dt * .9)); }
     const to = shot || mapShot(), k = calm ? 1 : 1 - Math.exp(-dt * (shot ? 3.4 : 4));
     if (shot && abs(eye.x - to.eye.x) > 220 || !shot && eye.x > 300) { eye.copy(to.eye); gaze.copy(to.gaze); } else { eye.lerp(to.eye, k); gaze.lerp(to.gaze, k); }
     if (!shot || eye.distanceTo(to.eye) > 12) eye.y = max(eye.y, eye.x > 300 ? 1 : HavenIsland.floor(eye.x, eye.z) + 3);

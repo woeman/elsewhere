@@ -4,6 +4,7 @@ A small version of the island for a phone or a computer: meet the ten islanders,
 sixteen creatures, and keep a journal (saved in the browser). Status: **PROPOSED**, on `claude/haven-isle-alive`, not merged.
 
 Open `index.html` through any local web server started at the repo root (The Commuter's model is read from `unity/`).
+A copy to play: https://claude.ai/artifact/ViPUuvgB8aspCxHQ1HBBMe (private to Will).
 It loads three.js r128 from cdnjs. You tap a person or creature to travel there; you don't walk. The Unity game does that part.
 
 - `haven.js`: words, shapes, places and battle numbers, made by `tools/haven-data/build.py`. Don't edit it by hand.
