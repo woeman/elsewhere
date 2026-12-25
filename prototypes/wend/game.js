@@ -398,7 +398,11 @@ const keys = new Set(), pressed = new Set(), released = new Set();
 const isGame = (c) => /^(Key|Digit|Space|Shift|Arrow)/.test(c);
 addEventListener('keydown', (e) => {
   if (e.code === 'Slash') { $('help').classList.toggle('min'); return; }
-  if (isGame(e.code) && started) e.preventDefault();
+  if (!started) {   // the title: Enter or Space casts off, as in the other worlds
+    if (!e.repeat && /^(Enter|NumpadEnter|Space)$/.test(e.code)) { e.preventDefault(); $('go').click(); }
+    return;
+  }
+  if (isGame(e.code)) e.preventDefault();
   if (!keys.has(e.code)) pressed.add(e.code);
   keys.add(e.code);
 });

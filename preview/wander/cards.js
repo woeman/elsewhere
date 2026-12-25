@@ -100,6 +100,26 @@
         c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.arc(px + p[2] * 0.35, py + p[2] * 0.2, p[2], 0, 7); c.fill();
       });
     },
+    // Skate Lab: a concrete plaza, a quarter pipe at each end and a rail between them
+    concrete: function (c, w, h, t) {
+      sky(c, w, h, ["#5f7568", "#93a696", "#c3cdb8"]);
+      var i, g = h * 0.62;
+      c.fillStyle = "#6f8576"; [[0.08, 0.3], [0.2, 0.42], [0.31, 0.26], [0.6, 0.36], [0.72, 0.5], [0.86, 0.3]].forEach(function (b) { c.fillRect(w * b[0], g - h * b[1], w * 0.1, h * b[1]); });
+      c.fillStyle = "#8d9c8e"; c.fillRect(0, g, w, h - g);
+      c.strokeStyle = "rgba(40,55,46,.25)"; c.lineWidth = 1;
+      for (i = -8; i <= 8; i++) { c.beginPath(); c.moveTo(w * (0.5 + i * 0.05), g); c.lineTo(w * (0.5 + i * 0.22), h); c.stroke(); }
+      for (i = 1; i < 5; i++) { c.beginPath(); c.moveTo(0, g + (h - g) * i * i / 22); c.lineTo(w, g + (h - g) * i * i / 22); c.stroke(); }
+      [0, 1].forEach(function (side) {
+        c.save(); if (side) { c.translate(w, 0); c.scale(-1, 1); }
+        c.fillStyle = "#55685b"; c.beginPath(); c.moveTo(0, g + h * 0.16); c.lineTo(0, g - h * 0.2); c.lineTo(w * 0.05, g - h * 0.2);
+        c.quadraticCurveTo(w * 0.07, g + h * 0.14, w * 0.27, g + h * 0.16); c.fill();
+        c.strokeStyle = "#dcf96a"; c.lineWidth = 2; c.beginPath(); c.moveTo(0, g - h * 0.2); c.lineTo(w * 0.055, g - h * 0.2); c.stroke(); c.restore();
+      });
+      c.strokeStyle = "#26332b"; c.lineWidth = 3; c.beginPath(); c.moveTo(w * 0.36, g + h * 0.16); c.lineTo(w * 0.36, g + h * 0.06); c.lineTo(w * 0.64, g + h * 0.06); c.lineTo(w * 0.64, g + h * 0.16); c.stroke();
+      // a board sliding along the rail
+      var x = w * (0.5 + 0.11 * Math.sin(t * 0.9)), y = g + h * 0.035;
+      c.lineWidth = 4; c.strokeStyle = "#e0523c"; c.beginPath(); c.moveTo(x - 17, y - 4); c.lineTo(x - 12, y); c.lineTo(x + 12, y); c.lineTo(x + 17, y - 4); c.stroke();
+    },
     road: function (c, w, h, t) {
       sky(c, w, h, ["#2a1640", "#d0506a", "#ffb35c"]);
       glow(c, w * 0.5, h * 0.55, h * 0.5, "rgba(255,190,90,.6)");
