@@ -93,6 +93,7 @@ namespace Elsewhere.Car
         void Update()
         {
             if (quiet) return;
+            musicSrc.volume = 0.6f * Soundscape.MusicLevel;
             if (music.Length > 0 && !musicSrc.isPlaying)
             {
                 musicSrc.clip = music[musicIdx % music.Length]; musicIdx++;

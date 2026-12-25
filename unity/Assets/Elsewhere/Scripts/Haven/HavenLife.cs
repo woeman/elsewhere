@@ -14,7 +14,7 @@ namespace Elsewhere
     public class HavenLife : MonoBehaviour
     {
         class Folk { public HavenData.Person P; public Vector3 At; public HavenFigure Fig; public float Tall = 1.8f, BarkAt, BarkUntil; public string Bark = ""; }
-        public class Beast { public HavenData.Creature C; public Vector3 At; public HavenFigure Fig; public float HiddenUntil; }
+        public class Beast { public HavenData.Creature C; public Vector3 At; public HavenFigure Fig; public float HiddenUntil, CallAt; }
         class Thing { public string Owner; public int Step, Spot; public Vector3 At; public Transform Look; }
 
         public static HavenLife Current;
@@ -200,6 +200,7 @@ namespace Elsewhere
         void Advance(HavenData.Person p, string note)
         {
             Journal.NextStep(p.Id);
+            Sfx.Cue("favour-step", 0.5f);
             PlaceThings(p);
             var s = StepOf(p);
             Toast(note + (s != null ? "  Next: " + s.Text + "." : "  Go back to " + p.Name + "."));
@@ -228,12 +229,17 @@ namespace Elsewhere
                 bool show = d < 120f && Time.time > b.HiddenUntil;
                 if (b.Fig.gameObject.activeSelf != show) b.Fig.gameObject.SetActive(show);
                 if (!show) continue;
+                if (d < 26f && Time.time > b.CallAt)      // you hear it before you see it
+                {
+                    if (b.CallAt > 0f) Sfx.Play("creature-" + b.C.Id, b.At + Vector3.up, 0.5f, 1f, 34f);
+                    b.CallAt = Time.time + UnityEngine.Random.Range(b.CallAt > 0f ? 11f : 0.5f, b.CallAt > 0f ? 30f : 4f);
+                }
                 b.Fig.lookAt = d < 14f ? p + Vector3.up * 1.5f : (Vector3?)null;
                 if (d < 9f && b.C.Id != "cove-maw" && b.C.Id != "drop-maw" && b.C.Id != "root-mouth")
                     b.Fig.transform.rotation = Quaternion.Slerp(b.Fig.transform.rotation, Facing(b.At, p), Time.deltaTime * 1.5f);
             }
 
-            if (WarlockInput.OpenJournal && w.Riding == null) { journalOpen = true; listScroll = 0f; Hold(true); return; }
+            if (WarlockInput.OpenJournal && w.Riding == null) { journalOpen = true; listScroll = 0f; Hold(true); Sfx.Cue("page", 0.5f); return; }
             if (w.Riding != null || w.Flying || w.Gliding || PlaceHud.Prompt.Length > 0) { waited = 0f; return; }
 
             // Things first (they are small), then people, then creatures.
@@ -264,7 +270,7 @@ namespace Elsewhere
                 PlaceHud.Prompt = pal ? "E / X: say hello to the " + b.C.Name : "E / X: face the " + b.C.Name + "  (" + b.C.Temperament + ")";
                 if (WarlockInput.Interact)
                 {
-                    if (pal) { Toast(b.C.Befriend); Journal.Nerve += 6f; Sfx.Play("pop", b.At, 0.5f); b.Fig.flinch = 0.4f; }
+                    if (pal) { Toast(b.C.Befriend); Journal.Nerve += 6f; Sfx.Play("creature-" + b.C.Id, b.At, 0.7f, 1.1f); b.Fig.flinch = 0.4f; }
                     else Fight(b, w);
                 }
                 return;
@@ -280,6 +286,7 @@ namespace Elsewhere
             {
                 if ((pl.x - x) * (pl.x - x) + (pl.z - z) * (pl.z - z) > 64f || Journal.Been(pl.name)) continue;
                 Journal.Visit(pl.name);
+                Sfx.Cue("found", 0.5f);
                 Toast("Found: " + pl.name + "  (" + Journal.PlaceCount + " of " + HavenIsle.Places.Length + ")");
                 return;
             }
@@ -463,7 +470,7 @@ namespace Elsewhere
                         after = () =>
                         {
                             Journal.Finish(p.Id);
-                            Sfx.Play("charge", with.At, 0.5f);
+                            Sfx.Cue("favour-done", 0.7f);
                             Toast("Keepsake: " + p.Favour.Keepsake + ". " + p.Favour.About + " Your nerve goes up by 3.");
                             Menu();
                         };
@@ -554,7 +561,7 @@ namespace Elsewhere
 
         void JournalKeys()
         {
-            if (WarlockInput.MenuX != 0) { page = (page + WarlockInput.MenuX + Pages.Length) % Pages.Length; listScroll = 0f; }
+            if (WarlockInput.MenuX != 0) { page = (page + WarlockInput.MenuX + Pages.Length) % Pages.Length; listScroll = 0f; Sfx.Cue("page", 0.5f); }
             if (WarlockInput.MenuY != 0) listScroll = Mathf.Max(0f, listScroll + WarlockInput.MenuY * 90f);
             if (WarlockInput.MenuBack || WarlockInput.OpenJournal) CloseJournal();
         }

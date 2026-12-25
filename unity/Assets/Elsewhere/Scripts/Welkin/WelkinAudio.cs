@@ -60,7 +60,8 @@ namespace Elsewhere.Welkin
             if (stems.Count > 0) musicLow = mus.AddComponent<AudioLowPassFilter>();
         }
 
-        public void StartMusic() { foreach (var s in stems.Values) if (!s.isPlaying) s.Play(); }
+        /// <summary>All the stems start on the same sample: they are one piece at four heights.</summary>
+        public void StartMusic() { double at = AudioSettings.dspTime + 0.25; foreach (var s in stems.Values) if (!s.isPlaying) s.PlayScheduled(at); }
         public void Zone(string z) { zone = z; }
         public void Whoosh(float power) { whooshPower = power; whooshes++; }
         public void Roar() { if (roarClip) roarSrc.PlayOneShot(roarClip); }
@@ -75,7 +76,7 @@ namespace Elsewhere.Welkin
             if (musicLow) musicLow.cutoffFrequency = Mathf.Lerp(musicLow.cutoffFrequency, inCloud > 0.3f ? 900 : 18000, Time.deltaTime * 1.5f);
             if (stems.Count > 1)
                 foreach (var kv in stems)
-                    kv.Value.volume = Mathf.MoveTowards(kv.Value.volume, kv.Key == zone ? 0.8f : 0f, Time.deltaTime * 0.6f);
+                    kv.Value.volume = Mathf.MoveTowards(kv.Value.volume, (kv.Key == zone ? 0.8f : 0f) * Soundscape.MusicLevel, Time.deltaTime * 0.6f);
         }
 
         public void Quiet() { windGain = 0; foreach (var s in stems.Values) s.Stop(); }

@@ -139,7 +139,7 @@ namespace Elsewhere
             src.rolloffMode = AudioRolloffMode.Linear;
             src.minDistance = 8f;
             src.maxDistance = 70f;
-            src.volume = 0.6f;
+            src.volume = 0.35f;   // under the castle's music (Soundscape)
             src.Play();
         }
     }

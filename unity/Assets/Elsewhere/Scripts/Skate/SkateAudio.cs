@@ -54,6 +54,7 @@ namespace Elsewhere.Skate
         {
             if (quiet) return;
             droneGain = Mathf.MoveTowards(droneGain, 0.5f, Time.unscaledDeltaTime / 3f * 0.5f);
+            musicSrc.volume = 0.55f * Soundscape.MusicLevel;
             if (music.Length > 0 && !musicSrc.isPlaying)
             {
                 musicSrc.clip = music[musicIdx % music.Length]; musicIdx++;

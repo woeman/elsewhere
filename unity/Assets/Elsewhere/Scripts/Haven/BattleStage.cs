@@ -12,6 +12,9 @@ namespace Elsewhere
     public class BattleStage : MonoBehaviour
     {
         public bool On { get; private set; }
+        static BattleStage last;
+        /// <summary>True while any battle is on (the music listens).</summary>
+        public static bool Fighting => last && last.On;
         BattleCore core;
         HavenLife.Beast foe;
         WarlockController me;
@@ -29,6 +32,8 @@ namespace Elsewhere
 
         public void Begin(HavenLife.Beast b, WarlockController w, Action<BattleEnd> whenDone)
         {
+            last = this;
+            Sfx.Cue("battle-start", 0.75f);
             On = true; foe = b; me = w; done = whenDone; choice = 0; line = "";
             int max = Journal.NerveMax;
             core = new BattleCore(b.C.Moves, b.C.Nerve, b.C.Power, b.C.Kind, Mathf.Clamp(Mathf.RoundToInt(Journal.Nerve), 10, max), max,
@@ -87,6 +92,7 @@ namespace Elsewhere
         {
             Frame();
             yield return new WaitForSeconds(0.5f);
+            Voice(0.8f);
             foreach (var l in foe.C.Start) yield return Read(l);
             while (core.End == BattleEnd.None)
             {
@@ -106,6 +112,7 @@ namespace Elsewhere
             switch (core.End)
             {
                 case BattleEnd.CreatureGivesIn:
+                    Sfx.Cue("battle-won", 0.7f);
                     for (float t = 0f; t < 1f; t += Time.deltaTime * 1.5f) { foe.Fig.slump = t; yield return null; }
                     foreach (var l in c.CreatureLost) yield return Read(l);
                     MagicFx.Emit(FoeMiddle, Puff(new Color(0.8f, 0.78f, 0.85f, 0.8f), false));
@@ -114,11 +121,12 @@ namespace Elsewhere
                     break;
                 case BattleEnd.Befriended:
                     MagicFx.Emit(FoeMiddle, Puff(HavenUi.Gold, true));
-                    Sfx.Play("charge", foe.At, 0.5f, 1.4f);
+                    Sfx.Cue("battle-friend", 0.75f);
                     yield return Read(c.Befriend);
                     yield return Read("The " + c.Name + " is a friend now. It will come if you call.");
                     break;
                 case BattleEnd.WarlockGivesIn:
+                    Sfx.Cue("battle-lost", 0.7f);
                     foreach (var l in c.CreatureWon) yield return Read(l);
                     yield return Read("You decide you were just leaving.");
                     break;
@@ -176,9 +184,9 @@ namespace Elsewhere
                     case "fireball":
                         line = "Fireball. " + it + " loses " + e.Amount + ".";
                         yield return Cast();
-                        Sfx.Play("whoosh", me.transform.position, 0.7f);
+                        Sfx.Play("fire-cast", me.transform.position, 0.8f);
                         yield return Bolt("fireball", 0.16f, Hand, FoeMiddle, 0.3f, small);
-                        Hit(e.Amount, 0.25f); break;
+                        Sfx.Play("fire-burst", foe.At, 0.8f); Hit(e.Amount, 0.25f); break;
                     case "signature":
                         line = rows[1].Name + "! " + it + " loses " + e.Amount + ".";
                         bool tea = rows[1].Name.StartsWith("Earl");
@@ -189,15 +197,15 @@ namespace Elsewhere
                     case "ward":
                         line = rows[2].Name + ".";
                         MagicFx.Ring(me.transform.position + Vector3.up * 0.9f, Quaternion.identity, "fairyteal", 0.5f, 1.4f, 0.9f);
-                        Sfx.Play("charge", me.transform.position, 0.4f, 1.5f); break;
+                        Sfx.Play("ward", me.transform.position, 0.6f); break;
                     case "kindness":
                         line = "You say something kind. Trust goes up by " + e.Amount + "."; toTrust = core.Trust;
-                        MagicFx.Emit(FoeMiddle + Vector3.up * 0.4f, Puff(HavenUi.Gold, true)); break;
+                        MagicFx.Emit(FoeMiddle + Vector3.up * 0.4f, Puff(HavenUi.Gold, true)); Sfx.Cue("kindness", 0.6f); break;
                     case "chicken":
                         line = it + " is now a chicken.";
                         yield return Cast();
                         MagicFx.Emit(FoeMiddle, Puff(new Color(0.95f, 0.9f, 1f, 0.9f), false));
-                        Sfx.Play("pop", foe.At, 1f); Drop(true); Sfx.Play("cluck", foe.At, 0.9f); break;
+                        Sfx.Play("chicken", foe.At, 1f); Drop(true); break;
                     case "friend":
                     {
                         var pal = HavenData.FindCreature(Journal.LastFriend);
@@ -207,13 +215,13 @@ namespace Elsewhere
                         f.transform.rotation = Quaternion.LookRotation(new Vector3(to.x - from.x, 0f, to.z - from.z));
                         for (float t = 0f; t < 1f; t += Time.deltaTime * 1.6f) { f.transform.position = Vector3.Lerp(from, to, t) + Vector3.up * Mathf.Abs(Mathf.Sin(t * 9f)) * 0.4f; yield return null; }
                         f.lunge = 1f;
-                        Hit(e.Amount, 0.3f); Sfx.Play("land", foe.At, 0.8f);
+                        Hit(e.Amount, 0.3f); Sfx.Play("creature-" + pal.Id, f.transform.position, 0.8f); Sfx.Play("hit", foe.At, 0.8f);
                         yield return new WaitForSeconds(0.7f);
                         MagicFx.Emit(f.transform.position + Vector3.up * 0.6f, Puff(HavenUi.Teal, true));
                         Destroy(f.gameObject);
                         break;
                     }
-                    case "heal": line = "That cheers you up. Nerve goes up by " + e.Amount + "."; toNerve += e.Amount; break;
+                    case "heal": line = "That cheers you up. Nerve goes up by " + e.Amount + "."; toNerve += e.Amount; Sfx.Cue("heal", 0.5f); break;
                     case "slip": line = ""; hold = 0.1f; break;
                 }
             else
@@ -222,16 +230,17 @@ namespace Elsewhere
                     case "strike": case "heavy": case "drain":
                         line = intended.Name + ". You lose " + e.Amount + " nerve.";
                         foe.Fig.lunge = 1f;
+                        Voice(e.What == "heavy" ? 1f : 0.7f);
                         yield return new WaitForSeconds(0.35f);
                         toNerve = Mathf.Max(0f, toNerve - e.Amount);
                         MagicFx.Emit(me.transform.position + Vector3.up * 1.1f, Puff(e.What == "drain" ? new Color(0.5f, 0.2f, 0.7f) : new Color(0.9f, 0.85f, 0.7f), true));
                         MagicFx.Shake(e.What == "heavy" ? 0.7f : 0.3f);
-                        Sfx.Play(e.What == "heavy" ? "boom" : "land", me.transform.position, 0.7f); break;
+                        Sfx.Play(e.What == "heavy" ? "hit-heavy" : e.What == "drain" ? "drain" : "hit", me.transform.position, 0.8f); break;
                     case "heal": line = it + " gets " + e.Amount + " back."; toFoe += e.Amount; hold = 0.7f; break;
-                    case "hinder": line = intended.Name + ". Your next spell will be half as strong."; foe.Fig.lunge = 0.6f; Sfx.Play("implode", me.transform.position, 0.4f); break;
-                    case "warded": line = intended.Name + ". It slides off you."; break;
+                    case "hinder": line = intended.Name + ". Your next spell will be half as strong."; foe.Fig.lunge = 0.6f; Sfx.Play("hinder", me.transform.position, 0.6f); break;
+                    case "warded": line = intended.Name + ". It slides off you."; Sfx.Play("ward-hit", me.transform.position, 0.7f); break;
                     case "guard": line = intended.Name + ". It holds back."; break;
-                    case "staggered": line = it + " hits the ward and staggers."; foe.Fig.flinch = 1f; break;
+                    case "staggered": line = it + " hits the ward and staggers."; foe.Fig.flinch = 1f; Sfx.Play("ward-hit", foe.At, 0.9f, 0.8f); break;
                     case "dazed": line = it + " is still dazed."; break;
                     case "cluck": line = "Cluck."; Sfx.Play("cluck", foe.At, 0.9f); if (core.ChickenTurns == 0) { hold = 1.2f; yield return new WaitForSeconds(0.5f); MagicFx.Emit(FoeMiddle, Puff(new Color(0.95f, 0.9f, 1f, 0.9f), false)); Drop(false); } break;
                 }
@@ -240,6 +249,9 @@ namespace Elsewhere
         }
 
         void Hit(int amount, float shake) { toFoe = Mathf.Max(0f, toFoe - amount); toTrust = Mathf.Min(toTrust, core.Trust); foe.Fig.flinch = 1f; if (chicken) chicken.flinch = 1f; MagicFx.Shake(shake); }
+
+        /// <summary>The creature's own call (a cluck, if it is a chicken just now).</summary>
+        void Voice(float volume) => Sfx.Play(chicken ? "cluck" : "creature-" + foe.C.Id, foe.At + Vector3.up, volume);
 
         /// <summary>Turns it into a chicken, or back.</summary>
         void Drop(bool toChicken)

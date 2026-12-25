@@ -205,6 +205,7 @@ namespace Elsewhere
         {
             if (Time.time - lastShape < 0.45f) return;
             lastShape = Time.time;
+            Sfx.Play("big-splash", at, 0.35f, 0.75f);
             float dx = Mathf.Sin(heading), dz = Mathf.Cos(heading);
             var L = WendArt.L;
             if (kind == WendSea.Kind.Ramp)
@@ -268,7 +269,8 @@ namespace Elsewhere
             var L = WendArt.L;
             Bark(Random.value < 0.4f ? WendArt.Pick(L.toast) : WendArt.Pick(L.trickBig).Replace("{trick}", trickName));
         }
-        public static void Moan() { }   // hook for a whale call sound once there's one
+        /// <summary>The whale calls.</summary>
+        public static void Moan(Vector3 at) => Sfx.Play("whale", at, 0.8f, 1f, 420f);
 
         void OnGUI()
         {

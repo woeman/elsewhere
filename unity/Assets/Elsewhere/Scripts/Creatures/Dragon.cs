@@ -155,7 +155,7 @@ namespace Elsewhere
     {
         public Transform model, neck, leftWing, rightWing;
         public float lap = 150f;          // seconds for one lap
-        float t, flap, bank;
+        float t, flap, bank, nextRoar = 15f;
 
         // Path in island-file coordinates (three.js, north is -z), turned to Unity by Build.U.
         static Vector3 PathAt(float a)
@@ -184,6 +184,8 @@ namespace Elsewhere
             // Flap harder climbing, glide when diving.
             float effort = Mathf.Clamp01(0.35f + climb * 6f);
             flap += Time.deltaTime * Mathf.Lerp(1.2f, 3.6f, effort);
+            if (Mathf.Floor(flap) != Mathf.Floor(flap - Time.deltaTime * Mathf.Lerp(1.2f, 3.6f, effort)) && effort > 0.4f) Sfx.Play("wingbeat", p, 0.6f * effort, 0.8f, 240f);
+            if (t > nextRoar) { nextRoar = t + Random.Range(45f, 100f); Sfx.Play("dragon-far", p, 0.8f, 0.95f, 900f); }
             float beat = Mathf.Sin(flap * Mathf.PI * 2f) * Mathf.Lerp(8f, 42f, effort) + 6f;
             if (leftWing) leftWing.localRotation = Quaternion.Euler(0, 0, beat);
             if (rightWing) rightWing.localRotation = Quaternion.Euler(0, 0, -beat);

@@ -549,6 +549,7 @@ namespace Elsewhere
             portal.Close();
             portal = null;
             SeaRealms.Enter(dest);
+            Sfx.Cue("portal-through", 0.7f);
             Vector3 p = dest.ArrivePoint;
             transform.position = V(p.x, transform.position.y, p.z);
             yaw = dest.ArriveYaw;
@@ -652,6 +653,7 @@ namespace Elsewhere
             go.transform.rotation = Quaternion.LookRotation(f);
             p.Make();
             p.Retarget(dest);
+            Sfx.Play("portal-open", go.transform.position, 0.8f, 0.9f, 260f);
             return p;
         }
 
@@ -955,7 +957,7 @@ namespace Elsewhere
         Color baseFogColour, baseBg, baseAmbient;
         Transform rain;
         GameObject bolt;
-        float nextFlash = 5f, flash;
+        float nextFlash = 5f, flash, thunderIn = -1f;
 
         void Start()
         {
@@ -1037,6 +1039,7 @@ namespace Elsewhere
             Vector3 c = transform.position;
             rain.position = new Vector3(c.x, c.y - 10f - (Time.time * 26f) % 20f, c.z);
             nextFlash -= Time.deltaTime;
+            if (thunderIn > 0f && (thunderIn -= Time.deltaTime) <= 0f) Sfx.Play(Random.value < 0.4f ? "thunder" : "thunder-far", bolt.transform.position, 1f, 0.95f, 900f);
             if (nextFlash <= 0f)
             {
                 nextFlash = Random.Range(3.5f, 9f);
@@ -1044,6 +1047,7 @@ namespace Elsewhere
                 float a = Random.Range(0f, Mathf.PI * 2f);
                 bolt.transform.position = new Vector3(c.x + Mathf.Cos(a) * 320f, 0f, c.z + Mathf.Sin(a) * 320f);
                 bolt.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+                thunderIn = 0.95f;      // the bolt is 320 m off, so the sound follows it
             }
             if (flash > 0f)
             {
