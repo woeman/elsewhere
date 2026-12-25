@@ -148,6 +148,22 @@ namespace Elsewhere.Car
             driverHolder.SetParent(transform, false);
             driver = GltfWarlock.Load(driverHolder, "Models/Commuter/Commuter", WarlockKind.Commuter, "The Commuter");
             loadFrac = 1;
+            var living = Living.LivingWorlds.Make(art.transform, "car", () => car != null ? car.pos : cam.transform.position);
+            living.Ground = (p, x, z) => (float)world.At(x, z).y;
+            living.Awake_ = () => mode == Mode.Drive && !photo;
+            living.Lives = (id, at) => car != null;
+            // Deer want dry open ground, clear of the roads and the sea.
+            living.Suits = (id, x, z) =>
+            {
+                if (Mathf.Abs(x) > CarWorld.HALF - 80 || Mathf.Abs(z) > CarWorld.HALF - 80) return false;
+                if (id != "red-deer") return true;
+                var g = world.At(x, z);
+                return g.y > g.water + 1.5 && g.surface == Surface.Grass && world.NormalAt(x, z, false).y > 0.85f;
+            };
+            living.Gain = () => Shader.GetGlobalFloat("_CwExposure");
+            var lay = world.RoadAt(world.PortalX, world.PortalZ, 80);
+            Vector3 By(float along, float out_) { float x = (float)(world.PortalX + lay.tx * along - lay.tz * out_), z = (float)(world.PortalZ + lay.tz * along + lay.tx * out_); return new Vector3(x, (float)world.At(x, z).y, z); }
+            living.Stand("fergus-tarn", art.transform, By(7f, 0f), Vector3.up, By(20f, 0f), 22f);
             EnterGarage();
         }
 

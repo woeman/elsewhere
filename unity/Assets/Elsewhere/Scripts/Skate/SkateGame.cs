@@ -146,6 +146,15 @@ namespace Elsewhere.Skate
             ComputeWindows();
             mode = Mode.Rack;
             S.Respawn(PL[0]);
+            var living = Living.LivingWorlds.Make(transform, "skate", () => rider.root.position);
+            living.Place.Centre = () => S.planet.center; living.Place.Radius = () => S.planet.radius;
+            living.Ground = (p, x, z) => SkateWorld.HeightAt(S.planet, p.Under(x, z)) - S.planet.radius;
+            living.Ball = () => S.planet;
+            living.Awake_ = () => !paused && !helpOpen;
+            living.Lives = (id, at) => S.mode != SkateSkater.Mode.Gyre;
+            // Ollo sweeps beside where you drop in on the first planet.
+            Vector3 up = (PL[0].spawnDir + Vector3.Cross(PL[0].spawnDir, PL[0].spawnFwd).normalized * (4.5f / PL[0].radius)).normalized;
+            living.Stand("ollo-spindle", planetArt[0].root, PL[0].center + up * SkateWorld.HeightAt(PL[0], up), up, PL[0].center + PL[0].spawnDir * PL[0].radius, 7f);
             SnapCamera();
         }
 

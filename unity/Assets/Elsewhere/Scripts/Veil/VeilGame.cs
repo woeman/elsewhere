@@ -97,6 +97,17 @@ namespace Elsewhere.Veil
 
             sunEl = VeilArt.Times[0].elev; sunAz = VeilArt.Times[0].azim;
             ToPad();
+            var living = Living.LivingWorlds.Make(transform, "space", () => pos);
+            living.Place.Centre = () => VeilWorld.C; living.Place.Radius = () => VeilWorld.R;
+            living.Ground = (p, x, z) =>
+            {
+                Vector3 w = VeilWorld.C + p.Under(x, z) * VeilWorld.R;
+                return VeilWorld.PlanOf(w, out float gx, out float gz) ? Mathf.Max(0f, VeilWorld.GroundHeight(gx, gz)) : 0f;
+            };
+            living.Awake_ = () => !menuOpen;
+            living.Lives = (id, at) => { float alt = VeilWorld.AltitudeOf(at); return id == "shore-gull" ? alt < 500f : alt > VeilArt.VeilAlt + 1200f && speed < 1500f; };
+            Vector3 stand = VeilWorld.ToWorld(VeilWorld.PadX + 9f, VeilWorld.PadH + 1f, VeilWorld.PadZ + 6f);
+            living.Stand("pim-ashdown", transform, stand, VeilWorld.UpAt(stand), world.padTop, 26f);
         }
 
         void OnDestroy() { Wander.Leaving -= Quiet; Rumble(0, 0); }

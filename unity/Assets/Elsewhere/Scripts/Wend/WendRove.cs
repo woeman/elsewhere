@@ -26,7 +26,7 @@ namespace Elsewhere
         static WendRove me;
 
         WendWater water;
-        WendCreatures creatures;
+        WendCreatures creatures; Living.LivingWorlds living;
         WendPixies pixies;
         WendSurfboard board;
         WendSeafarer seafarer;
@@ -81,6 +81,9 @@ namespace Elsewhere
             pixies = WendPixies.Make(transform);
             board = WendSurfboard.Make(transform);
             shanty = WendShanty.Make(transform);
+            living = Living.LivingWorlds.Make(transform, "wend", () => living.At);
+            living.Ground = (p, x, z) => HavenIsle.SeaLevel + WendSea.Sample(x, z);
+            living.GroundMoves = true;
             // The realm is raised (and this made) just before Entered fires for the first visit.
         }
 
@@ -121,6 +124,7 @@ namespace Elsewhere
             World.gameObject.SetActive(on);
             creatures.gameObject.SetActive(on);
             pixies.gameObject.SetActive(on);
+            living.gameObject.SetActive(on);
         }
 
         /// <summary>A rove on the Wend, a drift on the Hush, a reave on the Brine.</summary>
@@ -165,6 +169,7 @@ namespace Elsewhere
             World.Stream(focus);
             water.Follow(focus, HavenIsle.SeaLevel);
             creatures.Run(focus, heading, speed);
+            living.At = focus;
             // An ember is keeping one of the giants company: go right up to it.
             if (creatures.Where is Vector3 giant && new Vector2(giant.x - focus.x, giant.z - focus.z).magnitude < 40f) Embers.Find("wend");
             Vector3 mast = ship ? ship.transform.position + ship.transform.up * 11.5f : focus + Vector3.up * 10f;

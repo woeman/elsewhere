@@ -129,6 +129,11 @@ namespace Elsewhere.Pale
             rider.pos = door;
             saucerLook.pilot.gameObject.SetActive(false);
             land.Update(Q);
+            var living = Living.LivingWorlds.Make(transform, "pale", () => mode == Mode.Ride || mode == Mode.Pickup ? rider.pos : mode == Mode.Ufo ? saucer.pos : mode == Mode.Intro ? door : cam.transform.position);
+            living.Ground = (p, x, z) => PaleLand.H(x, z);
+            living.Awake_ = () => !paused;
+            living.Lives = (id, at) => id == "rime-fox" ? mode == Mode.Ride : mode != Mode.Title;
+            living.Stand("hanne-lowlight", transform, new Vector3(Q.x + 2.2f, padTop, Q.z + 3.2f), Vector3.up, door, 12f);
             if (fromPad)
             {
                 // Came by the saucer from Haven Isle: already aboard, out over the first valley.

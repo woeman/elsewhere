@@ -120,6 +120,11 @@ namespace Elsewhere.Welkin
             if (fromHorn) Begin();
             else pos = new Vector3(StartPos.x - 400, 140, StartPos.z + 500);   // title: circling out at sea
             greyTex = Texture2D.whiteTexture;
+            var living = Living.LivingWorlds.Make(transform, "dragon", () => pos);
+            living.Ground = (p, x, z) => Mathf.Max(0f, IsleH(x, z));
+            living.Awake_ = () => !paused;
+            // Geese keep to thick air; the hatchlings turn back where the sky goes black.
+            living.Lives = (id, at) => started && at.y < (id == "cloud-goose" ? 1100f : 1700f);
         }
 
         void OnDestroy() { Wander.Leaving -= Quiet; }

@@ -100,6 +100,11 @@ namespace Elsewhere.SkateLab
             Wander.Leaving += Quiet;
             white = Texture2D.whiteTexture;
             Place(0);
+            var living = Living.LivingWorlds.Make(transform, "skate-lab", () => new Vector3(s.x, s.y, s.z));
+            living.Ground = (p, x, z) => SkateLabCore.Surface(park, x, z);
+            living.Awake_ = () => !paused;
+            float hx = s.x + Mathf.Cos(s.yaw) * 3.4f, hz = s.z - Mathf.Sin(s.yaw) * 3.4f;   // just to the right of where he starts
+            living.Stand("dot-marrow", transform, new Vector3(hx, SkateLabCore.Surface(park, hx, hz), hz), Vector3.up, new Vector3(s.x, 0f, s.z), 7f);
         }
 
         void OnDestroy()

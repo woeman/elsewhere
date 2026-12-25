@@ -73,11 +73,12 @@ def antlers(y, z):
 
 # group: how it lives. "roam" keeps to a home patch and finds a new one when you leave; "escort" travels with you.
 #   low/high: height above the ground (or above the chosen level) in metres. range: how far it strays.
+#   sky: the layer is measured from the player's height, not from the ground.
 #   leave: how far you go before it finds a new home. near: how close counts as meeting it.
 C = []
 def creature(id, world, name, says, swarm, count, scale, parts, **k):
     d = dict(id=id, world=world, name=name, says=says, swarm=swarm, count=count, scale=scale, parts=parts,
-             way="roam", low=0, high=0, range=40, leave=200, near=25, beat=2.0, amp=30, gait="fly", tune={}, sound="", shadows=False)
+             way="roam", low=0, high=0, range=40, leave=200, near=25, beat=2.0, amp=30, gait="fly", tune={}, sound="", shadows=False, sky=False)
     d.update(k); C.append(d)
 
 creature("skimmer", "wend", "Lantern skimmers", "They leave the water together, all at once, as if somebody counted.", "shoal", 90, 1.0,
@@ -126,21 +127,21 @@ creature("grey-wolf", "horse", "Marches wolves", "They will not touch a gallopin
 creature("lapwing", "horse", "Lapwings", "They were here before the war and will be here after it.", "flock", 60, .5,
     bird("#24403a", "#2f5a4c", "#141c1a", "#2a2320", belly="#f1efe6", crest="#141c1a"), low=9, high=30, range=70, leave=280, near=45, beat=4, amp=48, sound="songbird")
 creature("cloud-goose", "dragon", "Fleece geese", "Going somewhere warm. Loudly.", "flock", 44, 1.25,
-    bird("#8b7f73", "#a3978a", "#3a332e", "#e08a3c", head="#2b2624", neck=.32, belly="#e9e3d8", span=1.25), low=-25, high=30, range=190, leave=900, near=110, beat=2.6, amp=34,
+    bird("#8b7f73", "#a3978a", "#3a332e", "#e08a3c", head="#2b2624", neck=.32, belly="#e9e3d8", span=1.25), sky=True, low=-25, high=30, range=190, leave=900, near=110, beat=2.6, amp=34,
     tune=dict(slow=15, fast=30, turn=18, fear=34, space=3.4, see=9), sound="gull")
 creature("drakelet", "dragon", "Drakelets", "This year's hatchlings, pretending they are not following you.", "flock", 11, 2.1,
     [part("#5a9e57", e(0, 0, 0, .13, .13, .42), e(0, .1, .48, .075, .07, .22, -18), e(0, .17, .7, .085, .08, .14), w=.5), part("#d8bb82", e(0, -.045, .03, .105, .1, .34), w=.5),
      part("#5a9e57", e(0, 0, -.66, .05, .05, .42), w=1), part("#5f4632", f((0, .02, -1.0), (.12, .02, -1.16), (0, .02, -1.32), (-.12, .02, -1.16)), w=1),
      part("#e9e0cc", *both(c(.045, .22, .64, .018, .15, -50))), part("#ffb03a", *both(e(.066, .19, .76, .02)), glow=.8)]
     + wings("#7fa66a", (.1, .06, .1), f((0, 0, .18), (.5, .1, .3), (1.05, .04, .02), (.86, .02, -.2), (.62, .03, -.12), (.42, .02, -.3), (.24, .02, -.18), (0, 0, -.24))),
-    way="escort", low=-9, high=14, range=30, near=60, beat=1.8, amp=40, tune=dict(slow=5, fast=16, space=7, see=18, fear=13, turn=22), sound="wingbeat")
+    sky=True, way="escort", low=-9, high=14, range=30, near=60, beat=1.8, amp=40, tune=dict(slow=5, fast=16, space=7, see=18, fear=13, turn=22), sound="wingbeat")
 creature("shore-gull", "space", "Launch pad gulls", "Not one of them moves for a rocket.", "flock", 46, .62,
     bird("#f2f3f3", "#c5ccd2", "#2b2f36", "#eab23c", belly="#ffffff", span=1.2), low=10, high=48, range=80, leave=700, near=70, beat=2.8, amp=34,
     tune=dict(fear=20), sound="gull")
 creature("veil-jelly", "space", "Veil lanterns", "They live where the air gives up. So quiet that the radio goes soft.", "shoal", 48, 9.0,
     [part("#7fe8ff", e(0, .12, 0, .5, .36, .5), j="bell", glow=.35), part("#ffffff", e(0, .14, 0, .2, .17, .2), j="bell", glow=.9),
      part("#c08bff", *[f((x, -.1, z), (x * 1.12, -.1, z * 1.12), (x * .9, -1.5 - .25 * (i % 3), z * .9)) for i, (x, z) in enumerate(((.36, 0), (.18, .31), (-.18, .31), (-.36, 0), (-.18, -.31), (.18, -.31)))], j="bell", glow=.6, w=.8)],
-    gait="drift", low=-60, high=70, range=170, leave=1800, near=180, beat=.35, amp=16,
+    gait="drift", sky=True, low=-60, high=70, range=170, leave=1800, near=180, beat=.35, amp=16,
     tune=dict(slow=5, fast=26, turn=10, space=24, see=60, fear=60, align=.8))
 
 # ------------------------------------------------------------------ characters: one keeper for each world you visit on foot or stop in

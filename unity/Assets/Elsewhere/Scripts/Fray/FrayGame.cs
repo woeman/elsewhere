@@ -205,6 +205,13 @@ namespace Elsewhere.Fray
             float px = sx - Mathf.Sin(syaw) * 14, pz = sz - Mathf.Cos(syaw) * 14;
             portal.position = new Vector3(px, world.GroundY(px, pz) - 0.3f, pz);
             portal.rotation = CarRy(syaw);
+            // Creatures and Isbel go with the field, so they are made afresh for each one.
+            var living = Living.LivingWorlds.Make(world.transform, "horse", () => P.pos);
+            living.Ground = (p, x, z) => world.GroundY(x, z);
+            living.Awake_ = () => mode == Mode.Ride && !travelling;
+            living.Suits = (wild, x, z) => Mathf.Abs(x) < field.size * 0.45f && Mathf.Abs(z) < field.size * 0.45f && (wild != "grey-wolf" || world.WaterDepth(x, z) < 0.2f);
+            float ix = px + Mathf.Cos(syaw) * 6f, iz = pz - Mathf.Sin(syaw) * 6f;
+            living.Stand("isbel-crake", world.transform, new Vector3(ix, world.GroundY(ix, iz), iz), Vector3.up, new Vector3(sx, 0f, sz), 16f);
             P.pos = new Vector3(sx, world.GroundY(sx, sz), sz); P.yaw = syaw; P.speed = 0; P.vy = 0; P.air = false; P.stamina = 1;
             camYaw = syaw; camPitch = 0.12f; portalArmed = false; cinematic = 0; camIdle = 0; camInit = false;
             foreach (var k in new List<string>(cooldown.Keys)) cooldown[k] = 0;
