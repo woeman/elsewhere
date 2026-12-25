@@ -167,6 +167,7 @@ function padQuat() {
 }
 function toPad() {
   S.state = 'parked'; S.pos.copy(padTop); S.q.copy(padQuat()); S.vel.set(0, 0, 0); S.speed = 0; S.liftT = 0; S.reached = 0;
+  S.av.p = S.av.y = S.av.r = 0;
   shown.clear();
   relay.reset();
   passView.reset();

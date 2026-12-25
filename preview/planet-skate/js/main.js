@@ -463,6 +463,7 @@
       renderer.render(scene, camera);
     } else {
       // title / room / portal
+      SND.tick(0, false, false); // no wheels rolling in here
       const slot = room.slots[boardSel];
       let want, look;
       if (mode === 'portal') {
@@ -471,7 +472,7 @@
         want = pp.clone().add(new V3(-3.4 + Math.min(1, portalT / 1.6) * 3.6, 0, 0));
         look = pp;
         if (portalT > 1.2) fade(Math.min(1, (portalT - 1.2) / 0.4));
-        if (portalT > 1.75) enterWorld(0);
+        if (portalT > 1.75) enterWorld(Math.max(0, PL.indexOf(S.planet))); // back to the planet you left
       } else {
         want = slot.base.clone().addScaledVector(slot.normal, 2.4).add(new V3(0, 0.15, 0));
         look = slot.base.clone();

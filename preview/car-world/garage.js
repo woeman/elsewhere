@@ -337,7 +337,18 @@ function build(scene, renderer, sound) {
 
   function current() { const b = bays[state.bay]; return b.cars[b.index]; }
 
+  // Change the car on a bay's lift, half way through its swap.
+  function applySwap(b) {
+    const s = b.swap;
+    s.swapped = true; b.index = (b.index + s.dir + b.cars.length) % b.cars.length; placeCar(b); save(); state.onChange?.();
+  }
+
   function driveOut(onDone) {
+    const bay = bays[state.bay];
+    if (bay.swap) { // still swapping: finish it, so the car you asked for is the one that drives out
+      if (!bay.swap.swapped) applySwap(bay);
+      bay.lift.position.y = 0; bay.swap = null;
+    }
     state.mode = 'door'; state.t = 0; state.onDone = onDone;
     sound?.recordPlayer(false);
   }
@@ -368,7 +379,7 @@ function build(scene, renderer, sound) {
         const D = 0.9;
         if (s.t < D) b.lift.position.y = -1.9 * easeInOut(s.t / D);
         else {
-          if (!s.swapped) { s.swapped = true; b.index = (b.index + s.dir + b.cars.length) % b.cars.length; placeCar(b); save(); state.onChange?.(); sound?.lift(true); }
+          if (!s.swapped) { applySwap(b); sound?.lift(true); }
           b.lift.position.y = -1.9 * (1 - easeInOut(Math.min(1, (s.t - D) / D)));
           if (s.t > 2 * D) { b.lift.position.y = 0; b.swap = null; }
         }

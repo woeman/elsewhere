@@ -435,13 +435,31 @@ if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
     b.addEventListener('pointerleave', () => { if (keys.has(k)) { keys.delete(k); released.add(k); } });
   });
 }
+// Controller, the same buttons as the Unity Wend: left stick sails, right stick looks, A ollies, X hops off
+// or aboard, L3 calls a gale, d-pad up ramp, down bowl, right the next sea, RT a rolling wave.
+// In the air: B kickflip, X heelflip, RB 360 flip, LB hardflip, LT ghetto bird, R3 impossible.
+const pad = { x: 0, y: 0, lx: 0, ly: 0, boost: false, was: [] };
+const PAD_KEYS = { 0: 'Space', 1: 'KeyZ', 4: 'KeyU', 5: 'KeyR', 6: 'KeyG', 7: 'Digit3', 11: 'KeyO', 12: 'Digit1', 13: 'Digit2', 15: 'KeyY' };
+function readPad() {
+  const gp = [...(navigator.getGamepads?.() || [])].find((p) => p && p.connected);
+  if (!gp) { if (pad.was[0]) keys.delete('Space'); pad.x = pad.y = pad.lx = pad.ly = 0; pad.boost = false; pad.was = []; return; }
+  const dz = (v = 0) => (Math.abs(v) < 0.15 ? 0 : (v - Math.sign(v) * 0.15) / 0.85);
+  const now = gp.buttons.map((b) => b.pressed || b.value > 0.5), was = pad.was;
+  pad.was = now;
+  if (!started) { if ((now[0] && !was[0]) || (!now[9] && was[9])) $('go').click(); return; }
+  pad.x = dz(gp.axes[0]); pad.y = -dz(gp.axes[1]); pad.lx = dz(gp.axes[2]); pad.ly = dz(gp.axes[3]);
+  pad.boost = now[10];
+  for (const i in PAD_KEYS) if (now[i] && !was[i]) pressed.add(PAD_KEYS[i]);
+  if (now[2] && !was[2]) pressed.add(mode === 'surf' && surfer.air ? 'KeyX' : 'KeyE');
+  if (now[0]) keys.add('Space'); else if (was[0]) { keys.delete('Space'); released.add('Space'); }
+}
 function axes() {
-  let x = stick.x, y = stick.y;
+  let x = stick.x + pad.x, y = stick.y + pad.y;
   if (keys.has('KeyA') || keys.has('ArrowLeft')) x -= 1;
   if (keys.has('KeyD') || keys.has('ArrowRight')) x += 1;
   if (keys.has('KeyW') || keys.has('ArrowUp')) y += 1;
   if (keys.has('KeyS') || keys.has('ArrowDown')) y -= 1;
-  return { x: clamp(x, -1, 1), y: clamp(y, -1, 1), boost: keys.has('ShiftLeft') || keys.has('ShiftRight') || stick.y > 0.95 };
+  return { x: clamp(x, -1, 1), y: clamp(y, -1, 1), boost: keys.has('ShiftLeft') || keys.has('ShiftRight') || stick.y > 0.95 || pad.boost };
 }
 
 // ---------------------------------------------------------------- the seas: a rove, a drift, a reave
@@ -468,9 +486,14 @@ function applySea(i) {
   try { localStorage.setItem('wend.sea', String(seaIndex)); } catch (e) {}
 }
 
+let roving = false;
 function newRove() {
+  if (roving) return;   // a second press during the fade would skip a sea
+  roving = true;
+  bankCombo();
   $('fade').style.opacity = 1;
   setTimeout(() => {
+    roving = false;
     applySea(seaIndex + 1);
     if (mode !== 'ship') hopAboard(true);
     ship.x = 0; ship.z = 0; ship.speed = 0;
@@ -822,7 +845,7 @@ function stepCamera(dt, titleUp) {
   if (titleUp) { yaw = sea.t * 0.08; back = 42; up = 14; }
   if (mode !== 'ship' && !surfer.air) camYawHold = yaw;
   // I, J, K, L turn the camera (no mouse needed); dragging works too.
-  const kx = (keys.has('KeyL') ? 1 : 0) - (keys.has('KeyJ') ? 1 : 0), ky = (keys.has('KeyK') ? 1 : 0) - (keys.has('KeyI') ? 1 : 0);
+  const kx = (keys.has('KeyL') ? 1 : 0) - (keys.has('KeyJ') ? 1 : 0) + pad.lx, ky = (keys.has('KeyK') ? 1 : 0) - (keys.has('KeyI') ? 1 : 0) + pad.ly;
   if (kx || ky) { look.yaw -= kx * 1.8 * dt; look.pitch = clamp(look.pitch + ky * 0.9 * dt, -0.4, 0.8); look.idle = 0; }
   else if (!look.drag) { look.idle += dt; if (look.idle > 2.5) { look.yaw *= Math.exp(-dt * 1.2); look.pitch *= Math.exp(-dt * 1.2); } }
   const cy = yaw + look.yaw;
@@ -853,6 +876,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (warlock.userData.commuter) warlock.userData.commuter.update(dt, { pose: 'ride' });
   clock += dt;
+  readPad();
   sea.update(clock);
   const a = started ? axes() : { x: 0, y: 0, boost: false };
 
