@@ -129,6 +129,7 @@ namespace Elsewhere.Veil
         void ToPad()
         {
             state = State.Parked; pos = world.padTop; q = PadQuat(); vel = Vector3.zero; speed = 0; liftT = 0;
+            avP = avY = avR = 0;   // or he sits on the pad still spinning
             shown.Clear();
         }
 

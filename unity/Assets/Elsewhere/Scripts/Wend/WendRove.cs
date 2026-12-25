@@ -40,6 +40,7 @@ namespace Elsewhere
         static string feedBig = "", feedSmall = "", say = "";
         static float feedTime, sayTime, eventGap, idleIn = 9f, isleAt;
         public static string ComboLine = "";
+        static string banked = ""; static float bankedUntil;
         /// <summary>How drunk the seafarer is (0..1). He drinks to every big trick: sways more, steers worse, plays faster.</summary>
         public static float Drunk;
         static int bottlesRead;
@@ -226,6 +227,8 @@ namespace Elsewhere
         void LateUpdate()
         {
             if (!active) return;
+            // The banked total shows for a moment, then goes (unless a new combo has replaced it).
+            if (banked != "" && Time.time > bankedUntil) { if (ComboLine == banked) ComboLine = ""; banked = ""; }
             var ctl = WarlockController.Current;
             if (!ctl) return;
             // The longship's own prompt doesn't know the Wend's keys.
@@ -256,6 +259,7 @@ namespace Elsewhere
             score += total;
             if (total > best) { best = total; PlayerPrefs.SetInt("wend.best", best); }
             ComboLine = "+" + total + (tricks > 1 ? "  (" + tricks + " tricks)" : "");
+            banked = ComboLine; bankedUntil = Time.time + 1.8f;
             feedTime = Mathf.Max(feedTime, Time.time - 1f);
         }
 

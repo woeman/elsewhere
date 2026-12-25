@@ -50,7 +50,7 @@ namespace Elsewhere.Car
         float lookYaw, lookPitch, camYaw;
         Vector3 camPos;
         bool camInit, lights, lightsAuto = true, photo, bigMap, leftPortal, help;
-        float distance, chain, chainIdle, placeT, safeT;
+        float distance, chain, chainIdle, placeT, safeT, driftOut;
         string chainKind = "", lastPlace = "";
         int total;
         readonly Dictionary<string, float> trapCool = new Dictionary<string, float>();
@@ -187,13 +187,22 @@ namespace Elsewhere.Car
             if (driverHolder) { driverHolder.SetParent(garage.driverSpot, false); driverHolder.localPosition = Vector3.zero; driverHolder.localRotation = Quaternion.identity; driverHolder.localScale = Vector3.one; }
             cam.fieldOfView = 50f;
             photo = false; bigMap = false;
+            ClearDrive();
+        }
+
+        // Nothing half-finished carries over from one drive to the next.
+        void ClearDrive()
+        {
+            chain = 0; chainKind = ""; chainIdle = 0;
+            driftA = null; driftPts = 0; driftOut = 0;
+            jumping = false; jumpA = null;
         }
 
         void GoDrive()
         {
             mode = Mode.Leaving;
-            sound.SetEngine(garage.CurrentCar.sound);
             garage.DriveOut(spec => Flash(() => StartDrive(spec.id)));
+            sound.SetEngine(garage.CurrentCar.sound);   // after DriveOut, which may finish a swap
         }
 
         void Flash(System.Action mid) { flashT = 0; flashMid = mid; flashFired = false; }
@@ -219,6 +228,7 @@ namespace Elsewhere.Car
             camInit = false; leftPortal = false; lookYaw = 0; lookPitch = 0; photo = false;
             safeX = x; safeZ = z; safeH = h;
             prevHits = car.hits;
+            ClearDrive();
             mode = Mode.Drive;
             sound.SetEngine(carSpec.sound);
             var (_, _, _, si) = CarWorld.SeasonBlend(seasonT);
@@ -530,11 +540,12 @@ namespace Elsewhere.Car
                 {
                     var q = world.RoadAt(p.x, p.z, 12);
                     bool inside = q.road == a.r && q.i >= a.i0 && q.i <= a.i1;
-                    if (inside && driftA == null) { driftA = a; driftPts = 0; ShowToast("Drift zone", a.name, "trap"); }
+                    if (inside && driftA == null) { driftA = a; driftPts = 0; driftOut = 0; ShowToast("Drift zone", a.name, "trap"); }
                     if (driftA == a)
                     {
                         if (Mathf.Abs(car.drift) > 0.25f && sp > 8 && car.grounded >= 2) driftPts += dt * sp * Mathf.Abs(car.drift) * 20;
-                        if (!inside && q.road != null)
+                        driftOut = q.road != null ? 0 : driftOut + dt;   // two seconds off the road ends it too
+                        if (!inside && (q.road != null || driftOut > 2))
                         {
                             int pts = Mathf.RoundToInt(driftPts);
                             int best = Best("drift:" + a.name);
