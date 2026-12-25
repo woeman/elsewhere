@@ -720,6 +720,7 @@ namespace Elsewhere.Pale
             if (want.y < g) want.y = g;
             cam.transform.position = Vector3.Lerp(cam.transform.position, want, 1 - Mathf.Exp(-dt * 5));
             Aim(target + camDir * 6, normal);
+            cam.fieldOfView += (70 - cam.fieldOfView) * Mathf.Min(1, dt * 2);   // ease back from the ride's wide view
         }
 
         void RideCam(float dt, In inp, bool inTube)

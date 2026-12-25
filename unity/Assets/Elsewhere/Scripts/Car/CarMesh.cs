@@ -275,6 +275,26 @@ namespace Elsewhere.Car
         }
 
         /// <summary>A capsule lying along X (three's CapsuleGeometry rotated a quarter turn about Z).</summary>
+        /// <summary>A flat ring facing +Z, like Disc with a hole in it.</summary>
+        public CarMesh Ring(float inner, float outer, int seg)
+        {
+            var P = new List<Vector3>(); var N = new List<Vector3>(); var I = new List<int>();
+            for (int s = 0; s <= seg; s++)
+            {
+                float a = s / (float)seg * Mathf.PI * 2; var d = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0);
+                P.Add(d * inner); P.Add(d * outer); N.Add(Vector3.forward); N.Add(Vector3.forward);
+            }
+            bool turn = Vector3.Dot(Vector3.Cross(P[1] - P[0], P[3] - P[0]), Vector3.forward) < 0;
+            for (int s = 0; s < seg; s++)
+            {
+                int a = s * 2, b = a + 1, c = a + 3, d = a + 2;
+                if (turn) (b, d) = (d, b);
+                I.Add(a); I.Add(b); I.Add(c); I.Add(a); I.Add(c); I.Add(d);
+            }
+            Add(P, N, I);
+            return this;
+        }
+
         public CarMesh CapsuleX(float r, float len, int seg = 8)
         {
             var keep = M;

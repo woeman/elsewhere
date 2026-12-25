@@ -988,7 +988,11 @@ document.getElementById('music').addEventListener('change', async e => {
 // Input: controller first, then keyboard (camera on I J K L, never the mouse), then touch.
 // ---------------------------------------------------------------------------------------------
 const keys = new Set();
-addEventListener('keydown', e => { keys.add(e.code); if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault(); onPress(e.code); });
+addEventListener('keydown', e => {
+  keys.add(e.code);
+  const onButton = e.target.tagName === 'BUTTON' && (!started || paused); // Space presses the focused button there
+  if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code) && !onButton) e.preventDefault();
+  if (!e.repeat && !(onButton && (e.code === 'Space' || e.code === 'Enter'))) onPress(e.code); });
 addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 const touch = { x: 0, y: 0, flap: false, dive: false, back: false, id: null, ox: 0, oy: 0 };
@@ -1028,9 +1032,8 @@ function getInput() {
   if (pad) {
     inp.pitch += -pad.ly; inp.roll += pad.lx; inp.flap = Math.max(inp.flap, pad.flap); inp.tuck = Math.max(inp.tuck, pad.tuck);
     inp.camX += pad.rx; inp.camY += -pad.ry; inp.back = inp.back || pad.back;
-    if (pad.start) { if (!started) begin(); else togglePause(); }
-    else if (!started && pad.a) begin();
-    if (started && !paused) { if (pad.roar) roar(); if (pad.light) cycleLight(); if (pad.home) home(); }
+    if (pad.start) togglePause();
+    if (!paused) { if (pad.roar) roar(); if (pad.light) cycleLight(); if (pad.home) home(); }
   }
   if (isTouch) { inp.pitch += touch.y; inp.roll += touch.x; inp.flap = Math.max(inp.flap, touch.flap ? 1 : 0); inp.tuck = Math.max(inp.tuck, touch.dive ? 1 : 0); inp.back = inp.back || touch.back; }
   inp.pitch = Math.max(-1, Math.min(1, inp.pitch)) * (invert ? -1 : 1); inp.roll = Math.max(-1, Math.min(1, inp.roll));
@@ -1197,6 +1200,12 @@ document.getElementById('light').onclick = () => cycleLight();
 document.getElementById('invert').onclick = () => toggleInvert();
 document.getElementById('quality').onclick = () => toggleQuality();
 document.getElementById('quality').textContent = 'Quality: ' + quality;
+// Title and pause cards on a controller: A or a tap of Start begins, or goes back to the sky.
+function menuPad() {
+  const pad = readPad();
+  if (pad && (pad.a || pad.start)) { if (started) togglePause(); else if (!document.getElementById('go').disabled) begin(); }
+  return { pitch: 0, roll: 0, flap: 0, tuck: 0, camX: 0, camY: 0, back: false };
+}
 function begin() {
   if (started) return; started = true; startAudio(); document.getElementById('title').hidden = true; document.getElementById('hud').style.opacity = 1;
   const hint = document.getElementById('hint'); hint.textContent = isTouch ? 'Drag on the left to steer. Hold Flap to climb.' : 'Hold Space or A to flap and climb up into the grey.'; setTimeout(() => hint.style.opacity = 0, 12000);
@@ -1207,7 +1216,7 @@ document.getElementById('go').onclick = begin;
 const clock = new THREE.Clock(); let frame = 0, simT = 0;
 function tick(dt) {
   frame++; simT += dt;
-  const inp = started && !paused ? getInput() : (readPad(), { pitch: 0, roll: 0, flap: 0, tuck: 0, camX: 0, camY: 0, back: false });
+  const inp = started && !paused ? getInput() : menuPad();
   if (!started) { inp.flap = 0.5; inp.roll = 0.18; } // title screen: the dragon circles out at sea
   if (!paused) stepFlight(dt, inp);
   animateDragon(dt, simT);

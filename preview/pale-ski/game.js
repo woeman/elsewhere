@@ -149,6 +149,8 @@ function emitSpray(p, v, count, spread, up) {
 const keys = new Set(), pressed = new Set();
 addEventListener('keydown', (e) => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
+  // On the title a focused button or menu keeps its own Space and Enter, so picking a board doesn't also start.
+  if (S.mode === 'title' && /^(BUTTON|SELECT|INPUT)$/.test(e.target?.tagName || '')) return;
   if (!keys.has(e.code)) pressed.add(e.code);
   keys.add(e.code);
 });
@@ -349,7 +351,7 @@ function ride(dt, inp) {
   });
   if (inp.gear && rider.mode === 'ground') { rider.setGear(rider.gearKey === 'ski' ? 'board' : 'ski'); riderModel.userData.setGear(rider.gearKey); chosenGear = rider.gearKey; pop(`Now on ${rider.gear.name}`); }
   if (inp.reset && rider.mode !== 'crash') rider.respawn();
-  handleEvents();
+  handleEvents(dt);
   checkTurn();
   avalanche(dt);
   gapsAndBridges();
@@ -398,7 +400,7 @@ function pickup(dt, inp) {
     saucerModel.userData.pilot.visible = true;
     saucer.hoverAlt = 30;
     saucer.vel.set(0, 0, 0);
-    S.av = null; ava.pts.visible = false;
+    S.av = null; ava.pts.visible = false; hud.warn.classList.remove('on');
     setMode('ufo');
   }
   chaseCam(dt, rider.pos.clone().add(new THREE.Vector3(0, 3, 0)), S.cam.dir, 14, 6, inp, null);
@@ -431,7 +433,7 @@ function award(text, pts, kind) {
   S.comboT = 4;
 }
 
-function handleEvents() {
+function handleEvents(dt) {
   for (const e of rider.events) {
     if (e.type === 'land') {
       const halfTurns = Math.round(e.spin / Math.PI);
@@ -473,7 +475,7 @@ function handleEvents() {
     }
   }
   rider.events.length = 0;
-  S.comboT -= 1 / 60;
+  S.comboT -= dt;
   if (S.comboT <= 0 && rider.mode === 'ground') S.combo = 1;
 }
 
@@ -587,6 +589,8 @@ function chaseCam(dt, target, dir, dist, hgt, inp, normal) {
   const look = target.clone().addScaledVector(c.dir, 6);
   setCamUp(normal, look);
   camera.lookAt(look);
+  // Ease back from the wide view of a fast run.
+  if (Math.abs(camera.fov - 70) > 0.01) { camera.fov += (70 - camera.fov) * Math.min(1, dt * 2); camera.updateProjectionMatrix(); }
 }
 
 function rideCam(dt, inp, inTube) {

@@ -71,7 +71,7 @@ function readInput() {
   if (k('KeyJ')) lx -= 1; if (k('KeyL')) lx += 1; if (k('KeyI')) ly -= 1; if (k('KeyK')) ly += 1;
   if (k('ShiftLeft') || k('ShiftRight')) gal = true; if (k('KeyC')) rein = true; if (k('KeyO')) far = true;
   const map = { Space: 'A', KeyQ: 'X', KeyE: 'Y', KeyR: 'B', KeyF: 'LB', KeyP: 'VIEW', Enter: 'MENU', Escape: 'MENU', KeyN: 'RS', ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', Backquote: 'DEBUG', KeyH: 'HELP' };
-  for (const c of pressed) { if (map[c]) t[map[c]] = true; if (c === 'Escape') t.BACK = true; if (c === 'ShiftLeft' || c === 'ShiftRight') t.RT = true; }
+  for (const c of pressed) { if (map[c]) t[map[c]] = true; if (c === 'Escape') t.BACK = true; if (c === 'Enter') t.CHOOSE = true; if (c === 'ShiftLeft' || c === 'ShiftRight') t.RT = true; }
   if (t.B && usingPad) t.BACK = true;
   pressed.clear();
   const ml = Math.hypot(mx, my); if (ml > 1) { mx /= ml; my /= ml; }
@@ -114,7 +114,7 @@ async function loadPlace(id) {
   await new Promise((r) => setTimeout(r, 650));
   closeVisit();
   if (world) world.dispose(); if (crowd) crowd.dispose(); if (fx) fx.dispose(); if (portal) scene.remove(portal.group);
-  army = null; crowd = null;
+  army = null; crowd = null; burning.length = 0;
   place = id; look = LOOKS[id]; field = makeField(id, quality);
   scene.fog.color.set(look.fog.color); scene.fog.density = look.fog.density;
   hemi.color.set(look.light.sky); hemi.groundColor.set(look.light.ground); hemi.intensity = look.light.hemiI;
@@ -456,7 +456,7 @@ function menuInput() {
   const sy = input.my;
   if (Math.abs(sy) > 0.6) { if (!menu.stick) { menu.idx = (menu.idx + (sy < 0 ? 1 : -1) + menu.items.length) % menu.items.length; menu.render(); menu.stick = 0.28; } else menu.stick = Math.max(0, menu.stick - 1 / 60) || 0; }
   else menu.stick = 0;
-  if (t.A || (keys.has('Enter') && false)) { menu.items[menu.idx].act(); return; }
+  if (t.A || t.CHOOSE) { menu.items[menu.idx].act(); return; }
   if (t.MENU && menu.kind !== 'title' && !t.BACK) { closeMenu(); return; }
   if ((t.BACK || (usingPad && t.B)) && menu.kind !== 'title') closeMenu();
 }
@@ -481,7 +481,7 @@ function frame(now) {
   readInput();
   if (input.tap.DEBUG) showDebug = !showDebug, $('debug').classList.toggle('on', showDebug);
   if (mode === 'title') {
-    if (input.tap.A || input.tap.MENU) { if (!menu) { startAudio(); openMenu('title'); input.tap.A = false; } }
+    if (input.tap.A || input.tap.MENU) { if (!menu) { startAudio(); openMenu('title'); input.tap.A = input.tap.CHOOSE = false; } }
     if (menu) menuInput();
     if (!place) { renderer.render(scene, camera); requestAnimationFrame(frame); return; }
   } else if (mode === 'menu') { menuInput(); }

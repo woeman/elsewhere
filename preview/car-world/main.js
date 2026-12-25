@@ -134,8 +134,17 @@ $('swap-up').onclick = () => garage?.swapCar(-1);
 $('swap-down').onclick = () => garage?.swapCar(1);
 $('drive-btn').onclick = () => { if (mode === 'garage') goDrive(); };
 
+// Anything half-done on the last drive (a skill chain, a drift zone, the map, photo mode) ends with it.
+function clearDrive() {
+  state.chain = 0; state.chainKind = ''; state.chainIdle = 0;
+  state.jump = null; state.driftZone = null;
+  state.map = false; state.photo = false;
+  document.body.classList.remove('map', 'photo');
+}
+
 function enterGarage() {
   mode = 'garage';
+  clearDrive();
   garage.enter();
   document.body.dataset.mode = 'garage';
   renderGarageUI();
@@ -146,8 +155,8 @@ function enterGarage() {
 function goDrive() {
   mode = 'leaving';
   document.body.dataset.mode = 'leaving';
-  sound.setEngine(garage.current().sound);
   garage.driveOut((spec) => { flash(() => startDrive(spec.id)); });
+  sound.setEngine(garage.current().sound); // after driveOut, which settles a car swap still in progress
 }
 
 function flash(mid) {
@@ -161,6 +170,7 @@ function flash(mid) {
 function startDrive(id) {
   carSpec = byId[id];
   if (car) { scene.remove(car.model.group); car.model.dispose(); }
+  clearDrive();
   const model = buildCar(id);
   scene.add(model.group);
   seatDriver(model);
@@ -311,10 +321,12 @@ function activities(dt) {
     } else if (a.kind === 'drift') {
       const q = roadAt(p.x, p.z, 12);
       const inside = q.road === a.r && q.i >= a.i0 && q.i <= a.i1;
-      if (inside && !state.driftZone) { state.driftZone = { a, pts: 0 }; toast(`${WORDS.hud.driftZone}`, a.name, 'trap'); }
+      if (inside && !state.driftZone) { state.driftZone = { a, pts: 0, offT: 0 }; toast(`${WORDS.hud.driftZone}`, a.name, 'trap'); }
       if (state.driftZone?.a === a) {
         if (Math.abs(car.drift) > 0.25 && sp > 8 && car.grounded >= 2) state.driftZone.pts += dt * sp * Math.abs(car.drift) * 20;
-        if (!inside && q.road) {
+        state.driftZone.offT = inside ? 0 : state.driftZone.offT + dt;
+        // on another bit of road it ends at once; out on the grass there is time to slide back on
+        if (!inside && (q.road || state.driftZone.offT > 2)) {
           const pts = Math.round(state.driftZone.pts);
           const best = bests['drift:' + a.name] || 0;
           if (pts > best) { bests['drift:' + a.name] = pts; saveBests(); }
@@ -432,7 +444,7 @@ function togglePhoto() { state.photo = !state.photo; document.body.classList.tog
 
 // ---------------------------------------------------------------------------------------------
 let last = performance.now();
-let seasonIdx = -1;
+let seasonIdx = -1, seasonSaved = 0;
 function loop(now) {
   const dt = Math.min(1 / 30, (now - last) / 1000); last = now;
   input.poll(dt);
@@ -489,7 +501,10 @@ function loop(now) {
     world.applySeason(state.seasonT);
     const si = seasonBlend(state.seasonT).index;
     if (si !== seasonIdx) { if (seasonIdx >= 0) { toast(WORDS.seasons[si], WORDS.hud.seasonTurns, 'season'); sound.cue('season', { season: WORDS.seasons[si] }); } seasonIdx = si; updateLightsAuto(); }
-    try { localStorage.setItem('braes.season', JSON.stringify(state.seasonT)); } catch { /* */ }
+    if (now - seasonSaved > 2000) { // saving is slow, so not on every frame
+      seasonSaved = now;
+      try { localStorage.setItem('braes.season', JSON.stringify(state.seasonT)); } catch { /* */ }
+    }
     car.model.setHeadlights(state.lights ? 1 : 0);
     driveCamera(dt);
     world.update(dt, car.pos, camera);

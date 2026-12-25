@@ -168,12 +168,10 @@ namespace Elsewhere.Car
                 new CarMesh().At(new Vector3(0, WALL_H + 0.8f, -4.8f)).Cylinder(0.5f, 0.6f, 0.12f, 20).Make(b.g, "Lamp fixture", M("#202226", 0.4f), false);
                 new CarMesh().At(new Vector3(0, WALL_H + 0.73f, -4.8f), Quaternion.AngleAxis(90, Vector3.right)).Disc(0.46f, 20).Make(b.g, "Lamp glow", M(look.light, 0.4f, 0, CarTheme.Hex(look.light) * 2.5f), false);
                 // turntable on its lift
-                var ring = new CarMesh();
-                ring.At(new Vector3(0, 0.012f, -5)).Cylinder(2.75f, 2.75f, 0.02f, 48, false, 1, false);
-                ring.At(new Vector3(0, 0.012f, -5)).Cylinder(2.55f, 2.55f, 0.02f, 48, false, 1, false);
-                ring.Make(b.g, "Pit edge", M(T.TurntableRing, 0.6f, 0.6f, null, true), false);
+                var flat = Quaternion.AngleAxis(-90, Vector3.right);
+                new CarMesh().At(new Vector3(0, 0.012f, -5), flat).Ring(2.55f, 2.75f, 48).Make(b.g, "Pit edge", M(T.TurntableRing, 0.6f, 0.6f, null, true), false);
                 var ledC = id == "vintage" ? look.accent : T.TurntableLed;
-                new CarMesh().At(new Vector3(0, 0.013f, -5), Quaternion.AngleAxis(-90, Vector3.right)).Disc(2.55f, 64).Make(b.g, "LED ring", M(ledC, 0.4f, 0, CarTheme.Hex(ledC) * 2), false);
+                new CarMesh().At(new Vector3(0, 0.014f, -5), flat).Ring(2.48f, 2.55f, 64).Make(b.g, "LED ring", M(ledC, 0.4f, 0, CarTheme.Hex(ledC) * 2), false);
                 b.lift = new GameObject("Lift").transform; b.lift.SetParent(b.g, false); b.lift.localPosition = new Vector3(0, 0, -5);
                 new CarMesh().At(new Vector3(0, -0.02f, 0)).Cylinder(2.5f, 2.5f, 0.06f, 64).Make(b.lift, "Turntable", M(look.wood ? look.floor : T.TurntableTop, polish + 0.3f, 0.3f));
                 new CarMesh().At(new Vector3(0, -1.05f, 0)).Cylinder(2.48f, 2.48f, 2.0f, 48, false, 1, false).Make(b.lift, "Shaft", M("#15161a", 0.2f, 0, null, true), false);
@@ -329,7 +327,23 @@ namespace Elsewhere.Car
             sound?.Play("chime-down", 0.25f);
         }
 
-        public void DriveOut(System.Action<CarSpec> done) { mode = "door"; onDone = done; }
+        public void DriveOut(System.Action<CarSpec> done)
+        {
+            // Setting off mid-swap: finish the swap now, so the car you asked for is the one that leaves.
+            var b = bays[Current];
+            if (b.swapT >= 0)
+            {
+                if (!b.swapped) ShowNext(b);
+                b.swapT = -1; b.lift.localPosition = new Vector3(0, 0, -5);
+            }
+            mode = "door"; onDone = done;
+        }
+
+        void ShowNext(Bay b)
+        {
+            b.swapped = true; b.index = (b.index + b.swapDir + b.cars.Count) % b.cars.Count;
+            PlaceCar(b); Save();
+        }
 
         public void Enter()
         {
@@ -361,7 +375,7 @@ namespace Elsewhere.Car
                     if (b.swapT < D) y = -1.9f * EaseInOut(b.swapT / D);
                     else
                     {
-                        if (!b.swapped) { b.swapped = true; b.index = (b.index + b.swapDir + b.cars.Count) % b.cars.Count; PlaceCar(b); Save(); sound?.Play("lift", 0.8f); }
+                        if (!b.swapped) { ShowNext(b); sound?.Play("lift", 0.8f); }
                         y = -1.9f * (1 - EaseInOut(Mathf.Min(1, (b.swapT - D) / D)));
                         if (b.swapT > 2 * D) { y = 0; b.swapT = -1; }
                     }
