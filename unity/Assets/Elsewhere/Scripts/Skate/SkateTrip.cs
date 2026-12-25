@@ -79,13 +79,20 @@ namespace Elsewhere.Skate
     /// The board shed on Haven Isle (Will: the skate portal is in a dense skateboard room, a garage add-on
     /// to the boat shed by the water). A small open-fronted timber shed on the shore beside the longship
     /// jetty, on the side away from the vesper bell, with boards on the wall and a swirling portal on the
-    /// back wall. E / X by the portal: through to the skate planets.
+    /// back wall. E / X by the portal: through to the skate planets. The back wall has a second way out on
+    /// its right: the concrete doorway to Skate Lab (SkateLabDoor, which sets otherDoor so only the nearer
+    /// of the two offers its prompt).
     /// </summary>
     [DefaultExecutionOrder(100)]   // after WarlockController, which clears the prompt each frame
     public class SkateShed : MonoBehaviour
     {
         Transform portal;
         Material portalMat;
+        /// <summary>The shed's other doorway (Skate Lab), if one has been built. The nearer one prompts.</summary>
+        public Transform otherDoor;
+        /// <summary>Where on the back wall the Orrery portal hangs (left of centre, Skate Lab's door is on the right).</summary>
+        public static readonly Vector3 PortalSpot = new Vector3(-1.3f, 1.55f, -2.38f);
+        public bool Built => portal != null;
         float goT = -1;
 
         IEnumerator Start()
@@ -160,13 +167,14 @@ namespace Elsewhere.Skate
             var pg = m.Make(transform, "Portal", portalMat);
             pg.AddComponent<Passable>().why = "a portal of light";
             portal = pg.transform;
-            portal.localPosition = new Vector3(0, 1.55f, -2.38f);
+            portal.localPosition = PortalSpot;
+            portal.localScale = Vector3.one * 0.82f;   // two ways out share the back wall now
             var ring = new MeshBuilder();
             ring.Torus(Vector3.zero, 1.25f, 0.12f, 24, 6);
             var rg = Build.Soft(portal, "Portal ring", ring, "iron", "the portal's iron ring, flat to the wall");
             if (rg) rg.transform.localRotation = Quaternion.Euler(90, 0, 0);
             Build.PointLight(transform, "Shed lantern", new Vector3(0, 2.6f, 0.5f), SkateTheme.Hex(t.ShedLantern), 9f, 1.6f, true);
-            Build.PointLight(transform, "Portal glow", new Vector3(0, 1.55f, -1.6f), a, 6f, 1.2f, false);
+            Build.PointLight(transform, "Portal glow", new Vector3(PortalSpot.x, 1.55f, -1.6f), a, 6f, 1.2f, false);
         }
 
         IEnumerator PlaceReturningWarlock()
@@ -192,7 +200,8 @@ namespace Elsewhere.Skate
                 if (goT > 1.1f) { goT = -1; SkateTrip.Enter(true); }
                 return;
             }
-            if (w && w.Riding == null && Vector3.Distance(w.transform.position, portal.position) < 3.2f)
+            float near = w ? Vector3.Distance(w.transform.position, portal.position) : 99;
+            if (w && w.Riding == null && near < 3.0f && (!otherDoor || near <= Vector3.Distance(w.transform.position, otherDoor.position)))
             {
                 PlaceHud.Prompt = "E / X: ride through the portal (to the Orrery)";
                 if (WarlockInput.Interact) goT = 0;

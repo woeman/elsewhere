@@ -75,6 +75,18 @@ namespace Elsewhere
         }
 
         /// <summary>A point light that belongs to the scene (no collider needed, not a renderer).</summary>
+        /// <summary>A TextMesh made at runtime has no font, so it draws nothing: give it Unity's built-in one.</summary>
+        public static TextMesh Font(TextMesh tm)
+        {
+            if (!tm || tm.font) return tm;
+            var f = Resources.GetBuiltinResource<UnityEngine.Font>("LegacyRuntime.ttf");
+            if (!f) return tm;
+            tm.font = f;
+            var r = tm.GetComponent<MeshRenderer>();
+            if (r) r.sharedMaterial = f.material;
+            return tm;
+        }
+
         public static Light PointLight(Transform parent, string name, Vector3 pos, Color colour, float range, float intensity, bool flicker)
         {
             var go = new GameObject(name);
