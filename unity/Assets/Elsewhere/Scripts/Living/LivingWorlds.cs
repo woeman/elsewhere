@@ -102,6 +102,17 @@ namespace Elsewhere.Living
             Speak(at, awake);
         }
 
+        /// <summary>For WorldTour: each keeper, and the nearest animal of each group that is about.</summary>
+        public IEnumerable<(string name, Func<Vector3> at, float size)> TourSpots()
+        {
+            foreach (var k in keepers) if (k.Spot) yield return ("keeper-" + k.P.Id, () => k.Spot.position + k.Spot.up * k.Fig.height * .5f, k.Fig.height);
+            foreach (var g in groups)
+            {
+                if (g.Out) yield return ("group-" + g.C.Id, () => g.NearestAt, 3f);
+                else Debug.Log($"Elsewhere tour: {World}: the {g.C.Name} are not about");
+            }
+        }
+
         void Speak(Vector3 at, bool awake)
         {
             speaking = null;

@@ -9,12 +9,15 @@ namespace Elsewhere
     /// A scripted check of Haven Isle's people and creatures in a real build. Run the game with
     ///   Elsewhere.app/Contents/MacOS/Elsewhere -elsewhereHaven -havenOut DIR
     /// and it visits all of them, saves a picture of each, plays every battle out, logs who stands where
-    /// and how each battle ended, then quits. It writes to the journal, so expect new friends afterwards.
+    /// and how each battle ended, then quits. It uses a separate test journal, so the player's own is untouched.
     /// Does nothing in normal play.
     /// </summary>
     public class HavenTour : MonoBehaviour
     {
         string dir;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Early() { if (Array.IndexOf(Environment.GetCommandLineArgs(), "-elsewhereHaven") >= 0) Journal.UseTestCopy(); }
 
         public static void MaybeStart(GameObject host)
         {
