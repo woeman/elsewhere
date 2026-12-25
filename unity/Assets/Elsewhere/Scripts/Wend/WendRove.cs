@@ -165,6 +165,8 @@ namespace Elsewhere
             World.Stream(focus);
             water.Follow(focus, HavenIsle.SeaLevel);
             creatures.Run(focus, heading, speed);
+            // An ember is keeping one of the giants company: go right up to it.
+            if (creatures.Where is Vector3 giant && new Vector2(giant.x - focus.x, giant.z - focus.z).magnitude < 40f) Embers.Find("wend");
             Vector3 mast = ship ? ship.transform.position + ship.transform.up * 11.5f : focus + Vector3.up * 10f;
             pixies.Run(surfing ? board.transform.position : (Vector3?)null, mast, surfing ? board.ComboCount : 0, Camera.main);
 

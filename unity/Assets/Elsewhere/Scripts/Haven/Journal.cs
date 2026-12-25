@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Elsewhere
 {
-    /// <summary>What the warlock remembers between sessions: friends, rumours, favours, creatures, places and his nerve.
+    /// <summary>What the warlock remembers between sessions: friends, rumours, favours, creatures, places, the hearth's embers and his nerve.
     /// Saved as JSON in PlayerPrefs ("elsewhere.journal") whenever something changes.</summary>
     public static class Journal
     {
@@ -13,13 +13,19 @@ namespace Elsewhere
         {
             public int version = 1;
             public List<string> met = new List<string>(), rumours = new List<string>(), told = new List<string>(), gathered = new List<string>(),
-                asked = new List<string>(), done = new List<string>(), beaten = new List<string>(), friends = new List<string>(), places = new List<string>();
+                asked = new List<string>(), done = new List<string>(), beaten = new List<string>(), friends = new List<string>(), places = new List<string>(),
+                embers = new List<string>(), leads = new List<string>(), laid = new List<string>(), seen = new List<string>();
             public List<int> stage = new List<int>();   // beside asked: which step that favour is on
+            public int hearth;                          // the main quest: 0 not heard of, 1 looking for embers, 2 relit
             public float nerve = 30f;
         }
 
-        const string Key = "elsewhere.journal";
+        static string Key = "elsewhere.journal";
         static Save s;
+
+        /// <summary>For scripted play-tests: a separate, empty journal, so the player's own is never touched.</summary>
+        public static void UseTestCopy() { Key = "elsewhere.journal.test"; PlayerPrefs.DeleteKey(Key); s = null; }
+
         static Save S { get { if (s == null) Load(); return s; } }
 
         static void Load()
@@ -64,13 +70,30 @@ namespace Elsewhere
         public static string LastFriend => S.friends.Count > 0 ? S.friends[S.friends.Count - 1] : null;
         public static int FriendCount => S.friends.Count;
 
+        /// <summary>A creature met in another world, for the journal's Creatures page. The world is a Wander id ("wend", "pale"...),
+        /// the name is what to show ("Sea serpent"). True the first time. Safe to call every frame.</summary>
+        public static bool Spot(string world, string name) => Add(S.seen, world + "|" + name);
+        /// <summary>Everything spotted, as "world|name", oldest first.</summary>
+        public static IReadOnlyList<string> Spotted => S.seen;
+
+        // The hearth's embers (Embers.cs has the story; these only remember it). Ids are Wander world ids.
+        public static int Hearth { get => S.hearth; set { if (S.hearth == value) return; S.hearth = value; Write(); } }
+        public static bool HasEmber(string world) => S.embers.Contains(world);
+        public static bool AddEmber(string world) => Add(S.embers, world);
+        public static int EmberCount => S.embers.Count;
+        public static bool HasLead(string world) => S.leads.Contains(world);
+        public static void AddLead(string world) => Add(S.leads, world);
+        public static bool Laid(string world) => S.laid.Contains(world);
+        public static bool LayEmber(string world) => Add(S.laid, world);
+        public static int LaidCount => S.laid.Count;
+
         // Places
         public static bool Been(string place) => S.places.Contains(place);
         public static bool Visit(string place) => Add(S.places, place);
         public static int PlaceCount => S.places.Count;
 
-        /// <summary>How much of a fight he has left in him. It comes back by itself, a little a second; each keepsake adds three.</summary>
-        public static int NerveMax => 30 + 3 * S.done.Count;
+        /// <summary>How much of a fight he has left in him. It comes back by itself, a little a second; each keepsake adds three, the relit hearth ten.</summary>
+        public static int NerveMax => 30 + 3 * S.done.Count + (S.hearth >= 2 ? 10 : 0);
         public static float Nerve { get => S.nerve; set => S.nerve = Mathf.Clamp(value, 0f, NerveMax); }
     }
 }

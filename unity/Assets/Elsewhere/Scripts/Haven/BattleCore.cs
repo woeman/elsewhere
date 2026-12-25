@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Elsewhere
 {
-    public enum Spell { Fireball, Signature, Ward, Kindness, Chicken, CallFriend, SlipAway }
+    public enum Spell { Fireball, Signature, Ward, Kindness, Chicken, CallFriend, SlipAway, Undertow, Starfall }
     public enum BattleEnd { None, CreatureGivesIn, Befriended, WarlockGivesIn, SlippedAway }
 
     /// <summary>
@@ -24,16 +24,16 @@ namespace Elsewhere
         public readonly Move[] Moves;
         public readonly int FoeMax, Power, Kind, NerveMax;
         public int Foe, Nerve, Trust, Turn, SignatureWait, ChickenTurns, Intent;
-        public bool Hindered, Staggered, ChickenUsed, FriendUsed;
-        public readonly bool HasFriend;
+        public bool Hindered, Staggered, ChickenUsed, FriendUsed, UndertowUsed, StarfallUsed;
+        public readonly bool HasFriend, HasUndertow, HasStarfall;   // the last two are gifts from the Wend and the Veil
         public BattleEnd End = BattleEnd.None;
         public readonly List<Event> Log = new List<Event>();
         uint rng;
 
-        public BattleCore(Move[] moves, int foeNerve, int power, int kind, int nerve, int nerveMax, bool hasFriend, uint seed)
+        public BattleCore(Move[] moves, int foeNerve, int power, int kind, int nerve, int nerveMax, bool hasFriend, uint seed, bool undertow = false, bool starfall = false)
         {
             Moves = moves; Foe = FoeMax = foeNerve; Power = power; Kind = kind;
-            Nerve = nerve; NerveMax = nerveMax; HasFriend = hasFriend; rng = seed;
+            Nerve = nerve; NerveMax = nerveMax; HasFriend = hasFriend; HasUndertow = undertow; HasStarfall = starfall; rng = seed;
             Intent = Next(4);
         }
 
@@ -48,6 +48,8 @@ namespace Elsewhere
             if (s == Spell.Signature) return SignatureWait == 0;
             if (s == Spell.Chicken) return !ChickenUsed;
             if (s == Spell.CallFriend) return HasFriend && !FriendUsed;
+            if (s == Spell.Undertow) return HasUndertow && !UndertowUsed;
+            if (s == Spell.Starfall) return HasStarfall && !StarfallUsed;
             return true;
         }
 
@@ -98,6 +100,20 @@ namespace Elsewhere
                     Say("friend", "heal", h);
                     break;
                 }
+                case Spell.Undertow:   // hurts a little, and carries off whatever the creature had in mind
+                    UndertowUsed = true;
+                    Hurt(7 + Next(3), "undertow"); Upset(4);
+                    if (ChickenTurns == 0) intends = "swept";
+                    break;
+                case Spell.Starfall:   // guarding is no help against it
+                {
+                    StarfallUsed = true;
+                    int d = 16 + Next(7);
+                    if (Hindered) d = (d + 1) / 2;
+                    Foe = Foe - d < 0 ? 0 : Foe - d;
+                    Say("warlock", "starfall", d); Upset(20);
+                    break;
+                }
                 case Spell.SlipAway: End = BattleEnd.SlippedAway; Say("warlock", "slip"); return;
             }
             if (spent) Hindered = false;
@@ -112,6 +128,7 @@ namespace Elsewhere
             {
                 case "cluck": ChickenTurns--; Say("creature", "cluck"); break;
                 case "dazed": Say("creature", "dazed"); break;
+                case "swept": Say("creature", "swept"); break;
                 case "strike": hit = Power + Next(3); break;
                 case "heavy": hit = Power * 2 + Next(4); break;
                 case "drain": hit = Power; break;

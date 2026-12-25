@@ -80,7 +80,7 @@ namespace Elsewhere
             WanderReturn.Ensure();
             // The scripted tours happen on the island, so they skip the title screen.
             var args = System.Environment.GetCommandLineArgs();
-            if (!isOverlay && !scripted && (System.Array.IndexOf(args, "-elsewhereHaven") >= 0 || System.Array.IndexOf(args, "-elsewhereDemo") >= 0))
+            if (!isOverlay && !scripted && (System.Array.IndexOf(args, "-elsewhereHaven") >= 0 || System.Array.IndexOf(args, "-elsewhereEmbers") >= 0 || System.Array.IndexOf(args, "-elsewhereDemo") >= 0))
             { scripted = true; Wander.GoHavenIsle(); }
         }
         static bool scripted;

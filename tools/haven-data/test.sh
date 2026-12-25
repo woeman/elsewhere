@@ -9,3 +9,7 @@ dotnet build -nologo -v q -p:Repo="$REPO" -o "$T/out" "$T/rules-test.csproj" | g
 dotnet "$T/out/rules-test.dll" unity/Assets/Elsewhere/Resources/Haven/haven.json > "$T/cs.txt"
 node preview/haven-isle/tests/battle-run.js trace > "$T/js.txt"
 cmp "$T/cs.txt" "$T/js.txt" && echo "Rules agree over $(wc -l < "$T/js.txt") turns."
+# The main quest: any order, saving between steps, old journals.
+mkdir "$T/quest" && cp tools/haven-data/quest-test/* "$T/quest/"
+dotnet build -nologo -v q -p:Repo="$REPO" -o "$T/quest-out" "$T/quest/quest-test.csproj" | grep -E "error|warn" || true
+dotnet "$T/quest-out/quest-test.dll" "$REPO"

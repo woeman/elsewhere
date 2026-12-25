@@ -520,6 +520,7 @@ namespace Elsewhere.Car
                         if (v > best) { bests["trap:" + a.name] = v; SaveBests(); }
                         ShowToast("Speed trap · " + v + " mph", a.name + " · best " + Mathf.Max(v, best) + " mph" + (v > best && best > 0 ? " · new best" : ""), "trap");
                         sound.Play(v > best ? "chime-up" : "chime-down", 0.6f);
+                        if (v >= 80) Embers.Find("car");
                     }
                 }
                 else if (a.kind == ActKind.Danger)

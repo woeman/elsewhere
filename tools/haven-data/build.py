@@ -89,6 +89,11 @@ NERVE = {"shy": 18, "curious": 22, "grumpy": 26, "vicious": 30}
 POWER = {"shy": 3, "curious": 4, "grumpy": 5, "vicious": 6}
 KIND = {"shy": 20, "curious": 24, "grumpy": 16, "vicious": 12}
 
+# Friends who come from other worlds (the main quest, Scripts/Haven/Embers.cs), Unity only: id: name, description, what it does when you say hello.
+COMPANIONS = {
+    "fray-rook": ("Fray Rook", "A standard-bearer's rook with no standard left to bear. It has decided you'll do.", "It drops something shiny in your hat. It wants it noted."),
+}
+
 out = {"people": [], "creatures": []}
 for pid, (name, role, spot, face) in PEOPLE.items():
     rum = load(N / f"rumours/{pid}.json")
@@ -109,6 +114,7 @@ assert len(out["people"]) == 10 and len(out["creatures"]) == 16
 
 mats = (E / "Scripts/Core/Mats.cs").read_text()
 used = {p["m"] for g in ("people", "creatures") for q in out[g] if q["art"] for p in q["art"]["parts"]}
+companions = [dict(id=i, name=n, description=d, befriend=b, art=art.COMPANIONS[i]) for i, (n, d, b) in COMPANIONS.items()]
 num = r"\s*([\d.]+)f?\s*"; col = rf"C\({num},{num},{num}\)"
 palette = {}
 for m in re.finditer(rf'\b([DE])\("(\w+)",\s*{col},\s*{col},\s*{col}(?:,\s*{col},\s*{col},\s*{col})?', mats):
@@ -119,9 +125,10 @@ for m in re.finditer(rf'\b(Same|Glow)\("(\w+)",\s*{col}(?:,\s*{col})?', mats):
     palette[m[2]] = {"c": [g[0:3]] * 2, "e": [g[3:6]] * 2}
 used |= {p["m"] for p in art.REDMORN["parts"]}
 missing = used - set(palette)
+missing |= {p["m"] for c in companions for p in c["art"]["parts"]} - set(palette)
 assert not missing, f"no swatch in Mats.cs for {missing}"
 
-j = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
+j = json.dumps(dict(out, companions=companions), ensure_ascii=False, separators=(",", ":"))
 u = E / "Resources/Haven"; u.mkdir(parents=True, exist_ok=True); (u / "haven.json").write_text(j, encoding="utf-8")
 w = ROOT / "preview/haven-isle"; w.mkdir(parents=True, exist_ok=True)
 (w / "haven.js").write_text("// Made by tools/haven-data/build.py. Don't edit by hand.\nwindow.HAVEN=" + json.dumps(dict(out, palette=palette, redmorn=art.REDMORN), ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")

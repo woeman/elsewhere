@@ -338,3 +338,14 @@ REDMORN = {"height": 1.75, "scale": 3.4, "anim": "sway", "parts": [
     eyes("sunhead", .16, .11, .085, .028),
     P("pupils", "pupil", [sph(-.094, .16, .132, .013), sph(.094, .16, .132, .013)], p="head"),
     P("brows", "obsidian", [beam((-.13, .225, .1), (-.05, .185, .155), .022), beam((.05, .185, .155), (.13, .225, .1), .022)], p="head")]}
+
+# Friends from other worlds (build.py COMPANIONS).
+COMPANIONS = {"fray-rook": {"height": .5, "anim": "float", "parts": [
+    P("body", "obsidian", [sph(0, .2, 0, .085, .08, .17), beam((0, .2, -.12), (0, .18, -.34), .1, .02)]),
+    P("head", "obsidian", [sph(0, .03, .03, .06, .058, .068)], at=(0, .27, .14), p="body"),
+    P("beak", "iron", [beam((0, .025, .08), (0, .005, .17), .028, .026)], p="head"),
+    P("eyes", "fairygold", [sph(-.048, .045, .055, .011), sph(.048, .045, .055, .011)], p="head"),
+    P("wingL", "obsidian", [beam((0, 0, 0), (-.3, .02, -.05), .17, .015), beam((-.28, .02, -.06), (-.46, 0, -.14), .1, .012)], at=(-.06, .23, .02), p="body"),
+    P("wingR", "obsidian", [beam((0, 0, 0), (.3, .02, -.05), .17, .015), beam((.28, .02, -.06), (.46, 0, -.14), .1, .012)], at=(.06, .23, .02), p="body"),
+    P("pennant", "banner", [beam((0, .13, .05), (0, .02, .02), .05, .012)], p="body"),
+]}}

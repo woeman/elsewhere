@@ -364,7 +364,7 @@ namespace Elsewhere.Veil
                         shown.Add(L.alt); Caption(L.say);
                         // (the web compares with ART.ozone, 9000, which no layer has; the ozone layer's entry is at 8500)
                         if (L.alt == 8500) { ozFlash = 1; sfx.Chime(76, 83, 88, 95); Rumble(0.3f, 0.4f); }
-                        else if (L.alt == VeilArt.VeilAlt) sfx.Chime(64, 71, 76, 83);
+                        else if (L.alt == VeilArt.VeilAlt) { sfx.Chime(64, 71, 76, 83); Embers.Find("space"); }
                         else if (L.alt == VeilArt.CloudTop) sfx.Chime(72, 79);
                     }
                 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Elsewhere
@@ -48,7 +49,9 @@ namespace Elsewhere
             foreach (var p in HavenData.People) life.AddPerson(root, p);
             foreach (var c in HavenData.Creatures) life.AddBeast(root, c);
             foreach (var p in HavenData.People) life.PlaceThings(p);
+            if (Embers.Has("horse")) FrayRook.Make(root);
             HavenTour.MaybeStart(root.gameObject);
+            EmberTour.MaybeStart(root.gameObject);
         }
 
         void Awake() { Current = this; battle = gameObject.AddComponent<BattleStage>(); }
@@ -98,11 +101,17 @@ namespace Elsewhere
         static Vector3 Stand(float x, float z, bool cellar, bool afloat)
         {
             float ground = cellar ? HavenIsle.DungeonFloor : Mathf.Max(HavenIsle.Height(x, z), HavenIsle.SeaLevel - 0.35f);
+            return StandOn(x, z, ground, cellar ? 2.2f : 3f, afloat);
+        }
+
+        /// <summary>The same, on a floor at a known height; reach is how far above it to look down from (under any ceiling).</summary>
+        static Vector3 StandOn(float x, float z, float ground, float reach, bool afloat = false)
+        {
             for (int ring = 0; ring < 9; ring++)
                 for (int k = 0; k < (ring == 0 ? 1 : 8); k++)
                 {
                     float a = k * Mathf.PI / 4f + ring * 0.4f, r = ring * 0.6f, px = x + Mathf.Cos(a) * r, pz = z + Mathf.Sin(a) * r;
-                    var from = Build.U(px, ground + (cellar ? 2.2f : 3f), pz);
+                    var from = Build.U(px, ground + reach, pz);
                     if (!Physics.Raycast(from, Vector3.down, out var hit, 7f, Solid, QueryTriggerInteraction.Ignore)) continue;
                     var p = hit.point;
                     if (p.y > ground + 1.4f || hit.normal.y < 0.6f) continue;              // a wall top, a boulder, a cliff face
@@ -207,6 +216,76 @@ namespace Elsewhere
 
         public void Toast(string t) { toast = t; toastUntil = Time.time + 6f; }
 
+        // ------------------------------------------------------------------ the hearth (the main quest: Embers.cs)
+
+        bool feasting, hinted;
+        /// <summary>Where the guests stand in the hall, clear of the beer maid's round (island coordinates).</summary>
+        static readonly (float x, float z)[] Places = { (-8.7f, -131.3f), (-1.6f, -131.3f), (0.4f, -131f), (2f, -129.5f), (1.8f, -127f), (1.8f, -125.2f), (-12.2f, -130f), (-12.2f, -125f), (-6.6f, -122f) };
+
+        /// <summary>At the fire: lay what he's carrying, or just get warm. True if he is there.</summary>
+        bool AtHearth(Vector3 p)
+        {
+            if (!Hearth.Current || Vector3.Distance(p, Hearth.Front) > 2.8f) return false;
+            int n = Embers.Carrying;
+            PlaceHud.Prompt = n > 1 ? "E / X: lay " + n + " embers in the hearth" : n == 1 ? "E / X: lay the ember in the hearth" : "E / X: warm your hands";
+            if (!WarlockInput.Interact) return true;
+            if (n > 0) LayEmbers();
+            else { Journal.Nerve += 10f; Toast(Embers.Relit ? "The hearth is roaring. You feel braver already." : Embers.Next); }
+            return true;
+        }
+
+        public void LayEmbers()
+        {
+            bool relit = Embers.Lay();
+            if (Hearth.Current) Hearth.Current.Fed();
+            if (relit) StartCoroutine(Feast());
+            else Toast("The fire takes it back, and sits up a little.  " + Journal.LaidCount + " of " + Embers.All.Length + " laid.");
+        }
+
+        /// <summary>The ending: the hearth is relit and everyone comes up to the hall, until he next leaves the island.</summary>
+        IEnumerator Feast()
+        {
+            int i = 0;
+            foreach (var f in folk)
+            {
+                if (!f.Fig) continue;                                        // Redmorn will not leave his yard
+                var (x, z) = Places[i++ % Places.Length];
+                f.At = StandOn(x, z, HavenIsle.CastleFloor, 2.2f);
+                f.Fig.transform.SetPositionAndRotation(f.At, Facing(f.At, Build.U(-5f, 0f, -127f)));
+                f.BarkUntil = 0f; f.BarkAt = Time.time + 18f + i * 3f;
+                Physics.SyncTransforms();                                    // so the next guest doesn't stand in this one
+            }
+            feasting = true;
+            foreach (var l in Embers.Ending) { Toast(l); yield return new WaitForSeconds(5.5f); }
+            Toast(Embers.Title + ": relit.  Your nerve goes up by 10. Everyone's here. Go and say hello.");
+        }
+
+        /// <summary>The quest's lines in a conversation: Vesper begins it, seven others each know where one ember fell.</summary>
+        void HearthMenu(HavenData.Person p)
+        {
+            if (Embers.Relit) return;
+            if (p.Id == Embers.Keeper)
+            {
+                if (!Embers.Begun)
+                    menu.Add(("Why is the feasting hall so cold?", () =>
+                    {
+                        foreach (var l in Embers.Opening) Say(l);
+                        after = () => { Embers.Begin(); Toast(Embers.Title + ": " + Embers.Next); Menu(); };
+                    }));
+                else menu.Add(("About the hearth", () => { Say(Journal.LaidCount == 0 ? "Still lit. Just. I have been telling it stories." : "It asked after you. It's warmer than it was."); lines.Enqueue(("", Embers.Next)); after = Menu; }));
+                return;
+            }
+            var e = Embers.From(p.Id);
+            if (e == null || !Embers.Begun) return;
+            if (Embers.Has(e.World)) menu.Add(("I found the ember in " + e.Place, () => { Say(e.Thanks); after = Menu; }));
+            else menu.Add(("Vesper says you saw an ember go", () =>
+            {
+                foreach (var l in e.Lead) Say(l);
+                lines.Enqueue(("", e.Way + ". " + e.Deed + "."));
+                after = () => { Journal.AddLead(e.World); Menu(); };
+            }));
+        }
+
         // ------------------------------------------------------------------ every frame
 
         void Update()
@@ -249,6 +328,8 @@ namespace Elsewhere
                 return;
             }
             waited = 0f;
+            if (AtHearth(p)) return;
+            if (!hinted && seen > 25f) { hinted = true; if (!Embers.Begun && Journal.EmberCount == 0) Toast(Embers.FirstHint); }
             Folk near = null; float best = 1e9f;
             foreach (var f in folk) { float d = Flat(p, f.At); if (d < (f.Tall > 3f ? 6.5f : 3.2f) && Mathf.Abs(p.y - f.At.y) < 3f && d < best) { best = d; near = f; } }
             if (near != null)
@@ -422,7 +503,8 @@ namespace Elsewhere
 
             var r = f.P.Reactions;
             bool first = Journal.Meet(f.P.Id);
-            string hello = Journal.Nerve < Journal.NerveMax * 0.4f ? One(r["low_health"])
+            string hello = feasting && Embers.Feast.TryGetValue(f.P.Id, out var toastLine) ? toastLine
+                : Journal.Nerve < Journal.NerveMax * 0.4f ? One(r["low_health"])
                 : Time.time - foughtAt < 90f ? One(r["after_battle"])
                 : Mats.Current == Theme.GothicNight && !first && UnityEngine.Random.value < 0.5f ? One(r["night"]) : One(r["greet"]);
             lines.Enqueue((f.P.Name, hello));
@@ -435,6 +517,7 @@ namespace Elsewhere
         {
             menu.Clear(); choice = 0;
             var p = with.P;
+            HearthMenu(p);
             // Someone else's favour can end here (Quill's message for Elowen).
             foreach (var other in HavenData.People)
             {
@@ -550,7 +633,7 @@ namespace Elsewhere
 
         // ------------------------------------------------------------------ on screen
 
-        static readonly string[] Pages = { "Islanders", "Favours", "Rumours", "Creatures", "Places" };
+        static readonly string[] Pages = { "The hearth", "Islanders", "Favours", "Rumours", "Creatures", "Places" };
 
         void JournalKeys()
         {
@@ -657,6 +740,16 @@ namespace Elsewhere
             switch (page)
             {
                 case 0:
+                    rows.Add((Embers.Title, Embers.Next, true));
+                    foreach (var e in Embers.All)
+                    {
+                        bool got = Embers.Has(e.World), lead = Journal.HasLead(e.World);
+                        rows.Add(got ? ("The ember from " + e.Place + (Journal.Laid(e.World) ? "" : ",  still in your pocket"), e.Gift + ". " + e.GiftAbout, true)
+                            : lead ? ("An ember in " + e.Place, e.Deed + ". " + e.Way + ".", true)
+                            : ("An ember, somewhere", Embers.Begun ? "Ask " + HavenData.FindPerson(e.Giver)?.Name + "." : "", false));
+                    }
+                    break;
+                case 1:
                     foreach (var p in HavenData.People)
                     {
                         if (!Journal.Met(p.Id)) { rows.Add(("Someone you haven't met", "", false)); continue; }
@@ -664,7 +757,7 @@ namespace Elsewhere
                         rows.Add((p.Name + ",  " + p.Role.ToLowerInvariant(), (Journal.Done(p.Id) ? "A friend. Gave you: " + p.Favour.Keepsake + ". " + p.Favour.About : Journal.Asked(p.Id) ? "Waiting on a favour." : "You've met.") + "  Rumours heard: " + heard + " of 12.", true));
                     }
                     break;
-                case 1:
+                case 2:
                     foreach (var p in HavenData.People)
                     {
                         if (!Journal.Asked(p.Id)) continue;
@@ -673,7 +766,7 @@ namespace Elsewhere
                     }
                     if (rows.Count == 0) rows.Add(("Nobody has asked you for anything yet", "Talk to the islanders and offer to help.", false));
                     break;
-                case 2:
+                case 3:
                     foreach (var p in HavenData.People)
                         for (int i = 0; i < p.Rumours.Count; i++)
                         {
@@ -685,7 +778,11 @@ namespace Elsewhere
                         }
                     if (rows.Count == 0) rows.Add(("No rumours yet", "Ask an islander if they've heard anything lately.", false));
                     break;
-                case 3:
+                case 4:
+                    foreach (var c in HavenData.Companions)
+                        if (Journal.Befriended(c.Id)) rows.Add((c.Name + ",  friend", c.Description, true));
+                    foreach (var g in Journal.Spotted.GroupBy(s => s.Split('|')[0]))
+                        rows.Add(("Seen in " + (Embers.Of(g.Key)?.Place ?? g.Key), string.Join(", ", g.Select(s => s.Substring(s.IndexOf('|') + 1))) + ".", true));
                     foreach (var c in HavenData.Creatures)
                     {
                         bool pal = Journal.Befriended(c.Id), beat = Journal.Beaten(c.Id);

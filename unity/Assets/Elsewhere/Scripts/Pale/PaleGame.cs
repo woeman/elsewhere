@@ -627,6 +627,7 @@ namespace Elsewhere.Pale
                 }
                 Award("The Turn: welcome to " + Place, 1500, 2);
                 music.Sfx("turn");
+                Embers.Find("pale");
             }
             lastZ = rider.pos.z;
         }

@@ -228,11 +228,7 @@ namespace Elsewhere
             st.Slab(-6, -4, -134.4f, -132.8f, HallTop, 40f);
             wood.Beam(V(-6.0f, F + 0.15f, -132.6f), V(-4.0f, F + 0.15f, -132.8f), 0.22f, 0.22f);
             wood.Beam(V(-5.8f, F + 0.15f, -132.9f), V(-4.2f, F + 0.15f, -132.5f), 0.2f, 0.2f);
-            var flames = k.P("flame", "fire");
-            flames.Cone(V(-5.4f, F + 0.2f, -132.7f), 0.35f, 1.0f, 6);
-            flames.Cone(V(-4.6f, F + 0.2f, -132.6f), 0.3f, 0.8f, 6);
-            flames.Cone(V(-5.0f, F + 0.2f, -132.8f), 0.25f, 1.2f, 6);
-            Build.PointLight(k.Root, "Hearth fire", Build.U(-5, F + 1.0f, -132.0f), new Color(1f, 0.55f, 0.25f), 13f, 3f, true);
+            Hearth.Make(k.Root);   // the fire itself: it burns low until its embers come home
 
             // Two iron chandeliers with candles.
             foreach (float cx in new[] { -9f, -2f })

@@ -516,6 +516,7 @@ namespace Elsewhere.Welkin
         void Emit(string zone, string prev)
         {
             sound.Zone(zone);
+            if (zone == "edge") Embers.Find("dragon");
             try { ZoneChanged?.Invoke(zone, prev, pos.y, v); } catch (Exception e) { Debug.LogException(e); }
         }
 
