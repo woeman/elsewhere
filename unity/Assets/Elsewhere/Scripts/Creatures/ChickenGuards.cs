@@ -161,7 +161,7 @@ namespace Elsewhere
         public int seed;
         Vector2[] route;
         int next = 1;
-        float pause, clock, postYaw, alert;
+        float pause, clock, postYaw, alert, nextCluck;
         // Startled by a spell: drop all dignity, flap and run, then march back to post.
         float flee, hop, hopV, baseY = float.NaN;
         Vector3 fleeDir;
@@ -186,6 +186,7 @@ namespace Elsewhere
         {
             float dt = Time.deltaTime;
             clock += dt;
+            if (clock > nextCluck) { if (nextCluck > 0f) Sfx.Play("cluck", transform.position + Vector3.up, 0.3f, 0.75f, 28f); nextCluck = clock + Random.Range(8f, 26f); }
             bool walking = false;
             if (float.IsNaN(baseY)) baseY = transform.position.y;
             if (flee > 0f || hop > 0f)

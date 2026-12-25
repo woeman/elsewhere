@@ -165,6 +165,7 @@ namespace Elsewhere
         public FireHair fire;
         public Light eyeGlow;
         float clock, yaw, fury;
+        bool wasCrowing; int crows;
         Vector3 basePos;
         /// <summary>Roosters in play, for spells that annoy them.</summary>
         public static readonly System.Collections.Generic.List<AngryRooster> All = new System.Collections.Generic.List<AngryRooster>();
@@ -200,6 +201,10 @@ namespace Elsewhere
             if (cycle < 0.5f) peck = Mathf.Sin(cycle / 0.5f * Mathf.PI);
             else if (cycle > 1f && cycle < 3.4f) crow = Mathf.Sin((cycle - 1f) / 2.4f * Mathf.PI);
             bool stamping = cycle > 3.6f;
+            // He is always crowing; you hear every third one, or every one if a spell has annoyed him.
+            bool crowing = cycle > 1f && cycle < 3.4f;
+            if (crowing && !wasCrowing && (fury > 0f || crows++ % 3 == 0)) Sfx.Play("rooster", transform.position + Vector3.up * 5f, fury > 0f ? 0.9f : 0.55f, 0.85f, 90f);
+            wasCrowing = crowing;
 
             // Angry stamp: alternate feet lift and slam, the body jolts on each landing.
             float step = stamping ? (clock * 2.4f) % 2f : 0f;

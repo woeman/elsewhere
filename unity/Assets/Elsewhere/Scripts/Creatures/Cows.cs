@@ -106,7 +106,7 @@ namespace Elsewhere
         Vector2 target; float wait, clock;
         System.Random rng;
         // Startled: bolt away with a buck and a moo, then calm down and graze again.
-        float startle, hop, hopV;
+        float startle, hop, hopV, nextMoo;
         Vector3 bolt;
         public static readonly System.Collections.Generic.List<CowWander> All = new System.Collections.Generic.List<CowWander>();
 
@@ -144,6 +144,7 @@ namespace Elsewhere
             float dt = Time.deltaTime;
             clock += dt;
             Vector3 p = transform.position;
+            if (clock > nextMoo) { if (nextMoo > 0f) Sfx.Play("moo", p + Vector3.up, 0.45f, 1.1f, 60f); nextMoo = clock + Random.Range(25f, 70f); }
             Vector2 here = new Vector2(p.x, -p.z);
             bool walking = false;
             if (startle > 0f)

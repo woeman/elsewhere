@@ -94,7 +94,7 @@ namespace Elsewhere
                 e.body = BuildWhale(e.go.transform);
                 e.b = focus + f * 80f + side * 26f; e.d = f; e.life = 27f;
                 WendRove.Bark(WendArt.Pick(L.whale), 5f, true);
-                WendRove.Moan();
+                WendRove.Moan(e.b);
             }
             else
             {
@@ -110,6 +110,7 @@ namespace Elsewhere
                 var eye = new MeshBuilder(); eye.Sphere(new Vector3(e.b.x, sea - 4f, e.b.z), new Vector3(9f, 1.2f, 9f), 10, 3);
                 WendLook.Piece(e.go.transform, "Kraken eye glow", eye, WendLook.Glow(WendArt.D.creatures.kraken.glow, 1.2f));
                 WendRove.Bark(WendArt.Pick(L.kraken), 5f, true);
+                Sfx.Play("kraken", e.b, 1f, 1f, 420f);
             }
         }
 
@@ -214,7 +215,8 @@ namespace Elsewhere
                     Vector3 s = c + e.d * (at - 0.5f) * 60f;
                     MagicFx.Emit(new Vector3(s.x, sea + 1f, s.z), new MagicFx.Burst { count = 120, speed = 14f, speedJitter = 6f, size = 1.4f, life = 2.2f, gravity = 1f, dir = Vector3.up, spread = 50f, radius = 4f, a = WendArt.C(WendRove.Mood.foam), b = WendArt.C(WendArt.D.creatures.whale.glow) });
                     WendSea.Make(WendSea.Kind.Splash, s.x, s.z, 0f, 1f);
-                    if (at < 0.5f && n > 0) WendRove.Moan();
+                    Sfx.Play("big-splash", s, 0.9f, 0.8f, 260f);
+                    if (at < 0.5f && n > 0) WendRove.Moan(s);
                 }
             }
         }
@@ -262,6 +264,7 @@ namespace Elsewhere
                 {
                     Vector3 tip = joints[joints.Length - 1].position;
                     WendSea.Make(WendSea.Kind.Splash, tip.x, tip.z, 0f, 1f);
+                    Sfx.Play("big-splash", tip, 0.8f, 0.9f, 260f);
                     MagicFx.Emit(new Vector3(tip.x, sea + 0.5f, tip.z), new MagicFx.Burst { count = 50, speed = 10f, speedJitter = 4f, size = 1f, life = 1.6f, gravity = 1f, dir = Vector3.up, spread = 60f, a = WendArt.C(WendRove.Mood.foam), b = WendArt.C(WendArt.D.creatures.kraken.glow) });
                 }
             }

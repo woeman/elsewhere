@@ -4,27 +4,53 @@ using UnityEngine;
 namespace Elsewhere
 {
     /// <summary>
-    /// Little sounds made in code (no audio files yet): the switching pop, spell casts, the koi splash,
-    /// the gravity well and its boom, footsteps of enormous bare feet, and startled animals.
-    /// Each sound is generated once and cached, then played from a small pool of 3D sources.
+    /// Every short sound in the game, by name, played from a small pool of 3D sources. Files come first:
+    /// Resources/Sfx/name, or name-1, name-2... for several takes picked at random (tools/sound makes them).
+    /// Anything without a file is generated here and cached: the switching pop, spell casts, the koi splash,
+    /// the gravity well and its boom, footsteps of enormous bare feet.
     /// </summary>
     public static class Sfx
     {
         static readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
+        static readonly Dictionary<string, AudioClip[]> files = new Dictionary<string, AudioClip[]>();
         static readonly List<AudioSource> pool = new List<AudioSource>();
         static Transform holder;
         const int Rate = 44100;
 
-        public static void Play(string name, Vector3 at, float volume = 1f, float pitch = 1f)
+        /// <summary>Plays a sound at a place. range: how many metres away it fades to nothing.</summary>
+        public static void Play(string name, Vector3 at, float volume = 1f, float pitch = 1f, float range = 120f)
         {
             var clip = Get(name);
             if (!clip) return;
             var src = Free();
             src.transform.position = at;
+            src.spatialBlend = 0.85f;
+            src.maxDistance = range;
             src.clip = clip;
             src.volume = Mathf.Clamp01(volume);
             src.pitch = pitch * Random.Range(0.94f, 1.06f);
             src.Play();
+        }
+
+        /// <summary>A tune or an interface sound: the same everywhere, and always in tune.</summary>
+        public static void Cue(string name, float volume = 0.7f)
+        {
+            var clip = Get(name);
+            if (!clip) return;
+            var src = Free();
+            src.spatialBlend = 0f;
+            src.clip = clip; src.volume = volume; src.pitch = 1f;
+            src.Play();
+        }
+
+        static AudioClip[] Files(string name)
+        {
+            if (files.TryGetValue(name, out var takes)) return takes;
+            var found = new List<AudioClip>();
+            var one = Resources.Load<AudioClip>("Sfx/" + name);
+            if (one) found.Add(one);
+            else for (int i = 1; i < 10; i++) { var c = Resources.Load<AudioClip>("Sfx/" + name + "-" + i); if (!c) break; found.Add(c); }
+            return files[name] = found.ToArray();
         }
 
         static AudioSource Free()
@@ -46,6 +72,8 @@ namespace Elsewhere
 
         static AudioClip Get(string name)
         {
+            var takes = Files(name);
+            if (takes.Length > 0) return takes[Random.Range(0, takes.Length)];
             if (clips.TryGetValue(name, out var c)) return c;
             float[] d = name switch
             {

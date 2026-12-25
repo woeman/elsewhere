@@ -88,6 +88,7 @@ namespace Elsewhere
         };
 
         public static bool InRealm => current != null;
+        public static string RealmId => current != null ? current.Id : "";
         public static string RealmTitle => current != null ? current.Title : "";
         public static string RealmStatus => site?.Status != null ? site.Status() : "";
 
@@ -204,6 +205,7 @@ namespace Elsewhere
         void OpenPicker()
         {
             picking = true;
+            Sfx.Cue("portal-open", 0.4f);
             savedLock = Cursor.lockState;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
@@ -245,6 +247,7 @@ namespace Elsewhere
             }
             var w = WarlockController.Current;
             current = e;
+            Sfx.Cue("portal-through", 0.6f);
             island.gameObject.SetActive(false);
             savedHome = w.home;
             w.Teleport(site.Arrive);
@@ -310,6 +313,7 @@ namespace Elsewhere
             if (realmScene.IsValid()) SceneManager.UnloadSceneAsync(realmScene);
             current = null;
             site = null;
+            Sfx.Cue("portal-through", 0.6f);
             if (Look.Sun) Look.Sun.enabled = true;
             Look.Set(Mats.Current);
             float F = HavenIsle.CastleFloor;

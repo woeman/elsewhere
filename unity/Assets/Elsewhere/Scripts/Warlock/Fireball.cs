@@ -18,6 +18,7 @@ namespace Elsewhere
             var go = Build.Piece(null, "Fireball", mb, "fireball", start, Quaternion.identity, "spell");
             if (!go) return;
             go.layer = 2;
+            Sfx.Play("fire-cast", start, 0.55f);
             var f = go.AddComponent<Fireball>();
             f.dir = dir.normalized;
             f.glow = go.AddComponent<Light>();
@@ -39,6 +40,7 @@ namespace Elsewhere
             {
                 transform.position = hit.point;
                 burst = 0f;
+                Sfx.Play("fire-burst", hit.point, 0.75f);
                 Hit?.Invoke(hit);
                 // Small, but enough to send hens flapping and knock a bucket over.
                 FarmReactions.Impact(hit.point, 3f, 0.4f, FarmReactions.Kind.Fire);

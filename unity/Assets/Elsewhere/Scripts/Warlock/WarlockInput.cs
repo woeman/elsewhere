@@ -49,6 +49,7 @@ namespace Elsewhere
             "Zoom: scroll / d-pad up and down",
             "Back home: H / Start",
             "Free the mouse: Esc",
+            "Music on, low or off: F3",
         };
 
         public static void Poll()
