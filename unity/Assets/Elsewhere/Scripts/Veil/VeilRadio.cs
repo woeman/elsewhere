@@ -153,7 +153,7 @@ namespace Elsewhere.Veil
             }
         }
 
-        Voice Start(VT type, int st, double t, float f, float dur, float vel, bool toDelay = false, float bright = 2600)
+        Voice Strike(VT type, int st, double t, float f, float dur, float vel, bool toDelay = false, float bright = 2600)
         {
             Voice v = null;
             foreach (var x in voices) if (!x.live) { v = x; break; }
@@ -391,51 +391,51 @@ namespace Elsewhere.Veil
                 case "jazz":
                 {
                     var c = JazzProg[bar % JazzProg.Length]; var nx = JazzProg[(bar + 1) % JazzProg.Length];
-                    if (pos % 2 == 0) Start(VT.Ride, si, t, 0, 0, 0.8f + Rand() * 0.3f);
-                    if (pos == 3 || pos == 7) Start(VT.Ride, si, t, 0, 0, 0.45f);
-                    if (pos == 2 || pos == 6) Start(VT.Brush, si, t, 0, 0, 1);
-                    if (pos == 0 && bar % 2 == 0) Start(VT.Kick, si, t, 0, 0, 0.35f);
+                    if (pos % 2 == 0) Strike(VT.Ride, si, t, 0, 0, 0.8f + Rand() * 0.3f);
+                    if (pos == 3 || pos == 7) Strike(VT.Ride, si, t, 0, 0, 0.45f);
+                    if (pos == 2 || pos == 6) Strike(VT.Brush, si, t, 0, 0, 1);
+                    if (pos == 0 && bar % 2 == 0) Strike(VT.Kick, si, t, 0, 0, 0.35f);
                     if (pos % 2 == 0)
                     {
                         int beat = pos / 2;
                         int note = beat == 0 ? c.r : beat == 1 ? c.r + 7 : beat == 2 ? c.r + c.t + (Rand() < 0.3f ? 12 : 0) : nx.r + (Rand() < 0.5f ? -1 : 1);
-                        Start(VT.Bass, si, t, Mtof(note), b * 0.9f, 0.9f);
+                        Strike(VT.Bass, si, t, Mtof(note), b * 0.9f, 0.9f);
                     }
                     if ((pos == 0 && Rand() < 0.75f) || (pos == 3 && Rand() < 0.4f) || (pos == 5 && Rand() < 0.3f))
                     {
                         float dur = pos == 0 ? b * 1.6f : b * 0.4f;
-                        for (int i = 0; i < c.v.Length; i++) Start(VT.EP, si, t + i * 0.012, Mtof(c.v[i]), dur, pos == 0 ? 0.8f : 0.6f);
+                        for (int i = 0; i < c.v.Length; i++) Strike(VT.EP, si, t + i * 0.012, Mtof(c.v[i]), dur, pos == 0 ? 0.8f : 0.6f);
                     }
                     if (bar % 4 < 3 && Rand() < 0.34f)
                     {
                         int m = Pick(c.s);
                         if (Mathf.Abs(m - jazzLast) > 7) { int bestM = c.s[0]; foreach (var x in c.s) if (Mathf.Abs(x - jazzLast) < Mathf.Abs(bestM - jazzLast)) bestM = x; m = bestM; }
                         jazzLast = m;
-                        Start(VT.Vibe, si, t, Mtof(m + (Rand() < 0.2f ? 12 : 0)), b * (Rand() < 0.5f ? 0.5f : 1), 0.7f);
+                        Strike(VT.Vibe, si, t, Mtof(m + (Rand() < 0.2f ? 12 : 0)), b * (Rand() < 0.5f ? 0.5f : 1), 0.7f);
                     }
                     break;
                 }
                 case "bossa":
                 {
                     var c = BossaProg[bar % BossaProg.Length];
-                    Start(VT.Shaker, si, t, 0, 0, pos % 2 == 1 ? 1 : 0.5f);
-                    if (pos == 0) Start(VT.Bass, si, t, Mtof(c.r), b * 1.5f, 0.8f);
-                    if (pos == 4) Start(VT.Bass, si, t, Mtof(c.r + 7), b * 1.5f, 0.7f);
-                    if (Has(BossaComp[bar % 2], pos)) for (int i = 0; i < c.v.Length; i++) Start(VT.Pluck, si, t + i * 0.008, Mtof(c.v[i]), b * 0.45f, 0.8f, false, 2000);
-                    if (Has(BossaClave[bar % 2], pos)) Start(VT.Rim, si, t, 0, 0, 0.6f);
-                    if (bar % 4 >= 2 && pos % 2 == 0 && Rand() < 0.5f) Start(VT.Lead, si, t, Mtof(Pick(BossaMel)), b * (Rand() < 0.5f ? 1 : 2), 0.8f);
+                    Strike(VT.Shaker, si, t, 0, 0, pos % 2 == 1 ? 1 : 0.5f);
+                    if (pos == 0) Strike(VT.Bass, si, t, Mtof(c.r), b * 1.5f, 0.8f);
+                    if (pos == 4) Strike(VT.Bass, si, t, Mtof(c.r + 7), b * 1.5f, 0.7f);
+                    if (Has(BossaComp[bar % 2], pos)) for (int i = 0; i < c.v.Length; i++) Strike(VT.Pluck, si, t + i * 0.008, Mtof(c.v[i]), b * 0.45f, 0.8f, false, 2000);
+                    if (Has(BossaClave[bar % 2], pos)) Strike(VT.Rim, si, t, 0, 0, 0.6f);
+                    if (bar % 4 >= 2 && pos % 2 == 0 && Rand() < 0.5f) Strike(VT.Lead, si, t, Mtof(Pick(BossaMel)), b * (Rand() < 0.5f ? 1 : 2), 0.8f);
                     break;
                 }
                 case "dub":
                 {
                     var c = DubProg[bar % DubProg.Length];
-                    if (pos == 4) Start(VT.Kick, si, t, 0, 0, 0.9f);
-                    if (pos == 2 || pos == 6) Start(VT.Rim, si, t, 0, 0, 0.7f, Rand() < 0.4f);
-                    if (pos % 2 == 1) foreach (var m in c.v) Start(VT.Pluck, si, t, Mtof(m + 12), 0.12f, 0.9f, Rand() < 0.3f, 3600);
+                    if (pos == 4) Strike(VT.Kick, si, t, 0, 0, 0.9f);
+                    if (pos == 2 || pos == 6) Strike(VT.Rim, si, t, 0, 0, 0.7f, Rand() < 0.4f);
+                    if (pos % 2 == 1) foreach (var m in c.v) Strike(VT.Pluck, si, t, Mtof(m + 12), 0.12f, 0.9f, Rand() < 0.3f, 3600);
                     int line = pos == 0 || pos == 3 ? 0 : pos == 5 ? 10 : pos == 6 ? 12 : pos == 7 ? 7 : -99;
-                    if (line > -99) Start(VT.Bass, si, t, Mtof(c.r - 12 + line), b * 0.7f, 1.1f);
-                    if (bar % 8 >= 6 && pos == 0) Start(VT.Lead, si, t, Mtof(c.v[2] + 12), b * 2.5f, 1, true);
-                    if (pos % 2 == 0) Start(VT.Shaker, si, t, 0, 0, 0.4f);
+                    if (line > -99) Strike(VT.Bass, si, t, Mtof(c.r - 12 + line), b * 0.7f, 1.1f);
+                    if (bar % 8 >= 6 && pos == 0) Strike(VT.Lead, si, t, Mtof(c.v[2] + 12), b * 2.5f, 1, true);
+                    if (pos % 2 == 0) Strike(VT.Shaker, si, t, 0, 0, 0.4f);
                     break;
                 }
                 case "beacon":
@@ -447,25 +447,25 @@ namespace Elsewhere.Veil
                         beaconSeq = seq.ToArray();
                     }
                     int cyc = s % 64;
-                    if (cyc == 0) { int[] ms = { 76, 81, 88 }; for (int i = 0; i < 3; i++) Start(VT.Bell, si, t + i * 0.18, Mtof(ms[i]), 0, 0.9f); }
+                    if (cyc == 0) { int[] ms = { 76, 81, 88 }; for (int i = 0; i < 3; i++) Strike(VT.Bell, si, t + i * 0.18, Mtof(ms[i]), 0, 0.9f); }
                     if (cyc >= 8)
                     {
                         int i = cyc - 8, acc = 0;
                         foreach (var v in beaconSeq)
                         {
-                            if (acc == i && v > 0) Start(VT.Beep, si, t, 760, v * 0.11f, 1);
+                            if (acc == i && v > 0) Strike(VT.Beep, si, t, 760, v * 0.11f, 1);
                             acc += Math.Abs(v);
                             if (acc > i) break;
                         }
                     }
-                    if (s % 128 == 32) Start(VT.Pad, si, t, Mtof(57), 6, 0.6f);
+                    if (s % 128 == 32) Strike(VT.Pad, si, t, Mtof(57), 6, 0.6f);
                     break;
                 }
                 default:   // ambient
                 {
-                    if (s % 4 == 0) foreach (var m in AmbChords[(s / 4) % AmbChords.Length]) Start(VT.Pad, si, t, Mtof(m), 3.2f * 2.2f, 1);
-                    if (Rand() < 0.55f) Start(VT.Bell, si, t + Rand() * 1.2f, Mtof(Pick(AmbBells)), 0, 0.7f);
-                    if (s % 2 == 1 && Rand() < 0.5f) Start(VT.Vibe, si, t + 0.4f, Mtof(Pick(AmbVibes)), 2.5f, 0.4f);
+                    if (s % 4 == 0) foreach (var m in AmbChords[(s / 4) % AmbChords.Length]) Strike(VT.Pad, si, t, Mtof(m), 3.2f * 2.2f, 1);
+                    if (Rand() < 0.55f) Strike(VT.Bell, si, t + Rand() * 1.2f, Mtof(Pick(AmbBells)), 0, 0.7f);
+                    if (s % 2 == 1 && Rand() < 0.5f) Strike(VT.Vibe, si, t + 0.4f, Mtof(Pick(AmbVibes)), 2.5f, 0.4f);
                     break;
                 }
             }

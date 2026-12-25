@@ -29,6 +29,17 @@ namespace Elsewhere.EditorTools
         [MenuItem("Elsewhere/Build for Mac")]
         public static void Mac() => Make(BuildTarget.StandaloneOSX, "Builds/Mac", "Elsewhere.app");
 
+        /// <summary>The same Mac version for play-tests, built much faster: it skips shader options nothing in the game uses
+        /// (QuickBuildStripper). Unity -batchmode -quit -projectPath unity -executeMethod Elsewhere.EditorTools.ElsewhereBuild.MacCheck</summary>
+        [MenuItem("Elsewhere/Build for Mac (quick test build)")]
+        public static void MacCheck()
+        {
+            QuickBuildStripper.On = true;
+            QuickBuildStripper.Dropped = QuickBuildStripper.Kept = 0;
+            try { Make(BuildTarget.StandaloneOSX, "Builds/Mac", "Elsewhere.app"); }
+            finally { QuickBuildStripper.On = false; }
+        }
+
         static void Make(BuildTarget target, string folder, string file)
         {
             if (!File.Exists(ScenePath))
@@ -63,6 +74,7 @@ namespace Elsewhere.EditorTools
             });
             var s = report.summary;
             Debug.Log($"Elsewhere: {target} build {s.result}, {s.totalErrors} errors, {s.totalSize / (1024 * 1024)} MB, in {outDir}");
+            if (QuickBuildStripper.On) Debug.Log($"Elsewhere: quick build kept {QuickBuildStripper.Kept} URP shader variants and skipped {QuickBuildStripper.Dropped}");
             if (Application.isBatchMode) EditorApplication.Exit(s.result == BuildResult.Succeeded ? 0 : 1);
         }
 
