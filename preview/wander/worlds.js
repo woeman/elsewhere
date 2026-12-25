@@ -11,7 +11,7 @@ window.WANDER_WORLDS = [
   { id: "wend",   activity: "a rove on the Wend",       blurb: "Sail the longship, surf the swell, portal to another sea.",        url: "../../prototypes/wend/index.html", card: null, art: "sea" },
   { id: "pale",   activity: "a drop on the Pale",       blurb: "Fall from the saucer and ski the white slope to the bottom of the world.", url: "../pale-ski/index.html", card: "../pale-ski/card.jpg", art: "snow" },
   { id: "skate",  activity: "a sesh on the Orrery",     blurb: "Skate parks on planets orbiting a black hole.",                    url: "../planet-skate/index.html", card: null, art: "orbit", working: true },
-  { id: "skate-lab", activity: "a session at Skate Lab", blurb: "Skate with the Commuter through a concrete plaza of rails and quarter pipes.", url: "../skate-lab/index.html", card: null, art: "road" },
+  { id: "skate-lab", activity: "a session at Skate Lab", blurb: "Skate with the Commuter through a concrete plaza of rails and quarter pipes.", url: "../skate-lab/index.html", card: null, art: "concrete" },
   { id: "car",    activity: "a hoon on the Braes",      blurb: "Highland roads and white sea cliffs. Drive and the seasons turn.", url: "../car-world/index.html", card: null, art: "road",  working: true },
   { id: "horse",  activity: "a ride on the Fray",       blurb: "Ride Brannoch into battle on horseback.",                          url: "../fray-ride/index.html", card: null, art: "field", working: true },
   { id: "dragon", activity: "a soar on the Welkin",     blurb: "Fly a dragon up through the cloud sea.",                           url: "../dragon-flight/index.html", card: null, art: "cloud", working: true },

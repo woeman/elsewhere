@@ -192,6 +192,13 @@ namespace Elsewhere
                 if (kb.downArrowKey.wasPressedThisFrame) choice = (choice + 1) % All.Count;
                 if (kb.escapeKey.wasPressedThisFrame) { ClosePicker(); return; }
             }
+            // Controller: d-pad up and down to move, X (interact) to step through, walk away to close.
+            var pad = UnityEngine.InputSystem.Gamepad.current;
+            if (pad != null)
+            {
+                if (pad.dpad.up.wasPressedThisFrame) choice = (choice + All.Count - 1) % All.Count;
+                if (pad.dpad.down.wasPressedThisFrame) choice = (choice + 1) % All.Count;
+            }
             choice = Mathf.Clamp(choice, 0, All.Count - 1);
             var e = All[choice];
             Tint(e.Colour, 0.8f + 0.2f * Mathf.Sin(Time.time * 3f));
@@ -325,7 +332,7 @@ namespace Elsewhere
             if (!picking) return;
             if (box == null) box = new GUIStyle(GUI.skin.box) { alignment = TextAnchor.UpperLeft, fontSize = 16, wordWrap = true };
             float wdt = 520f, h = 64f, x = Screen.width * 0.5f - wdt * 0.5f, y = Screen.height * 0.5f - (All.Count * (h + 8f) + 40f) * 0.5f;
-            GUI.Box(new Rect(x, y, wdt, 34f), "The gateway wakes. Where to?  (1-" + Mathf.Min(All.Count, 9) + " or arrows, E to step through, Esc to close)", box);
+            GUI.Box(new Rect(x, y, wdt, 34f), "The gateway wakes. Where to?  (1-" + Mathf.Min(All.Count, 9) + " or arrows, E to step through, Esc to close; pad: d-pad, X)", box);
             y += 42f;
             for (int i = 0; i < All.Count; i++)
             {
