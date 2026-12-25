@@ -255,7 +255,7 @@ namespace Elsewhere
             ("Stone bridge", 18.5f, -123.3f, "Over the chasm to the twin peak"),
             ("Longship jetty", 54f, 84f, "Stone jetty and the longship. E / X to board. The vesper bell hangs by the ramp"),
             ("Practice range", 76f, 48f, "Targets and straw dummies. Take the bow, or throw fireballs"),
-            ("Feasting hall", -6f, -131f, "Long tables, a roaring hearth and the beer maid"),
+            ("Feasting hall", -6f, -131f, "Long tables, the great hearth and the beer maid"),
             ("Twin peak lookout", 35f, -126.8f, "A telescope facing the castle, and the dragon horn: E / X to call the dragon"),
         };
     }

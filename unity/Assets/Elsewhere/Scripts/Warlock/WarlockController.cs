@@ -13,7 +13,7 @@ namespace Elsewhere
         public WarlockCamera cam;
         public Vector3 home;
         public float walk = 6.5f, run = 15f, jump = 9.5f, airJump = 8.5f, gravity = -18f;
-        /// <summary>Jumps before landing again: the one off the ground plus four in the air (a quintuple jump).</summary>
+        /// <summary>Jumps before landing again: the one off the ground plus four in the air (a quintuple jump). The Orrery's ember adds two.</summary>
         public int maxJumps = 5;
         /// <summary>Gliding: how fast the warlock sinks and how fast they fly forward while jump is held.</summary>
         public float glideSink = 2.2f, glideSpeed = 13f, glideTurn = 2.5f;
@@ -58,6 +58,15 @@ namespace Elsewhere
             Appearance = gameObject.AddComponent<WarlockAppearance>();
             Appearance.Init();
             lastPos = transform.position;
+            TakeGifts();
+        }
+
+        /// <summary>Wing upgrades from the embers he has found (Embers.cs). Called again when he finds one.</summary>
+        public void TakeGifts()
+        {
+            maxJumps = Embers.Jumps;
+            glideSink = Embers.GlideSink; glideSpeed = Embers.GlideSpeed;
+            flyBoost = Embers.FlyBoost; flyClimb = Embers.FlyClimb;
         }
 
         WarlockWings wings => Appearance ? Appearance.Wings : null;
@@ -177,7 +186,7 @@ namespace Elsewhere
                 flyTime += Time.deltaTime;
                 horizontal = wish * (WarlockInput.Run ? flyBoost : flySpeed);
                 float up = WarlockInput.JumpHeld ? flyClimb : WarlockInput.DownHeld ? -flyClimb : 0f;
-                velocity.y = Mathf.MoveTowards(velocity.y, up, 20f * Time.deltaTime);
+                velocity.y = Mathf.MoveTowards(velocity.y, up, 2f * flyClimb * Time.deltaTime);
                 // Touching down while not climbing folds the wings again.
                 if (grounded && flyTime > 0.4f && !WarlockInput.JumpHeld) { Flying = false; velocity.y = -2f; }
             }
@@ -193,7 +202,7 @@ namespace Elsewhere
             }
             else
             {
-                // Walking off a ledge spends the ground jump, so five is always the most.
+                // Walking off a ledge spends the ground jump, so maxJumps is always the most.
                 if (jumpsUsed == 0) jumpsUsed = 1;
                 if (WarlockInput.JumpPressed && jumpsUsed < maxJumps)
                 {

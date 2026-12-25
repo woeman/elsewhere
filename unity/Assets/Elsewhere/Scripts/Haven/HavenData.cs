@@ -35,10 +35,18 @@ namespace Elsewhere
 
         static List<Person> people;
         static List<Creature> creatures;
+        static readonly List<Creature> companions = new List<Creature>();
         public static List<Person> People { get { Load(); return people; } }
         public static List<Creature> Creatures { get { Load(); return creatures; } }
+        /// <summary>Friends who came from other worlds, so they aren't standing about on the island. Only Id, Name, Description, Befriend and Art are set.</summary>
+        public static List<Creature> Companions { get { Load(); return companions; } }
         public static Person FindPerson(string id) => People.Find(p => p.Id == id);
         public static Creature FindCreature(string id) => Creatures.Find(c => c.Id == id);
+
+        /// <summary>A befriended creature by id, from the island or anywhere else.</summary>
+        public static Creature FindFriend(string id) => FindCreature(id) ?? Companions.Find(c => c.Id == id);
+        /// <summary>Whoever answers "Call a friend": the last creature befriended, or null.</summary>
+        public static Creature LastFriend { get { var id = Journal.LastFriend; return id == null ? null : FindFriend(id); } }
 
         static Vector2 V2(object o) { var l = Json.List(o); return new Vector2(Json.Num(l[0]), Json.Num(l[1])); }
 
@@ -57,6 +65,9 @@ namespace Elsewhere
             var asset = Resources.Load<TextAsset>("Haven/haven");
             if (!asset) { Debug.LogError("Elsewhere: Resources/Haven/haven.json is missing, so there are no islanders."); return; }
             Read(asset.text, people, creatures);
+            companions.Clear();
+            foreach (var o in Json.List(Json.Get(Json.Parse(asset.text), "companions")))
+                companions.Add(new Creature { Id = Json.Text(o, "id"), Name = Json.Text(o, "name"), Description = Json.Text(o, "description"), Befriend = Json.Text(o, "befriend"), Art = Json.Get(o, "art") });
         }
 
         public static void Read(string json, List<Person> people, List<Creature> creatures)

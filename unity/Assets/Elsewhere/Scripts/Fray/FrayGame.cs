@@ -181,6 +181,7 @@ namespace Elsewhere.Fray
             if (fx != null) Destroy(fx.root.gameObject);
             if (portal) Destroy(portal.gameObject);
             burning.Clear();
+            heartened[0] = heartened[1] = false;
             yield return null;
 
             place = id; look = FrayArt.Looks[id]; field = FrayField.Make(id, quality);
@@ -293,7 +294,7 @@ namespace Elsewhere.Fray
                     if (Random.value < 0.3f) sfx.Neigh();
                     break;
                 case "victory": Toast(FrayWords.Victory(FrayWords.Cap(Host(e.side))), 7); music.Cue("victory"); if (visit != null) visit.outcome = Host(e.side); break;
-                case "renew": Toast(FrayWords.Renew, 6); music.Cue("renew"); break;
+                case "renew": heartened[0] = heartened[1] = false; Toast(FrayWords.Renew, 6); music.Cue("renew"); break;
             }
         }
         float hurtT;
@@ -642,6 +643,8 @@ namespace Elsewhere.Fray
 
         void Credit(int[] hit) { if (visit != null && hit != null) { visit.felled[0] += hit[0]; visit.felled[1] += hit[1]; } }
 
+        readonly bool[] heartened = new bool[2];   // which hosts he has given heart to in this battle
+
         void Cast(float dt)
         {
             foreach (var k in new List<string>(cooldown.Keys)) cooldown[k] = Mathf.Max(0, cooldown[k] - dt);
@@ -686,6 +689,8 @@ namespace Elsewhere.Fray
                     fx.Hearten(new Vector3(cx, world.GroundY(cx, cz), cz)); sfx.Hearten();
                     Toast(FrayWords.HeartenLine(FrayWords.Cap(Host(side))));
                     if (visit != null) visit.heartened = Host(side);
+                    heartened[side] = true;
+                    if (heartened[0] && heartened[1]) Embers.Find("horse");
                     music.Cue("spell");
                 }
             }

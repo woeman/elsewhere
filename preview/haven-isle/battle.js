@@ -3,9 +3,9 @@
 (function (root) {
   "use strict";
   class BattleCore {
-    constructor(c, nerve, nerveMax, hasFriend, seed) {
-      Object.assign(this, { moves: c.moves, foe: c.nerve, foeMax: c.nerve, power: c.power, kind: c.kind, nerve, nerveMax, hasFriend,
-        trust: 0, turn: 0, signatureWait: 0, chickenTurns: 0, hindered: false, staggered: false, chickenUsed: false, friendUsed: false,
+    constructor(c, nerve, nerveMax, hasFriend, seed, hasUndertow = false, hasStarfall = false) {
+      Object.assign(this, { moves: c.moves, foe: c.nerve, foeMax: c.nerve, power: c.power, kind: c.kind, nerve, nerveMax, hasFriend, hasUndertow, hasStarfall,
+        trust: 0, turn: 0, signatureWait: 0, chickenTurns: 0, hindered: false, staggered: false, chickenUsed: false, friendUsed: false, undertowUsed: false, starfallUsed: false,
         end: "", log: [], rng: seed >>> 0 });
       this.intent = this.next(4);
     }
@@ -16,6 +16,8 @@
       if (s === "signature") return this.signatureWait === 0;
       if (s === "chicken") return !this.chickenUsed;
       if (s === "friend") return this.hasFriend && !this.friendUsed;
+      if (s === "undertow") return this.hasUndertow && !this.undertowUsed;
+      if (s === "starfall") return this.hasStarfall && !this.starfallUsed;
       return true;
     }
     say(who, what, amount = 0) { this.log.push({ who, what, amount }); }
@@ -50,6 +52,16 @@
         const h = Math.min(8, this.nerveMax - this.nerve);
         this.nerve += h;
         this.say("friend", "heal", h);
+      } else if (s === "undertow") {
+        this.undertowUsed = true;
+        this.hurt(7 + this.next(3), s); this.upset(4);
+        if (this.chickenTurns === 0) intends = "swept";
+      } else if (s === "starfall") {
+        this.starfallUsed = true;
+        let d = 16 + this.next(7);
+        if (this.hindered) d = (d + 1) >> 1;
+        this.foe = Math.max(0, this.foe - d);
+        this.say("warlock", s, d); this.upset(20);
       } else if (s === "slip") { this.end = "slipped"; this.say("warlock", s); return; }
       if (spent) this.hindered = false;
       if (this.signatureWait > 0) this.signatureWait--;
@@ -59,7 +71,7 @@
       this.staggered = false;
       let hit = 0;
       if (intends === "cluck") { this.chickenTurns--; this.say("creature", intends); }
-      else if (intends === "dazed" || intends === "guard") this.say("creature", intends);
+      else if (intends === "dazed" || intends === "swept" || intends === "guard") this.say("creature", intends);
       else if (intends === "strike") hit = this.power + this.next(3);
       else if (intends === "heavy") hit = this.power * 2 + this.next(4);
       else if (intends === "drain") hit = this.power;

@@ -23,6 +23,7 @@ namespace Elsewhere
         Action<BattleEnd> done;
 
         struct Row { public Spell Spell; public string Name, About; }
+        int cols = 2;
         readonly List<Row> rows = new List<Row>();
         /// <summary>The scripted play-test sets this to choose for itself.</summary>
         public static Func<BattleCore, Spell> Auto;
@@ -32,7 +33,7 @@ namespace Elsewhere
             On = true; foe = b; me = w; done = whenDone; choice = 0; line = "";
             int max = Journal.NerveMax;
             core = new BattleCore(b.C.Moves, b.C.Nerve, b.C.Power, b.C.Kind, Mathf.Clamp(Mathf.RoundToInt(Journal.Nerve), 10, max), max,
-                Journal.LastFriend != null, (uint)UnityEngine.Random.Range(1, int.MaxValue));
+                HavenData.LastFriend != null, (uint)UnityEngine.Random.Range(1, int.MaxValue), Embers.Undertow, Embers.Starfall);
             shownFoe = toFoe = core.Foe; shownNerve = toNerve = core.Nerve; shownTrust = toTrust = 0f;
 
             bool tea = !w.Appearance || w.Appearance.Current.Name.Contains("Commuter");
@@ -42,7 +43,10 @@ namespace Elsewhere
             rows.Add(new Row { Spell = Spell.Ward, Name = tea ? "Raise the newspaper" : "Point of order", About = "Stops most of what's coming. Stops a heavy blow cold." });
             rows.Add(new Row { Spell = Spell.Kindness, Name = "A kind word", About = "Wins trust. Best when it isn't trying to hurt you." });
             rows.Add(new Row { Spell = Spell.Chicken, Name = "Make it a chicken", About = "Once. Two turns of clucking." });
-            rows.Add(new Row { Spell = Spell.CallFriend, Name = "Call a friend", About = Journal.LastFriend != null ? "Once. The " + HavenData.FindCreature(Journal.LastFriend).Name + " comes to help." : "Befriend a creature first." });
+            rows.Add(new Row { Spell = Spell.CallFriend, Name = "Call a friend", About = HavenData.LastFriend != null ? "Once. The " + HavenData.LastFriend.Name + " comes to help." : "Befriend a creature first." });
+            if (Embers.Undertow) rows.Add(new Row { Spell = Spell.Undertow, Name = "Undertow", About = "Once. A cold wave from the Wend. It forgets what it was about to do." });
+            if (Embers.Starfall) rows.Add(new Row { Spell = Spell.Starfall, Name = "Starfall", About = "Once. Your strongest spell. Guarding won't save it." });
+            cols = rows.Count > 8 ? 3 : 2;
             rows.Add(new Row { Spell = Spell.SlipAway, Name = "Slip away", About = "No shame in it." });
             StartCoroutine(Run());
         }
@@ -186,6 +190,25 @@ namespace Elsewhere
                         yield return Bolt(tea ? "koigold" : "nova", 0.3f, Hand, FoeMiddle, 1.2f, tea ? new Color(0.3f, 0.9f, 0.9f) : new Color(0.7f, 0.4f, 1f));
                         Sfx.Play(tea ? "splash" : "boom", foe.At, 0.9f);
                         Hit(e.Amount, 0.6f); break;
+                    case "undertow":
+                    {
+                        line = "Undertow. A cold wave goes through. " + it + " loses " + e.Amount + ".";
+                        yield return Cast();
+                        Sfx.Play("splash", foe.At, 0.9f);
+                        MagicFx.Ring(foe.At + Vector3.up * 0.2f, Quaternion.identity, "fairyteal", 0.4f, 3f, 0.9f);
+                        MagicFx.Emit(foe.At + Vector3.up * 0.2f, new MagicFx.Burst { count = 70, speed = 6f, speedJitter = 2f, size = 0.3f, life = 1.1f, gravity = 0.8f, dir = Vector3.up, spread = 35f, a = new Color(0.3f, 0.9f, 0.9f), b = Color.white, glow = true, radius = 0.8f });
+                        Hit(e.Amount, 0.4f); break;
+                    }
+                    case "starfall":
+                        line = "Starfall. " + it + " loses " + e.Amount + ".";
+                        yield return Cast();
+                        for (int i = 0; i < 3; i++)
+                        {
+                            Sfx.Play("whoosh", foe.At, 0.6f, 1.2f + i * 0.15f);
+                            yield return Bolt("fairygold", 0.14f + i * 0.05f, FoeMiddle + new Vector3(i - 1f, 7f, 1f - i), FoeMiddle, 0f, HavenUi.Gold);
+                        }
+                        Sfx.Play("boom", foe.At, 0.9f);
+                        Hit(e.Amount, 0.7f); break;
                     case "ward":
                         line = rows[2].Name + ".";
                         MagicFx.Ring(me.transform.position + Vector3.up * 0.9f, Quaternion.identity, "fairyteal", 0.5f, 1.4f, 0.9f);
@@ -200,7 +223,7 @@ namespace Elsewhere
                         Sfx.Play("pop", foe.At, 1f); Drop(true); Sfx.Play("cluck", foe.At, 0.9f); break;
                     case "friend":
                     {
-                        var pal = HavenData.FindCreature(Journal.LastFriend);
+                        var pal = HavenData.LastFriend;
                         line = "The " + pal.Name + " barrels in. " + it + " loses " + e.Amount + ".";
                         var f = HavenFigure.Make(transform, pal.Id, pal.Art);
                         Vector3 from = me.transform.position - me.transform.forward * 2f, to = Vector3.Lerp(me.transform.position, foe.At, 0.75f);
@@ -232,6 +255,7 @@ namespace Elsewhere
                     case "warded": line = intended.Name + ". It slides off you."; break;
                     case "guard": line = intended.Name + ". It holds back."; break;
                     case "staggered": line = it + " hits the ward and staggers."; foe.Fig.flinch = 1f; break;
+                    case "swept": line = "The water carries off whatever it was about to do."; foe.Fig.flinch = 1f; break;
                     case "dazed": line = it + " is still dazed."; break;
                     case "cluck": line = "Cluck."; Sfx.Play("cluck", foe.At, 0.9f); if (core.ChickenTurns == 0) { hold = 1.2f; yield return new WaitForSeconds(0.5f); MagicFx.Emit(FoeMiddle, Puff(new Color(0.95f, 0.9f, 1f, 0.9f), false)); Drop(false); } break;
                 }
@@ -265,7 +289,7 @@ namespace Elsewhere
             if (choosing)
             {
                 int n = rows.Count;
-                int step = WarlockInput.MenuY * 2 + WarlockInput.MenuX;     // two columns
+                int step = WarlockInput.MenuY * cols + WarlockInput.MenuX;
                 if (step != 0) choice = Mathf.Clamp(choice + step, 0, n - 1);
                 if (WarlockInput.Pick > 0 && WarlockInput.Pick <= n) choice = WarlockInput.Pick - 1;
                 if (WarlockInput.MenuOk && core.Can(rows[choice].Spell)) go = true;
@@ -311,12 +335,12 @@ namespace Elsewhere
             }
             else
             {
-                float half = (r.width - 40f) * 0.5f;
+                float wide = (r.width - 40f) / cols;
                 for (int i = 0; i < rows.Count; i++)
                 {
                     bool can = core.Can(rows[i].Spell);
                     string label = (i + 1) + "  " + rows[i].Name + (rows[i].Spell == Spell.Signature && core.SignatureWait > 0 ? "  (" + core.SignatureWait + ")" : "");
-                    if (HavenUi.Row(new Rect(r.x + 18f + (i % 2) * half, r.y + 42f + (i / 2) * 31f, half - 6f, 29f), label, i == choice, can)) { choice = i; go = true; }
+                    if (HavenUi.Row(new Rect(r.x + 18f + (i % cols) * wide, r.y + 42f + (i / cols) * 31f, wide - 6f, 29f), label, i == choice, can)) { choice = i; go = true; }
                 }
                 HavenUi.Text(new Rect(r.x + 32f, r.y + 170f, r.width - 64f, 22f), rows[choice].About, 15, HavenUi.Dim);
             }

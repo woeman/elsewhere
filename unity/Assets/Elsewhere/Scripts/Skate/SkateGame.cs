@@ -439,6 +439,7 @@ namespace Elsewhere.Skate
                 camRel = S.p - tangent * (camDist + 2) + d * 3;
                 ComputeWindows();
                 Toast(B.name, SkateTheme.Hex("#8ef0ff"));
+                Embers.Find("skate");
             }
         }
 
