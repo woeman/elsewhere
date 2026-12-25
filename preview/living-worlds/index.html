@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Elsewhere living worlds</title>
+<meta name="claude:search" content="A small 3D viewer of the wild creatures and odd characters in the fantasy game Elsewhere, for a phone or computer. Pick one of nine places, then a flock, shoal, pack or herd, and fly a small light among them: birds scatter, wolves circle, porpoises race along. Painterly low-poly scenes in dusk colours with a plum and gold menu. Like a pocket safari or boids toy.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1c1426">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=IM+Fell+English&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="The world, seen from just behind your light" tabindex="0"></canvas>
+<header>
+  <h1 id="place">Living worlds</h1>
+  <p id="tally"></p>
+</header>
+<div id="stick" hidden><i></i></div>
+<section id="foot">
+  <div id="card" aria-live="polite"><h2 id="name"></h2><p id="says"></p><button id="talk" type="button" hidden>Talk</button></div>
+  <nav id="beasts" aria-label="Who to visit"></nav>
+  <nav id="worlds" aria-label="Worlds"></nav>
+  <p id="how">Left thumb flies your light, right thumb looks round. Fly at them and see what they do.</p>
+</section>
+<p id="wait">Finding somebody to look at…</p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="living.js"></script>
+<script src="swarm.js"></script>
+<script src="kit.js"></script>
+<script src="scenes.js"></script>
+<script src="world.js"></script>
+</body>
+</html>

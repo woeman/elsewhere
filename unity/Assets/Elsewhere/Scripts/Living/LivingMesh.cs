@@ -15,7 +15,7 @@ namespace Elsewhere.Living
         readonly List<Vector4> joints = new List<Vector4>();
         readonly List<Vector2> waves = new List<Vector2>();
         readonly List<int> tris = new List<int>();
-        Vector3 at; Vector4 joint; float wave; Color col;
+        Vector3 at; Vector4 joint; float wave, lead; Color col;
 
         public static Mesh Make(string name, object parts)
         {
@@ -35,7 +35,7 @@ namespace Elsewhere.Living
             at = new Vector3(Json.Num(a[0]), Json.Num(a[1]), Json.Num(a[2]));
             int j = Json.Text(p, "j") switch { "wingL" => 1, "wingR" => 2, "legA" => 3, "legB" => 4, "bell" => 5, _ => 0 };
             joint = new Vector4(at.x, at.y, at.z, j);
-            wave = Json.Num(p, "w");
+            wave = Json.Num(p, "w"); lead = Json.Num(p, "lead");
             col = ColorUtility.TryParseHtmlString(Json.Text(p, "m"), out var c) ? c.linear : Color.magenta;
             col.a = Json.Num(p, "glow");
             foreach (var o in Json.List(Json.Get(p, "s")))
@@ -59,14 +59,14 @@ namespace Elsewhere.Living
 
         int Add(Vector3 p, Vector3 n)
         {
-            verts.Add(at + p); norms.Add(n); cols.Add(col); joints.Add(joint); waves.Add(new Vector2(wave, 0f));
+            verts.Add(at + p); norms.Add(n); cols.Add(col); joints.Add(joint); waves.Add(new Vector2(wave, lead));
             return verts.Count - 1;
         }
 
         void Ellipsoid(Vector3 c, Vector3 r, Quaternion q)
         {
             float big = Mathf.Max(r.x, r.y, r.z);
-            int seg = big > .25f ? 12 : big > .06f ? 9 : 6, rings = big > .25f ? 8 : big > .06f ? 6 : 4, first = verts.Count;
+            int seg = big > .25f ? 16 : big > .06f ? 11 : 6, rings = big > .25f ? 10 : big > .06f ? 7 : 4, first = verts.Count;
             for (int i = 0; i <= rings; i++)
                 for (int j = 0; j <= seg; j++)
                 {

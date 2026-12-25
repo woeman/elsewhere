@@ -1,7 +1,7 @@
 // The creatures of the roaming worlds, a whole flock in one draw (Scripts/Living/LivingGroup.cs fills _Creatures).
 // Wings beat, legs run, fish bend and jellyfish pulse in the vertex shader. Each vertex says how it moves:
 // uv0.xyz the hinge, uv0.w the joint (0 still, 1 left wing, 2 right wing, 3 and 4 legs in pairs, 5 bell),
-// uv1.x how much of the body's wave it takes (+ side to side, - up and down). Colour alpha is its own light.
+// uv1.x how much of the body's wave it takes (+ side to side, - up and down), uv1.y how many of the group have this part (0 all). Colour alpha is its own light.
 Shader "Elsewhere/LivingCrowd"
 {
     SubShader
@@ -19,9 +19,9 @@ Shader "Elsewhere/LivingCrowd"
             float3 RotX(float3 p, float a) { float c = cos(a), s = sin(a); return float3(p.x, p.y * c - p.z * s, p.y * s + p.z * c); }
             float3 RotZ(float3 p, float a) { float c = cos(a), s = sin(a); return float3(p.x * c - p.y * s, p.x * s + p.y * c, p.z); }
 
-            void Pose(inout float3 p, inout float3 n, float4 joint, float wave, Creature C)
+            void Pose(inout float3 p, inout float3 n, float4 joint, float2 bends, uint id, Creature C)
             {
-                float ph = C.move.x, swing = C.move.y, j = joint.w;
+                float wave = bends.x, ph = C.move.x, swing = C.move.y, j = joint.w;
                 if (j > 0.5 && j < 2.5)
                 {
                     float a = (j < 1.5 ? -1.0 : 1.0) * (sin(ph) * swing + 0.08);
@@ -35,6 +35,7 @@ Shader "Elsewhere/LivingCrowd"
                 else if (j > 4.5) { float k = sin(ph); p.xz *= 1.0 + 0.16 * k; p.y *= 1.0 - 0.1 * k; }
                 float tail = saturate(0.25 - p.z) + saturate(-p.y - 0.2), bend = sin(ph + p.z * 4.0 + p.y * 3.0) * 0.16 * abs(wave) * tail;
                 if (wave > 0.0) p.x += bend; else p.y += bend;
+                if (bends.y > 0.0 && id >= (uint)bends.y) p = 0;   // antlers are for the stags
             }
         ENDHLSL
         Pass
@@ -56,7 +57,7 @@ Shader "Elsewhere/LivingCrowd"
             {
                 Creature C = _Creatures[id];
                 float3 p = i.positionOS.xyz, n = i.normalOS;
-                Pose(p, n, i.joint, i.wave.x, C);
+                Pose(p, n, i.joint, i.wave, id, C);
                 Varyings o;
                 o.posWS = C.at.xyz + Spin(p * C.at.w, C.turn);
                 o.n = Spin(n, C.turn);
@@ -91,7 +92,7 @@ Shader "Elsewhere/LivingCrowd"
             {
                 Creature C = _Creatures[id];
                 float3 p = i.positionOS.xyz, n = i.normalOS;
-                Pose(p, n, i.joint, i.wave.x, C);
+                Pose(p, n, i.joint, i.wave, id, C);
                 float4 cs = TransformWorldToHClip(ApplyShadowBias(C.at.xyz + Spin(p * C.at.w, C.turn), Spin(n, C.turn), _LightDirection));
                 #if UNITY_REVERSED_Z
                     cs.z = min(cs.z, UNITY_NEAR_CLIP_VALUE);
