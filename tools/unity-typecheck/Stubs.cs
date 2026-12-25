@@ -108,7 +108,8 @@ namespace UnityEngine.InputSystem { using UnityEngine.InputSystem.Controls;
 }
 namespace UnityEngine.Rendering.Universal { using UnityEngine.Rendering;
  public enum AntialiasingMode { None, FastApproximateAntialiasing, SubpixelMorphologicalAntiAliasing, TemporalAntiAliasing }
- public class UniversalAdditionalCameraData : UnityEngine.MonoBehaviour { public bool renderPostProcessing; public AntialiasingMode antialiasing; public bool renderShadows; }
+ public enum CameraRenderType { Base, Overlay }
+ public class UniversalAdditionalCameraData : UnityEngine.MonoBehaviour { public bool renderPostProcessing; public AntialiasingMode antialiasing; public bool renderShadows; public UnityEngine.LayerMask volumeLayerMask; public bool allowHDROutput; public CameraRenderType renderType; }
  public static class CameraExtensions { public static UniversalAdditionalCameraData GetUniversalAdditionalCameraData(this UnityEngine.Camera c)=>null; }
  public class Bloom : VolumeComponent { public ClampedFloatParameter threshold,intensity,scatter; public ColorParameter tint; }
  public class MotionBlur : VolumeComponent { public ClampedFloatParameter intensity; }

@@ -152,7 +152,7 @@ namespace Elsewhere.Car
             swirl.localRotation = Quaternion.Euler(0, 180, 0);
 
             // a sign over the door, and lamps either side
-            var sign = new GameObject("Sign").AddComponent<TextMesh>();
+            var sign = Build.Font(new GameObject("Sign").AddComponent<TextMesh>());
             sign.transform.SetParent(transform, false);
             sign.transform.localPosition = new Vector3(0, 3.3f, 0.62f);
             sign.transform.localRotation = Quaternion.Euler(0, 180, 0);
