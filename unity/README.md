@@ -50,7 +50,7 @@ sixteen creatures to beat or befriend in turn-based battles; and a journal saved
 battle numbers all come from `Resources/Haven/haven.json`, which `tools/haven-data/build.py` makes: edit that, not the JSON.
 The rumours and creatures are Grok's text from branches that aren't merged. The same data drives `preview/haven-isle/`.
 
-Compile-checked only: **not yet played in Unity.** To check it, run a build with `-elsewhereHaven -havenOut DIR`. It visits
+Compile-checked only: **not yet played in Unity.** To check it, make a quick test build (`ElsewhereBuild.MacCheck`) and run it with `-elsewhereHaven -havenOut DIR`. It visits
 everyone, saves a picture of each, plays every battle, logs the results and quits.
 
 ## The playable warlocks
