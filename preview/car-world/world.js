@@ -178,11 +178,15 @@ function buildRoads() {
       }
     }
   }
-  // when filming: a road that crosses the ring on the level, not over a step
-  if (FILM) for (const r of roads) if (!r.closed) {
+  // a road that crosses the ring does it on the level, not over a step
+  for (const r of roads) if (!r.closed) {
     const host = roads.find((q) => q.closed), src = r.ys.slice(); let best = 1e9, at = -1, y = 0; const join = [];
     for (let i = 60; i < r.n - 60; i++) { const h = nearestOnRoad(host, r.xs[i], r.zs[i]); if (h.d < 9) { if (h.d < best) { best = h.d; at = i; y = h.y; } } else if (at >= 0) { join.push([at, y]); best = 1e9; at = -1; } }
-    for (const [i0, y0] of join) for (let k = -55; k <= 55; k++) { const i = i0 + k; if (i < 0 || i >= r.n) continue; const w = 1 - smooth(8, 55, Math.abs(k)); r.ys[i] += (y0 - src[i0]) * w; if (Math.abs(k) < 9) r.ys[i] = lerp(r.ys[i], nearestOnRoad(host, r.xs[i], r.zs[i]).y, w); }
+    for (const [i0, y0] of join) for (let k = -80; k <= 80; k++) { // come down to the ring over 160 m, then lie flush with it
+      const i = i0 + k, a = Math.abs(k); if (i < 0 || i >= r.n) continue;
+      r.ys[i] += (y0 - src[i0]) * (1 - smooth(8, 80, a));
+      const flush = 1 - smooth(5, 34, a); if (flush > 0) r.ys[i] = lerp(r.ys[i], nearestOnRoad(host, r.xs[i], r.zs[i]).y, flush);
+    }
   }
   // hash
   roads.forEach((r, ri) => {
