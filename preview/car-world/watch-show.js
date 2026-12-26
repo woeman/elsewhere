@@ -26,7 +26,7 @@ export const MOODS = {
   dusk: { ...base, elev: 0.14, az: 2.1, sun: '#a88fd0', sunI: 0.9, hemi: '#6f86c4', earth: '#3a3448', hemiI: 0.55, env: 0.6, top: '#1c2c62', hor: '#d98a86', glow: '#ff9a70', fog: '#74709c', near: 60, far: 1900, cloud: 0.5, cloudLit: '#e79a9a', cloudDark: '#41477a', stars: 0.35, lamps: 1, exposure: 1.12, glowK: 0.85, shafts: 0.3, warmth: -0.05, shade: [0.006, 0.006, 0.03], tint: '#fff0f0' },
   night: { ...base, elev: 0.55, az: 2.6, sun: '#9db8ff', sunI: 0.75, hemi: '#4a66aa', earth: '#1c2233', hemiI: 0.42, env: 0.5, top: '#060b20', hor: '#1d2d58', glow: '#8fb0ff', fog: '#182443', near: 60, far: 1700, cloud: 0.28, cloudLit: '#5d74a8', cloudDark: '#0f1733', stars: 1, moon: 1, lamps: 1, exposure: 1.25, glowK: 1.0, shafts: 0.12, warmth: -0.12, sat: 1.05, shade: [0, 0.006, 0.026], tint: '#f2f6ff', vig: 0.4 },
   aurora: { ...base, elev: 0.62, az: 2.9, sun: '#a9c8ff', sunI: 0.7, hemi: '#4f8fa8', earth: '#24324a', hemiI: 0.55, env: 0.6, top: '#050a1e', hor: '#17335a', glow: '#8fd0ff', fog: '#1c3454', near: 90, far: 2000, cloud: 0.05, cloudLit: '#5d8fa8', cloudDark: '#0f2033', stars: 1, aurora: 1, moon: 1, lamps: 1, exposure: 1.3, glowK: 1.0, shafts: 0, warmth: -0.14, sat: 1.12, shade: [0, 0.01, 0.026], tint: '#eefaff', vig: 0.4 },
-  storm: { ...base, elev: 0.4, az: 2.2, sun: '#aeb9cc', sunI: 1.0, hemi: '#8b99ae', earth: '#3f443e', hemiI: 0.6, env: 0.6, top: '#2b3340', hor: '#77828e', glow: '#b8c0cc', fog: '#6d7883', near: 25, far: 1100, cloud: 1.0, cloudLit: '#8d96a4', cloudDark: '#2a303a', rain: 1, wet: 1, bolt: 1, lamps: 1, exposure: 1.02, glowK: 0.8, shafts: 0, warmth: -0.12, sat: 0.9, contrast: 1.1, shade: [0, 0.006, 0.014], tint: '#f2f6fa', vig: 0.42 },
+  storm: { ...base, elev: 0.4, az: 2.2, sun: '#aeb9cc', sunI: 1.0, hemi: '#8b99ae', earth: '#3f443e', hemiI: 0.6, env: 0.6, top: '#2b3340', hor: '#77828e', glow: '#b8c0cc', fog: '#6d7883', near: 25, far: 1100, cloud: 1.0, cloudLit: '#8d96a4', cloudDark: '#2a303a', rain: 1, wet: 1, bolt: 1, lamps: 1, exposure: 1.3, glowK: 0.7, shafts: 0, warmth: -0.12, sat: 0.95, contrast: 1.1, shade: [0, 0.006, 0.014], tint: '#f2f6fa', vig: 0.42 },
   rain: { ...base, elev: 0.34, az: 0.5, sun: '#ffe6c4', sunI: 2.0, hemi: '#aebccc', earth: '#565f48', hemiI: 0.6, env: 0.65, top: '#5c7898', hor: '#d9d6cc', glow: '#ffe2b4', fog: '#bcc4c8', near: 50, far: 1700, cloud: 0.85, cloudLit: '#f2eee6', cloudDark: '#76828f', rain: 0.55, wet: 1, lamps: 0.6, exposure: 0.98, glowK: 0.65, shafts: 0.6, warmth: 0.02, sat: 0.98 },
   snow: { ...base, elev: 0.26, az: 0.9, sun: '#ffdcc0', sunI: 2.5, hemi: '#b9cbe8', earth: '#a4aec2', hemiI: 0.4, env: 0.45, top: '#6d8cbc', hor: '#eee2dc', glow: '#ffdcc0', fog: '#dfe2ea', near: 60, far: 1600, cloud: 0.55, cloudLit: '#fff4ee', cloudDark: '#a8b2c8', exposure: 0.72, glowK: 0.45, shafts: 0.6, warmth: 0.02, contrast: 1.12, shade: [0, 0.006, 0.02] },
 };
@@ -129,7 +129,7 @@ export function makeShow(G) {
   vec4 diffuseColor = vec4( col, opacity );`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
   { float e = 0.35; float hh = vn(vWPos.xz * 1.6); vec2 g = vec2(vn((vWPos.xz + vec2(e, 0.0)) * 1.6) - hh, vn((vWPos.xz + vec2(0.0, e)) * 1.6) - hh);
-    float kk = 0.9 * (1.0 - smoothstep(10.0, 120.0, length(vWPos - cameraPosition)));
+    float kk = 0.42 * (1.0 - smoothstep(10.0, 120.0, length(vWPos - cameraPosition)));
     normal = normalize(normal - (viewMatrix * vec4(g.x, 0.0, g.y, 0.0)).xyz * kk); }`);
     };
     terrainMat.needsUpdate = true;
@@ -144,9 +144,9 @@ export function makeShow(G) {
         .replace('#include <map_fragment>', `#include <map_fragment>
           float r1 = rn(vWR.xz * 0.33), r2 = rn(vWR.xz * 1.9 + 3.0), r3 = rn(vWR.xz * 7.0), lane = abs(fract(vUR.x * 2.0) - 0.5) * 2.0, track = smoothstep(0.42, 0.12, abs(lane - 0.5));
           diffuseColor.rgb *= 0.86 + 0.28 * rn(vWR.xz * 0.12 + 5.0) * (0.7 + 0.6 * r3);
-          gPud = uWet * smoothstep(0.52, 0.66, r1 * 0.6 + r2 * 0.12 + track * 0.24); diffuseColor.rgb *= 1.0 - gPud * 0.45;
+          gPud = uWet * smoothstep(0.50, 0.78, r1 * 0.6 + r2 * 0.12 + track * 0.24); diffuseColor.rgb *= 1.0 - gPud * 0.45;
           gSno = uSnowy * clamp(1.05 - track * (0.42 + 0.5 * r1) + (r2 - 0.5) * 0.5, 0.0, 1.0); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.70, 0.75, 0.83) * (0.82 + 0.26 * r3), smoothstep(0.25, 0.75, gSno) * 0.93);`)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.05, gPud); roughnessFactor = mix(roughnessFactor, 0.9, gSno);'); };
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.14, gPud); roughnessFactor = mix(roughnessFactor, 0.9, gSno);'); };
     m.needsUpdate = true;
   }
 
@@ -306,7 +306,7 @@ export function makeShow(G) {
   function setMood(a, b, secs) { moodA = MOODS[a] || MOODS.day; moodB = MOODS[b] || moodA; moodSecs = secs; moodT = 0; }
   function reset(focus) { P.length = 0; sCol.fill(0); sB.clearUpdateRanges(); sB.needsUpdate = true; last.fill(null); growGrass(focus, true); envAge = 1e9; flash = 0; boltT = 2.5; camP.copy(camera.position); }
 
-  function polish(car) { car.model.group.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.isMeshStandardMaterial) m.envMapIntensity = 2.1; }); } // paint and glass take the sky
+  function polish(car) { car.model.group.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.isMeshStandardMaterial) m.envMapIntensity = 3.2; }); } // paint and glass take the sky
 
   function kick(car, dt, winter, season) { // what the wheels throw up
     const v = car.speed; rgt.set(1, 0, 0).applyQuaternion(car.q); const f = car.forward(nv);
@@ -345,7 +345,7 @@ export function makeShow(G) {
     // lightning
     if (now.bolt > 0.4) { boltT -= dt; if (boltT <= 0) { strike(); boltT = 3.5 + Math.random() * 6; } }
     boltLife -= dt; bolt.visible = boltLife > 0 && (boltLife > 0.22 || boltLife < 0.13); flash = Math.max(0, flash - dt * (boltLife > 0 ? 1.2 : 3.4)); const fl = flash * (0.6 + 0.4 * Math.sin(T * 70)); skyU.uFlash.value = fl; film.look.flash = fl * 0.05;
-    hemi.color.copy(now.hemi); hemi.groundColor.copy(now.earth); hemi.intensity = now.hemiI * 1.7 + fl * 3; scene.environmentIntensity = now.env;
+    hemi.color.copy(now.hemi); hemi.groundColor.copy(now.earth); hemi.intensity = now.hemiI * (winter > 0.5 ? 1.8 : 2.7) + fl * 3; scene.environmentIntensity = now.env;
     sun.color.copy(now.sun); sun.intensity = now.sunI * (1 - now.rain * 0.4);
     // shadows: follow the car in whole texels so edges don't crawl
     const sc = sun.shadow.camera, R = opt.wide ? 150 : 58; if (R !== shadowR || sc.right !== R) { shadowR = R; sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.updateProjectionMatrix(); }
@@ -362,11 +362,11 @@ export function makeShow(G) {
     lightU.uSunC.value.copy(now.sun).multiplyScalar(sun.intensity / Math.PI); amb.copy(now.hemi).multiplyScalar(hemi.intensity / Math.PI * 0.9).add(tmpC.copy(now.hor).multiplyScalar(now.env * 0.22)); lightU.uAmb.value.copy(amb); lightU.uFogN.value = now.near; lightU.uFogF.value = now.far;
     // headlights
     const on = now.lamps, L = car.model.spec.length / 2, hw = car.model.spec.width * 0.33; car.model.setHeadlights(on); car.forward(nv); rgt.set(1, 0, 0).applyQuaternion(car.q);
-    const nose = wv.copy(car.model.group.position).addScaledVector(nv, L); nose.y += 0.62; lightU.uLampP.value.copy(nose).addScaledVector(nv, -1.5); lightU.uLampD.value.copy(nv); lightU.uLampD.value.y -= 0.03; lightU.uLampK.value = on;
-    spot.intensity = on * 420; spot.position.copy(nose); spot.target.position.copy(nose).addScaledVector(nv, 20); spot.target.position.y -= 1.0; spot.target.updateMatrixWorld();
+    const nose = wv.copy(car.model.group.position).addScaledVector(nv, L); nose.y += 0.62; lightU.uLampP.value.copy(nose).addScaledVector(nv, -1.5); lightU.uLampD.value.copy(nv); lightU.uLampD.value.y -= 0.03; lightU.uLampK.value = on * 0.6;
+    spot.intensity = on * 180; spot.position.copy(nose); spot.target.position.copy(nose).addScaledVector(nv, 20); spot.target.position.y -= 1.0; spot.target.updateMatrixWorld();
     const toCam = gq.copy(camera.position).sub(nose).normalize().dot(nv); beamMat.uniforms.uK.value = on * (now.fog.r + now.fog.g + now.fog.b < 1.6 ? 1 : 0.35) * (0.6 + now.rain * 0.6);
     for (let i = 0; i < 2; i++) { const s = i ? 1 : -1; beams[i].position.copy(nose).addScaledVector(rgt, s * hw); beams[i].quaternion.copy(car.q); beams[i].visible = on > 0.05 && !opt.inside;
-      flare[i].position.copy(beams[i].position).addScaledVector(nv, 0.12); const a = Math.max(0, toCam); flare[i].scale.setScalar((0.26 + a * a * a * 1.5 * clamp(camera.position.distanceTo(nose) / 22, 0.14, 1)) * on); flare[i].visible = on > 0.05 && a > 0.02;
+      flare[i].position.copy(beams[i].position).addScaledVector(nv, 0.12); const a = Math.max(0, toCam); flare[i].scale.setScalar((0.26 + a * a * a * 0.95 * clamp(camera.position.distanceTo(nose) / 22, 0.14, 1)) * on); flare[i].visible = on > 0.05 && a > 0.02;
       const t = flare[i + 2]; t.position.copy(car.model.group.position).addScaledVector(nv, -L - 0.06).addScaledVector(rgt, s * hw * 1.1); t.position.y += 0.82; t.scale.setScalar((0.35 + Math.min(1, opt.brake || 0) * 0.7) * Math.max(on, (opt.brake || 0) * 0.5)); t.visible = toCam < 0.1 && !opt.inside; }
     tower.rotation.y = T * 0.55; tower.userData.m.uniforms.uK.value = now.lamps * (now.stars > 0.1 || now.rain > 0.5 ? 0.9 : 0.25); tower.visible = now.lamps > 0.05;
     // ground cover, dust, weather
@@ -382,7 +382,7 @@ export function makeShow(G) {
     fu.uK.value = amt; fall.visible = amt > 0.01;
     birds.mat.color.set('#e8ebee').multiplyScalar(clamp(now.sunI * 0.3, 0.12, 1)); for (const b of birds) { const u = b.userData; u.a += u.s * dt; const bx = clamp(car.pos.x + 60, -500, 1000), bz = coastZ(bx) + 30; b.visible = car.pos.z > 560 && now.stars < 0.5; if (!b.visible) continue; b.position.set(bx + Math.cos(u.a) * u.r * 1.8, 58 + u.h + Math.sin(T * 0.5 + u.p) * 4, bz + Math.sin(u.a) * u.r); b.rotation.set(0, -u.a + (u.s > 0 ? 0 : Math.PI), u.s > 0 ? -0.3 : 0.3); const w = Math.sin(T * 5 + u.p) * smooth(-0.3, 0.6, Math.sin(T * 0.4 + u.p)); b.scale.set(1.3, 1.3 + w * 7, 1.3); }
     // film
-    const F = film.look; F.exposure = now.exposure; F.glow = now.glowK; F.shafts = now.shafts; F.warmth = now.warmth; F.saturation = now.sat; F.contrast = now.contrast; F.vignette = now.vig; F.shadows.setRGB(...now.shade); F.lights.copy(now.tint); F.shaftTint.copy(now.glow); F.fringe = 0.0005; F.rush = opt.rush || 0; film.sun.copy(skyUniforms.uSun.value);
+    const F = film.look; F.exposure = now.exposure * (winter > 0.5 ? 1 : 1.12); F.glow = now.glowK; F.shafts = now.shafts; F.warmth = now.warmth; F.saturation = now.sat; F.contrast = now.contrast; F.vignette = now.vig * 0.75; F.shadows.setRGB(...now.shade); F.lights.copy(now.tint); F.shaftTint.copy(now.glow); F.fringe = 0.0005; F.rush = opt.rush || 0; film.sun.copy(skyUniforms.uSun.value);
     envAge += dt; if (envAge > 14) bakeEnv();
     trees.update(camera.position, winter);
     glass.render(camera, dt, winter > 0.5, 0.7 + now.rain * 1.6, [marks, rain, fall]);

@@ -124,7 +124,7 @@ const SHOTS = {
   side: { pace: [3.5, 6], go(c, b) { b(1.7 - K.t * 0.55, 0.85, K.side * 5.6, 0.35 - K.t * 0.05, 0.72); K.fov = 43; } },
   lead: { pace: [3.5, 6], go(c, b) { b(9.5 - K.t * 0.35, 0.95 + K.t * 0.05, K.side * 1.5 + Math.sin(K.t * 0.7) * 0.6, 0, 0.7); K.fov = 34; } },
   drone: { pace: [4.5, 8], go(c, b) { const u = K.t / K.len; b(-13 + u * 7, 6.2 - u * 3.2, K.side * lerp(6, -3, smooth(0, 1, u)), 4, 0.6); K.fov = 56; K.rush = c.speed / 120; } },
-  heli: { pace: [5, 9], go(c, b) { const a = K.seed + K.t * 0.10; orbit(c, a, 38, 21, 34); K.wide = true; } },
+  heli: { pace: [5, 9], go(c, b) { const a = K.seed + K.t * 0.10; const lo = Math.sin(K.seed * 5) > -0.2; orbit(c, a, lo ? 46 : 38, lo ? 9.5 : 20, 34); if (lo) K.at.y += 3.2; K.wide = true; } },
   top: { pace: [2.8, 4.2], go(c) { const p = c.model.group.position; K.pos.set(p.x - Math.sin(K.yaw) * 2, p.y + 19 - K.t * 0.8, p.z - Math.cos(K.yaw) * 2); K.at.set(p.x + Math.sin(K.yaw) * 1.5, p.y, p.z + Math.cos(K.yaw) * 1.5); K.fov = 44; } },
   bonnet: { pace: [3, 5], go(c, b) { v1.set(0, 1.2, 0.5).applyQuaternion(c.q).add(c.model.group.position); K.pos.copy(v1); v2.set(0, 1.02, 14).applyQuaternion(c.q).add(c.model.group.position); K.at.copy(v2); K.fov = 66; K.inside = true; K.rush = c.speed / 55; } },
   close: { pace: [3.5, 6], go(c, b) { const a = K.seed + K.t * 0.16; orbit(c, c.heading() + a * K.side + 0.5, 4.7, 1.05, 40); } },
@@ -140,11 +140,12 @@ function sees(x, y, z, px, py, pz) { const L = Math.hypot(px - x, pz - z), n = M
 function trackside(secs, far) { // somewhere ahead with a clean view of the car coming and going
   const car = G.car, path = run.path, v = Math.max(8, car.speed); const m = v * secs + (far ? 25 : 8);
   for (let tries = 0; tries < 26; tries++) {
-    const i = Math.min(path.n - 8, D.i + Math.round(m * (0.75 + W.rnd() * 0.6) / GAP)); if (i < D.i + 5) return null; const j = i + 1;
+    const i = Math.min(path.n - 8, D.i + Math.round(m * (0.6 + W.rnd() * 0.45) / GAP)); if (i < D.i + 5) return null; const j = i + 1;
     const hx = path.cx[j] - path.cx[i], hz = path.cz[j] - path.cz[i], hl = Math.hypot(hx, hz) || 1; let sd = W.rnd() < 0.5 ? 1 : -1; if (Math.abs(path.k[i]) > 0.008 && W.rnd() < 0.65) sd = -Math.sign(path.k[i]); // outside of the bend: the car comes at you
-    const off = far ? 24 + W.rnd() * 46 : path.half[i] + 1.6 + W.rnd() * 2.6; const x = path.cx[i] + hz / hl * off * sd, z = path.cz[i] - hx / hl * off * sd;
-    if (Math.abs(x) > HALF - 30 || Math.abs(z) > HALF - 30 || z > coastZ(x) - 3) continue; const gy = Math.max(groundRaw(x, z), ground(x, z).y); const y = gy + (far ? 2 + W.rnd() * 7 : 0.45 + W.rnd() * 1.3);
-    if (!clearSpot(x, y, z, 1.3)) continue; let ok = 0; const pts = far ? [-0.5, 0, 0.5, 1.1] : [-0.75, -0.4, 0, 0.35];
+    const off = far ? 24 + W.rnd() * 46 : path.half[i] + 1.6 + W.rnd() * 2.6; let x = path.cx[i] + hz / hl * off * sd, z = path.cz[i] - hx / hl * off * sd;
+    if (far && run.leg.see && tries < 20) { const [lx, lz] = run.leg.see, dx = path.cx[i] - lx, dz = path.cz[i] - lz, dl = Math.hypot(dx, dz) || 1; if (Math.abs(dx * hx + dz * hz) / dl / hl < 0.8) { const o2 = off * 0.8 + 6; x = path.cx[i] + dx / dl * o2; z = path.cz[i] + dz / dl * o2; } } // stand so the castle (or the light) is behind the car
+    if (Math.abs(x) > HALF - 30 || Math.abs(z) > HALF - 30 || z > coastZ(x) - 3) continue; const gy = Math.max(groundRaw(x, z), ground(x, z).y); const y = gy + (far ? 2 + W.rnd() * 7 : 0.75 + W.rnd() * 1.3);
+    if (!clearSpot(x, y, z, 1.3)) continue; let ok = 0; const pts = far ? [-0.7, -0.3, 0, 0.5, 1.1] : [-0.9, -0.6, -0.3, 0, 0.35];
     for (const q of pts) { const e = clamp(i + Math.round(q * m / GAP), 0, path.n - 1); const yy = ground(path.x[e], path.z[e]).y + 0.8; if (sees(x, y, z, path.x[e], yy, path.z[e])) ok++; }
     if (ok < pts.length) continue; return { pos: new THREE.Vector3(x, y, z), near: 1e9 };
   }
@@ -193,7 +194,7 @@ function shoot(dt) {
 function winterOf() { return clamp(G.world.isFrozen() ? 1 : 0, 0, 1); }
 function startLeg(ch, n) {
   const leg = { ...ch, ...ch.legs[n] }; const id = leg.car; const old = G.car, sameCar = old && old.spec.id === id && !leg.fresh; run = { ch, n, leg, t: 0, path: null, moved: false };
-  if (!sameCar) { G.startDrive(id); old?.model.group.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) { m.map?.dispose(); m.dispose(); } }); }
+  if (!sameCar) { G.startDrive(id); old?.model.group.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) { m.map?.dispose(); m.dispose(); } } }); }
   G.car.spec = { ...byId[id], ...(leg.drift ? { lock: 0.95, lockMin: 0.18, hold: 0.8 } : { lock: 0.7, lockMin: 0.12, hold: 0.8 }) };
   show.polish(G.car);
   const T = leg.season ?? 1.2; G.state.seasonT = T; G.state.seasonTarget = null; G.world.applySeason(T);
@@ -230,7 +231,7 @@ export function draw(dt) {
   show.frame(dt, car, { wide: K.wide, inside: K.inside, rush: clamp(K.rush, 0, 0.55) * slow, winter: winterOf(), brake: D.brk, grassAt: ahead });
 }
 export function start(g) {
-  G = g; show = makeShow(g); W.expose({ show: () => show, run: () => run, driver: () => D, cam: () => K, tp: () => TP, startLeg, drive });
+  G = g; show = makeShow(g); W.expose({ show: () => show, run: () => run, driver: () => D, cam: () => K, tp: () => TP, startLeg, drive, mem: () => ({ ...g.renderer.info.memory, programs: g.renderer.info.programs.length, puffs: show.puffs, objects: g.scene.children.length }) });
   const styles = {};
   for (const [id, st] of Object.entries(RUNS.styles)) styles[id] = { title: st.title, chapters: st.chapters.map((c) => { const ch = { rhythm: st.rhythm, shots: st.shots, ...c }; ch.legs = c.legs || [{}]; return { title: ch.title, say: ch.say, secs: (ch.secs || ch.legs.reduce((n, l) => n + (l.secs || 30), 0)) + ch.legs.length * 1.2 + 1, enter() { cutting = false; startLeg(ch, 0); }, step: (dt, t) => stepChapter(ch, dt, t), leave() { slow = slowTo = 1; } }; }) };
   W.plays('elsewhere-driving', { styles }); W.begin();
