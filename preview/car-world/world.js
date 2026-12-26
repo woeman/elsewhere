@@ -10,6 +10,7 @@ export const LOW = params.get('q') === 'low';
 export const N = LOW ? 400 : 640; // grid cells per side
 export const STEP = SIZE / N;
 export const SEA = 0;
+const SHOULDER = window.Watch ? 7.5 : 1.5; // level ground beside the road: wider when filming, so no slope pokes through the tarmac
 export const LOCH = { x: -40, z: -150, rx: 380, rz: 115, level: 32, rot: 0.12 };
 export const ISLAND = { x: 150, z: -165, r: 42 };
 
@@ -176,6 +177,12 @@ function buildRoads() {
       }
     }
   }
+  // when filming: a road that crosses the ring on the level, not over a step
+  if (window.Watch) for (const r of roads) if (!r.closed) {
+    const host = roads.find((q) => q.closed), src = r.ys.slice(); let best = 1e9, at = -1, y = 0; const join = [];
+    for (let i = 60; i < r.n - 60; i++) { const h = nearestOnRoad(host, r.xs[i], r.zs[i]); if (h.d < 9) { if (h.d < best) { best = h.d; at = i; y = h.y; } } else if (at >= 0) { join.push([at, y]); best = 1e9; at = -1; } }
+    for (const [i0, y0] of join) for (let k = -55; k <= 55; k++) { const i = i0 + k; if (i < 0 || i >= r.n) continue; const w = 1 - smooth(8, 55, Math.abs(k)); r.ys[i] += (y0 - src[i0]) * w; if (Math.abs(k) < 9) r.ys[i] = lerp(r.ys[i], nearestOnRoad(host, r.xs[i], r.zs[i]).y, w); }
+  }
   // hash
   roads.forEach((r, ri) => {
     for (let i = 0; i < r.n; i++) {
@@ -263,7 +270,7 @@ function buildGrid() {
     const q = roadAt(x, z, 40);
     if (!q.road) continue;
     const half = q.road.half;
-    const w = 1 - smooth(half + 1.5, half + 30, q.d);
+    const w = 1 - smooth(half + SHOULDER, half + 30, q.d);
     if (w <= 0) continue;
     const k = j * (N + 1) + i;
     H[k] = lerp(H[k], q.y - 0.12, w);
@@ -402,7 +409,7 @@ export function collidersNear(x, z, out) {
 // Rendering: terrain material with season uniforms
 // ---------------------------------------------------------------------------------------------
 const C = (hex) => new THREE.Color(hex);
-const seasonUniforms = {
+export const seasonUniforms = {
   uGrass: { value: C('#000') }, uGrass2: { value: C('#000') }, uMoor: { value: C('#000') }, uHeather: { value: C('#000') },
   uForest: { value: C('#000') }, uRock: { value: C('#000') }, uChalk: { value: C('#000') }, uSand: { value: C('#000') },
   uVerge: { value: C('#000') }, uFlowers: { value: C('#000') }, uFlowerAmt: { value: 0 },
@@ -1020,7 +1027,7 @@ function buildActivityProps(group) {
 // ---------------------------------------------------------------------------------------------
 // Sky, sun, clouds, weather
 // ---------------------------------------------------------------------------------------------
-const skyUniforms = { uTop: { value: C('#58f') }, uHor: { value: C('#cde') }, uGlow: { value: C('#fff') }, uSun: { value: new THREE.Vector3(0, 1, 0) } };
+export const skyUniforms = { uTop: { value: C('#58f') }, uHor: { value: C('#cde') }, uGlow: { value: C('#fff') }, uSun: { value: new THREE.Vector3(0, 1, 0) } };
 function buildSky(scene) {
   const m = new THREE.ShaderMaterial({
     uniforms: skyUniforms, side: THREE.BackSide, depthWrite: false, fog: false,

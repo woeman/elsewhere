@@ -85,7 +85,7 @@ export class Car {
     this.speed = this.vel.length();
 
     // steering: speed-sensitive lock, smoothed
-    const maxSteer = 0.62 / (1 + this.speed / 14) + 0.06;
+    const maxSteer = (sp.lock ?? 0.62) / (1 + this.speed / 14) + (sp.lockMin ?? 0.06); // lock, lockMin, hold: a drift set-up, only used when the game plays itself
     const target = -inp.steer * maxSteer;
     this.steer += (target - this.steer) * Math.min(1, dt * (inp.analog ? 14 : 7));
 
@@ -168,7 +168,7 @@ export class Car {
       const peak = 0.14;
       const a = Math.abs(alpha) / peak;
       const drop = rear ? 0.18 + sp.slide * 0.22 : 0.12;
-      const shape = a < 1 ? Math.sin(a * Math.PI / 2) : Math.max(0.62, 1 - (a - 1) * drop);
+      const shape = a < 1 ? Math.sin(a * Math.PI / 2) : Math.max(sp.hold ?? 0.62, 1 - (a - 1) * drop);
       let Fy = -Math.sign(alpha) * shape * mu * Fz;
       // friction circle: wheelspin/lock eats lateral grip
       const maxF = mu * Fz;

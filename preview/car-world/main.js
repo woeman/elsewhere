@@ -10,6 +10,9 @@ import { Sound } from './audio.js';
 import { makeGarage } from './garage.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 
+// Watch me play (?watch=1): the runs, the cameras and the film look. Never loaded in normal play.
+const WATCH = window.Watch ? await import('./watch-run.js') : null;
+
 const $ = id => document.getElementById(id);
 const SEASON_LEN = 2400; // metres of driving per season
 
@@ -86,8 +89,9 @@ async function boot() {
   console.log('world built in', Math.round(performance.now() - t0), 'ms');
   drawMap($('mapimg'));
   $('loading').classList.add('done');
-  $('title').classList.add('show');
+  if (!WATCH) $('title').classList.add('show');
   mode = 'title';
+  if (WATCH) WATCH.start({ THREE, scene, camera, renderer, world, state, driver, get car() { return car; }, startDrive });
   requestAnimationFrame(loop);
   window.__braes = { get car() { return car; }, get mode() { return mode; }, state, world, garage, input, startDrive, enterGarage, sim(seconds, inp) { // test hook: step physics at a fixed 60 Hz without the render loop
       const I = { steer: 0, throttle: 0, brake: 0, handbrake: false, analog: true, ...inp };
@@ -434,7 +438,7 @@ function togglePhoto() { state.photo = !state.photo; document.body.classList.tog
 let last = performance.now();
 let seasonIdx = -1;
 function loop(now) {
-  const dt = Math.min(1 / 30, (now - last) / 1000); last = now;
+  const dt = Math.min(1 / 30, (now - last) / 1000) * (WATCH ? WATCH.pace() : 1); last = now;
   input.poll(dt);
   if (input.pressed('help')) document.body.classList.toggle('help');
 
@@ -479,23 +483,27 @@ function loop(now) {
       if (state.seasonTarget != null) {
         state.seasonT = Math.min(state.seasonTarget, state.seasonT + dt * 0.45);
         if (state.seasonT >= state.seasonTarget - 1e-4) state.seasonTarget = null;
-      } else state.seasonT += moved / SEASON_LEN;
+      } else if (!WATCH) state.seasonT += moved / SEASON_LEN;
       if (state.seasonT > 400) state.seasonT -= 400;
+      if (WATCH) WATCH.after(dt); else {
       activities(dt);
       if (car.inWater > 1.4) { sound.splash(); resetToRoad(WORDS.hud.splash); }
       if (car.upsideT > 1.6) resetToRoad();
       if (Math.abs(car.pos.x) > HALF - 20 || Math.abs(car.pos.z) > HALF - 20 || car.pos.y < -30) resetToRoad();
+      }
     }
     world.applySeason(state.seasonT);
     const si = seasonBlend(state.seasonT).index;
     if (si !== seasonIdx) { if (seasonIdx >= 0) { toast(WORDS.seasons[si], WORDS.hud.seasonTurns, 'season'); sound.cue('season', { season: WORDS.seasons[si] }); } seasonIdx = si; updateLightsAuto(); }
     try { localStorage.setItem('braes.season', JSON.stringify(state.seasonT)); } catch { /* */ }
     car.model.setHeadlights(state.lights ? 1 : 0);
+    if (WATCH) { WATCH.draw(dt); sound.update(car, dt, mode === 'drive'); } else {
     driveCamera(dt);
     world.update(dt, car.pos, camera);
     sound.update(car, dt, mode === 'drive');
     hud();
     renderer.render(scene, camera);
+    }
   }
   input.endFrame();
   requestAnimationFrame(loop);
