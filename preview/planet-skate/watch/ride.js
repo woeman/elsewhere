@@ -75,7 +75,9 @@ export function perform(tape, t, who, bd, dt, info) {
   crouch = clamp(crouch, -.12, .345); p.hy += Math.sin(t * 2.1) * .006 - crouch + (p.lift || 0); p.hem = Math.min(p.hem, 1 - Math.max(0, crouch - .12) * 1.1); const vel = s.v.clone();
   let bp2 = q.clone().multiply(Qt().setFromAxisAngle(Y, -PI / 2)), at = dp; if (down >= 0) { const r = tumble(p, bd, bail, down, s, info); bp2 = p.q; at = p.at; }
   else { const L = who.last, k = r => 1 - Math.exp(-r * Math.max(dt, 0)); if (L && !g.snap && dt < .2) { for (const [e, r] of [['hy', 30], ['hu', 24], ['hw', 24], ['bow', 20], ['lean', 22], ['lean2', 20], ['hipYaw', 16], ['chestYaw', 12], ['headYaw', 9], ['headPitch', 9], ['hem', 18]]) p[e] = mix(L[e], p[e], k(r)); for (const f of ['fl', 'fr']) for (const e in p[f]) p[f][e] = mix(L[f][e] ?? p[f][e], p[f][e], k(46)); for (const f of ['hl', 'hr']) p[f] = p[f].map((v, i) => mix(L[f][i], v, k(13))); } who.last = { ...p, fl: { ...p.fl }, fr: { ...p.fr }, hl: p.hl.slice(), hr: p.hr.slice() }; }
-  if (down >= 0) who.last = null; p.snap = !!g.snap; who.pose(p, bp2, at, dt, p.vel || vel);
+  if (down >= 0) who.last = null; p.snap = !!g.snap;
+  // he is posed as if his patch of ground were level, then stood up on the ball: his tea, his cap and his hem all need to know which way is down
+  const pole = who.pole; if (!pole.up || g.snap) { pole.up = U.clone(); pole.q = Qt().setFromUnitVectors(Y, U); } else { pole.q.premultiply(Qt().setFromUnitVectors(pole.up, U)).normalize(); pole.up.copy(U); } const iq = pole.q.clone().invert(); pole.quaternion.identity(); pole.updateMatrixWorld(); who.pose(p, iq.clone().multiply(bp2), at.clone().applyQuaternion(iq), dt, (p.vel || vel).clone().applyQuaternion(iq)); pole.quaternion.copy(pole.q);
   return { s, pos: s.p.clone(), deck: dp, up: U, nrm, fwd: F, right: Rr, vel, spd, air, grind, fly, land, lock, pop, bail: down, wall, u, tl, mode: s.mode, pl: s.pl, chest: dp.clone().addScaledVector(nrm, p.hy + .25) };
 }
 

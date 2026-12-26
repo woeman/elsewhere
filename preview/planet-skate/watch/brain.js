@@ -176,6 +176,8 @@ export function openSpot(brain, id, rnd) {
   else if (s.pipe) { const lo = rnd() * 6.28; brain.place(p, new V3(Math.cos(lo), 0, Math.sin(lo)), new V3(-Math.sin(lo), .35, Math.cos(lo)), 9, { pipe: feat(p, 'ringpipe'), way: s.way, leads: s.leads, v: s.v }); }
   else if (s.snake) { const f = feat(p, 'snake'); brain.place(p, f.path[4], f.path[10].clone().sub(f.path[4]), 5, { snake: f, v: s.v, sway: s.sway }); }
 }
+// the line he will really take, for keeping trees and stones out of it
+export function trace(r, secs = 60) { const b = new Brain(SK.create(r.p), () => .5), out = []; openRoute(b, r); const S = b.S; let last = null; for (let i = 0; i < secs * 120 && !b.m.done; i++) { ride(S, b.m); S.events.length = 0; if (!last || last.distanceTo(S.p) > 2.5) { last = S.p.clone(); out.push(last.clone().normalize()); } } return out; }
 export function openRoute(brain, r) { brain.place(r.p, r.start || r.stops[0].d, r.fwd || r.stops[1].d.clone().sub(r.stops[0].d), r.v0 || 7, { stops: r.stops, loop: r.loop, gap: r.gap }); }
 export const ROUTES = {
   plaza: () => { const p = P.vesper; return { p, loop: true, gap: 1.6, stops: [...railStops(p, 0, 10), ...through(p, feat(p, 'kicker', 0), 14, 11), ...railStops(p, 1, 10.5), ...through(p, feat(p, 'spine', 0), 14, 11), ...railStops(p, 3, 10.5), ...railStops(p, 2, 10, true)] }; },
