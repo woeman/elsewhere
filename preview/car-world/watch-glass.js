@@ -32,9 +32,9 @@ export function makeGlass(scene, renderer) {
           vec2 dir = vec2(gp.x * 0.030 + gp.y * 0.012, gp.y * 0.11 - gp.x * 0.03); float dr = fb(dir + vec2(fb(gp * 0.02) * 2.0, 0.0)), fine = fb(gp * vec2(0.35, 1.3));
           gSnow = smoothstep(0.50, 0.66, dr + (fine - 0.5) * 0.22); gSnow = max(gSnow, smoothstep(0.56, 0.8, fine) * 0.22 * smoothstep(0.42, 0.5, dr));
           vec2 deep = gp - gV.xz / max(gV.y, 0.25) * 0.35; float near = 1.0 - smoothstep(40.0, 190.0, gd);
-          float some = smoothstep(0.36, 0.62, fb(gp * 0.043 + 1.0)), c1 = crk(gp * 0.075).r * (0.25 + 0.75 * some), c2 = crk(gp * 0.29 + 4.0).r * near * smoothstep(0.42, 0.66, fb(gp * 0.09 + 3.0)), c3 = crk(deep * 0.075).g * (0.3 + 0.7 * some);
+          float some = smoothstep(0.36, 0.62, fb(gp * 0.043 + 1.0)), c1 = crk(gp * 0.075).r * (0.25 + 0.75 * some), c2 = crk(gp * 0.29 + 4.0).r * near * smoothstep(0.42, 0.66, fb(gp * 0.09 + 3.0)), c3 = crk(deep * 0.075).g * (0.3 + 0.7 * some); c1 = mix(smoothstep(0.30, 1.0, c1), c1, smoothstep(10.0, 60.0, gd));
           float air = near * smoothstep(0.74, 0.9, vn(deep * 5.3)) * smoothstep(0.45, 0.7, vn(deep * 0.35 + 3.0));
-          vec3 ice = mix(vec3(0.010, 0.040, 0.055), vec3(0.030, 0.115, 0.135), fb(gp * 0.05 + 2.0)); ice += vec3(0.05, 0.12, 0.13) * c3 * 0.8 + vec3(0.30, 0.42, 0.45) * air * 0.35; ice = mix(ice, vec3(0.62, 0.74, 0.79), clamp(c1 * mix(0.38, 0.75, smoothstep(12.0, 50.0, gd)) + c2 * 0.3, 0.0, 1.0));
+          vec3 ice = mix(vec3(0.010, 0.040, 0.055), vec3(0.030, 0.115, 0.135), fb(gp * 0.05 + 2.0)); ice += vec3(0.05, 0.12, 0.13) * c3 * mix(0.3, 0.8, smoothstep(12.0, 60.0, gd)) + vec3(0.30, 0.42, 0.45) * air * 0.35; ice = mix(ice, vec3(0.62, 0.74, 0.79), clamp(c1 * mix(0.38, 0.75, smoothstep(12.0, 50.0, gd)) + c2 * 0.3, 0.0, 1.0));
           diffuseColor.rgb = mix(ice, vec3(0.72, 0.77, 0.84), gSnow); gBend = (vec2(vn(gp * 0.9), vn(gp * 0.9 + 5.0)) - 0.5) * 0.010 + (vec2(vn(gp * 6.0), vn(gp * 6.0 + 5.0)) - 0.5) * 0.006;
         } else {
           gSnow = 0.0; float a = smoothstep(0.35, 0.7, fb(gp * 0.012 + uT * 0.012)); vec2 r1 = vec2(vn(gp * vec2(0.5, 1.4) + uT * vec2(0.5, 0.9)), vn(gp * vec2(1.3, 0.6) - uT * vec2(0.7, 0.4))) - 0.5, r2 = vec2(vn(gp * 2.7 + uT * 1.3), vn(gp * 2.9 - uT * 1.1)) - 0.5;
