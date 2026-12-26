@@ -323,6 +323,7 @@ export class Army {
     if (this.state[i] !== ST.ALIVE) return false;
     const r = this.regs[this.reg[i]];
     if (this.ladder[i] >= 0) { this.ladders[this.ladder[i]].n--; this.ladder[i] = -1; }
+    if (this.zone[i] === Z_CLIMB) this.zone[i] = Z_OUTER; // thrown off a ladder: he lands on the ground
     this.state[i] = ST.FLY; this.vx[i] = vx; this.vy[i] = vy; this.vz[i] = vz; this.flyRot[i] = 0;
     this.fallDir[i] = Math.atan2(vx, vz);
     this.t[i] = lethal ? 1 : 0;
@@ -478,6 +479,7 @@ export class Army {
     // climbing a ladder
     if (this.zone[i] === Z_CLIMB) {
       const L = this.ladders[this.ladder[i]];
+      if (!L) { this.zone[i] = Z_OUTER; this.oy[i] = 0; return; }
       this.oy[i] += 1.5 * dt; this.px[i] = L.x; this.pz[i] = W.z + W.thick / 2 + 1.3;
       this.py[i] = this.h.groundY(this.px[i], this.pz[i]);
       this.phase[i] += dt * 5; this.speed[i] = 1;

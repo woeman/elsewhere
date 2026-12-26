@@ -90,7 +90,7 @@ function start(W) {
   }
 
   // ---------------------------------------------------------------- the camera crew
-  const cam = new V3(), look = new V3(), sub = new V3(), tmp = new V3(), gamePos = new V3(); let subYaw = 0, shotNow = null, list = [], li = 0, pool = null, blind = 0, gameFov = 60, saved = false;
+  const cam = new V3(), look = new V3(), sub = new V3(), tmp = new V3(), gamePos = new V3(); let boom = 0, subYaw = 0, shotNow = null, list = [], li = 0, pool = null, blind = 0, gameFov = 60, saved = false;
   const F = (yaw, f, s, y, from = sub) => tmp.set(from.x + Math.sin(yaw) * f + Math.cos(yaw) * s, from.y + y, from.z + Math.cos(yaw) * f - Math.sin(yaw) * s).clone();
   const mid = () => { const a = g.army.hostCentre(0), b = g.army.hostCentre(1); return new V3((a.x + b.x) / 2, gy((a.x + b.x) / 2, (a.z + b.z) / 2), (a.z + b.z) / 2); };
   // where two regiments are actually at blows
@@ -148,7 +148,10 @@ function start(W) {
     const o = shotNow; let fov = S[o.n].f(o, o.t, clamp(o.t / o.secs, 0, 1)); o.t += dt;
     const h = 0.018 * (noRider[o.n] ? 1.6 : 1), w = W.time; cam.x += Math.sin(w * 1.1) * h; cam.y += Math.sin(w * 1.7 + 2) * h; look.y += Math.sin(w * 0.9) * h * 2; clampCam();
     const bad = solid(cam, 2.6) || (!noRider[o.n] && hidden()); blind = bad ? blind + dt : 0; if (blind > 0.7 && o.t > 1.5) { o.t = o.secs; }
-    camera.position.copy(cam); camera.up.set(0, 1, 0); camera.lookAt(look);
+    // too close to a man on foot: the camera rises over his head rather than looking at his back
+    let dn = 9; g.army.near(cam.x, cam.z, 3.2, (j, d2) => { const d = Math.sqrt(d2); if (d < dn && Math.abs(g.army.py[j] - cam.y) < 3) dn = d; return false; });
+    const want = dn < 3.2 ? Math.max(0, gy(cam.x, cam.z) + 3.1 - cam.y) * clamp((3.2 - dn) / 1.1, 0, 1) : 0; boom = o.t <= dt * 1.5 ? want : lerp(boom, want, Math.min(1, dt * 3.5));
+    camera.position.copy(cam); camera.position.y += boom; camera.up.set(0, 1, 0); camera.lookAt(look);
     if (camera.aspect < 1) fov = Math.min(74, fov * 1.5); camera.fov = fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     dust(dt);
   }
@@ -170,6 +173,7 @@ function start(W) {
     const L = s.shadow.camera; if (L.right !== R) { L.left = L.bottom = -R; L.right = L.top = R; L.near = 20; L.far = 700; L.updateProjectionMatrix(); s.shadow.bias = -0.0007; s.shadow.normalBias = 0.35; if (!small) { s.shadow.mapSize.set(4096, 4096); s.shadow.map?.dispose(); s.shadow.map = null; } }
     fill.position.copy(camera.position); fill.target.position.copy(sub); fill.target.updateMatrixWorld(); fill.intensity = g.place === 'pass' ? 0.7 : 1.1;
     s.position.copy(c).addScaledVector(g.world.sunDir, 300); s.target.position.copy(c); s.target.updateMatrixWorld();
+    if (g.tone) g.tone.value.set(...(g.place === 'pass' ? [0.36, 0.32, 0.5, 0.5] : [0.95, 0.92, 0.88, 0.6])); // smoke takes the light of the place
     finish.draw(scene, camera, mood, g.world.sunDir, W.time, white);
   };
 

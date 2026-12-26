@@ -21,9 +21,9 @@ export class Particles {
     this.aAttr = new THREE.BufferAttribute(this.alpha, 1).setUsage(THREE.DynamicDrawUsage); geo.setAttribute('alpha', this.aAttr);
     const mat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
-      uniforms: { uMap: { value: softDot() }, uScale: { value: 600 }, uPx: window.Watch ? (window.Watch.g.px ||= { value: 1 }) : { value: 1 } }, // uPx: sprites keep their size on a big screen
+      uniforms: { uMap: { value: softDot() }, uScale: { value: 600 }, uTone: !additive && window.Watch ? (window.Watch.g.tone ||= { value: new THREE.Vector4(1, 1, 1, 1) }) : { value: new THREE.Vector4(1, 1, 1, 1) }, uPx: window.Watch ? (window.Watch.g.px ||= { value: 1 }) : { value: 1 } }, // uPx: sprites keep their size on a big screen
       vertexShader: 'uniform float uPx; attribute float size; attribute float alpha; varying vec3 vC; varying float vA; void main(){ vC=color; vA=alpha; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_PointSize = uPx * min(size * 420.0 / max(1.0, -mv.z), 220.0); gl_Position=projectionMatrix*mv; }',
-      fragmentShader: 'uniform sampler2D uMap; varying vec3 vC; varying float vA; void main(){ vec4 t=texture2D(uMap, gl_PointCoord); gl_FragColor=vec4(vC, t.a*vA); }',
+      fragmentShader: 'uniform sampler2D uMap; uniform vec4 uTone; varying vec3 vC; varying float vA; void main(){ vec4 t=texture2D(uMap, gl_PointCoord); gl_FragColor=vec4(vC*uTone.rgb, t.a*vA*uTone.a); }',
       vertexColors: true,
     });
     this.points = new THREE.Points(geo, mat); this.points.frustumCulled = false; scene.add(this.points);

@@ -98,7 +98,7 @@ tools/unity-typecheck; not yet run in the editor, so the shaders and look are un
 ## Watch me play (`?watch=1`)
 The drives in `watch-run.js` play themselves through a virtual controller (see `../shared/watch.js`), with the game's own
 handling: a driver that reads the bends and brows ahead, brakes for them, and steers down the road. `&style=`
-`long` (A Sunday drive: garage, moor, pass, loch and castle, forest stage, ice, snow, white cliffs, after dark),
+`long` (A Sunday drive: garage, moor, pass, loch and castle, evening moor, forest stage, ice, snow, white cliffs, after dark),
 `sideways`, `cruise` or `flatout`; `&chapter=n` plays one part. `watch-look.js` is the richer picture used only there: leafy trees
 and firs with a baked far version, grass and flowers along the roads, weathered mountains, a cloud sky, stars and northern lights,
 sky on the paintwork, clear glass with the Commuter at the wheel, headlights, dust, spray and rubber marks, bloom and colour.
