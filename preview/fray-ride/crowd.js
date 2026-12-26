@@ -46,7 +46,8 @@ export class Crowd {
   constructor(renderer, scene, army, liveries, look) {
     this.renderer = renderer; this.scene = scene; this.army = army;
     this.root = new THREE.Group(); scene.add(this.root);
-    this.geos = KIND_NAMES.map((k) => soldierGeometry(k));
+    this.geos = KIND_NAMES.map((window.Watch && window.Watch.g.soldier) || ((k) => soldierGeometry(k)));
+    this.vary = !!(window.Watch && window.Watch.g.soldier); // watched rides: no two men quite alike
     this.hips = [0.9, 0.9, 0.9, 1.08, 1.08];
     this.near = []; this.anim = [];
     const max = army.max;
@@ -218,7 +219,9 @@ export class Crowd {
         m.compose(this.v.set(x, y + (st === ST.DEAD ? 0.1 : 0), z), q, this.s); m.toArray(this.near[k].instanceMatrix.array, n * 16);
         const c = this.cloth[side], ca = this.near[k].instanceColor.array;
         const heart = A.regs[A.reg[i]].heartenT > 0 ? 0.25 : 0;
-        ca[n * 3] = c.r + heart; ca[n * 3 + 1] = c.g + heart * 0.8; ca[n * 3 + 2] = c.b;
+        if (this.vary) { const h = ((i * 7919) % 97) / 97, h2 = ((i * 4583) % 89) / 89, w = 0.52 + h * 0.5; this.s.set(0.95 + h2 * 0.1, 0.94 + h * 0.12, 0.95 + h2 * 0.1); m.compose(this.v.set(x, y + (st === ST.DEAD ? 0.1 : 0), z), q, this.s); m.toArray(this.near[k].instanceMatrix.array, n * 16); this.s.set(1, 1, 1);
+          ca[n * 3] = c.r * w + heart + h2 * 0.025; ca[n * 3 + 1] = c.g * w + heart * 0.8 + h2 * 0.02; ca[n * 3 + 2] = c.b * w + h2 * 0.012; } else {
+        ca[n * 3] = c.r + heart; ca[n * 3 + 1] = c.g + heart * 0.8; ca[n * 3 + 2] = c.b; }
         const an = this.anim[k].array;
         an[n * 4] = A.phase[i]; an[n * 4 + 1] = st === ST.ALIVE ? Math.min(1, A.speed[i] / (k >= 3 ? 6 : 2.2)) : 0; an[n * 4 + 2] = A.atk[i]; an[n * 4 + 3] = 0;
       } else {

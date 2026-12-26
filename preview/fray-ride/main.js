@@ -116,7 +116,7 @@ async function loadPlace(id) {
   closeVisit();
   if (world) world.dispose(); if (crowd) crowd.dispose(); if (fx) fx.dispose(); if (portal) { scene.remove(portal.group); portal.group.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); }
   army = null; crowd = null;
-  place = id; look = LOOKS[id]; field = makeField(id, quality);
+  place = id; look = LOOKS[id]; field = makeField(id, WATCH ? WATCH.g.men(id) : quality); if (WATCH) WATCH.g.muster(field);
   scene.fog.color.set(look.fog.color); scene.fog.density = look.fog.density;
   hemi.color.set(look.light.sky); hemi.groundColor.set(look.light.ground); hemi.intensity = look.light.hemiI;
   sun.color.set(look.light.sun); sun.intensity = look.light.sunI;
@@ -124,7 +124,7 @@ async function loadPlace(id) {
   world = new World(scene, field, look, Math.min(1.2, quality));
   fx = new Effects(scene);
   if (field.hosts) {
-    const max = Math.round(5200 * Math.max(0.6, quality));
+    const max = field.maxMen || Math.round(5200 * Math.max(0.6, quality));
     army = new Army(field, max, { groundY: world.groundY, onEvent, onRegiment: () => {} });
     army.warmup(field.warmup || 15);
     crowd = new Crowd(renderer, scene, army, LIVERIES[id], look);
@@ -560,7 +560,7 @@ window.__fray = { go: (id) => go(id), get army() { return army; }, P, get place(
 
 // Watch me play: hand the run the things it needs to see and aim.
 if (WATCH) WATCH.expose({
-  THREE, scene, camera, renderer, P, sun, hemi, horse, rider, load: (id) => loadPlace(id), throughPortal() {}, shape() {}, draw: (r, s, c) => r.render(s, c),
+  THREE, scene, camera, renderer, P, sun, hemi, horse, rider, load: (id) => loadPlace(id), throughPortal() {}, shape() {}, muster() {}, men: () => quality, soldier: null, draw: (r, s, c) => r.render(s, c),
   get place() { return place; }, get field() { return field; }, get world() { return world; }, get army() { return army; }, get crowd() { return crowd; },
   get fx() { return fx; }, get portal() { return portal; }, get look() { return look; }, get camYaw() { return camYaw; }, set camYaw(v) { camYaw = v; }, set camPitch(v) { camPitch = v; },
 });

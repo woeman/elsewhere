@@ -1,6 +1,7 @@
 // Watch me play: richer looks for the camera. Loaded only by watch-run.js, so ordinary play is unchanged.
 // Everything here is drawn in code: no downloads. It dresses what art.js and world.js have already built.
 import * as THREE from 'three';
+import { LOOKS } from './art.js';
 import { rng, makeNoise, smooth, clamp } from './noise.js';
 
 const V3 = THREE.Vector3, C = (h) => new THREE.Color(h);
@@ -10,8 +11,8 @@ export const shared = { uTime: { value: 0 }, uGust: { value: 1 } };
 export const MOOD = {
   ford: { sun: 5.2, hemi: 2.0, sunC: '#ffdfb0', dir: [-0.62, 0.34, 0.45], fog: '#a9b9c4', fogD: 0.0013, zen: '#2f5f96', mid: '#8fb0c8', hor: '#e9dcc0', cloudLit: '#fff3dc', cloudDark: '#7a8794', cover: 0.5, exp: 1.0, sat: 1.12, tint: [1.0, 1.0, 1.02] },
   longbow: { sun: 4.4, hemi: 2.0, sunC: '#ffc987', dir: [0.7, 0.24, 0.35], fog: '#bcab94', fogD: 0.0018, zen: '#5d7088', mid: '#a9aaa4', hor: '#f0d3a0', cloudLit: '#ffe3b8', cloudDark: '#726c6c', cover: 0.64, exp: 1.02, sat: 1.16, tint: [1.03, 1.0, 0.95] },
-  steppe: { sun: 5.6, hemi: 1.7, sunC: '#ffbd72', dir: [-0.78, 0.17, 0.3], fog: '#e3b88a', fogD: 0.00075, zen: '#2a5aa0', mid: '#c4a98f', hor: '#ffc27a', cloudLit: '#ffd9a0', cloudDark: '#96707a', cover: 0.4, exp: 0.95, sat: 1.14, tint: [1.03, 0.99, 0.95] },
-  pass: { sun: 2.6, hemi: 2.5, sunC: '#ff8f58', dir: [0.34, 0.13, -0.9], fog: '#3a3d5e', fogD: 0.0021, zen: '#0b1230', mid: '#3a3564', hor: '#e0703c', cloudLit: '#ff9a62', cloudDark: '#262845', cover: 0.46, exp: 1.25, sat: 1.12, tint: [1.0, 0.98, 1.06], night: 1 },
+  steppe: { sun: 5.6, hemi: 1.7, sunC: '#ffbd72', dir: [-0.78, 0.17, 0.3], fog: '#d0a48e', fogD: 0.00062, zen: '#24509a', mid: '#a99cb4', hor: '#ffb672', cloudLit: '#ffcf98', cloudDark: '#80657c', cover: 0.5, exp: 0.95, sat: 1.08, tint: [1.02, 0.99, 0.98] },
+  pass: { sun: 3.4, hemi: 3.6, sunC: '#ff8f58', dir: [0.34, 0.13, -0.9], fog: '#474b74', fogD: 0.0017, zen: '#0b1230', mid: '#3a3564', hor: '#e0703c', cloudLit: '#ff9a62', cloudDark: '#262845', cover: 0.46, exp: 1.45, sat: 1.12, tint: [1.0, 0.98, 1.06], night: 1 },
 };
 
 const NOISE = `
@@ -113,6 +114,15 @@ function weather(H, w, h, cell, limit, rounds, keep, blur = 3) {
       if (bk >= 0) { H[k] -= best * 0.5; if (!keep || !keep[bk]) H[bk] += best * 0.42; }
     } }
   }
+  // the outermost rows and columns were never touched above
+  for (let j = 0; j < h; j++) { H[j * w] = H[j * w + 1]; H[j * w + w - 1] = H[j * w + w - 2]; } for (let i = 0; i < w; i++) { H[i] = H[w + i]; H[(h - 1) * w + i] = H[(h - 2) * w + i]; }
+}
+// Palettes nudged for the lens: snow on the pass, silver in the steppe grass, less orange in the mud.
+if (window.Watch) {
+  Object.assign(LOOKS.pass.ground, { grass: '#8d96a8', dry: '#767c8c', mud: '#54484c', accent: '#9aa6bb' });
+  Object.assign(LOOKS.steppe.ground, { grass: '#858a52', dry: '#ab9a6a', accent: '#6f8350', mud: '#7a6750' });
+  Object.assign(LOOKS.longbow.ground, { mud: '#4a3c30', dry: '#877a4a', accent: '#7f5f33', grass: '#5f6e3a' });
+  Object.assign(LOOKS.ford.ground, { accent: '#54404f', grass: '#567238' });
 }
 export function shape(world) {
   const f = world.f, n = world.n, H = world.H, keep = new Uint8Array(n * n), cell = f.size / f.res;
@@ -121,7 +131,7 @@ export function shape(world) {
     const x = -f.size / 2 + i * cell, z = -f.size / 2 + j * cell;
     if (f.id === 'pass' ? Math.abs(x - 40 * Math.sin(z / 260) * smooth(60, 250, Math.abs(z))) < 82 : Math.hypot(x, z) < play) keep[j * n + i] = 1;
   }
-  weather(H, n, n, cell, f.id === 'pass' ? 1.35 : 0.8, 40, keep);
+  weather(H, n, n, cell, f.id === 'pass' ? 1.35 : 0.75, 60, keep, 7);
 }
 function farRange(world, look, mood) {
   const f = world.f, nz = makeNoise(77 + f.id.length), S = f.size;
@@ -135,8 +145,8 @@ function farRange(world, look, mood) {
     const big = nz.ridge(wx / 1500, wz / 1500, 6), mass = 0.5 + 0.5 * nz.fbm(x / 2400 + 4, z / 2400, 2);
     H[r * (A + 1) + a] = -46 + t * (70 + big * mass * 1150 * tall + nz.fbm(x / 160, z / 160, 4) * 26);
   }
-  weather(H, A + 1, R + 1, 40, 0.8, 40, null, 4);
-  for (let r = 0; r <= R; r++) { H[r * (A + 1) + A] = H[r * (A + 1)]; for (let a = 0; a <= A; a++) { const th = a / A * Math.PI * 2, rr = rad(r); pos.push(Math.cos(th) * rr, H[r * (A + 1) + a], Math.sin(th) * rr); } }
+  weather(H, A + 1, R + 1, 40, 0.75, 110, null, 9);
+  for (let r = 0; r <= R; r++) { const q = r * (A + 1), m = (H[q + 1] + H[q + A - 1]) / 2; H[q] = H[q + A] = m; H[q + 1] = (H[q + 2] + m) / 2; H[q + A - 1] = (H[q + A - 2] + m) / 2; for (let a = 0; a <= A; a++) { const th = a / A * Math.PI * 2, rr = rad(r); pos.push(Math.cos(th) * rr, H[r * (A + 1) + a], Math.sin(th) * rr); } }
   for (let r = 0; r < R; r++) for (let a = 0; a < A; a++) { const k = r * (A + 1) + a; idx.push(k, k + 1, k + A + 1, k + 1, k + A + 2, k + A + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   const N = g.attributes.normal, col = new Float32Array(N.count * 3), c = new THREE.Color();
@@ -206,7 +216,7 @@ function meadow(world, look, mood, small) {
   world.wTex = cTex;
   const old = world.grassMat.uniforms, id = world.f.id;
   const tall = { ford: 0.8, longbow: 0.72, steppe: 1.05, pass: 0.3, home: 0.6 }[id];
-  const flower = { ford: ['#8a4a8f', '#c07ac4'], longbow: ['#c9a24a', '#e0c070'], steppe: ['#f3e2b8', '#fff3d8'], pass: ['#8a8f9a', '#c0c6d2'], home: ['#e8d060', '#ffffff'] }[id];
+  const flower = { ford: ['#8a4a8f', '#c07ac4'], longbow: ['#c9a24a', '#e0c070'], steppe: ['#cdb98a', '#e6d6ae'], pass: ['#8a8f9a', '#c0c6d2'], home: ['#e8d060', '#ffffff'] }[id];
   const make = (count, W, geo, o) => {
     const g = new THREE.InstancedBufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index);
     g.instanceCount = count; const r = rng(o.seed), off = new Float32Array(count * 4);
@@ -226,7 +236,7 @@ function meadow(world, look, mood, small) {
           float clump = wn(wp * 0.35), patchy = wn(wp * 0.06 + 5.0), rn = aOff.w;
           float fade = (1.0 - smoothstep(uW * 0.36, uW * 0.5, d)) * smoothstep(${o.from}, d);
           float amount = ${o.flower ? 'smoothstep(0.3, 0.75, ht.b * 0.9 + patchy * 0.55) * step(rn, 0.35 + ht.b)' : 'ht.g'};
-          float hgt = (0.45 + 0.8 * rn) * (0.55 + 0.9 * clump) * amount * fade * uTall * smoothstep(0.8, 3.0, d);
+          float hgt = (0.45 + 0.8 * rn) * (0.55 + 0.9 * clump) * amount * fade * uTall * smoothstep(1.2, 5.5, d);
           vec3 p = position; float cs = cos(aOff.z), sn = sin(aOff.z);
           p.xz *= ${o.wide} * step(0.02, hgt); p.y *= hgt; float bend = position.y * position.y * hgt;
           p = vec3(p.x * cs - p.z * sn, p.y, p.x * sn + p.z * cs);
@@ -253,13 +263,13 @@ function meadow(world, look, mood, small) {
   }
   blade.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); blade.setAttribute('color', new THREE.Float32BufferAttribute(bc, 3)); blade.setIndex(bi);
   const head = new THREE.BufferGeometry(); const hp = [], hc = [], hi = [];
-  for (const a of [0, 1.57]) { const b = hp.length / 3, ca = Math.cos(a), sa = Math.sin(a); for (const [x, y, k] of [[-0.006, 0, 0], [0.006, 0, 0], [-0.05, 0.62, 1], [0.05, 0.62, 1], [-0.045, 0.85, 1], [0.045, 0.85, 1], [0, 1.12, 1]]) { hp.push(x * ca, y, x * sa); hc.push(k, k, k); } hi.push(b, b + 1, b + 2, b + 1, b + 3, b + 2, b + 2, b + 3, b + 4, b + 3, b + 5, b + 4, b + 4, b + 5, b + 6); }
+  for (const a of [0, 1.57]) { const b = hp.length / 3, ca = Math.cos(a), sa = Math.sin(a); for (const [x, y, k] of [[-0.006, 0, 0], [0.006, 0, 0], [-0.022, 0.6, 1], [0.022, 0.6, 1], [-0.024, 0.82, 1], [0.024, 0.82, 1], [0, 1.08, 1]]) { hp.push(x * ca, y, x * sa); hc.push(k, k, k); } hi.push(b, b + 1, b + 2, b + 1, b + 3, b + 2, b + 2, b + 3, b + 4, b + 3, b + 5, b + 4, b + 4, b + 5, b + 6); }
   head.setAttribute('position', new THREE.Float32BufferAttribute(hp, 3)); head.setAttribute('color', new THREE.Float32BufferAttribute(hc, 3)); head.setIndex(hi);
   const k = small ? 0.45 : 1;
   world.grass.visible = false;
   make(Math.round(84000 * k), 72, blade, { seed: 9, tall: 1, wide: '1.0', from: '-1.0, 0.0' });
   make(Math.round(52000 * k), 320, blade, { seed: 10, tall: 1.15, wide: '(1.8 + d * 0.035)', from: '24.0, 40.0' });
-  make(Math.round(15000 * k), 110, head, { seed: 11, tall: 0.95, wide: '1.1', from: '-1.0, 0.0', flower: 1 });
+  make(Math.round(34000 * k), 96, head, { seed: 11, tall: 0.8, wide: '1.1', from: '-1.0, 0.0', flower: 1 });
 }
 
 // ------------------------------------------------------------------ trees and rocks
@@ -274,18 +284,27 @@ class Mesher {
   }
   build() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.computeBoundingSphere(); return g; }
 }
+function boughTexture() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128; const x = c.getContext('2d'), r = rng(12); x.lineCap = 'round';
+  const twig = (x0, y0, a, len, w) => { const x1 = x0 + Math.cos(a) * len, y1 = y0 + Math.sin(a) * len; x.strokeStyle = '#6b5a48'; x.lineWidth = w; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke();
+    const n = Math.round(len / 1.5); for (let i = 0; i <= n; i++) { const u = i / n, px = x0 + (x1 - x0) * u, py = y0 + (y1 - y0) * u; for (const s of [-1, 1]) { const l = Math.round(120 + r() * 135); x.strokeStyle = `rgb(${l},${l},${l})`; x.lineWidth = 1.7; const b = a + s * (0.75 + r() * 0.35), q = 6.5 * (1 - u * 0.35); x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(b) * q, py + Math.sin(b) * q); x.stroke(); } } };
+  twig(8, 64, 0, 112, 3); for (let i = 0; i < 9; i++) { const u = i / 9, px = 16 + u * 88, l = 46 * Math.pow(1 - u, 0.75) + 9; twig(px, 64, 0.85, l, 1.6); twig(px, 64, -0.85, l, 1.6); }
+  x.fillStyle = '#fff'; x.fillRect(0, 118, 10, 10);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+let boughTex = null;
 function pine(v, frost) {
-  const M = new Mesher(), r = rng(50 + v), H = 9.5 + v * 1.6, tiers = 9;
-  M.limb([0, 0, 0], [0, H * 0.8, 0], 0.24, 0.06, C('#4a382a').toArray(), 5);
-  const dark = C(['#14261b', '#172a1c', '#1b2b1a'][v]), tip = C(['#3f6340', '#4a6b41', '#456a4a'][v]), snow = C('#c8d4e4');
+  const M = new Mesher(), r = rng(50 + v), H = 9.5 + v * 1.6, tiers = 12;
+  M.limb([0, -0.4, 0], [0, H * 0.55, 0], 0.22, 0.12, C('#4a382a').toArray(), 6); M.limb([0, H * 0.55, 0], [0, H * 0.99, 0], 0.12, 0.02, C('#4a382a').toArray(), 5);
+  const dark = C(['#1d3524', '#223a22', '#263a26'][v]), tip = C(['#5b8550', '#6b8c4e', '#5f8a5e'][v]), snow = C('#dbe5f2');
   for (let t = 0; t < tiers; t++) {
-    const k = t / (tiers - 1), y = H * (0.16 + 0.76 * k), R = (2.5 - 2.15 * Math.pow(k, 0.8)) * (0.9 + r() * 0.25), rise = H * 0.17, seg = 15, off = r() * 6;
-    const lean = [(r() - 0.5) * 0.2, (r() - 0.5) * 0.2]; const ring = [];
-    for (let i = 0; i < seg; i++) { const a = off + i / seg * 6.283, rr = R * (i % 2 ? 0.62 : 1) * (0.85 + r() * 0.3); ring.push([Math.cos(a) * rr + lean[0], y - R * 0.3 * (i % 2 ? 0.5 : 1) - r() * 0.2, Math.sin(a) * rr + lean[1], a]); }
-    const top = [lean[0] * 0.5, y + rise, lean[1] * 0.5];
-    for (let i = 0; i < seg; i++) { const a = ring[i], b = ring[(i + 1) % seg]; const nn = (p) => { const l = [Math.cos(p[3]) * 0.8, 0.6, Math.sin(p[3]) * 0.8]; return l; };
-      const cc = (j) => { const c = dark.clone().lerp(tip, (j % 2 ? 0.25 : 0.95) * (0.7 + r() * 0.3)); if (frost && j % 2 === 0) c.lerp(snow, 0.45 + r() * 0.35); return c.toArray(); };
-      M.tri(top, b.slice(0, 3), a.slice(0, 3), dark.toArray(), cc(i + 1), cc(i), [0, 1, 0], nn(b), nn(a)); }
+    const k = t / (tiers - 1), y = H * (0.13 + 0.83 * k), R = (2.75 - 2.35 * Math.pow(k, 0.85)) * (0.88 + r() * 0.24), n = k > 0.8 ? 5 : 8, off = r() * 6;
+    for (let i = 0; i < n; i++) {
+      const a = off + i / n * 6.283 + (r() - 0.5) * 0.3, L = R * (0.82 + r() * 0.36), dr = 0.32 + r() * 0.22 - k * 0.35, w = L * 0.44 + 0.12, y0 = y + (r() - 0.5) * 0.3, ca = Math.cos(a), sa = Math.sin(a), tw = (r() - 0.5) * 0.5;
+      const at = (u, s) => [ca * L * u - sa * w * s, y0 - dr * L * u * u + Math.abs(s) * -0.14 * w + s * tw * w * 0.6, sa * L * u + ca * w * s];
+      const n0 = [ca * 0.35, 0.93, sa * 0.35], n1 = [ca * 0.75, 0.66, sa * 0.75], c0 = dark.clone().toArray(), c1 = dark.clone().lerp(tip, 0.75 + r() * 0.25); if (frost) c1.lerp(snow, 0.3 + r() * 0.35); const c2 = c1.toArray();
+      for (const s of [-1, 1]) { const A = at(0, 0), D = at(1, 0), E = at(1, s), B = at(0, s), v0 = 0.5, v1 = 0.5 + s * 0.5; M.tri(A, D, E, c0, c2, c2, n0, n1, n1, [0.06, v0], [1, v0], [1, v1]); M.tri(A, E, B, c0, c2, c0, n0, n1, n0, [0.06, v0], [1, v1], [0.06, v1]); }
+    }
   }
   return M.build();
 }
@@ -334,8 +353,8 @@ function plant(world, look, id) {
         g = broadleaf(m.userData.v); mat = new THREE.MeshLambertMaterial({ vertexColors: true, map: leafTex, alphaTest: 0.42, side: THREE.DoubleSide });
         mat.onBeforeCompile = (s) => { s.uniforms.uTime = shared.uTime; s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')).replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.a *= 1.0 + 0.6 * smoothstep(40.0, 200.0, length(vViewPosition));');
           s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('#include <begin_vertex>', '#include <begin_vertex>\n float wo = instanceMatrix[3][0]; transformed.xz += vec2(sin(uTime * 1.3 + wo + position.y), cos(uTime * 1.1 + wo * 1.7 + position.x)) * 0.05 * max(0.0, position.y - 2.0) * 0.5;'); };
-      } else { g = pine(m.userData.v, id === 'pass'); mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-        mat.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); }; }
+      } else { boughTex ||= boughTexture(); g = pine(m.userData.v, id === 'pass'); mat = new THREE.MeshLambertMaterial({ vertexColors: true, map: boughTex, alphaTest: 0.36, side: THREE.DoubleSide });
+        mat.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')).replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.a *= 1.0 + 1.1 * smoothstep(30.0, 180.0, length(vViewPosition));'); }; }
     } else if (k === 'rock') { g = boulder(3); mat = detail(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), 'rock'); }
     else if (k === 'bush') { m.visible = false; continue; }
     if (g) { m.geometry.dispose(); m.geometry = g; m.material.dispose(); m.material = mat; }
@@ -376,7 +395,7 @@ function river(world, mood) {
 
 // ------------------------------------------------------------------ things in the air
 function motes(world, id) {
-  const o = { ford: { n: 260, c: ['#e8e0c8', '#ffffff'], s: 0.035, fall: 0.15, drift: 1.2 }, longbow: { n: 520, c: ['#c8551e', '#e8b040'], s: 0.13, fall: 0.9, drift: 2.2, leaf: 1 }, steppe: { n: 700, c: ['#ffe9bd', '#fff6e0'], s: 0.05, fall: 0.1, drift: 3.4, glow: 0.8 }, pass: { n: 620, c: ['#ff7a24', '#ffc060'], s: 0.05, fall: -1.3, drift: 1.6, glow: 4 } }[id];
+  const o = { ford: { n: 200, c: ['#e8e0c8', '#ffffff'], s: 0.012, fall: 0.15, drift: 1.2 }, longbow: { n: 520, c: ['#c8551e', '#e8b040'], s: 0.13, fall: 0.9, drift: 2.2, leaf: 1 }, steppe: { n: 700, c: ['#ffe9bd', '#fff6e0'], s: 0.022, fall: 0.1, drift: 3.4, glow: 0.8 }, pass: { n: 620, c: ['#ff7a24', '#ffc060'], s: 0.026, fall: -1.3, drift: 1.6, glow: 4 } }[id];
   if (!o) return;
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, -0.6, 1, 0, -0.6, 1, 0, 0.6, -1, 0, 0.6], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = o.n;
   const r = rng(77), a = new Float32Array(o.n * 4); for (let i = 0; i < o.n * 4; i++) a[i] = r(); g.setAttribute('aR', new THREE.InstancedBufferAttribute(a, 4));
@@ -399,6 +418,20 @@ function ranks(crowd, world, mood) {
     vertexShader: 'uniform vec2 uLen; varying vec2 vU; varying float vD; void main(){ vU = uv - 0.5; vec3 c = instanceMatrix[3].xyz; vec2 a = normalize(uLen), b = vec2(-a.y, a.x); vec2 o = a * (uv.y - 0.12) * length(uLen) + b * (uv.x - 0.5) * 1.0; vec4 mv = viewMatrix * vec4(c.x + o.x, c.y + 0.12, c.z + o.y, 1.0); vD = -mv.z; gl_Position = projectionMatrix * mv; }',
     fragmentShader: `varying vec2 vU; varying float vD; void main(){ float a = 1.0 - smoothstep(0.12, 0.5, length(vU)); gl_FragColor = vec4(0.02, 0.02, 0.035, a * ${mood.night ? '0.4' : '0.6'} * (1.0 - smoothstep(250.0, 700.0, vD))); }` });
   const s = crowd.shade = new THREE.InstancedMesh(g, m, 1); s.instanceMatrix = crowd.imp.instanceMatrix; s.frustumCulled = false; s.renderOrder = 1; crowd.root.add(s);
+}
+
+// ------------------------------------------------------------------ camps behind the lines: pavilions, pennants, fires
+const CAMPS = { ford: [[-150, -232, 0], [40, -236, 0], [-60, 226, 1], [170, 224, 1]], longbow: [[-70, -276, 0], [66, -282, 0], [-50, 402, 1], [50, 410, 1]], steppe: [], pass: [[-34, 356, 1], [44, 372, 1], [0, 420, 1], [-40, 470, 1], [40, 490, 1]] };
+export function camp(world, id, liveries, blocked) {
+  const r = rng(91), tents = [], fires = [], mats = [], h = new THREE.Matrix4(), up = new V3(0, 1, 0);
+  const T = (stripe) => { const M = new Mesher(), n = 16, R = 2.5, W = 1.75, H = 3.9; for (let i = 0; i < n; i++) { const a = i / n * 6.283, b = (i + 1) / n * 6.283, c = i % 2 ? stripe : [0.62, 0.56, 0.44], d = c.map((v) => v * 0.55), P = (t, rr, y) => [Math.cos(t) * rr, y, Math.sin(t) * rr], na = [Math.cos(a) * 0.9, 0.3, Math.sin(a) * 0.9], nb = [Math.cos(b) * 0.9, 0.3, Math.sin(b) * 0.9], ra = [Math.cos(a) * 0.6, 0.8, Math.sin(a) * 0.6], rb = [Math.cos(b) * 0.6, 0.8, Math.sin(b) * 0.6];
+      M.tri(P(a, R, 0), P(a, R * 0.96, W), P(b, R, 0), d, c, d, na, na, nb); M.tri(P(b, R, 0), P(a, R * 0.96, W), P(b, R * 0.96, W), d, c, c, nb, na, nb); M.tri(P(a, R * 1.08, W - 0.12), P(a, R * 0.42, 2.7), P(b, R * 1.08, W - 0.12), c, c, c, ra, ra, rb); M.tri(P(b, R * 1.08, W - 0.12), P(a, R * 0.42, 2.7), P(b, R * 0.42, 2.7), c, c, c, rb, ra, rb); M.tri(P(a, R * 0.42, 2.7), [0, H, 0], P(b, R * 0.42, 2.7), c, c, c, ra, ra, rb); }
+    M.limb([0, H - 0.2, 0], [0, H + 1.1, 0], 0.04, 0.03, [0.25, 0.17, 0.1], 5); M.tri([0, H + 1.05, 0], [1.1, H + 0.85, 0.1], [0, H + 0.6, 0], stripe, stripe, stripe, [0, 0, 1], [0, 0, 1], [0, 0, 1]); M.tri([-0.55, 0, R + 0.03], [0, 1.6, R + 0.02], [0.55, 0, R + 0.03], [0.03, 0.02, 0.02], [0.03, 0.02, 0.02], [0.03, 0.02, 0.02], [0, 0, 1], [0, 0, 1], [0, 0, 1]); return M.build(); };
+  const by = [[], []];
+  for (const [x0, z0, s] of CAMPS[id] || []) { for (let i = 0; i < 9; i++) { const x = x0 + ((i % 3) - 1) * 13 + (r() - 0.5) * 6, z = z0 + (((i / 3) | 0) - 1) * 11 + (r() - 0.5) * 5; if (blocked(x, z)) continue; if (i === 4) { fires.push([x, z]); continue; } by[s].push(h.clone().compose(new V3(x, world.groundY(x, z) - 0.05, z), new THREE.Quaternion().setFromAxisAngle(up, r() * 6.28), new V3(1, 1, 1).multiplyScalar(0.9 + r() * 0.35))); } }
+  by.forEach((L, s) => { if (!L.length) return; const m = new THREE.InstancedMesh(T(C(liveries[s][0]).multiplyScalar(0.8).toArray()), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide }), L.length); L.forEach((q, i) => m.setMatrixAt(i, q)); m.castShadow = m.receiveShadow = true; world.root.add(m); });
+  for (const [x, z] of fires) { const y = world.groundY(x, z), M = new Mesher(); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; M.limb([Math.cos(a) * 0.7, 0, Math.sin(a) * 0.7], [Math.cos(a) * -0.1, 0.75, Math.sin(a) * -0.1], 0.08, 0.05, [0.08, 0.05, 0.03], 5); } const o = new THREE.Mesh(M.build(), new THREE.MeshLambertMaterial({ vertexColors: true })); o.position.set(x, y, z); world.root.add(o); if (id === 'pass' && mats.length < 3) { const l = new THREE.PointLight('#ff8a3a', 90, 40, 1.7); l.position.set(x, y + 2, z); world.root.add(l); mats.push(l); } }
+  world.wFires = fires.map(([x, z]) => new V3(x, world.groundY(x, z), z)); world.wCamp = by.flat().map((m) => [m.elements[12], m.elements[14]]);
 }
 
 // ------------------------------------------------------------------ the horse
@@ -434,10 +467,63 @@ function hair(strands, uT) {
     float q2 = aK.x * aK.x; transformed.z -= q2 * uRush * 0.55; transformed.y += q2 * uRush * (0.3 + 0.12 * sin(uTime * 11.0 + aK.y)); transformed.x += q2 * (0.05 + 0.1 * uRush) * sin(uTime * (3.0 + 6.0 * uRush) + aK.y * 1.7 + aK.x * 2.0);`); };
   const mesh = new THREE.Mesh(g, m); mesh.castShadow = true; return mesh;
 }
+// Men and horses of the hosts: helms, mail, shields, cloaks. Same flags as art.js, so crowd.js animates them the same way.
+class Forge {
+  constructor() { this.a = { position: [], normal: [], color: [], aPart: [], aTint: [] }; }
+  put(geo, hex, { part = 0, tint = 0, pos, rot, dim = 0 } = {}) {
+    let g = geo.index ? geo.toNonIndexed() : geo; const m = new THREE.Matrix4().compose(new V3(...(pos || [0, 0, 0])), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(rot || [0, 0, 0]))), new V3(1, 1, 1)); g = g.clone(); g.applyMatrix4(m); g.computeBoundingBox();
+    const P = g.attributes.position, N = g.attributes.normal, c = C(hex), b = g.boundingBox, A = this.a;
+    for (let i = 0; i < P.count; i++) { const u = (P.getY(i) - b.min.y) / Math.max(0.01, b.max.y - b.min.y), k = 1 - dim * (1 - u); A.position.push(P.getX(i), P.getY(i), P.getZ(i)); A.normal.push(N.getX(i), N.getY(i), N.getZ(i)); A.color.push(c.r * k, c.g * k, c.b * k); A.aPart.push(part); A.aTint.push(tint); }
+    return this;
+  }
+  done() { const g = new THREE.BufferGeometry(); for (const k in this.a) g.setAttribute(k, new THREE.Float32BufferAttribute(this.a[k], k[0] === 'a' ? 1 : 3)); g.computeBoundingSphere(); return g; }
+}
+const plain = (c) => c.set('#ffffff'), lf = (s, n = 7) => loft(s, n, plain);
+export function soldier(kind) {
+  const F = new Forge(), skin = '#b98a6a', steel = '#8f979e', mail = '#5d646b', hide = '#4a3424', wood = '#5d432b', cloth = '#ffffff';
+  const man = (y, z, seated, hood) => {
+    F.put(lf([[0, 0.8, 0, 0.2, 0.15], [0, 0.98, 0, 0.185, 0.135], [0, 1.2, 0.01, 0.225, 0.155], [0, 1.38, 0, 0.215, 0.13], [0, 1.47, 0, 0.09, 0.08]], 9), cloth, { tint: 1, pos: [0, y, z], dim: 0.35 });
+    if (!seated) F.put(lf([[0, 0.5, -0.01, 0.27, 0.23], [0, 0.72, 0, 0.225, 0.18], [0, 0.93, 0, 0.19, 0.145]], 9), cloth, { tint: 1, pos: [0, y, z], dim: 0.55 });
+    F.put(lf([[0, 0.93, 0, 0.198, 0.15], [0, 0.985, 0, 0.196, 0.148]], 9), hide, { pos: [0, y, z] });
+    F.put(new THREE.SphereGeometry(0.115, 8, 6), skin, { pos: [0, y + 1.59, z + 0.04] });
+    F.put(new THREE.PlaneGeometry(0.42, 0.85, 2, 2), cloth, { tint: 1, pos: [0, y + 1.02, z - 0.2], rot: [0.14, Math.PI, 0], dim: 0.5 });
+    if (hood) { F.put(lf([[0, 1.4, 0, 0.17, 0.14], [0, 1.52, -0.02, 0.14, 0.13], [0, 1.64, -0.03, 0.14, 0.135], [0, 1.74, -0.04, 0.08, 0.09], [0, 1.77, -0.09, 0.02, 0.02]], 8), cloth, { tint: 1, pos: [0, y, z], dim: 0.3 }); }
+    else { F.put(lf([[0, 1.38, 0, 0.2, 0.15], [0, 1.48, -0.02, 0.13, 0.12], [0, 1.6, -0.05, 0.13, 0.115]], 8), mail, { pos: [0, y, z] }); }
+  };
+  const leg = (x, part) => { F.put(lf([[0, 0.92, 0, 0.1, 0.11], [0, 0.5, 0.01, 0.07, 0.075], [0, 0.12, 0, 0.052, 0.058]], 6), '#3b322b', { part, pos: [x, 0, 0] }); F.put(lf([[0, 0.3, 0, 0.066, 0.07], [0, 0.1, 0, 0.058, 0.065], [0, 0.05, 0.06, 0.055, 0.05], [0, 0.04, 0.17, 0.04, 0.03]], 6), '#2a1d14', { part, pos: [x, 0, 0] }); };
+  const limb = (a, b, r0, r1, hex, o) => { const d = new V3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length(), g = new THREE.CylinderGeometry(r1, r0, L, 6, 1); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d.normalize())); g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); F.put(g, hex, o); };
+  const arms = (y, z, hl, hr) => { for (const [s, h, part] of [[1, hr, 3], [-1, hl, 4]]) { const el = [s * 0.3, y + 1.13, z + 0.04]; limb([s * 0.2, y + 1.38, z], el, 0.075, 0.058, cloth, { part, tint: 1 }); limb(el, h, 0.055, 0.042, mail, { part }); F.put(new THREE.SphereGeometry(0.05, 6, 4), hide, { part, pos: h }); } };
+  const kettle = (y, z) => { F.put(lf([[0, 1.625, 0, 0.225, 0.235], [0, 1.655, 0, 0.14, 0.15], [0, 1.72, 0, 0.125, 0.135], [0, 1.8, 0, 0.07, 0.08], [0, 1.815, 0, 0.01, 0.01]], 10), steel, { pos: [0, y, z], dim: 0.45 }); };
+  const nasal = (y, z) => { F.put(lf([[0, 1.62, 0, 0.137, 0.145], [0, 1.72, 0, 0.118, 0.13], [0, 1.82, -0.005, 0.06, 0.07], [0, 1.88, -0.01, 0.01, 0.01]], 9), steel, { pos: [0, y, z], dim: 0.4 }); F.put(new THREE.BoxGeometry(0.03, 0.12, 0.02), steel, { pos: [0, y + 1.59, z + 0.16] }); };
+  if (kind === 'rider' || kind === 'horsebow') {
+    const war = kind === 'rider', coat = war ? '#3a2c24' : '#7a5636', dk = '#1d1511';
+    F.put(lf([[0, 1.36, -0.86, 0.1, 0.12, 0.2], [0, 1.32, -0.6, 0.27, 0.28, 0.32], [0, 1.27, -0.15, 0.27, 0.26, 0.33], [0, 1.28, 0.3, 0.26, 0.3, 0.36], [0, 1.32, 0.62, 0.2, 0.26, 0.32], [0, 1.33, 0.78, 0.06, 0.1, 0.12]], 10), coat, { dim: 0.45 });
+    F.put(lf([[0, 1.25, 0.5, 0.15, 0.24], [0, 1.55, 0.72, 0.115, 0.19], [0, 1.85, 0.9, 0.09, 0.14], [0, 2.0, 0.99, 0.06, 0.07]], 8), coat); F.put(lf([[0, 2.02, 0.94, 0.07, 0.08], [0, 1.96, 1.08, 0.085, 0.12], [0, 1.82, 1.25, 0.06, 0.075], [0, 1.72, 1.38, 0.05, 0.05]], 7), coat);
+    F.put(new THREE.BoxGeometry(0.035, 0.62, 0.13), dk, { pos: [0, 1.82, 0.73], rot: [0.6, 0, 0] }); F.put(lf([[0, 1.4, -0.86, 0.05, 0.05], [0, 1.15, -1.02, 0.07, 0.07], [0, 0.75, -1.05, 0.02, 0.02]], 6), dk);
+    for (const s of [-1, 1]) F.put(new THREE.ConeGeometry(0.03, 0.12, 4), coat, { pos: [s * 0.05, 2.1, 0.96] });
+    for (const [x, z, p] of [[-0.17, 0.5, 1], [0.17, 0.5, 2], [-0.17, -0.62, 2], [0.17, -0.62, 1]]) F.put(lf([[0, 1.2, 0, 0.1, 0.14], [0, 0.85, 0, 0.075, 0.09], [0, 0.6, 0, 0.05, 0.055], [0, 0.2, 0, 0.034, 0.04], [0, 0.1, 0.01, 0.05, 0.05], [0, 0, 0.03, 0.06, 0.07]], 6), coat, { part: p, pos: [x, 0, z], dim: 0.65 });
+    if (war) { F.put(lf([[0, 0.78, -0.95, 0.37, 0.05], [0, 1.0, -0.86, 0.34, 0.1], [0, 1.45, -0.8, 0.2, 0.2]], 8), cloth, { tint: 1, dim: 0.4 }); for (const s of [-1, 1]) for (const [z0, l] of [[-0.45, 0.75], [0.47, 0.5]]) F.put(new THREE.PlaneGeometry(l, 0.72, 3, 2), cloth, { tint: 1, pos: [s * 0.32, 1.12, z0], rot: [0, s * Math.PI / 2, 0], dim: 0.45 }); F.put(lf([[0, 0.8, 0.76, 0.3, 0.05], [0, 1.3, 0.74, 0.26, 0.1], [0, 1.75, 0.92, 0.12, 0.13]], 8), cloth, { tint: 1, dim: 0.4 }); }
+    else F.put(lf([[0, 1.4, -0.35, 0.29, 0.21, 0.02], [0, 1.41, 0.2, 0.28, 0.22, 0.02]], 10), cloth, { tint: 1 });
+    man(0.78, -0.06, 1, 0); war ? nasal(0.78, -0.06) : kettle(0.78, -0.06);
+    for (const s of [-1, 1]) { limb([s * 0.14, 1.62, -0.05], [s * 0.36, 1.3, 0.16], 0.1, 0.075, '#3b322b', {}); limb([s * 0.36, 1.3, 0.16], [s * 0.36, 0.9, 0.05], 0.065, 0.05, '#2a1d14', {}); }
+    arms(0.78, -0.06, [-0.24, 1.86, 0.32], war ? [0.32, 1.86, 0.24] : [0.2, 2.0, 0.2]);
+    if (war) { limb([0.33, 1.6, -0.75], [0.33, 2.55, 2.35], 0.03, 0.018, wood, { part: 3 }); limb([0.33, 2.55, 2.35], [0.33, 2.61, 2.55], 0.035, 0.002, steel, { part: 3 }); F.put(new THREE.PlaneGeometry(0.02, 0.26).rotateY(0), cloth, { part: 3, tint: 1, pos: [0.33, 2.4, 1.9] }); F.put(new THREE.PlaneGeometry(0.6, 0.26), cloth, { part: 3, tint: 1, pos: [0.33, 2.32, 1.8], rot: [0, Math.PI / 2, 0] }); shield(-0.4, 1.95, 0.12); }
+    else { bow(-0.28, 1.95, 0.42, 0.55); }
+    return F.done();
+  }
+  function shield(x, y, z) { const d = lf([[0, -0.03, 0, 0.36, 0.36], [0, 0.02, 0, 0.33, 0.33], [0, 0.05, 0, 0.12, 0.12], [0, 0.1, 0, 0.09, 0.09], [0, 0.13, 0, 0.02, 0.02]], 14); const o = { part: 4, pos: [x, y, z], rot: [0, 0.25, Math.PI / 2] }; F.put(d, cloth, { ...o, tint: 1 }); F.put(new THREE.TorusGeometry(0.355, 0.018, 4, 16), steel, { part: 4, pos: [x, y, z], rot: [0, Math.PI / 2 + 0.25, 0] }); F.put(new THREE.SphereGeometry(0.075, 7, 5), steel, { part: 4, pos: [x - 0.075, y, z] }); for (const a of [0, Math.PI / 2]) F.put(new THREE.BoxGeometry(0.012, 0.6, 0.07), '#cbbf9f', { part: 4, pos: [x - 0.052, y, z], rot: [a, 0.25, 0] }); }
+  function bow(x, y, z, h) { const c = new THREE.QuadraticBezierCurve3(new V3(0, -h, -0.14), new V3(0, 0, 0.24), new V3(0, h, -0.14)); F.put(new THREE.TubeGeometry(c, 10, 0.016, 4), wood, { part: 4, pos: [x, y, z] }); limb([x, y - h, z - 0.14], [x, y + h, z - 0.14], 0.004, 0.004, '#d8cfb8', { part: 4 }); }
+  leg(-0.11, 1); leg(0.11, 2);
+  if (kind === 'archer') { man(0, 0, 0, 1); arms(0, 0, [-0.27, 1.28, 0.42], [0.18, 1.32, 0.24]); bow(-0.27, 1.28, 0.46, 0.86); F.put(new THREE.CylinderGeometry(0.06, 0.05, 0.55, 6), hide, { pos: [0.1, 1.2, -0.24], rot: [0.1, 0, -0.35] }); for (let i = 0; i < 4; i++) F.put(new THREE.BoxGeometry(0.02, 0.12, 0.02), '#d9d2c0', { pos: [0.18 + (i % 2) * 0.04, 1.52, -0.25 + (i >> 1) * 0.04], rot: [0.1, 0, -0.35] }); }
+  else if (kind === 'pike') { man(0, 0, 0, 0); kettle(0, 0); arms(0, 0, [-0.02, 1.26, 0.5], [0.26, 1.18, 0.1]); limb([0.34, 1.02, -0.5], [-0.3, 2.35, 3.6], 0.026, 0.018, wood, { part: 3 }); limb([-0.3, 2.35, 3.6], [-0.345, 2.44, 3.88], 0.035, 0.002, steel, { part: 3 }); }
+  else { man(0, 0, 0, 0); nasal(0, 0); arms(0, 0, [-0.26, 1.14, 0.26], [0.33, 1.2, 0.22]); limb([0.34, 0.3, 0.05], [0.32, 2.35, 0.42], 0.02, 0.016, wood, { part: 3 }); limb([0.32, 2.35, 0.42], [0.315, 2.62, 0.47], 0.042, 0.002, steel, { part: 3 }); shield(-0.36, 1.12, 0.24); }
+  return F.done();
+}
+
 export function groom(g) {
   const { horse, rider } = g, r = rng(5), rush = { value: 0 };
   for (const part of [horse.body, horse.neckPivot, horse.head, horse.tail, ...horse.legs.flatMap((L) => [L.hip, L.knee])]) for (const o of [...part.children]) if (o.isMesh) o.visible = false;
-  const base = C('#43271a'), dark = C('#140c09'), light = C('#6b4529'), white = C('#d8cfc2');
+  const base = C('#54321f'), dark = C('#140c09'), light = C('#7d5232'), white = C('#d8cfc2');
   const coat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.58, sheen: 0.35, sheenRoughness: 0.5, sheenColor: C('#8a6040') });
   const nz = makeNoise(4), shade = (c, st, q, d = 0) => { c.copy(base).lerp(light, clamp(0.35 + 0.35 * st + nz.fbm(q[1] * 3 + q[0], q[2] * 3, 2) * 0.25, 0, 0.8)).lerp(dark, d); };
   const add = (to, geo, mat = coat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; to.add(m); return m; };
@@ -551,7 +637,7 @@ export function dress(g, id, small) {
   const ring = world.root.children.find((o) => o.geometry && o.geometry.type === 'RingGeometry'); if (ring) { world.root.remove(ring); ring.geometry.dispose(); ring.material.dispose(); world.root.add(farRange(world, look, mood)); }
   plant(world, look, id); meadow(world, look, mood, small); river(world, mood); motes(world, id);
   rainSoft(world, id);
-  if (crowd) ranks(crowd, world, mood);
+  if (crowd) { ranks(crowd, world, mood); crowd.fireArrows.geometry.dispose(); crowd.fireArrows.geometry = new THREE.BoxGeometry(0.035, 0.035, 0.9); }
   world.root.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial && o.material.color.getHexString() === '5d5a62' && !o.userData.done) { o.userData.done = 1; detail(o.material, 'stone'); } });
   g.portal.group.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial && o.material.color.getHexString() === '6e6a66') detail(o.material, 'rock'); });
   return mood;
@@ -568,4 +654,18 @@ export function trunks(world, list) {
     const o = new THREE.Mesh(M.build(), m); m.side = THREE.DoubleSide; o.position.set(x, world.groundY(x, z) + 0.28, z); o.rotation.y = yaw; o.castShadow = o.receiveShadow = true; G.add(o);
   }
   world.root.add(G);
+}
+
+// More men, closer together, so the press of it reads from the hill.
+export const MEN = { ford: 1.45, longbow: 2, steppe: 2.1, pass: 1.75, home: 1 };
+export function muster(f, k) {
+  if (!f.hosts) return; const H = f.hosts;
+  if (f.id === 'ford') for (const [s, h] of H.entries()) {
+    for (const r of h.regiments) r.x *= r.role === 'rider' ? 0.82 : 0.72;
+    const foot = h.regiments.filter((r) => r.role === 'foot').slice(0, 5); for (const r of foot) h.regiments.push({ ...r, x: r.x + 32, z: r.z + (s ? 74 : -74) }); for (const r of h.reserves) r.x *= 0.72;
+  }
+  if (f.id === 'longbow') { const h = H[1]; for (const r of h.regiments.slice(0, 4)) h.regiments.push({ ...r, z: r.z + 60 }); }
+  if (f.id === 'steppe') { const h = H[0], hb = h.regiments.filter((r) => r.role === 'horsebow'); hb.slice(0, 6).forEach((r, i) => { const a = i / 6 * 6.283 + 0.5; h.regiments.push({ ...r, x: Math.sin(a) * 150, z: Math.cos(a) * 150, face: a + Math.PI / 2, circle: 150 + (i % 2) * 14 }); }); }
+  f.warmup = { ford: 38, longbow: 44, steppe: 18, pass: 42 }[f.id];
+  const n = (h) => h.regiments.reduce((a, r) => a + r.n, 0); f.maxMen = Math.round((n(H[0]) + n(H[1])) * 1.55 + 900);
 }

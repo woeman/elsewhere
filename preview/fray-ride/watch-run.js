@@ -1,7 +1,8 @@
 // Watch me play: the rides. ../shared/watch.js runs them; watch-look.js dresses the world for the camera.
 // The horse is ridden through the ordinary controls (a virtual controller): these lines only decide where to go.
 import * as THREE from 'three';
-import { hazeEverywhere, shape, groom, dress, trunks, Finish, shared } from './watch-look.js';
+import { hazeEverywhere, shape, groom, dress, trunks, camp, soldier, muster, MEN, Finish, shared } from './watch-look.js';
+import { LIVERIES } from './art.js';
 import { angDiff, clamp, lerp, smooth } from './noise.js';
 
 if (window.Watch) start(window.Watch);
@@ -9,7 +10,7 @@ if (window.Watch) start(window.Watch);
 function start(W) {
   const g = W.g, B = W.B, V3 = THREE.Vector3, P = g.P, small = innerWidth < 1000;
   W.css('.hud,#toasts,#title,#menu,#fade,#hurt,#debug,#bard{display:none!important}');
-  hazeEverywhere(); g.shape = shape;
+  hazeEverywhere(); g.shape = shape; g.soldier = soldier; g.muster = muster; g.men = (id) => MEN[id] * (small ? 0.55 : 1);
   const tack = groom(g), finish = new Finish(g.renderer), gy = (x, z) => g.world.groundY(x, z);
   let mood = null, white = 0;
 
@@ -20,6 +21,8 @@ function start(W) {
       g.load(id); mood = dress(g, id, small);
       trees = new Map(); const m = new THREE.Matrix4();
       for (const o of g.world.root.children) if (o.userData.kind === 'tree') for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); const x = m.elements[12], z = m.elements[14], k = (Math.floor(x / 12) * 4096) + Math.floor(z / 12); if (!trees.has(k)) trees.set(k, []); trees.get(k).push([x, z]); }
+      camp(g.world, id, LIVERIES[id] || [], (x, z) => !!near(x, z, 6));
+      for (const [x, z] of g.world.wCamp) { const k = (Math.floor(x / 12) * 4096) + Math.floor(z / 12); if (!trees.has(k)) trees.set(k, []); trees.get(k).push([x, z]); }
       const s = g.field.spawn; home = { x: s.x, z: s.z, yaw: s.yaw, px: g.portal.group.position.x, pz: g.portal.group.position.z };
     }
     white = 0; shotNow = null;
@@ -91,7 +94,7 @@ function start(W) {
   const F = (yaw, f, s, y, from = sub) => tmp.set(from.x + Math.sin(yaw) * f + Math.cos(yaw) * s, from.y + y, from.z + Math.cos(yaw) * f - Math.sin(yaw) * s).clone();
   const mid = () => { const a = g.army.hostCentre(0), b = g.army.hostCentre(1); return new V3((a.x + b.x) / 2, gy((a.x + b.x) / 2, (a.z + b.z) / 2), (a.z + b.z) / 2); };
   // where two regiments are actually at blows
-  function clash() { let b = null, bs = -1; for (const r of g.army.regs) { if (r.gone || r.alive < 30 || !r.target || r.kind > 2) continue; if (r.tDist > 45) continue; const s = r.alive + r.target.alive + W.rnd() * 120; if (s > bs) { bs = s; b = r; } } if (!b) return null; const x = (b.cx + b.target.cx) / 2, z = (b.cz + b.target.cz) / 2; return { p: new V3(x, b.onWall || b.target.onWall ? g.field.wall.top : gy(x, z), z), yaw: Math.atan2(b.target.cx - b.cx, b.target.cz - b.cz), r: b }; }
+  function clash() { let b = null, bs = -1; for (const r of g.army.regs) { if (r.gone || r.alive < 30 || !r.target || r.kind > 2 || r.onWall || r.target.onWall) continue; if (r.tDist > 45) continue; const s = r.alive + r.target.alive + W.rnd() * 120; if (s > bs) { bs = s; b = r; } } if (!b) return null; const x = (b.cx + b.target.cx) / 2, z = (b.cz + b.target.cz) / 2; return { p: new V3(x, b.onWall || b.target.onWall ? g.field.wall.top : gy(x, z), z), yaw: Math.atan2(b.target.cx - b.cx, b.target.cz - b.cz), r: b }; }
   const archers = () => { const L = g.army.regs.filter((r) => !r.gone && (r.kind === 1) && r.alive > 25 && !r.onWall); return L.length ? W.pick(L) : null; };
   const S = {
     // each: begin(o) keeps what it needs in o; frame(o,t,k) writes cam and look, returns the lens
@@ -100,14 +103,14 @@ function start(W) {
     side: { b(o) { o.s = W.rnd() < 0.5 ? 1 : -1; o.d = W.range(9, 13); }, f(o, t, k) { cam.copy(F(subYaw, lerp(-2.5, 3, k), o.s * o.d, 1.8)); look.copy(F(subYaw, lerp(1.4, 0.4, k), 0, 1.6)); return 36; } },
     front: { b(o) { o.s = W.range(-1, 1) > 0 ? 2.2 : -2.2; }, f(o, t, k) { cam.copy(F(subYaw, lerp(8.5, 5.6, k), o.s, 1.15)); look.copy(F(subYaw, -1, 0, 1.9)); return 42; } },
     pass: { b(o) { const v = Math.max(4, P.speed), q = ahead(v * Math.min(3.4, o.secs * 0.45)), n = ahead(v * 3.4 + 4), yaw = Math.atan2(n.x - q.x, n.z - q.z), s = W.rnd() < 0.5 ? 1 : -1; o.p = new V3(q.x + Math.cos(yaw) * 4.2 * s, 0, q.z - Math.sin(yaw) * 4.2 * s); o.p.y = Math.max(gy(o.p.x, o.p.z), g.field.water ?? -999) + 0.8; }, f(o, t, k) { cam.copy(o.p); look.set(sub.x, sub.y + 1.5, sub.z); return clamp(1000 / Math.max(16, cam.distanceTo(sub) * 1.5 + 6), 14, 50); } },
-    crane: { b(o) { o.s = W.range(-3, 3); }, f(o, t, k) { const u = smooth(0.05, 1, k); cam.copy(F(subYaw, lerp(-7, -20, u), o.s, lerp(1.6, 26, u))); const m = mid(); look.copy(F(subYaw, 10, 0, 1.6)).lerp(m, 0.35 * u); return 50; } },
+    crane: { b(o) { o.s = W.range(-3, 3); }, f(o, t, k) { const u = smooth(0.05, 1, k); cam.copy(F(subYaw, lerp(-6, -17, u), o.s, lerp(1.6, 11, u))); const m = mid(); look.copy(F(subYaw, 8, 0, 1.6)).lerp(m, 0.12 * u); return 46; } },
     orbit: { b(o) { o.a = subYaw + W.range(-1, 1) + Math.PI * 0.6; o.w = W.rnd() < 0.5 ? 1 : -1; }, f(o, t, k) { const a = o.a + o.w * t * 0.13; cam.set(sub.x + Math.sin(a) * 7.5, sub.y + 1.7, sub.z + Math.cos(a) * 7.5); look.set(sub.x, sub.y + 1.7, sub.z); return 40; } },
     // a long lens, the rider small against the hosts
-    epic: { b(o) { const m = mid(), a = Math.atan2(sub.x - m.x, sub.z - m.z) + W.range(-0.35, 0.35); o.p = new V3(sub.x + Math.sin(a) * 62, 0, sub.z + Math.cos(a) * 62); o.p.y = Math.max(gy(o.p.x, o.p.z), sub.y) + 7; }, f(o, t, k) { cam.copy(o.p); cam.x += t * 0.5; look.set(sub.x, sub.y + 2.5, sub.z); return 17; } },
+    epic: { b(o) { const m = mid(), a = Math.atan2(sub.x - m.x, sub.z - m.z) + W.range(-0.35, 0.35); o.p = new V3(sub.x + Math.sin(a) * 52, 0, sub.z + Math.cos(a) * 52); o.p.y = Math.max(gy(o.p.x, o.p.z) + 1.2, sub.y + 2.6); }, f(o, t, k) { cam.copy(o.p); cam.x += t * 0.5; look.set(sub.x, sub.y + 2.5, sub.z); return 15; } },
     duel: { b(o) { o.s = W.rnd() < 0.5 ? 2.4 : -2.4; o.y = Math.atan2(aimAt ? aimAt.x - sub.x : Math.sin(subYaw), aimAt ? aimAt.z - sub.z : Math.cos(subYaw)); }, f(o, t, k) { const y = aimAt ? Math.atan2(aimAt.x - sub.x, aimAt.z - sub.z) : o.y; o.y += angDiff(o.y, y) * Math.min(1, W.dt * 1.6); cam.copy(F(o.y, -8.2, o.s, 2.5)); look.copy(F(o.y, 26, 0, 1.2)); return 50; } },
     // the hosts, without him
     fight: { b(o) { const c = clash(); if (!c) return false; o.c = c; o.w = W.rnd() < 0.5 ? 1 : -1; o.h = W.range(1.9, 3.6); }, f(o, t, k) { const y = o.c.yaw + Math.PI / 2 * o.w; cam.copy(F(y, -15 + t * 0.7, lerp(-5, 5, k), o.h, o.c.p)); look.copy(o.c.p); look.y += 1.3; return 40; } },
-    sweep: { b(o) { const m = mid(); o.m = m; o.a = W.range(0, 6.28); o.w = W.rnd() < 0.5 ? 1 : -1; o.r = g.place === 'pass' ? 62 : W.range(85, 125); if (g.place === 'pass') { o.a = W.range(-0.5, 0.5); o.m = new V3(0, gy(0, 40), 34); } }, f(o, t, k) { const a = o.a + o.w * t * 0.035; cam.set(o.m.x + Math.sin(a) * o.r, 0, o.m.z + Math.cos(a) * o.r); cam.y = Math.max(gy(cam.x, cam.z), o.m.y) + lerp(30, 17, k); look.copy(o.m); return 44; } },
+    sweep: { b(o) { const m = mid(); o.m = m; o.a = W.range(0, 6.28); o.w = W.rnd() < 0.5 ? 1 : -1; o.r = W.range(50, 74); if (g.place !== 'steppe') { const c = clash(); if (c) o.m = c.p; else { let b = null; for (const r of g.army.regs) if (!r.gone && !r.onWall && (!b || r.alive > b.alive)) b = r; if (b) o.m = new V3(b.cx, gy(b.cx, b.cz), b.cz); } } else o.r = W.range(66, 90); if (g.place === 'pass') { o.a = W.range(-0.5, 0.5); o.r = 66; o.m = new V3(0, gy(0, 40) + 4, 30); } }, f(o, t, k) { const a = o.a + o.w * t * 0.035; cam.set(o.m.x + Math.sin(a) * o.r, 0, o.m.z + Math.cos(a) * o.r); cam.y = Math.max(gy(cam.x, cam.z), o.m.y) + lerp(24, 11, k); look.copy(o.m); return 44; } },
     volley: { b(o) { const r = archers(); if (!r) return false; o.r = r; o.s = W.range(-10, 10); }, f(o, t, k) { const c = new V3(o.r.cx, gy(o.r.cx, o.r.cz), o.r.cz); cam.copy(F(o.r.face, -21 + t * 0.6, o.s, 4.2, c)); look.copy(F(o.r.face, 40, 0, 10, c)); return 52; } },
     lines: { b(o) { const L = g.army.regs.filter((r) => !r.gone && r.alive > 40 && r.mode !== 'rout' && !r.onWall); if (!L.length) return false; o.r = W.pick(L); o.w = W.rnd() < 0.5 ? 1 : -1; }, f(o, t, k) { const c = new V3(o.r.cx, gy(o.r.cx, o.r.cz), o.r.cz); cam.copy(F(o.r.face, 11, o.w * (15 - t * 1.5), 1.7, c)); look.copy(F(o.r.face, -4, o.w * (6 - t * 1.5), 1.6, c)); return 42; } },
     wall: { b(o) { o.x = W.range(-40, 10); }, f(o, t, k) { const L = g.field.wall; cam.set(o.x + t * 1.6, L.top + 2.6, L.z - 1.2); look.set(o.x + t * 1.6 + 16, L.top - 2, L.z + 22); return 54; } },
@@ -116,7 +119,7 @@ function start(W) {
   };
   function force(n, secs) { shotNow = null; next = { n, secs }; }
   let next = null;
-  const solid = (p, r = 2.4) => !!near(p.x, p.z, r) && p.y - gy(p.x, p.z) < 11;
+  const solid = (p, r = 3.6) => !!near(p.x, p.z, r) && p.y - gy(p.x, p.z) < 11;
   function hidden() { // hill or tree between the lens and the rider
     for (let i = 1; i < 9; i++) { const u = i / 9, x = lerp(cam.x, sub.x, u), z = lerp(cam.z, sub.z, u), y = lerp(cam.y, sub.y + 1.5, u); if (y < gy(x, z) + 0.1) return true; if (u < 0.85 && y - gy(x, z) < 8 && near(x, z, 1.1)) return true; }
     return false;
@@ -144,15 +147,17 @@ function start(W) {
     if (!shotNow || shotNow.t >= shotNow.secs) shotNow = choose();
     const o = shotNow; let fov = S[o.n].f(o, o.t, clamp(o.t / o.secs, 0, 1)); o.t += dt;
     const h = 0.018 * (noRider[o.n] ? 1.6 : 1), w = W.time; cam.x += Math.sin(w * 1.1) * h; cam.y += Math.sin(w * 1.7 + 2) * h; look.y += Math.sin(w * 0.9) * h * 2; clampCam();
-    const bad = solid(cam, 1.7) || (!noRider[o.n] && hidden()); blind = bad ? blind + dt : 0; if (blind > 0.7 && o.t > 1.5) { o.t = o.secs; }
+    const bad = solid(cam, 2.6) || (!noRider[o.n] && hidden()); blind = bad ? blind + dt : 0; if (blind > 0.7 && o.t > 1.5) { o.t = o.secs; }
     camera.position.copy(cam); camera.up.set(0, 1, 0); camera.lookAt(look);
     if (camera.aspect < 1) fov = Math.min(74, fov * 1.5); camera.fov = fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     dust(dt);
   }
+  // a little light bounced back from behind the lens, so a horse against the sun still shows its coat
+  const fill = new THREE.DirectionalLight('#dfe8f4', 0.9); g.scene.add(fill, fill.target);
   // Dust and smoke over the press, so the size of it shows from far off.
   let dustT = 0; const dustC = {};
   function dust(dt) {
-    if ((dustT -= dt) > 0 || !g.army) return; dustT = 0.07; const id = g.place, c = dustC[id] ||= new THREE.Color({ ford: '#b9b7a8', longbow: '#b3a58c', steppe: '#dcb27a', pass: '#6a5560' }[id]);
+    if ((dustT -= dt) > 0 || !g.army) return; dustT = 0.07; if (Math.random() < 0.6 && g.world.wFires?.length) { const f = W.pick(g.world.wFires); if (f.distanceTo(g.camera.position) < 260) g.fx.fireSmoke(f); } const id = g.place, c = dustC[id] ||= new THREE.Color({ ford: '#b9b7a8', longbow: '#b3a58c', steppe: '#dcb27a', pass: '#6a5560' }[id]);
     const r = W.pick(g.army.regs); if (r.gone || r.alive < 20 || r.onWall) return; const busy = r.mode === 'charge' || r.mode === 'melee' || r.mode === 'circle' || r.mode === 'assault'; if (!busy && Math.random() < 0.7) return;
     const x = r.cx + (Math.random() - 0.5) * 26, z = r.cz + (Math.random() - 0.5) * 16; g.fx.smoke.emit(x, gy(x, z) + 1, z, (Math.random() - 0.5) * 1.5 + 0.6, 0.5, (Math.random() - 0.5), c, id === 'steppe' ? 9 : 6, 5 + Math.random() * 3, { grow: 1.7, drag: 0.4, alpha: id === 'steppe' ? 0.2 : 0.1 });
   }
@@ -163,6 +168,7 @@ function start(W) {
     // the shadow map follows what is in frame, on whole texels so edges stay still
     const c = d.multiplyScalar(48).add(camera.position), R = 72, u = R * 2 / s.shadow.mapSize.x * 8; c.x = Math.round(c.x / u) * u; c.z = Math.round(c.z / u) * u; c.y = gy(c.x, c.z);
     const L = s.shadow.camera; if (L.right !== R) { L.left = L.bottom = -R; L.right = L.top = R; L.near = 20; L.far = 700; L.updateProjectionMatrix(); s.shadow.bias = -0.0007; s.shadow.normalBias = 0.35; if (!small) { s.shadow.mapSize.set(4096, 4096); s.shadow.map?.dispose(); s.shadow.map = null; } }
+    fill.position.copy(camera.position); fill.target.position.copy(sub); fill.target.updateMatrixWorld(); fill.intensity = g.place === 'pass' ? 0.7 : 1.1;
     s.position.copy(c).addScaledVector(g.world.sunDir, 300); s.target.position.copy(c); s.target.updateMatrixWorld();
     finish.draw(scene, camera, mood, g.world.sunDir, W.time, white);
   };
@@ -193,7 +199,7 @@ function start(W) {
     path: () => [[...out(-6), 1], [...out(14), 1], [...out(34), 2], [-222, -150, 3], [-262, -100, 3], [-330, -92, 3], [-400, -130, 3, 'log'], [-452, -190, 3], [-455, -262, 2], [-400, -318, 3], [-330, -322, 3, 'log'], [-250, -300, 4], [-160, -262, 4], [-70, -222, 4, 'log'], [20, -190, 4], [110, -176, 4], [200, -196, 3], [262, -226, 3], [330, -210, 3], [380, -170, 2]],
     shots: [['front', 9], ['crane', 11], ['side', 8], ['pass', 7], ['epic', 8], ['low', 7], ['sweep', 9], ['chase', 7]], pool: ['side', 'pass', 'low', 'epic', 'front', 'orbit', 'sweep', 'crane', 'fight', 'chase'] };
   const ford2 = { at: 'ford', title: 'Through the water', secs: 150, leave: 1,
-    path: () => [[-420, -90, 3], [-380, -40, 4], [-342, -12, 4], [-318, 14, 3], [-300, 46, 3], [-322, 96, 4], [-300, 160, 4], [-200, 186, 4], [-100, 176, 4, 'log'], [0, 178, 4], [100, 182, 4], [220, 176, 4], [316, 130, 4], [330, 70, 4], [318, 24, 3], [300, -14, 3], [290, -60, 4], [250, -140, 4], [130, -170, 4], [0, -168, 4], [-110, -176, 4], [-172, -170, 4], ...back()],
+    path: () => [[-420, -90, 3], [-380, -40, 4], [-342, -12, 4], [-318, 14, 3], [-300, 46, 3], [-322, 96, 4], [-280, 158, 4], [-200, 170, 4], [-110, 192, 4], [-40, 184, 4, 'log'], [40, 172, 4], [110, 178, 4], [220, 170, 4], [316, 130, 4], [330, 70, 4], [318, 24, 3], [300, -14, 3], [290, -60, 4], [250, -140, 4], [130, -164, 4], [0, -166, 4], [-90, -172, 4], [-172, -178, 4], ...back()],
     shots: [['pass', 7], ['low', 8], ['side', 7], ['lines', 7], ['chase', 7], ['duel', 1], ['sweep', 8], ['epic', 8], ['fight', 8]], pool: ['side', 'low', 'pass', 'front', 'epic', 'fight', 'lines', 'volley', 'crane', 'sweep'],
     magic: [{ t: 34, s: 'fire', max: 130 }, { t: 58, s: ['thunder', 'fire'], max: 130 }] };
   const wood1 = { at: 'longbow', title: 'Hollowmere Wood', say: 'Hollowmere Wood, in the rain', secs: 140, arrive: 1,
