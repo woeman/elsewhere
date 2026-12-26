@@ -1,0 +1,33 @@
+// The Long Comet: an old iron heart in ice, and a tail that curls for a hundred and fifty kilometres. Fly inside it.
+import * as THREE from 'three';
+import { KM, V, rng, stone, uni, HEAD, halo, ball, geo, fbmC } from './kit.js';
+import { LOGV, LOGF } from '../shaders.js';
+
+export const tailAt = (u, out) => { const a = u * 2.7, r = 48 * KM * (1 + u * 0.55); return out.set(r * (1 - Math.cos(a)) - u * 12 * KM, 11 * KM * Math.sin(a * 1.55) + u * 8 * KM, r * Math.sin(a)); };
+export const tailR = (u) => 1500 + 14500 * Math.pow(u, 0.8);
+const TAIL = `vec3 tailAt(float u){ float a = u * 2.7, r = 48000.0 * (1.0 + u * 0.55); return vec3(r * (1.0 - cos(a)) - u * 12000.0, 11000.0 * sin(a * 1.55) + u * 8000.0, r * sin(a)); } float tailR(float u){ return 1500.0 + 14500.0 * pow(u, 0.8); }
+  void frame(float u, out vec3 P, out vec3 A, out vec3 B2){ P = tailAt(u); vec3 T = normalize(tailAt(u + 0.004) - P); A = normalize(cross(vec3(0.0, 1.0, 0.1), T)); B2 = cross(T, A); }`;
+export function comet(at, q) {
+  const g = new THREE.Group(); g.position.copy(at); g.quaternion.copy(q);
+  const R = 2300, b = ball(44), p = new Float32Array(b.count * 3), ax = new Float32Array(b.count * 2);
+  for (let i = 0; i < b.count; i++) { const x = b.dirs[i * 3], y = b.dirs[i * 3 + 1], z = b.dirs[i * 3 + 2], n = fbmC(x * 0.3 + 0.2, y * 0.3, z * 0.3, 5, 3), h = 0.6 + 0.75 * n * (1 + 0.35 * x); p.set([x * h * R * 1.25, y * h * R * 0.8, z * h * R], i * 3); ax[i * 2 + 1] = 0.4 + n * 0.7; }
+  const ng = geo({ position: [p, 3], aux: [ax, 2] }, b.index); ng.computeVertexNormals();
+  const core = new THREE.Mesh(ng, stone({ a: [0.16, 0.2, 0.25], b: [0.05, 0.055, 0.075], scale: 1 / 2600, bump: 0.7, amb: [0.06, 0.16, 0.24], rim: [0.25, 0.8, 1.0], glowAt: at.clone(), extra: `float ice = smoothstep(0.52, 0.75, texture(uN3, P * 0.7).a); col += vec3(0.08, 0.55, 0.8) * ice * (0.15 + 0.6 * pow(1.0 - max(dot(N, Vw), 0.0), 2.0)); float jt = smoothstep(0.78, 0.95, texture(uN3, P * 1.6 + 0.2).a); col += vec3(0.6, 1.0, 1.2) * jt * 1.6;` }));
+  core.frustumCulled = false; g.add(core);
+  // Shells of streaming light, one inside another.
+  const nu = 180, nv = 40, uv = [], idx = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { uv.push(i / nu, j / nv, 0); if (i < nu && j < nv) { const k = i * (nv + 1) + j; idx.push(k, k + 1, k + nv + 1, k + 1, k + nv + 2, k + nv + 1); } }
+  const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(uv, 3)); tg.setIndex(idx);
+  [[1.0, 0.0, [0.16, 0.2, 0.95], [0.5, 0.08, 0.7]], [0.68, 0.33, [0.05, 0.6, 0.95], [0.2, 0.2, 1.0]], [0.4, 0.61, [0.25, 0.95, 1.0], [0.1, 0.45, 1.0]], [0.16, 0.85, [0.85, 1.0, 1.0], [0.3, 0.75, 1.0]]].forEach(([k, s, c0, c1]) => {
+    const m = new THREE.Mesh(tg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: uni({ uK: k, uS: s, uC0: new THREE.Color(...c0), uC1: new THREE.Color(...c1) }),
+      vertexShader: `#include <common>\n${LOGV}\nprecision highp sampler3D; uniform sampler3D uN3; uniform float uK, uS, uTime; varying vec2 vU; varying vec3 vN; varying vec3 vV; ${TAIL} void main(){ float u = position.x, a = position.y * 6.2831853 + u * 5.0 * (0.5 + uS); vU = position.xy; vec3 P, A, B2; frame(u, P, A, B2); float n = textureLod(uN3, vec3(cos(a) * 0.3, sin(a) * 0.3, u * 1.3 - uTime * 0.012 + uS), 0.0).r; float r = tailR(u) * uK * (0.55 + 0.95 * n); vec3 d = A * cos(a) + B2 * sin(a); vec3 p = P + d * r; vN = normalize(mat3(modelMatrix) * d); vV = normalize(cameraPosition - (modelMatrix * vec4(p, 1.0)).xyz); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);\n#include <logdepthbuf_vertex>\n}`,
+      fragmentShader: `${HEAD}\nuniform float uK, uS; uniform vec3 uC0, uC1; varying vec2 vU; varying vec3 vN; varying vec3 vV; void main(){\n#include <logdepthbuf_fragment>\nfloat a = vU.y * 6.2831853; vec2 c = vec2(cos(a), sin(a)); float u = vU.x; float s = texture(uN3, vec3(c * 0.9, u * 0.9 - uTime * 0.03 + uS)).a, f = texture(uN3, vec3(c * 3.1, u * 1.6 - uTime * 0.055)).b, big = texture(uN3, vec3(c * 0.35, u * 1.4 - uTime * 0.01 + uS)).r; float strand = pow(smoothstep(0.42, 0.92, s * 0.75 + f * 0.36), 1.7) * smoothstep(0.25, 0.65, big); float edge = pow(1.0 - abs(dot(normalize(vN), vV)), 1.4); float fade = smoothstep(0.0, 0.012, u) * pow(1.0 - u, 1.25); vec3 k = mix(uC0, uC1, smoothstep(0.05, 0.7, u)); k = mix(k, vec3(0.85, 0.12, 0.65), smoothstep(0.45, 1.0, u) * 0.6); gl_FragColor = vec4(k * k * (strand * 0.95 + edge * 0.16 + 0.03) * fade * (1.0 + 0.35 * exp(-u * 9.0)) * smoothstep(-0.02, 0.09, u) * uSpaceK, 1.0); }` }));
+    m.frustumCulled = false; m.renderOrder = 6; g.add(m);
+  });
+  // Ice, streaming down the tail.
+  const N = 6500, rd = rng(3), dp = new Float32Array(N * 3), dd = new Float32Array(N * 4); for (let i = 0; i < N; i++) { dp.set([rd(), rd(), Math.sqrt(rd())], i * 3); const big = i < 300; dd.set([big ? 900 + rd() * 1700 : 6 + 20 * rd() * rd(), big ? 0.02 + rd() * 0.025 : 0.7 + 2.5 * Math.pow(rd(), 3), rd(), rd()], i * 4); }
+  const pg = geo({ position: [dp, 3], dat: [dd, 4] }), pm = new THREE.Points(pg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: uni({}),
+    vertexShader: `#include <common>\n${LOGV}\nattribute vec4 dat; uniform float uTime, uPix, uSpaceK; varying vec3 vC; ${TAIL} void main(){ float u = fract(position.x + uTime * (0.0016 + dat.w * 0.0014)); u = u * u * 0.4 + u * 0.6; float a = position.y * 6.2831853 + u * 7.0; vec3 P, A, B2; frame(u, P, A, B2); vec3 p = P + (A * cos(a) + B2 * sin(a)) * tailR(u) * position.z * 0.95; vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv; float d = length(mv.xyz), s = dat.x / d / uPix; gl_PointSize = clamp(s, 1.6, 380.0); vC = mix(vec3(0.5, 0.95, 1.0), vec3(0.7, 0.45, 1.0), smoothstep(0.2, 0.9, u)) * dat.y * min(1.0, s * s * 0.5 + 0.12) * pow(1.0 - u, 0.8) * smoothstep(20.0, 120.0, d) * uSpaceK;\n#include <logdepthbuf_vertex>\n}`,
+    fragmentShader: `#include <common>\n${LOGF}\nvarying vec3 vC; void main(){\n#include <logdepthbuf_fragment>\nfloat r = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vC * pow(max(0.0, 1.0 - r), 2.0), 1.0); }` })); pm.frustumCulled = false; pm.renderOrder = 7; g.add(pm);
+  g.add(halo(17 * KM, `float a = atan(q.y, q.x); float ry = texture(uN3, vec3(cos(a) * 1.1, sin(a) * 1.1, uTime * 0.01)).a; c = vec3(0.25, 0.75, 1.0) * pow(1.0 - r, 4.0) * (0.2 + 0.7 * ry) + vec3(0.8, 1.0, 1.0) * pow(1.0 - r, 22.0) * 1.8;`));
+  return { group: g, q, name: 'The Long Comet', reach: 165 * KM, core: 40 * KM, light: [0.35, 0.8, 1.0], power: 1.0, solids: [{ c: V(), r: R * 1.05 }], R, tailAt, tailR };
+}

@@ -37,8 +37,53 @@ Press H in the page for the full control list.
 | `radio.js` | The cockpit radio: old-radio sound chain, static and whistle between stations, live-composed placeholder stations. |
 | `world.js` | Sky, planet, sea, islands, cloud deck, ozone layer, aurora, giant, pad and quarters. |
 | `shaders.js` | The atmosphere model (single Rayleigh and Mie scattering) shared by every surface. |
-| `ship.js` | The Rebethan stand-in, engine flames, heat sheath, and loading the real model. |
+| `ship.js` | The Rebethan stand-in, the cabin seen from the seat, engine flames, heat sheath, and loading the real model. |
+| `cosmos.js` | The deep sky (nebulas, dust lanes, star clouds), painted once into a cube map as the page loads, and the shared 3D noise. |
+| `sights.js`, `sights/` | The places beyond the Veil (see below). `sights/kit.js` holds the shared stone, glow and dust. |
+| `watch.js` | The runs that fly themselves (see below). |
 | `main.js` | Flight, camera, input, HUD, sound effects. |
+
+## The sights
+
+Eleven places, all in the normal game too. Each is named on screen the first time you fly up to it, and shows
+as a bright star from far off. Positions are in kilometres in `AT` at the top of `sights.js`; the page works
+out of a planet 30 km in radius.
+
+| Sight | What it is |
+|---|---|
+| The Reaching Hand | A drowned colossus's hand out of the sea, on the climb |
+| The Veil | Curtains of light at the edge of space |
+| The Broken Moon | A cracked moon with a molten heart, shedding a river of rubble |
+| The Drowned Cathedral | A lit gothic ruin on a black lake that pours off its own edge |
+| The Sleeper | A stone giant asleep round a small moon, breathing, its dreams streaming away |
+| The Leviathan | A living, light-veined beast of the deep that swims a slow circle |
+| The Long Comet | A splitting ice heart with a long double tail |
+| The Well | A black hole with its disc, bending the sky and everything behind it |
+| The Torn Canyon | A gorge through a glowing cloud, with lightning in the walls |
+| The Orrery Gate | Turning brass rings and a tunnel that comes out at The Eye |
+| The Eye | A nebula with an iris that watches the ship |
+
+One sight is built per frame after the page opens and then kept; only those in view are drawn. Flying near a
+solid one nudges the ship round it instead of through it. The giant and the hand are carved offline by
+`CELL=0.018 node sights/carve.mjs`, which writes `sights/giant.bin` and `sights/hand.bin` (about 3.6 MB in all).
+
+In space the ship now answers the stick faster at low speed, and the page lowers its drawing resolution by
+itself if frames run slow. `?sky=256` paints a small, quick sky and holds the resolution still, for tests.
+
+## Runs that fly themselves
+
+Open with `?watch=1` (`preview/shared/watch.js` has all the options). No title, prompts, HUD or hints.
+
+| Address | Run | Length | Chapters |
+|---|---|---|---|
+| `?watch=1&style=long` | The long way round | about 18 min | lift-off, the hand, the Veil, Leviathan, cathedral, Sleeper, rubble river, moon's heart, comet, Well, canyon, gate, Eye, home |
+| `?watch=1&style=burn` | Full burn | about 3.5 min | river, heart, canyon, Well, Eye, all at speed |
+| `?watch=1&style=drift` | Adrift | about 4 min | wide, slow shots: sunrise on the rim, Sleeper, Leviathan, lake, Well |
+| `?watch=1&style=cockpit` | From the seat | about 3 min | through the Veil, the river, the nave and the tunnel from inside the cabin |
+
+Add `&chapter=n` (from 0) to play one chapter by itself. The ship is really flown: `watch.js` steers it
+through the same virtual controller a player would use. It is only placed somewhere new in the dark between
+chapters.
 
 ## The real Rebethan
 
@@ -62,7 +107,8 @@ Headless Chrome with software WebGL (no GPU): every shader compiles; screenshots
 low over the sea, in and above the cloud deck, at the ozone layer, at the Veil, at 20 km and 80 km
 looking back, at all four times of day; a scripted climb reaches the Veil in about 35 s with boost;
 the radio starts, tunes and seeks without errors. Not tested: a real controller, real speakers, frame
-rate on a real GPU, and a real Rebethan.glb.
+rate on a real GPU, and a real Rebethan.glb. The sights and the runs were checked the same way, chapter by
+chapter, on the same software renderer.
 
 ## Unity port (claude/unity-polish-round2)
 
