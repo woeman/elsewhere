@@ -5,7 +5,7 @@ const EASY = ['Ollie', 'Kickflip', 'Heelflip', 'Nollie'], HARD = ['Tre flip', 'L
 
 export function makeStyles(W, film, shots, cs, sees) {
   const g = W.g, park = g.park, F = B.features(park), tune = g.tuning, tape = film.tape, R = W.rnd, pick = W.pick;
-  let h = B.hands(), plan = null, run = null, used = {}, shotName = '', cutAt = 0, cfg = {}, film0 = 0, queue = [], tries = 0, script = [], bailing = 0, retry = null, replay = null, log = [], shotT = 0, lastRun = '', still = 0, openFor = 0, lastReplay = 0, seen = 0;
+  let h = B.hands(), plan = null, run = null, used = {}, shotName = '', cutAt = 0, cfg = {}, film0 = 0, queue = [], tries = 0, script = [], bailing = 0, retry = null, replay = null, log = [], shotT = 0, lastRun = '', still = 0, openFor = 0, lastReplay = 0, seen = 0, thinking = 0;
   film.tick = (s, gs, a) => tape.add(s, gs, a.steer, a.ry);
   // the picture runs a moment behind the skating
   film.paint = dt => {
@@ -14,7 +14,7 @@ export function makeStyles(W, film, shots, cs, sees) {
     else { const goal = tape.time - film.LAG; let d = dt * film.rate; if (film.rate > 0) { const e = goal - film.time; d = Math.max(0, d + clamp(e, -.4, .4) * Math.min(1, dt * 5)); } else if (bailing) d = dt * .8; film.time += d; film.dtFilm = d; }
     film.frame(dt); W.shoot(film.cam, dt);
   };
-  const setShot = (name, fn) => { shotName = name; film.shot = fn; film.cut = true; cs.seed = R() * 50; shotT = 0; log.push([W.time.toFixed(1), name]); };
+  const setShot = (name, fn) => { shotName = name; film.shot = fn; film.cut = true; cs.seed = R() * 50; shotT = 0; log.push([W.time.toFixed(1), name]); if (log.length > 60) log.shift(); };
   const newer = (list, tag) => { let best = null, bs = 1e9; for (const x of list) { const u = (used[tag + x] ?? -50) + R() * (cfg.loose || 7); if (u < bs) { bs = u; best = x; } } return best; };
   const mark = (x, tag) => { used[tag + x] = tries; };
 
@@ -25,19 +25,22 @@ export function makeStyles(W, film, shots, cs, sees) {
     const a = newer(zone1, 'a' + d), b = newer(zone2, 'b' + d), grind = f => { const inn = newer(t1, 'in'), out = newer(R() < (cfg.hard ?? .3) ? t2 : t1, 'out'); return { grind: f, in: inn, out, hold: W.range(.62, .86) }; }, flat = at => ({ flat: newer(R() < (cfg.hard ?? .3) ? t2 : t1, 'f'), at });
     const one = a === 'flat' ? flat(d > 0 ? W.range(3, 8) : W.range(9, 5)) : grind(a), two = b === 'flat' ? flat(d > 0 ? W.range(15, 19) : W.range(20, 16)) : b === 'low' ? grind('low') : { gap: b, trick: newer(R() < (cfg.hard ?? .3) ? t2 : t1, 'g') };
     if (d > 0) { if (R() < .3 && a !== 'long' && a !== 'flat') moves.push(flat(-1.2)); moves.push(one, two); } else moves.push(two, one);
-    const wall = R() < (cfg.air ?? .6) ? newer(cfg.walls || ['Ollie', 'Kickflip', 'Heelflip', 'Ollie', 'Tre flip'], 'w') : '';
+    const wall = '';
     const next = script[0] && script[0].dir === -d ? script[0].from : undefined;
     return { dir: d, moves, wall, endX: next ?? W.range(-2.1, 2.1), a, b };
   }
   function choose(d) {
-    const s = g.s; let n = 0;
-    if (script.length && tries >= (script[0].after ?? 1)) { const r = { ...script[0], dir: d }; if (script[0].dir === d) { script.shift(); const f = r.bail ? B.findBail(s, r, park, tune, { pushT: h.pushT }) : B.find(s, r, park, tune, { pushT: h.pushT }); if (f) return take(f, r); if ((r.tried = (r.tried || 0) + 1) < 4) script.unshift(r); } }
-    while (n++ < 9) { const r = dream(d, s), f = B.find(s, r, park, tune, { pushT: h.pushT }); if (f) return take(f, r); }
-    for (const x of [1, -1, 0, 2, -2]) { const r = { dir: d, moves: [{ flat: pick(EASY), at: d > 0 ? 3 : 13 }], wall: '', endX: x }, f = B.find(s, r, park, tune, { pushT: h.pushT }); if (f) return take(f, r); }
+    const s = g.s; let n = 0; thinking++;
+    if (thinking === 1 && script.length && tries >= (script[0].after ?? 1)) { const r = { ...script[0], dir: d }; if (script[0].dir === d) { script.shift(); const f = r.bail ? B.findBail(s, r, park, tune, { pushT: h.pushT }) : B.find(s, r, park, tune, { pushT: h.pushT }); if (f) return take(f, r); if ((r.tried = (r.tried || 0) + 1) < 4) script.unshift(r); } }
+    // over the coping needs all the speed there is: one trick on the flat and a lot of foot, or just foot
+    if (thinking === 1 && !cfg.cruise && !(script[0] && script[0].dir === -d) && R() < (cfg.air ?? .4)) for (const k of [1, 0]) { const r = { dir: d, moves: k ? [{ flat: newer(cfg.tricks || EASY, 'f'), at: d > 0 ? W.range(1, 9) : W.range(20, 12) }] : [], wall: newer(cfg.walls || ['Ollie', 'Kickflip', 'Heelflip', 'Ollie', 'Tre flip'], 'w'), endX: W.range(-1.6, 1.6) }, f = B.find(s, r, park, tune, { pushT: h.pushT }); if (f && (k || (run && !run.wall))) return take(f, r); }
+    while (n++ < 2) { const r = dream(d, s), f = B.find(s, { ...r, wall: '' }, park, tune, { pushT: h.pushT }); if (f) return take(f, r); }
+    if (thinking < 7) return;                      // sleep on it for a frame
+    for (const x of W.shuffle([1, -1, 0, 2, -2])) { const r = { dir: d, moves: [{ flat: newer(EASY, 'f'), at: d > 0 ? W.range(1, 4) : W.range(14, 11) }], wall: '', endX: x }, f = B.find(s, r, park, tune, { pushT: h.pushT }); if (f) return take(f, r); }
     take({ run: { dir: d, moves: [], wall: '', endX: 0 }, nudge: [] }, { dir: d, moves: [] });
   }
   function take(f, r) {
-    run = f.run; run.bail = r.bail; run.film = r.film; run.slow = r.slow ?? R() < (cfg.slow || 0); run.replay = r.replay; tries++; const s = g.s; run.start = { x: s.x, z: s.z, yaw: s.yaw, v: s.v }; run.nudge = f.nudge; run.T = tape.time; run.path = f.path || []; plan = B.build(park, run, s, f.nudge);
+    thinking = 0; run = f.run; run.bail = r.bail; run.film = r.film; run.slow = r.slow ?? R() < (cfg.slow || 0); run.replay = r.replay; tries++; const s = g.s; run.start = { x: s.x, z: s.z, yaw: s.yaw, v: s.v }; run.nudge = f.nudge; run.T = tape.time; run.path = f.path || []; plan = B.build(park, run, s, f.nudge);
     if (r.a) { mark(r.a, 'a' + r.dir); mark(r.b, 'b' + r.dir); } for (const m of run.moves) { if (m.in) mark(m.in, 'in'); if (m.out) mark(m.out, 'out'); if (m.flat) mark(m.flat, 'f'); if (m.gap) mark(m.trick, 'g'); } if (run.wall) mark(run.wall, 'w'); frame(run);
   }
 
@@ -88,6 +91,7 @@ export function makeStyles(W, film, shots, cs, sees) {
     if (!plan || (back && !s.quarterAir && s.mode === 'roll')) choose(Math.cos(s.yaw) >= 0 ? 1 : -1);
     // stuck: never on camera for long
     still = s.v < .5 && !C.quarterAt(park, s.x, s.z) ? still + dt : 0; if (still > 1.6 && W.dark() < .01) { still = 0; W.cut(() => { set({ x: 0, z: -3, yaw: 0, v: 6 }); shotName = ''; }); }
+    if (!plan) return;
     B.ride(s, plan, h, dt * film.rate, { park });
     W.stick(h.steer, 0); W.look(h.rx, h.ry); W.press(W.B.A, h.push ? 1 : 0); if (h.key) W.tapKey(B.KEYS[h.key], .07);
     // slow the best ones down a little
@@ -103,14 +107,14 @@ export function makeStyles(W, film, shots, cs, sees) {
   const O = { river: [[-12.8, 2.2, -11], [-12.2, 2.6, -6], [4, 1.8, 14], [5, 2.2, 16], 50, 5.5], street: [[-6, .5, -7.5], [-3.4, .8, -7.6], [0, 2.4, 30], [1, 2.6, 30], 54, 4.5], deck: [[2.6, 5.2, 31.4], [1.4, 4.6, 31.2], [0, 1.2, 6], [1.5, 1.4, 4], 56, 5], sun: [[-7.4, .34, 14], [-7.0, .5, 10], [12, 2.6, 17], [12, 2.8, 14], 48, 3.4], high: [[-9, 9.5, -12], [-6, 8, -10], [1, .5, 12], [1, .8, 14], 52, 5.5] };
   return {
     session: { title: 'A session', chapters: [
-      chapter('Warm-up', 'dawn', { ...south, v: 4 }, { secs: 78, say: 'A session at Skate Lab', open: O.river, paper: 7, hard: .05, air: .25, tricks: EASY, zone1: ['flat', 'ledge', 'flat', 'short'], zone2: ['bank', 'flat', 'stairs', 'low'], lens: MIX }),
+      chapter('Warm-up', 'dawn', { ...south, v: 4 }, { secs: 78, say: 'A session at Skate Lab', open: O.river, paper: 7, hard: .05, air: .15, tricks: EASY, zone1: ['flat', 'ledge', 'flat', 'short'], zone2: ['bank', 'flat', 'stairs', 'low'], lens: MIX }),
       chapter('Ledges', 'day', south, { secs: 78, open: O.street, zone1: ['ledge', 'ledge', 'long'], zone2: ['low', 'bank', 'low', 'stairs'], hard: .3, lens: MIX, replays: 26 }),
       chapter('Rails', 'gold', west, { secs: 84, open: O.sun, zone1: ['long', 'short', 'long', 'short'], zone2: ['bank', 'stairs', 'low'], hard: .4, lens: MIX, script: [{ ...tre, bail: true }], replays: 24 }),
       chapter('The stairs', 'gold', north, { secs: 80, say: 'Again', zone1: ['flat', 'ledge', 'short'], zone2: ['stairs', 'stairs', 'bank'], hard: .5, lens: MIX, script: [{ ...up, bail: true }], replays: 24 }),
-      chapter('Quarter pipes', 'dusk', south, { secs: 82, say: 'Last light', open: O.sun, air: 1, hard: .4, lens: ['vista', 'fish', 'chase', 'stand', 'lead', 'drone', 'long'], walls: ['Ollie', 'Kickflip', 'Heelflip', 'Tre flip', 'Ollie', 'Hardflip', 'Laser flip'], replays: 30 }),
-      chapter('Night lines', 'night', south, { secs: 110, open: O.deck, hard: .6, air: .8, lens: MIX, slow: .2, replays: 28 })
+      chapter('Quarter pipes', 'dusk', { ...south, v: 8.3 }, { secs: 82, say: 'Last light', open: O.sun, air: .85, hard: .45, zone1: ['flat', 'flat', 'short', 'flat', 'ledge'], zone2: ['flat', 'flat', 'bank', 'stairs'], lens: ['vista', 'fish', 'chase', 'stand', 'lead', 'drone', 'long'], walls: ['Ollie', 'Kickflip', 'Heelflip', 'Tre flip', 'Ollie', 'Hardflip', 'Laser flip'], replays: 30 }),
+      chapter('Night lines', 'night', south, { secs: 110, open: O.deck, hard: .6, air: .4, lens: MIX, slow: .2, replays: 28 })
     ] },
-    line: { title: 'One line', chapters: () => [chapter('One line', W.pick(['dusk', 'gold', 'night']), south, { secs: 105, say: 'One line', hard: .65, air: .9, slow: .16, lens: ['fish', 'chase', 'dolly', 'fish', 'lead', 'drone', 'tail', 'stand', 'over'] })] },
+    line: { title: 'One line', chapters: () => [chapter('One line', W.pick(['dusk', 'gold', 'night']), south, { secs: 105, say: 'One line', hard: .65, air: .5, slow: .16, lens: ['fish', 'chase', 'dolly', 'fish', 'lead', 'drone', 'tail', 'stand', 'over'] })] },
     close: { title: 'Close', chapters: [
       chapter('Close', 'gold', south, { secs: 62, hard: .6, lens: LOW, replays: 9, air: .5 }), chapter('Close, wet', 'night', south, { secs: 62, hard: .6, lens: LOW, replays: 9, air: .5 })] },
     cruise: { title: 'The morning paper', chapters: [

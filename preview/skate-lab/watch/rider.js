@@ -3,11 +3,11 @@
 // the pop, feet go looking for the bolts before the landing.
 import * as THREE from '../../pale-ski/vendor/three.module.min.js';
 import { GLTFLoader } from '../../pale-ski/vendor/GLTFLoader.js';
-import { V } from './look.js';
+import { V, U } from './look.js';
 const C = window.SkateCore, clamp = C.clamp, wrap = C.wrap, PI = Math.PI;
 const sm = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t, bump = (x, a, b, c) => sm((x - a) / (b - a)) * (1 - sm((x - b) / (c - b)));
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), qx = a => new THREE.Quaternion().setFromAxisAngle(v3(1, 0, 0), a), qy = a => new THREE.Quaternion().setFromAxisAngle(v3(0, 1, 0), a), qz = a => new THREE.Quaternion().setFromAxisAngle(v3(0, 0, 1), a);
-export const SKIN = m => { const old = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { old && old.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a=.5;'); }; m.customProgramCacheKey = (k => () => k + 'skin' + m.type)(old ? old.toString().length : 0); return m; };
+export const SKIN = m => { const old = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { old && old.call(m, s, r); if (/Flannel/.test(m.name)) { s.uniforms.uMid = U.uMid; s.uniforms.uHor = U.uHor; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uMid,uHor;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=max(diffuseColor.rgb,vec3(.02,.05,.055))*(uMid+uHor)*.16;'); } s.fragmentShader = s.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\nif(!(gl_FragColor.r+gl_FragColor.g+gl_FragColor.b<1e5))gl_FragColor.rgb=vec3(.1);gl_FragColor=vec4(min(gl_FragColor.rgb,vec3(24.)),.5);'); }; m.customProgramCacheKey = (k => () => k + 'skin' + m.type + (/Flannel/.test(m.name) ? 'f' : ''))(old ? old.toString().length : 0); return m; };
 
 // ------------------------------------------------------------------ the recording
 export class Tape {
@@ -166,12 +166,12 @@ export function perform(tape, t, who, bd, park, dt, info) {
   const breathe = Math.sin(t * 2.1) * .006; let crouch = .06 + .02 * Math.sin(t * .8), arms = 0;
   p.fr.y += Math.max(0, .262 - .27) * .4;
   // feet sit with the kick of the deck and tilt with it
-  const cUp = bump(-tp, -.46, -.10, .02), set = nPop ? sm((.5 - tp) / .22) * (tp < .5 ? 1 : 0) : 0, nTrick = nPop && tp < .55 ? nPop.trick : '';
+  const cUp = bump(-tp, -.42, -.09, .02), set = nPop ? sm((.42 - tp) / .22) * (tp < .42 ? 1 : 0) : 0, nTrick = nPop && tp < .55 ? nPop.trick : '';
   if (set) { const nol = nTrick === 'Nollie'; if (nol) { p.fl.u = mix(p.fl.u, .37, set); p.fl.y += .02 * set; p.fr.u = mix(p.fr.u, -.15, set); } else { p.fr.u = mix(p.fr.u, -.375, set); p.fr.y += .022 * set; p.fr.pitch = 0; p.fl.u = mix(p.fl.u, nTrick === 'Ollie' ? .06 : .12, set); p.fl.w = mix(p.fl.w, /Heel|Laser/.test(nTrick) ? .045 : -.03, set); p.fl.yaw = mix(p.fl.yaw, /Kick|Tre|Hard/.test(nTrick) ? .62 : .25, set); } }
   crouch += .235 * cUp; p.bow += .34 * cUp; if (cUp) { p.hl = [.36, -.20, .16].map((v, i) => mix(p.hl[i], v, cUp)); p.hr = [-.34, -.22, .06].map((v, i) => mix(p.hr[i], v, cUp)); }
   // ---- push
-  const since = push ? t - push.t : 9, wallSoon = q ? 1 : 0, PT = .70; let pu = since < PT && s.mode === 'roll' && !(pop && pop.t > push.t) ? since / PT : -1;
-  if (pu < 0) { const np = tape.next(['push', 'pop'], t); if (np && np.k === 'push' && np.t - t < .16) pu = -(np.t - t) / .16; else pu = null; }
+  const since = push ? t - push.t : 9, wallSoon = q ? 1 : 0, nx = push ? tape.next(['push'], push.t + .01) : null, PT = nx && nx.t - push.t < .7 ? nx.t - push.t - .10 : .70; let pu = since < PT && s.mode === 'roll' && !(pop && pop.t > push.t) ? since / PT : -1;
+  if (pu < 0) { const np = tape.next(['push', 'pop'], t); if (np && np.k === 'push' && np.t - t < (PT < .7 ? .10 : .16)) pu = -(np.t - t) / (PT < .7 ? .10 : .16); else pu = null; }
   if (pu !== null) {
     const a = pu < 0 ? 1 + pu : pu, on = pu < 0 ? sm(a) * .55 : sm(a < .1 ? .55 + a * 4.5 : 1) * (1 - sm((a - .66) / .30)); const gy = -DECK + .004;
     p.hipYaw += .62 * on; p.chestYaw += .24 * on; p.headYaw -= .55 * on; p.hu += .085 * on; p.hw += .055 * on; crouch += .10 * on + (pu >= 0 ? .05 * bump(a, .0, .3, .6) : 0); p.bow += .24 * on; p.fl.yaw += .62 * on; p.fl.u += .0 * on; p.lean -= .05 * on;
@@ -181,7 +181,7 @@ export function perform(tape, t, who, bd, park, dt, info) {
   }
   // ---- in the air: jump off the tail, tuck, find the board, reach for the ground
   if (air && trick && !s.qa) {
-    const a = s.air, dur = C.tricks[trick][2], T = a + (tl < 5 ? tl : .3), kick = flat ? 0 : bump(a, .0, .11, .30), clear = flat ? 0 : bump(a, .02, dur * .5, dur * .98), ext = bump(a, -.05, .035, .15), tuck = bump(a, .06, .27, T - .03), reachG = sm((a - (T - .15)) / .15), nose = flat ? sm((a - .03) / .16) : 0;
+    const a = s.air, dur = C.tricks[trick][2], T = tl < 5 ? a + tl : Math.max(.58, a + .43), kick = flat ? 0 : bump(a, .0, .11, .30), clear = flat ? 0 : bump(a, .02, dur * .5, dur * .98), ext = bump(a, -.05, .035, .15), tuck = bump(a, .06, .27, T - .03), reachG = sm((a - (T - .15)) / .15), nose = flat ? sm((a - .03) / .16) : 0;
     crouch += -.10 * ext + .20 * tuck - .05 * reachG; p.bow += .20 * tuck; const f0 = nollie ? p.fr : p.fl, f1 = nollie ? p.fl : p.fr, sg = nollie ? -1 : 1;
     const surf = u => pitch * u;                                   // how high the deck is under each foot
     p.fl.u = nollie ? mix(.37, .235, sm(a / .25)) : mix(.10, flat ? .285 : .225, nose || sm((a - .1) / (dur - .1))); p.fr.u = nollie ? mix(-.15, -.27, sm(a / .2)) : mix(-.375, -.265, sm((a - .04) / .2));
@@ -190,7 +190,7 @@ export function perform(tape, t, who, bd, park, dt, info) {
     const toe = /Heel|Laser/.test(trick) ? 1 : -1; p.fl.w += kick * .16 * toe; p.fl.u += kick * .13; p.fl.y -= kick * .05; p.fl.yaw += -.55 * kick * toe * -1; p.fl.pitch = -.25 * clear + (toe > 0 ? -.3 : .35) * kick; p.fr.pitch = -.18 * clear; if (/Tre|Laser/.test(trick)) { const sc = bump(a, 0, .08, .26); p.fr.w += (trick === 'Tre flip' ? -.17 : .17) * sc; p.fr.u -= .06 * sc; p.fr.yaw += (trick === 'Tre flip' ? .5 : -.5) * sc; }
     arms = tuck; p.hl = [mix(.34, .47, tuck), mix(.06, .16, tuck) + .14 * ext, .14]; p.hr = [mix(-.36, -.50, tuck), mix(.04, .20, tuck) + .14 * ext, -.02]; p.hem = 1 - .16 * tuck;
     p.lift = .04 * ext + .03 * tuck; p.chestYaw += .1 * tuck; if (tuck > .1) p.headPitch += .30 * bump(a, .04, .22, T);
-  } else if (air && !s.qa) { const T = s.air + (tl < 5 ? tl : .2), k = Math.sin(clamp(s.air / T, 0, 1) * PI); crouch += .10 * k; p.hl = [.44, .10 + .08 * k, .12]; p.hr = [-.46, .12 + .1 * k, 0]; }
+  } else if (air && !s.qa) { const T = tl < 5 ? s.air + tl : Math.max(.4, s.air + .43), k = Math.sin(clamp(s.air / T, 0, 1) * PI); crouch += .10 * k; p.hl = [.44, .10 + .08 * k, .12]; p.hr = [-.46, .12 + .1 * k, 0]; }
   if (s.qa) { // over the coping: knees up, trailing hand down to the board
     const u = clamp(s.air / s.qa, 0, 1), k = sm(u / .3) * (1 - sm((u - .72) / .28)), has = !!s.flip && !/Ollie|Nollie/.test(s.flip), dur = has ? C.tricks[s.flip][2] / s.qa : 1, clear = has ? bump(u, .02, dur * .5, dur) : 0; crouch += .21 * k; p.bow += .42 * k; p.fl.y += clear * .22; p.fr.y += clear * .24; p.fl.w += -.12 * bump(u, 0, .16, .42) * (has ? 1 : 0);
     p.hl = [.46, .22 * k, .10]; p.hr = [-.40, .1, .1]; if (!has && s.qa > .42) { p.grab = k; p.absR = null; } p.hem = 1 - .18 * k; p.headPitch += .25 * k; }
@@ -213,6 +213,8 @@ export function perform(tape, t, who, bd, park, dt, info) {
   if (p.grab) { p.absR = [mix(-.4, -.02, p.grab), mix(p.hy + .3, .045, p.grab), mix(.1, .17, p.grab)]; p.bow += .35 * p.grab; p.hy -= .02 * p.grab; }
   const vel = F.clone().multiplyScalar(s.v * (s.qa ? .25 : Math.cos(slope))).addScaledVector(up, air ? s.vy : Math.sin(slope) * s.v);
   if (bail1 >= 0) tumble(p, bd, bail, bail1, s, dp, F, Rr, park);
+  // bodies have weight: nothing about him changes in a single frame
+  if (bail1 < 0) { const L = who.last, k = r => 1 - Math.exp(-r * Math.max(dt, 0)); if (L && !g.snap && dt < .2) { for (const [q, r] of [['hy', 34], ['hu', 34], ['hw', 34], ['bow', 22], ['lean', 30], ['lean2', 20], ['hipYaw', 18], ['chestYaw', 16], ['headYaw', 12], ['headPitch', 10], ['hem', 20]]) p[q] = mix(L[q], p[q], k(r)); for (const f of ['fl', 'fr']) for (const q in p[f]) p[f][q] = mix(L[f][q] ?? p[f][q], p[f][q], k(48)); for (const f of ['hl', 'hr']) p[f] = p[f].map((v, i) => mix(L[f][i], v, k(15))); } who.last = { ...p, fl: { ...p.fl }, fr: { ...p.fr }, hl: p.hl.slice(), hr: p.hr.slice() }; } else who.last = null;
   p.snap = !!g.snap; const at = p.at || dp; who.pose(p, p.q || bq, at, dt, p.vel || vel);
   return { s, pos: dp, fwd: F, right: Rr, slope, vel, trick, pop, land, lock, launch, bail: bail1, crouch, air, grind, nrm };
 }

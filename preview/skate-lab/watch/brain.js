@@ -103,9 +103,9 @@
     h.pushT -= dt; h.push = 0;
     const slope = C.quarterAt(o.park, s.x, s.z)?.slope || 0;
     const last = toWall < 5.2 && plan.i >= plan.acts.length;               // one more for the wall
-    if (s.mode === 'roll' && h.pushT <= (last ? .2 : 0) && s.v < (last ? 8.4 : plan.run.pace || 8.1) && slope < .1 && Math.cos(s.yaw) * d > 0 && toWall > 2.4 && sec > .84 && !s.bailing && C.surface(o.park, s.x, s.z) < .02 && h.t - h.popped > .72) {
-      h.push = 1; h.pushT = s.v < 3 ? .66 : .78;
-    } else if (h.pushT > .66 - .12) h.push = h.pushT > .7 ? 1 : 0;
+    if (s.mode === 'roll' && h.pushT <= (last ? .2 : 0) && s.v < (last || plan.run.wall ? 8.4 : plan.run.pace || 8.1) && slope < .1 && Math.cos(s.yaw) * d > 0 && toWall > 2.4 && sec > (plan.run.wall ? .7 : .84) && !s.bailing && C.surface(o.park, s.x, s.z) < .02 && h.t - h.popped > (plan.run.wall ? .64 : .72)) {
+      h.push = 1; h.pushT = plan.run.wall ? .52 : s.v < 3 ? .66 : .78; h.held = h.pushT - .12;
+    } else h.push = h.pushT > (h.held || 9) ? 1 : 0;
     // --- the trick: thumb loads, then flicks on the mark
     const ready = act && (act.what === 'out' ? s.mode === 'grind' : act.what === 'off' ? false : s.mode === 'roll');
     h.rx += (0 - h.rx) * Math.min(1, dt * 14); if (h.flick <= 0) h.ry += (0 - h.ry) * Math.min(1, dt * 18);

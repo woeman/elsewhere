@@ -11,11 +11,11 @@ export const MOODS = {
   gold: { sun: dir(24, 13), key: 0xffb066, keyI: 7.4, zen: 0x2f5f9e, mid: 0x9cb2c4, hor: 0xffc48a, glow: 0xff9a48, glowI: 1.25, cloudLit: 0xffd3a2, cloudDark: 0x8a7f97, cloud: .5, amb: 1.0, env: 1.15,
     haze: .0021, hazeLow: .5, lit: .22, lamps: .25, stars: 0, wet: .1, mirror: .4, planet: .1, exposure: 1.62, tint: 0xfff2e2, sat: 1.05, contrast: 1.05, flood: 0, rays: .75, bloom: .5, disc: 60 },
   day: { sun: dir(38, 46), key: 0xfff0d8, keyI: 5.6, zen: 0x1f64b4, mid: 0x6fa8d8, hor: 0xd4e4ea, glow: 0xffe6b8, glowI: .5, cloudLit: 0xffffff, cloudDark: 0x9fb0c4, cloud: .46, amb: 1.1, env: 1.1,
-    haze: .0014, hazeLow: .3, lit: .05, lamps: 0, stars: 0, wet: 0, mirror: .16, planet: .13, exposure: 1.3, tint: 0xfffaf0, sat: 1.08, contrast: 1.06, flood: 0, rays: .2, bloom: .32, disc: 60 },
-  dawn: { sun: dir(-28, 9), key: 0xffc0a0, keyI: 5, zen: 0x5b84a8, mid: 0xc6b8c8, hor: 0xffd2bc, glow: 0xffb48a, glowI: 1.05, cloudLit: 0xffdccb, cloudDark: 0xa593ac, cloud: .56, amb: 1.3, env: 1.25,
-    haze: .0062, hazeLow: 1.5, lit: .3, lamps: .45, stars: 0, wet: .34, mirror: .7, planet: .16, exposure: 1.6, tint: 0xfff0f0, sat: 1.02, contrast: 1.03, flood: 0, rays: 1.0, bloom: .5, disc: 40 },
-  dusk: { sun: dir(12, 3.2), key: 0xff7a5a, keyI: 3.6, zen: 0x232a68, mid: 0x7a4d92, hor: 0xff8a6a, glow: 0xff5a4a, glowI: 1.3, cloudLit: 0xff8d84, cloudDark: 0x4a3c74, cloud: .55, amb: 1.4, env: 1.4,
-    haze: .0026, hazeLow: .7, lit: .62, lamps: 1, stars: .25, wet: .22, mirror: .8, planet: .32, exposure: 1.8, tint: 0xffeefa, sat: 1.06, contrast: 1.04, flood: .5, rays: .6, bloom: .75, disc: 34 },
+    haze: .0014, hazeLow: .3, lit: .05, lamps: 0, stars: 0, wet: 0, mirror: .16, planet: .13, exposure: 1.12, tint: 0xfffaf0, sat: 1.08, contrast: 1.09, flood: 0, rays: .2, bloom: .32, disc: 60 },
+  dawn: { sun: dir(-28, 9), key: 0xffc0a0, keyI: 5, zen: 0x5b84a8, mid: 0xb4bccd, hor: 0xffdcc4, glow: 0xffb48a, glowI: 1.05, cloudLit: 0xffdccb, cloudDark: 0xa593ac, cloud: .56, amb: 1.3, env: 1.25,
+    haze: .0044, hazeLow: .85, lit: .3, lamps: .45, stars: 0, wet: .34, mirror: .7, planet: .16, exposure: 1.48, tint: 0xfff0f0, sat: 1.04, contrast: 1.08, flood: 0, rays: 1.0, bloom: .5, disc: 40 },
+  dusk: { sun: dir(12, 3.2), key: 0xff9670, keyI: 3.2, zen: 0x232a68, mid: 0x5f5aa6, hor: 0xffa586, glow: 0xff6a48, glowI: 1.1, cloudLit: 0xff8d84, cloudDark: 0x4a3c74, cloud: .55, amb: 1.3, env: 1.4,
+    haze: .0026, hazeLow: .7, lit: .62, lamps: 1, stars: .25, wet: .22, mirror: .8, planet: .32, exposure: 1.62, tint: 0xf3eeff, sat: 0.98, contrast: 1.04, flood: .5, rays: .6, bloom: .75, disc: 34 },
   night: { sun: dir(-146, 47), key: 0xd4e2ff, keyI: 3.0, zen: 0x070b24, mid: 0x151a47, hor: 0x40306e, glow: 0x3a4a9a, glowI: .12, cloudLit: 0x54508e, cloudDark: 0x14163a, cloud: .42, amb: 1.2, env: 1.4,
     haze: .003, hazeLow: .9, lit: .78, lamps: 1.35, stars: 1, wet: .62, mirror: 1, planet: .75, exposure: 1.9, tint: 0xeef2ff, sat: 1.08, contrast: 1.06, flood: 1, rays: 0, bloom: 1.0, disc: 0 }
 };
@@ -84,7 +84,7 @@ vec3 skyFull(vec3 d){
       c=mix(c,pc+c*.25,body*uPlanet);c+=rc*uPlanet*(1.-body*(1.-front));c+=vec3(.7,.5,.8)*exp(-max(r-1.,0.)*5.)*.12*uPlanet*(1.-body);}}
   float s=dot(d,uSun);c+=uKey*uDisc*smoothstep(.99985,.99993,s);
   vec4 k=clouds(d);c=mix(c,k.rgb,k.a);
-  if(d.y<0.)c=mix(c,(uHor*.3+uMid*.22+uKey*max(uSun.y,.15)*.55),smoothstep(0.,-.2,d.y));
+  if(d.y<0.)c=mix(c,mix(vec3(dot(uHor*.3+uMid*.22+uKey*max(uSun.y,.15)*.55,vec3(.33))),uHor*.3+uMid*.22+uKey*max(uSun.y,.15)*.55,.35),smoothstep(0.,-.2,d.y));
   return c;
 }`;
 
@@ -132,7 +132,7 @@ export function stone(opts = {}) {
       gPud=vWP.y<.02&&vWN.y>.9?smoothstep(.0,.16,uWet*1.12-(.18+.95*(n1.r*.7+n2.r*.3))+(joint*.02)):0.;
       float damp=clamp(uWet*1.3-.1+gPud,0.,1.)*flatness;
       col*=mix(1.,.56,damp);
-      gRough=clamp(mix(.88-.18*n2.r+.1*n4.g,.38+.2*n3.r,vWear.x),.05,1.);gRough=mix(gRough,.3+.2*n3.r,damp*.75);gRough=mix(gRough,.035,gPud);
+      gRough=clamp(mix(.88-.18*n2.r+.1*n4.g,.38+.2*n3.r,vWear.x),.05,1.);gRough=mix(gRough,.3+.2*n3.r,damp*.75);gRough=mix(gRough,.07,gPud);
       diffuseColor.rgb=col;
       vec2 e=vec2(.0022,0.);float hh=n4.a*.5+n3.a*.5;
       vec2 gr=vec2(texture2D(tNoise,(p+e.xy)*7.3).a*.5+texture2D(tNoise,(p+e.xy)*1.9+.11).a*.5-hh,texture2D(tNoise,(p+e.yx)*7.3).a*.5+texture2D(tNoise,(p+e.yx)*1.9+.11).a*.5-hh)*(1.-.75*vWear.x)*(1.-gPud)*2.0;
@@ -144,6 +144,7 @@ export function stone(opts = {}) {
       if(uMirror>0.&&vWP.y<.02&&vWN.y>.9){vec4 mp=uMirrorM*vec4(vWP,1.);vec2 mu=mp.xy/mp.w;mu+=gBump.xz*.05+vec2(0.);
         vec3 vd=normalize(cameraPosition-vWP);float fr=.03+.97*pow(1.-clamp(vd.y,0.,1.),5.);float lod=mix(5.2,.3,gPud)+gRough*1.2;
         vec3 mr=min(texture2D(tMirror,mu,lod-1.).rgb,vec3(6.));float k=uMirror*mix(fr*.55*(1.-gRough*.6),clamp(fr*1.25+.1,0.,1.),gPud);outgoingLight=mix(outgoingLight,mr,clamp(k*gAO,0.,.92));}
+      if(!(outgoingLight.r+outgoingLight.g+outgoingLight.b<1e5))outgoingLight=vec3(1.);outgoingLight=min(outgoingLight,vec3(24.));
       #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'stone';

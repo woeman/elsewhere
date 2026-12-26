@@ -28,10 +28,10 @@ export const shots = {
   dolly: (d, side) => follow({ d, side, back: .15, out: 4.1, h: .62, eye: .62, ahead: .55, fov: 36, ride: .45, hand: .5, aper: .55, rush: .4, stiff: 8 }),
   long: (d, side) => follow({ d, side, back: 1.2, out: 6.6, h: 1.05, eye: .7, ahead: .7, fov: 27, ride: .3, hand: .5, aper: .8, rush: .3, stiff: 6 }),
   chase: (d, side) => follow({ d, side, back: -3.1, out: .95, h: 1.0, eye: .72, ahead: 1.5, fov: 50, ride: .7, hand: .7, stiff: 7 }),
-  drone: (d, side) => follow({ d, side, back: -4.0, out: 1.9, h: 4.1, eye: .3, ahead: 1.8, fov: 44, ride: .4, hand: .35, stiff: 4, aim: 5 }),
-  over: (d, side) => follow({ d, side, back: -.4, out: .5, h: 5.2, eye: 0, ahead: .7, fov: 38, ride: .3, hand: .3, stiff: 5, aim: 7 }),
+  drone: (d, side) => follow({ d, side, back: -3.7, out: 1.7, h: 3.0, eye: .3, ahead: 1.7, fov: 48, ride: .4, hand: .35, stiff: 4, aim: 5 }),
+  over: (d, side) => follow({ d, side, back: -.4, out: .7, h: 3.55, eye: 0, ahead: .5, fov: 54, ride: .3, hand: .3, stiff: 5, aim: 7 }),
   // left standing while he goes past: place and height, zooming to keep him about the same size
-  stand: (x, y, z, o = {}) => Object.assign((cam, dt, I, cut, view) => { const p = V(x, y, z), dist = p.distanceTo(I.pos), size = o.size || 2.5, fov = clamp(2 * Math.atan(size / 2 / dist) * 180 / Math.PI, o.min || 14, o.max || 74), look = I.pos.clone().addScaledVector(I.vel, o.lead ?? .06); look.y = I.pos.y * .8 + (o.eye ?? .55); if (o.push) p.addScaledVector(look.clone().sub(p).setY(0).normalize(), st.t * o.push); settle(cam, dt, cut, p, look, fov, view, { follow: 20, aim: o.aim || 8, hand: o.hand ?? .7, fish: o.fish || 0, aper: dist > 3.4 ? o.aper ?? .6 : 0, floor: o.floor, on: I.pos }); }, { where: () => [x, y, z], still: true }),
+  stand: (x, y, z, o = {}) => Object.assign((cam, dt, I, cut, view) => { const p = V(x, y, z), off = v3(p.x - I.pos.x, 0, p.z - I.pos.z), near = off.length(); if (near < 1.4) p.addScaledVector(near > .01 ? off.divideScalar(near) : v3(1, 0, 0), 1.4 - near); const dist = p.distanceTo(I.pos), size = o.size || 2.5, fov = clamp(2 * Math.atan(size / 2 / dist) * 180 / Math.PI, o.min || 14, o.max || 74), look = I.pos.clone().addScaledVector(I.vel, o.lead ?? .06); look.y = I.pos.y * .8 + (o.eye ?? .55); if (o.push) p.addScaledVector(look.clone().sub(p).setY(0).normalize(), st.t * o.push); settle(cam, dt, cut, p, look, fov, view, { follow: 20, aim: o.aim || 8, hand: o.hand ?? .7, fish: o.fish || 0, aper: dist > 3.4 ? o.aper ?? .6 : 0, floor: o.floor, on: I.pos }); }, { where: () => [x, y, z], still: true }),
   // a slow look at where we are
   drift: (a, b, la, lb, secs, fov = 46) => (cam, dt, I, cut, view) => { const t = st.t, u = clamp(t / secs, 0, 1), e = u * u * (3 - 2 * u) * .35 + u * .65; settle(cam, dt, cut, V(...a).lerp(V(...b), e), V(...la).lerp(V(...lb), e), fov, view, { follow: 60, aim: 60, hand: .25, aper: 0 }); }
 };
@@ -40,6 +40,6 @@ export const shots = {
 const solid = (x, z) => { const P = window.SkatePark; for (const q of P.quarters) { const d = (z - q.toe) * q.dir - C.quarterLength(q); if (Math.abs(x - q.x) < q.width / 2 && d > 0 && d < 1.15) return C.quarterProfile(q, 9).h; } if (Math.abs(x) < 9.3 && z > 33) return 4.4; return C.surface(P, x, z); };
 export function sees(fn, path) {
   if (!path.length) return 1; let ok = 0;
-  for (const [x, y, z] of path) { const [cx, cy, cz] = fn.where(x, y, z); let clear = cy > solid(cx, cz) + .02 && cz < 33 && Math.abs(cx) < 13 ? 1 : 0; for (let i = 1; i < 14 && clear; i++) { const u = i / 14, h = solid(cx + (x - cx) * u, cz + (z - cz) * u); if (h > cy + (y + .22 - cy) * u) clear = 0; } if (clear && fn.still) { const r = Math.hypot(cx - x, cz - z); if (r < .55 || r > 13) clear = 0; } ok += clear; }
+  for (const [x, y, z] of path) { const [cx, cy, cz] = fn.where(x, y, z); let clear = cy > solid(cx, cz) + .02 && cz < 33 && Math.abs(cx) < 13 ? 1 : 0; for (let i = 1; i < 14 && clear; i++) { const u = i / 14, h = solid(cx + (x - cx) * u, cz + (z - cz) * u); if (h > cy + (y + .22 - cy) * u) clear = 0; } if (clear && fn.still) { const r = Math.hypot(cx - x, cz - z); if (r > 13) clear = 0; if (r < 1.15) clear = -1.5; } ok += clear; }
   return ok / path.length;
 }
