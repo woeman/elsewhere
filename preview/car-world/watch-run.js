@@ -130,7 +130,7 @@ const SHOTS = {
   close: { pace: [3.5, 6], go(c, b) { const a = K.seed + K.t * 0.16; orbit(c, c.heading() + a * K.side + 0.5, 4.7, 1.05, 40); } },
   track: { pace: [4, 9], pick: () => trackside(2.4, false), go(c) { trackCam(c, 4.6); } },
   far: { pace: [5, 10], pick: () => trackside(3.4, true), go(c) { trackCam(c, 15); K.wide = true; } },
-  crest: { pace: [2, 9], pick: crestSpot, go(c) { trackCam(c, 6.5); } },
+  crest: { pace: [2, 9], pick: crestSpot, go(c) { trackCam(c, 6.5); const p = c.model.group.position, k = smooth(9, 1, Math.hypot(p.x - K.data.lip.x, p.z - K.data.lip.z)), past = run.path.crest.find((i) => i > D.i) !== K.data.c; if (!past) { K.at.lerp(K.data.lip, 1 - k); K.fov = lerp(46, K.fov, k); } } },
 };
 function orbit(c, a, r, h, fov) { const p = c.model.group.position; K.pos.set(p.x + Math.sin(a) * r, p.y + h, p.z + Math.cos(a) * r); K.at.set(p.x, p.y + 0.6, p.z); K.fov = fov; }
 function trackCam(c, wide) { K.pos.copy(K.data.pos); const p = c.model.group.position; v1.set(p.x, p.y + 0.55, p.z).addScaledVector(c.vel, 0.10); K.at.copy(v1); const d = K.pos.distanceTo(p); K.fov = ease(K.fov, clamp(2 * Math.atan(wide / 2 / d) * 57.3, 13, 52), K.t < 0.05 ? 1e3 : 5, W.dt); if (d < K.data.near) K.data.near = d; else if (d > K.data.near + 26 && K.t > 2) K.len = 0; }
@@ -151,13 +151,13 @@ function trackside(secs, far) { // somewhere ahead with a clean view of the car 
   return null;
 }
 function crestSpot() { const path = run.path, c = path.crest.find((i) => i > D.i); if (c == null) return null; const i = Math.min(path.n - 2, c + 6), j = i + 1; const hx = path.cx[j] - path.cx[i], hz = path.cz[j] - path.cz[i], hl = Math.hypot(hx, hz) || 1;
-  for (const sd of (W.rnd() < 0.5 ? [1, -1] : [-1, 1])) for (const [f, o] of [[7, 1.4], [5, 1.8], [9, 1.2]]) { const e = Math.min(path.n - 1, c + f), off = path.half[e] + o; const x = path.cx[e] + hz / hl * off * sd, z = path.cz[e] - hx / hl * off * sd; const y = ground(x, z).y + 0.4; if (clearSpot(x, y, z, 1)) return { pos: new THREE.Vector3(x, y, z), near: 1e9 }; } return null; }
+  for (const sd of (W.rnd() < 0.5 ? [1, -1] : [-1, 1])) for (const [f, o] of [[8, 1.6], [10, 1.8], [6, 1.8], [12, 2.2]]) { const e = Math.min(path.n - 1, c + f), off = path.half[e] + o; const x = path.cx[e] + hz / hl * off * sd, z = path.cz[e] - hx / hl * off * sd; const y = ground(x, z).y + 0.55, lip = new THREE.Vector3(path.cx[c], path.y[c] + 1.1, path.cz[c]); if (clearSpot(x, y, z, 1) && sees(x, y, z, lip.x, lip.y, lip.z)) return { pos: new THREE.Vector3(x, y, z), near: 1e9, lip, c }; } return null; }
 
 function pickShot(first) {
   const car = G.car, leg = run.leg, mix = leg.shots || run.ch.shots || RUNS.shots.quick, sliding = D.slide || Math.abs(car.drift) > 0.3;
   const crest = run.path.crest.find((i) => i > D.i), toCrest = crest == null ? 1e9 : (crest - D.i) * GAP;
   let name = null, data = null;
-  if (toCrest < 30 + car.speed * 2.0 && toCrest > 12 && K.name !== 'crest') { data = crestSpot(); if (data) name = 'crest'; }
+  if (toCrest < 14 + car.speed * 1.25 && toCrest > 12 && K.name !== 'crest') { data = crestSpot(); if (data) name = 'crest'; }
   if (!name && first && leg.open) name = leg.open;
   for (let tries = 0; !name && tries < 24; tries++) {
     const list = sliding && W.rnd() < 0.7 ? ['side', 'lead', 'top', 'drone', 'front', 'track', 'chase'].filter((s) => mix.includes(s)) : mix; const pickd = (list.length ? list : mix)[Math.floor(W.rnd() * (list.length || mix.length))];
@@ -166,7 +166,7 @@ function pickShot(first) {
   }
   name = name || 'chase'; if (SHOTS[name].pick && !data) { data = SHOTS[name].pick(); if (!data) name = 'chase'; }
   const s = SHOTS[name], q = leg.rhythm ?? run.ch.rhythm ?? 1; K.prev = K.name; K.name = name; K.t = 0; K.len = lerp(s.pace[0], s.pace[1], W.rnd()) * q; if (name === 'crest') K.len = 9; K.side = W.rnd() < 0.5 ? -1 : 1; K.seed = W.rnd() * 6.28; K.data = data; K.cut = true; K.lift = 0;
-  if (toCrest < 1e8 && name !== 'crest') K.len = Math.min(K.len, Math.max(1.5, (toCrest - 22 - car.speed * 1.2) / Math.max(8, car.speed))); // be free in time for the jump
+  if (toCrest < 1e8 && name !== 'crest') K.len = Math.min(K.len, Math.max(1.5, (toCrest - 10 - car.speed * 1.1) / Math.max(8, car.speed))); // be free in time for the jump
 }
 function shoot(dt) {
   const car = G.car, cam = G.camera, real = W.dt; K.t += dt > 0 ? Math.max(dt, real * 0.45) : 0;
@@ -195,6 +195,7 @@ function startLeg(ch, n) {
   const leg = { ...ch, ...ch.legs[n] }; const id = leg.car; const old = G.car, sameCar = old && old.spec.id === id && !leg.fresh; run = { ch, n, leg, t: 0, path: null, moved: false };
   if (!sameCar) { G.startDrive(id); old?.model.group.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) { m.map?.dispose(); m.dispose(); } }); }
   if (leg.drift) G.car.spec = { ...byId[id], lock: 0.95, lockMin: 0.18, hold: 0.8 };
+  show.polish(G.car);
   const T = leg.season ?? 1.2; G.state.seasonT = T; G.state.seasonTarget = null; G.world.applySeason(T);
   const car = G.car, path = run.path = makePath(leg, byId[id], winterOf()); const s = leg.start || 3, h = Math.atan2(path.x[s + 2] - path.x[s], path.z[s + 2] - path.z[s]);
   car.place(path.x[s], ground(path.x[s], path.z[s], G.world.isFrozen()).y - 0.35, path.z[s], h); const v0 = Math.min(path.v[s], leg.v0 ?? 16); car.vel.set(Math.sin(h) * v0, 0, Math.cos(h) * v0); car.speed = v0; car.reverse = false; car.air = 0;

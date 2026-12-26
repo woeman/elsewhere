@@ -20,5 +20,29 @@ export const RUNS = {
       { title: 'Fresh snow', say: 'Fresh snow', car: 'moss', season: 3.2, mood: ['snow', 'snow'], drift: 1, pace: 0.92, top: 85, legs: [{ path: [['stage', 0.46, 0.14]], secs: 34, open: 'track' }] },
       { title: 'Last light', say: 'Last light', car: 'comet', season: 3.2, mood: ['sunset', 'dusk'], drift: 1, pace: 0.95, top: 60, shots: icy, legs: [{ path: [eight(-190, -150, 105, 42, 3)], half: 14, secs: 46, open: 'heli' }] },
     ] },
+    // slow roads and old cars: far cameras, long shots, nobody in a hurry
+    sunday: { title: 'Sunday drive', shots: calm, rhythm: 1.55, chapters: [
+      { title: 'Early, with the mist in', say: 'Early, with the mist in', car: 'brackley', season: 0.3, mood: ['mist', 'morning'], drift: 0, pace: 0.6, top: 42, legs: [{ path: [['glen', 0.06, 0.62]], secs: 58, open: 'far' }] },
+      { title: 'Past the standing stones', say: 'Past the standing stones', car: 'comet', season: 1.2, mood: ['morning', 'day'], drift: 0, pace: 0.6, top: 40, legs: [{ path: [['moor', 0.95, 0.05]], secs: 42, open: 'drone' }] },
+      { title: 'One road, one year', say: 'One road, one year', car: 'brackley', season: 0.4, year: 3.0, mood: ['day', 'day'], drift: 0, pace: 0.6, top: 45, legs: [{ path: [['ring', 0.135, 0.31]], secs: 72, open: 'far' }] },
+      { title: 'Down to the lighthouse', say: 'Down to the lighthouse', car: 'brackley', season: 1.6, mood: ['gold', 'dusk'], drift: 0, pace: 0.6, top: 46, legs: [{ path: [['ring', 0.70, 0.86]], secs: 74, open: 'far' }] },
+    ] },
+    // the long one
+    grand: { title: 'All roads', shots: quick, rhythm: 1.15, chapters: [
+      { title: 'First light', say: 'First light', car: 'brackley', season: 0.2, mood: ['mist', 'morning'], drift: 0, pace: 0.72, top: 58, shots: calm, legs: [{ path: [['ring', 0.10, 0.245]], secs: 55, open: 'far' }, { path: [['glen', 0.02, 0.5]], secs: 38, open: 'track' }] },
+      { title: 'Spring rain', say: 'Spring rain', car: 'comet', season: 0.5, mood: ['rain', 'rain'], drift: 0.7, pace: 0.8, top: 74, legs: [{ path: [['glen', 0.96, 0.18]], secs: 52, open: 'low' }, { path: [['ring', 0.25, 0.375]], secs: 38, open: 'drone' }] },
+      { title: 'Red car, white cliffs', say: 'Red car, white cliffs', car: 'rosso', season: 1.4, mood: ['day', 'gold'], drift: 0, pace: 0.95, top: 165, legs: [{ path: [['ring', 0.56, 0.86]], secs: 62, open: 'heli' }] },
+      { title: 'Forest stage', say: 'Forest stage', car: 'taiga', season: 2.3, mood: ['morning', 'gold'], drift: 1, pace: 0.95, top: 100, shots: showy, legs: [{ path: [['stage', 0.02, 0.6]], secs: 52, open: 'drone' }, { path: [['stage', 0.96, 0.52]], secs: 42, open: 'side' }] },
+      { title: 'The pass, sideways', say: 'The pass, sideways', car: 'thunder', season: 2.6, mood: ['gold', 'sunset'], drift: 1, pace: 0.92, top: 95, shots: showy, legs: [{ path: [['ring', 0.285, 0.425]], secs: 46, open: 'lead' }, { path: [['ring', 0.40, 0.27]], secs: 42, open: 'top' }] },
+      { title: 'Storm on the moor', say: 'Storm on the moor', car: 'kestrel', season: 1.8, mood: ['storm', 'storm'], drift: 0.8, pace: 0.88, top: 105, legs: [{ path: [['ring', 0.93, 1.10]], secs: 54, open: 'front' }, { path: [['moor', 0.03, 0.97]], secs: 34, open: 'low' }] },
+      { title: 'After dark', say: 'After dark', car: 'ardent', season: 2.5, mood: ['dusk', 'night'], drift: 0, pace: 0.9, top: 120, legs: [{ path: [['ring', 0.44, 0.66]], secs: 66, open: 'track' }] },
+      { title: 'One road, one year', say: 'One road, one year', car: 'halden', season: 0.2, year: 3.15, mood: ['morning', 'snow'], drift: 0, pace: 0.8, top: 74, legs: [{ path: [['ring', 0.12, 0.40]], secs: 84, open: 'far' }] },
+      { title: 'Fresh snow', say: 'Fresh snow', car: 'moss', season: 3.2, mood: ['snow', 'snow'], drift: 1, pace: 0.92, top: 85, shots: showy, legs: [{ path: [['stage', 0.46, 0.14]], secs: 34, open: 'track' }, { path: [['moor', 0.97, 0.03]], secs: 32, open: 'chase' }] },
+      { title: 'Over the loch', say: 'Over the loch', car: 'volta', season: 3.3, mood: ['aurora', 'aurora'], drift: 0.75, pace: 0.9, top: 72, shots: icy, legs: [{ path: [[[-380, -190], [-300, -165], [-200, -130], [-90, -115], [20, -110], [100, -112], [165, -100], [220, -120], [235, -165], [205, -215], [140, -228], [70, -205], [0, -190], [-80, -185]]], half: 14, secs: 56, open: 'far' }, { path: [eight(-200, -150, 100, 40, 2)], half: 14, secs: 42, open: 'heli' }] },
+      { title: 'Silver before sunrise', say: 'Silver before sunrise', car: 'vesper', season: 1.0, mood: ['dusk', 'morning'], drift: 0, pace: 0.95, top: 170, legs: [{ path: [['ring', 0.86, 0.60]], secs: 58, open: 'low' }] },
+      { title: 'Jumps', say: 'Jumps', car: 'kestrel', season: 2.1, mood: ['gold', 'gold'], drift: 0, pace: 1, top: 125, legs: [{ path: [['ring', 0.045, 0.1]], secs: 16, v0: 40, open: 'low' }, { path: [['ring', 0.795, 0.86]], secs: 17, v0: 40, open: 'side', mood: ['sunset', 'sunset'], season: 1.3 }, { path: [['stage', 0.33, 0.56]], secs: 20, v0: 26, top: 90, drift: 1, open: 'chase', season: 2.2 }] },
+      { title: 'Last light', say: 'Last light', car: 'comet', season: 3.2, mood: ['sunset', 'dusk'], drift: 1, pace: 0.95, top: 60, shots: icy, legs: [{ path: [eight(-190, -150, 105, 42, 3)], half: 14, secs: 52, open: 'heli' }] },
+      { title: 'Home by the coast', say: 'Home by the coast', car: 'brackley', season: 1.6, mood: ['dusk', 'night'], drift: 0, pace: 0.6, top: 46, shots: calm, legs: [{ path: [['ring', 0.735, 0.87]], secs: 66, open: 'far' }] },
+    ] },
   },
 };

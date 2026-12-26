@@ -2,7 +2,9 @@
 // Only loaded with ?watch=1. It dresses the world that world.js built and changes no rules.
 import * as THREE from 'three';
 import { makeCinema } from '../shared/cinema.js';
-import { ground, groundRaw, roadAt, coastZ, inLoch, seasonUniforms, skyUniforms, waterUniforms, roadMaterials, treeMats, seasonBlend, HALF, roads } from './world.js';
+import { ground, groundRaw, roadAt, coastZ, inLoch, seasonUniforms, skyUniforms, waterUniforms, roadMaterials, seasonBlend, HALF, roads } from './world.js';
+import { makeTrees } from './watch-trees.js';
+import { makeGlass } from './watch-glass.js';
 import { makeNoise, rng, clamp, lerp, smooth } from './noise.js';
 
 const C = (h) => new THREE.Color(h);
@@ -132,25 +134,20 @@ export function makeShow(G) {
     };
     terrainMat.needsUpdate = true;
   }
-  // leaves: ragged edges instead of smooth facets
-  for (const [name, m] of Object.entries(treeMats)) {
-    const first = m.onBeforeCompile, needle = name === 'pine';
-    m.onBeforeCompile = (sh) => {
-      first(sh);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLoc; varying float vSd;')
-        .replace('#include <project_vertex>', 'vLoc = position; vSd = instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.71;\n#include <project_vertex>');
+  // roads: packed snow with the wheel tracks worn through, puddles in the rain
+  for (const [name, m] of Object.entries(roadMaterials)) {
+    m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, landU);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWR; varying vec2 vUR;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vWR = position; vUR = uv;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vLoc; varying float vSd;
-        float th(vec3 p){ p = fract(p * 0.3183 + .1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-        float tn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.-2.*f);
-          return mix(mix(mix(th(i), th(i+vec3(1,0,0)), f.x), mix(th(i+vec3(0,1,0)), th(i+vec3(1,1,0)), f.x), f.y), mix(mix(th(i+vec3(0,0,1)), th(i+vec3(1,0,1)), f.x), mix(th(i+vec3(0,1,1)), th(i+vec3(1,1,1)), f.x), f.y), f.z); }`)
-        .replace('#include <color_fragment>', `#include <color_fragment>
-          float leaf = tn(vLoc * vec3(${needle ? '5.0, 2.6, 5.0' : '3.6'}) + vSd), leaf2 = tn(vLoc * ${needle ? '9.0' : '8.5'} + vSd);
-          float facing = abs(dot(normalize(vViewPosition), normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)))));
-          if (leaf * 0.6 + leaf2 * 0.4 < ${needle ? '0.34' : '0.36'} + 0.22 * (1.0 - facing)) discard;
-          diffuseColor.rgb *= 0.55 + 0.9 * leaf2;`);
-    };
-    m.side = THREE.DoubleSide; m.needsUpdate = true;
+        uniform float uWet, uSnowy; varying vec3 vWR; varying vec2 vUR; float gPud, gSno;
+        float rh(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); } float rn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(rh(i), rh(i+vec2(1,0)), f.x), mix(rh(i+vec2(0,1)), rh(i+vec2(1,1)), f.x), f.y); }`)
+        .replace('#include <map_fragment>', `#include <map_fragment>
+          float r1 = rn(vWR.xz * 0.33), r2 = rn(vWR.xz * 1.9 + 3.0), r3 = rn(vWR.xz * 7.0), lane = abs(fract(vUR.x * 2.0) - 0.5) * 2.0, track = smoothstep(0.42, 0.12, abs(lane - 0.5));
+          diffuseColor.rgb *= 0.86 + 0.28 * rn(vWR.xz * 0.12 + 5.0) * (0.7 + 0.6 * r3);
+          gPud = uWet * smoothstep(0.52, 0.66, r1 * 0.6 + r2 * 0.12 + track * 0.24); diffuseColor.rgb *= 1.0 - gPud * 0.45;
+          gSno = uSnowy * clamp(1.05 - track * (0.42 + 0.5 * r1) + (r2 - 0.5) * 0.5, 0.0, 1.0); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.70, 0.75, 0.83) * (0.82 + 0.26 * r3), smoothstep(0.25, 0.75, gSno) * 0.93);`)
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.05, gPud); roughnessFactor = mix(roughnessFactor, 0.9, gSno);'); };
+    m.needsUpdate = true;
   }
 
   // ------------------------------------------------------------------ grass, heather and gorse beside the road
@@ -172,7 +169,7 @@ export function makeShow(G) {
       uniform vec3 uGrass, uGrass2, uMoor, uHeather, uForest, uVerge, uFlowers, uSnow; uniform float uSnowAmt, uSnowLine, uFlowerAmt;
       void main(){
         float a = aC.y * 6.28, c = cos(a), s = sin(a); vec3 p = position; p.xz = vec2(p.x * c - p.z * s, p.x * s + p.z * c);
-        float d = length(aP.xz - uAt.xz); float k = aP.w * (1.0 - smoothstep(uReach * 0.62, uReach * 0.95, d));
+        float d = length(aP.xz - uAt.xz); float k = aP.w * (1.0 - smoothstep(uReach * 0.62, uReach * 0.95, d)) * smoothstep(0.9, 4.2, distance(aP.xz, cameraPosition.xz));
         float bush = step(0.5, aC.z); p *= vec3(0.8 + bush * 0.7, 0.62 + aC.x * 0.45, 0.8 + bush * 0.7) * k;
         float w = sin(uTime * 1.9 + aP.x * 0.21 + aP.z * 0.17) + 0.6 * sin(uTime * 4.3 + aP.x * 0.9); p.xz += vec2(0.09, 0.05) * w * aY * aY * k * uWind;
         vec3 q = aP.xyz + p; vW = q; vY = aY;
@@ -218,22 +215,23 @@ export function makeShow(G) {
         vec4 mv = viewMatrix * vec4(aA.xyz, 1.0); mv.xy += r * aA.w; vU = q * 0.5 + 0.5; vB = aB; vF = -mv.z; vLeaf = aK.y; vW = aA.xyz + vec3(0.0, r.y * aA.w, 0.0); gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform sampler2D uMap; uniform vec3 uSunC, uSunD, uAmb, uFogC; uniform float uFogN, uFogF; varying vec2 vU; varying vec4 vB; varying float vF, vLeaf; varying vec3 vW; ${lampGLSL}
       void main(){ float a; if (vLeaf > 0.5) { vec2 q = vU * 2.0 - 1.0; a = step(abs(q.x), 0.62 * (1.0 - q.y * q.y)); } else a = texture2D(uMap, vU).a;
-        a *= vB.a * smoothstep(0.4, 2.2, vF); if (a < 0.004) discard;
+        a *= vB.a * (vLeaf > 0.5 ? smoothstep(0.4, 1.4, vF) : smoothstep(1.2, 10.0, vF) * 0.9 + 0.1 * smoothstep(0.4, 1.6, vF)); if (a < 0.004) discard;
         vec3 V = normalize(cameraPosition - vW); float thru = pow(max(dot(-V, uSunD), 0.0), 4.0);
-        vec3 c = vB.rgb * (uAmb * 1.1 + uSunC * (0.34 + 0.22 * vU.y) + uSunC * thru * 0.9 + vec3(1.0, 0.93, 0.82) * lampAt(vW) * 2.6);
+        vec3 lt = uAmb * 1.1 + uSunC * (0.34 + 0.22 * vU.y) + uSunC * thru * 0.9; if (vLeaf > 0.2 && vLeaf < 0.3) lt = mix(lt, vec3(dot(lt, vec3(0.3, 0.5, 0.2))) * vec3(0.94, 1.0, 1.1), 0.6);
+        vec3 c = vB.rgb * (lt + vec3(1.0, 0.93, 0.82) * lampAt(vW) * 2.6);
         gl_FragColor = vec4(mix(c, uFogC, smoothstep(uFogN, uFogF, vF)), a); }` });
   const puffs = new THREE.Mesh(pg, pm2); puffs.frustumCulled = false; puffs.renderOrder = 5; scene.add(puffs);
   const P = []; // live puffs
   function puff(x, y, z, vx, vy, vz, size, grow, life, col, alpha, leaf = 0, fall = 0) {
     if (P.length >= PN) P.shift();
-    P.push({ x, y, z, vx, vy, vz, size, grow, life, t: 0, r: col.r, g: col.g, b: col.b, alpha, leaf, fall, rot: Math.random() * 6.28, spin: (Math.random() - 0.5) * (leaf ? 9 : 0.8) });
+    P.push({ x, y, z, vx, vy, vz, size, grow, life, t: 0, r: col.r, g: col.g, b: col.b, alpha, leaf, fall, rot: Math.random() * 6.28, spin: (Math.random() - 0.5) * (leaf > 0.5 ? 9 : 0.8) });
   }
   function movePuffs(dt) {
     let n = 0; const wind = 0.6 + now.rain * 1.5;
     for (let i = 0; i < P.length; i++) { const p = P[i]; p.t += dt; if (p.t >= p.life) continue; P[n] = p;
-      const drag = Math.max(0, 1 - dt * (p.leaf ? 1.2 : 1.7)); p.vx = p.vx * drag + wind * dt; p.vz *= drag; p.vy = p.vy * drag - p.fall * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.rot += p.spin * dt;
-      if (p.leaf) { const g = groundRaw(p.x, p.z) + 0.15; if (p.y < g) { p.y = g; p.vy = 0; p.spin = 0; } }
-      const k = p.t / p.life; pA.array.set([p.x, p.y, p.z, p.size + p.grow * (1 - (1 - k) * (1 - k))], n * 4); pB.array.set([p.r, p.g, p.b, p.alpha * Math.min(1, p.t * 9) * (1 - k) * (p.leaf ? 1 / Math.max(0.35, 1 - k) : 1)], n * 4); pC.array.set([p.rot, p.leaf], n * 2); n++; }
+      const drag = Math.max(0, 1 - dt * (p.leaf > 0.5 ? 1.2 : 1.7)); p.vx = p.vx * drag + wind * dt; p.vz *= drag; p.vy = p.vy * drag - p.fall * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.rot += p.spin * dt;
+      if (p.leaf > 0.5) { const g = groundRaw(p.x, p.z) + 0.15; if (p.y < g) { p.y = g; p.vy = 0; p.spin = 0; } }
+      const k = p.t / p.life; pA.array.set([p.x, p.y, p.z, p.size + p.grow * (1 - (1 - k) * (1 - k))], n * 4); pB.array.set([p.r, p.g, p.b, p.alpha * Math.min(1, p.t * 9) * (1 - k) * (p.leaf > 0.5 ? 1 / Math.max(0.35, 1 - k) : 1)], n * 4); pC.array.set([p.rot, p.leaf], n * 2); n++; }
     P.length = n; pg.instanceCount = n; for (const a of [pA, pB, pC]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }
   }
 
@@ -298,6 +296,9 @@ export function makeShow(G) {
   const birds = []; { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.35, -0.55, 0.06, 0.02, 0, 0, -0.22, 0, 0, 0.35, 0, 0, -0.22, 0.55, 0.06, 0.02, -0.55, 0.06, 0.02, -1.15, -0.02, -0.16, 0, 0, -0.22, 0.55, 0.06, 0.02, 0, 0, -0.22, 1.15, -0.02, -0.16], 3)); g.computeVertexNormals(); const m = new THREE.MeshBasicMaterial({ color: '#e8ebee', side: THREE.DoubleSide });
     for (let i = 0; i < 16; i++) { const b = new THREE.Mesh(g, m); b.userData = { r: 16 + Math.random() * 50, h: 14 + Math.random() * 24, s: (0.12 + Math.random() * 0.14) * (i % 2 ? 1 : -1), a: Math.random() * 6.28, p: Math.random() * 6 }; scene.add(b); birds.push(b); } birds.mat = m; }
 
+  const glass = makeGlass(scene, renderer), trees = makeTrees(scene, { uTime: gMat.uniforms.uTime, uWind: gMat.uniforms.uWind, uSunC: lightU.uSunC, uSunD: lightU.uSunD });
+  console.log('trees', trees.count, '|', trees.tris());
+
   // ------------------------------------------------------------------ every frame
   let T = 0, moodA = MOODS.day, moodB = MOODS.day, moodSecs = 60, moodT = 0, shadowR = 60;
   const DUST = C('#a08560'), SMOKE = C('#e6e6ea'), POWDER = C('#f3f7ff'), MIST = C('#dfe7ee'), CLOD = C('#5a4630'), LEAF = [C('#c8661f'), C('#d99a26'), C('#a83a1c'), C('#8a7a2a')], PETAL = [C('#f4d5de'), C('#ffffff')];
@@ -305,17 +306,19 @@ export function makeShow(G) {
   function setMood(a, b, secs) { moodA = MOODS[a] || MOODS.day; moodB = MOODS[b] || moodA; moodSecs = secs; moodT = 0; }
   function reset(focus) { P.length = 0; sCol.fill(0); sB.clearUpdateRanges(); sB.needsUpdate = true; last.fill(null); growGrass(focus, true); envAge = 1e9; flash = 0; boltT = 2.5; camP.copy(camera.position); }
 
+  function polish(car) { car.model.group.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) if (m.isMeshStandardMaterial) m.envMapIntensity = 2.1; }); } // paint and glass take the sky
+
   function kick(car, dt, winter, season) { // what the wheels throw up
     const v = car.speed; rgt.set(1, 0, 0).applyQuaternion(car.q); const f = car.forward(nv);
     for (let i = 0; i < 4; i++) {
       const w = car.wheels[i], m = car.model.wheels[i]; if (!w.contact) { last[i] = null; continue; }
       m.pivot.getWorldPosition(wv); const gr = ground(wv.x, wv.z, G.world.isFrozen()); const y = gr.y + 0.03, sf = gr.surface; const tar = sf === 'tarmac', dirt = sf === 'gravel', ice = sf === 'ice', snowy = winter > 0.5;
       const slide = clamp(w.slip * (0.4 + Math.abs(car.drift) * 1.6), 0, 1.3), rear = !w.front;
-      if (snowy) mark(i, wv.x, y + 0.02, wv.z, rgt.x, rgt.z, 0.13, ice ? 0.10 + slide * 0.25 : tar ? 0.2 : 0.34, mk.set(ice ? '#ffffff' : '#4d525c'));
+      if (snowy) mark(i, wv.x, y + 0.02, wv.z, rgt.x, rgt.z, ice ? 0.085 : 0.13, ice ? 0.10 + slide * 0.3 : tar ? 0.2 : 0.34, mk.set(ice ? '#ffffff' : '#4d525c'));
       else if (tar) mark(i, wv.x, y + 0.02, wv.z, rgt.x, rgt.z, 0.115, slide > 0.16 ? Math.min(0.62, slide * 0.75) : 0, mk.set('#08080a'));
       else mark(i, wv.x, y + 0.02, wv.z, rgt.x, rgt.z, 0.13, clamp(0.12 + slide * 0.4, 0, 0.5) * Math.min(1, v / 6), mk.set(dirt ? '#3b2d1d' : '#2f2a18'));
       const go = (rate) => Math.random() < rate * dt; const j = () => Math.random() - 0.5; const back = Math.min(0.35, 0.1 + v * 0.006);
-      if (snowy) { for (let k = 0; k < 2; k++) if (go(v * 1.1 + slide * 36)) puff(wv.x + j() * 0.3, y + 0.12, wv.z + j() * 0.3, car.vel.x * back + rgt.x * j() * 3, 0.6 + Math.random() * (1 + slide * 2), car.vel.z * back + rgt.z * j() * 3, 0.22, 1.3 + slide * 1.4, 1.1 + Math.random() * 0.8, POWDER, 0.36 + slide * 0.25); }
+      if (snowy) { for (let k = 0; k < 2; k++) if (go((v * 0.8 + slide * 34) * (ice ? 0.8 : 1))) puff(wv.x + j() * 0.3, y + 0.12, wv.z + j() * 0.3, car.vel.x * back + rgt.x * j() * 3, 0.6 + Math.random() * (1 + slide * 2), car.vel.z * back + rgt.z * j() * 3, 0.16, 0.9 + slide * 1.5, 0.8 + Math.random() * 0.8, POWDER, 0.10 + slide * 0.13, 0.25); }
       else if (tar) {
         if (now.wet > 0.4) { if (go(v * 1.0)) puff(wv.x, y + 0.15, wv.z, car.vel.x * 0.35 + rgt.x * j() * 2, 0.7 + Math.random() * 1.1, car.vel.z * 0.35 + rgt.z * j() * 2, 0.22, 1.5, 0.75, MIST, 0.2 + Math.min(0.14, v * 0.004)); }
         if (slide > 0.2 && v > 5 && (rear || slide > 0.6) && go((26 + slide * 34) * (now.wet > 0.4 ? 0.35 : 1))) puff(wv.x + j() * 0.25, y + 0.16, wv.z + j() * 0.25, car.vel.x * 0.16 + rgt.x * j() * 1.2, 0.5 + Math.random() * 0.8, car.vel.z * 0.16 + rgt.z * j() * 1.2, 0.3, 2.3 + slide * 1.6, 1.6 + Math.random() * 1.3, SMOKE, 0.22 + slide * 0.22);
@@ -326,14 +329,14 @@ export function makeShow(G) {
       }
       if ((season === 2 || season === 0) && !snowy && rear && v > 6 && go(v * (season === 2 ? 0.55 : 0.22))) { const L = season === 2 ? LEAF : PETAL; puff(wv.x + rgt.x * j() * 2, y + 0.1, wv.z + rgt.z * j() * 2, car.vel.x * 0.4 + j() * 4, 1.4 + Math.random() * 2.4, car.vel.z * 0.4 + j() * 4, season === 2 ? 0.075 : 0.045, 0, 2.6, L[(Math.random() * L.length) | 0], 1, 1, 2.6); }
     }
-    if (car.landed > 0.35) { for (let k = 0; k < 26; k++) { const a = k / 26 * 6.28; puff(car.pos.x + Math.cos(a) * 1.2, car.pos.y - 0.45, car.pos.z + Math.sin(a) * 1.6, car.vel.x * 0.3 + Math.cos(a) * 3.4, 0.6 + Math.random(), car.vel.z * 0.3 + Math.sin(a) * 3.4, 0.4, 2.4, 1.6, winter > 0.5 ? POWDER : DUST, 0.36); } }
+    if (car.landed > 0.35) { for (let k = 0; k < 26; k++) { const a = k / 26 * 6.28; puff(car.pos.x + Math.cos(a) * 1.2, car.pos.y - 0.45, car.pos.z + Math.sin(a) * 1.6, car.vel.x * 0.3 + Math.cos(a) * 3.4, 0.6 + Math.random(), car.vel.z * 0.3 + Math.sin(a) * 3.4, 0.4, 2.4, 1.6, winter > 0.5 ? POWDER : DUST, 0.36, winter > 0.5 ? 0.25 : 0); } }
   }
 
   function frame(dt, car, opt = {}) {
     T += dt; moodT += dt; const k = smooth(0, 1, moodT / moodSecs); mixMood(moodA, moodB, k);
     const { index } = seasonBlend(G.state.seasonT); const winter = opt.winter || 0;
     // calmer flowers: the seasons' own purples are strong on a big screen
-    for (const [u, t, a] of [['uFlowers', '#8a5f74', 0.6], ['uHeather', '#6b4a5c', 0.55]]) if (index === 1) seasonUniforms[u].value.lerp(tmpC.set(t), a); if (index === 1) seasonUniforms.uFlowerAmt.value *= 0.6;
+    for (const [u, t, a] of [['uFlowers', '#7d6470', 0.8], ['uHeather', '#5f4c52', 0.8], ['uMoor', '#5a5a3c', 0.4]]) if (index === 1) seasonUniforms[u].value.lerp(tmpC.set(t), a); if (index === 1) seasonUniforms.uFlowerAmt.value *= 0.6;
     // sun, sky, haze
     const e = now.elev, az = now.az; skyUniforms.uSun.value.set(Math.cos(e) * Math.cos(az), Math.sin(e), Math.cos(e) * Math.sin(az));
     skyUniforms.uTop.value.copy(now.top); skyUniforms.uHor.value.copy(now.hor); skyUniforms.uGlow.value.copy(now.glow);
@@ -354,7 +357,7 @@ export function makeShow(G) {
     // lit things
     for (const m of lamps) m.emissiveIntensity = 0.15 + now.lamps * 2.6;
     const rm = roadMaterials.tarmac; rm.roughness = lerp(0.9, 0.24, now.wet); rm.color.multiplyScalar(1 - now.wet * 0.35); rm.envMapIntensity = 1; roadMaterials.gravel.roughness = lerp(1, 0.55, now.wet); roadMaterials.gravel.color.multiplyScalar(1 - now.wet * 0.3);
-    landU.uWet.value = now.wet;
+    landU.uWet.value = now.wet; landU.uSnowy.value = winter;
     // what the hand-made shaders need to know about the light
     lightU.uSunC.value.copy(now.sun).multiplyScalar(sun.intensity / Math.PI); amb.copy(now.hemi).multiplyScalar(hemi.intensity / Math.PI * 0.9).add(tmpC.copy(now.hor).multiplyScalar(now.env * 0.22)); lightU.uAmb.value.copy(amb); lightU.uFogN.value = now.near; lightU.uFogF.value = now.far;
     // headlights
@@ -363,7 +366,7 @@ export function makeShow(G) {
     spot.intensity = on * 420; spot.position.copy(nose); spot.target.position.copy(nose).addScaledVector(nv, 20); spot.target.position.y -= 1.0; spot.target.updateMatrixWorld();
     const toCam = gq.copy(camera.position).sub(nose).normalize().dot(nv); beamMat.uniforms.uK.value = on * (now.fog.r + now.fog.g + now.fog.b < 1.6 ? 1 : 0.35) * (0.6 + now.rain * 0.6);
     for (let i = 0; i < 2; i++) { const s = i ? 1 : -1; beams[i].position.copy(nose).addScaledVector(rgt, s * hw); beams[i].quaternion.copy(car.q); beams[i].visible = on > 0.05 && !opt.inside;
-      flare[i].position.copy(beams[i].position).addScaledVector(nv, 0.12); const a = Math.max(0, toCam); flare[i].scale.setScalar((0.5 + a * a * 2.6) * on); flare[i].visible = on > 0.05 && a > 0.02;
+      flare[i].position.copy(beams[i].position).addScaledVector(nv, 0.12); const a = Math.max(0, toCam); flare[i].scale.setScalar((0.26 + a * a * a * 1.5 * clamp(camera.position.distanceTo(nose) / 22, 0.14, 1)) * on); flare[i].visible = on > 0.05 && a > 0.02;
       const t = flare[i + 2]; t.position.copy(car.model.group.position).addScaledVector(nv, -L - 0.06).addScaledVector(rgt, s * hw * 1.1); t.position.y += 0.82; t.scale.setScalar((0.35 + Math.min(1, opt.brake || 0) * 0.7) * Math.max(on, (opt.brake || 0) * 0.5)); t.visible = toCam < 0.1 && !opt.inside; }
     tower.rotation.y = T * 0.55; tower.userData.m.uniforms.uK.value = now.lamps * (now.stars > 0.1 || now.rain > 0.5 ? 0.9 : 0.25); tower.visible = now.lamps > 0.05;
     // ground cover, dust, weather
@@ -379,11 +382,13 @@ export function makeShow(G) {
     fu.uK.value = amt; fall.visible = amt > 0.01;
     birds.mat.color.set('#e8ebee').multiplyScalar(clamp(now.sunI * 0.3, 0.12, 1)); for (const b of birds) { const u = b.userData; u.a += u.s * dt; const bx = clamp(car.pos.x + 60, -500, 1000), bz = coastZ(bx) + 30; b.visible = car.pos.z > 560 && now.stars < 0.5; if (!b.visible) continue; b.position.set(bx + Math.cos(u.a) * u.r * 1.8, 58 + u.h + Math.sin(T * 0.5 + u.p) * 4, bz + Math.sin(u.a) * u.r); b.rotation.set(0, -u.a + (u.s > 0 ? 0 : Math.PI), u.s > 0 ? -0.3 : 0.3); const w = Math.sin(T * 5 + u.p) * smooth(-0.3, 0.6, Math.sin(T * 0.4 + u.p)); b.scale.set(1.3, 1.3 + w * 7, 1.3); }
     // film
-    const F = film.look; F.exposure = now.exposure; F.glow = now.glowK; F.shafts = now.shafts; F.warmth = now.warmth; F.saturation = now.sat; F.contrast = now.contrast; F.vignette = now.vig; F.shadows.setRGB(...now.shade); F.lights.copy(now.tint); F.shaftTint.copy(now.glow); F.rush = opt.rush || 0; film.sun.copy(skyUniforms.uSun.value);
+    const F = film.look; F.exposure = now.exposure; F.glow = now.glowK; F.shafts = now.shafts; F.warmth = now.warmth; F.saturation = now.sat; F.contrast = now.contrast; F.vignette = now.vig; F.shadows.setRGB(...now.shade); F.lights.copy(now.tint); F.shaftTint.copy(now.glow); F.fringe = 0.0005; F.rush = opt.rush || 0; film.sun.copy(skyUniforms.uSun.value);
     envAge += dt; if (envAge > 14) bakeEnv();
+    trees.update(camera.position, winter);
+    glass.render(camera, dt, winter > 0.5, 0.7 + now.rain * 1.6, [marks, rain, fall]);
     film.render(scene, camera, dt || 1 / 60);
     for (const a of [gPos, gCol, sA, sB]) a.clearUpdateRanges();
   }
   addEventListener('resize', () => film.resize());
-  return { film, setMood, reset, frame, bakeEnv, now, get puffs() { return P.length; } };
+  return { film, setMood, reset, polish, frame, bakeEnv, now, get puffs() { return P.length; } };
 }
