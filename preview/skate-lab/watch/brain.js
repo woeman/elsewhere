@@ -179,7 +179,7 @@
   }
   // The other way round: a run that ends on the concrete, near where it was meant to.
   function findBail(s, run, park, tune, o) {
-    for (const k of [0, .3, -.3, .5, -.5, .7, -.7, .9, 1.1, -.9]) {
+    for (const k of [-.6, .6, -.9, .9, 1.1, -1.2, 0, 1.4, .4, -.4, 1.7]) {
       const nudge = run.moves.map(() => k), all = [0, .06, -.06].map(j => imagine(s, build(park, run, s, nudge.map(n => n + j)), park, tune, o));
       if (all.every(r => !r.ok && r.got.length && r.got[r.got.length - 1][0] === 'Bailed')) return { nudge, run, at: all[0].z, t: all[0].t, path: all[0].path };
     }

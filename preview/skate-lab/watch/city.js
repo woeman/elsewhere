@@ -62,7 +62,7 @@ export function buildCity(scene, park) {
   const out = { mats: {}, anim: [] }, S = stone(), M = stone({ rough: .3, metal: .9 }); out.stone = S; out.metal = M;
   U.tAO.value = bakeAO(park);
   const add = (geo, mat, o = {}) => { const m = new THREE.Mesh(geo, mat); m.castShadow = o.cast ?? true; m.receiveShadow = o.recv ?? true; if (o.noMirror) m.userData.noMirror = true; scene.add(m); return m; };
-  const b = park.bounds, conc = col(0xa9a59c), light = col(0xbdb8ac), warm = col(0xb59f86), pave = col(0x8d8880), dark = col(0x54524f);
+  const b = park.bounds, conc = col(0x96948e), light = col(0xa8a49a), warm = col(0xa88f76), pave = col(0x7b7772), dark = col(0x54524f);
   // ------------------------------------------------------------- ground
   { const g = new Build(), up = [0, 1, 0], strip = (x0, x1, z0, z1, c, w, y = 0) => { const nx = Math.max(1, Math.ceil((x1 - x0) / 12)), nz = Math.max(1, Math.ceil((z1 - z0) / 12)); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const a = x0 + (x1 - x0) * i / nx, bb = x0 + (x1 - x0) * (i + 1) / nx, d = z0 + (z1 - z0) * j / nz, e = z0 + (z1 - z0) * (j + 1) / nz; g.quad([[a, y, d], [bb, y, d], [bb, y, e], [a, y, e]], up, c, w); } };
     strip(b.minX, b.maxX, b.minZ - .6, b.maxZ + .6, conc, [.34, 1, 0]);
@@ -75,7 +75,7 @@ export function buildCity(scene, park) {
   const painted = (g, c, w = [0, 0, 0]) => { const n = g.attributes.position.count, cc = new Float32Array(n * 3), ww = new Float32Array(n * 3); for (let i = 0; i < n; i++) { cc[i * 3] = c.r; cc[i * 3 + 1] = c.g; cc[i * 3 + 2] = c.b; ww[i * 3] = w[0]; ww[i * 3 + 1] = w[1]; ww[i * 3 + 2] = w[2]; } g.setAttribute('color', new THREE.BufferAttribute(cc, 3)); g.setAttribute('wear', new THREE.BufferAttribute(ww, 3)); g.deleteAttribute('uv'); return g; };
   for (const l of [park.ledge, ...park.ledges]) {
     const x0 = l.x - l.width / 2, x1 = l.x + l.width / 2, side = l.edge === 'right' ? 1 : -1, ex = side > 0 ? x1 : x0, bev = .02, h = l.height;
-    const c = l === park.ledge ? col(0xb9b3a8) : col(0xb08a74);
+    const c = l === park.ledge ? col(0xa39e95) : col(0xa37b66);
     // block with a small gap of shadow under it, a darker waxed band by the grinding edge
     P.box(x0 + .03, x1 - .03, 0, .05, l.start + .03, l.end - .03, dark, [0, 0, 0], 't');
     P.box(x0, x1, .05, h - .001, l.start, l.end, c, [.3, 0, 0], 't');
@@ -86,7 +86,7 @@ export function buildCity(scene, park) {
     for (let z = l.start + 2; z < l.end - .5; z += 2) P.box(x0 - .001, x1 + .001, .05, h + .0006, z - .006, z + .006, dark, [0, 0, 0]);
   }
   // the bank
-  { const r = park.ramp, x0 = r.x - r.width / 2, x1 = r.x + r.width / 2, c = col(0xaea99f), up = [0, 1, 0]; const seg = 6;
+  { const r = park.ramp, x0 = r.x - r.width / 2, x1 = r.x + r.width / 2, c = col(0x9a968d), up = [0, 1, 0]; const seg = 6;
     for (let i = 0; i < seg; i++) { const a = i / seg, e = (i + 1) / seg, z = t => r.start + (r.end - r.start) * t, zz = t => r.end + (r.runout - r.end) * t; P.quad([[x0, a * r.height, z(a)], [x1, a * r.height, z(a)], [x1, e * r.height, z(e)], [x0, e * r.height, z(e)]], up, c, [.42, 0, 0]); P.quad([[x0, (1 - a) * r.height, zz(a)], [x1, (1 - a) * r.height, zz(a)], [x1, (1 - e) * r.height, zz(e)], [x0, (1 - e) * r.height, zz(e)]], up, c, [.42, 0, 0]); }
     for (const [x, s] of [[x0, -1], [x1, 1]]) { P.quad([[x, 0, r.start], [x, 0, r.end], [x, r.height, r.end], [x, 0, r.start]], [s, 0, 0], light, [.1, 0, 0], [0, 1, 2, 3].map(() => [s, 0, 0])); P.quad([[x, 0, r.end], [x, 0, r.runout], [x, 0, r.runout], [x, r.height, r.end]], [s, 0, 0], light, [.1, 0, 0], [0, 1, 2, 3].map(() => [s, 0, 0])); }
     tube.push(painted(bar([x0, r.height - .012, r.end], [x1, r.height - .012, r.end], .016), col(0xb0b4b8), [.9, 0, 0])); }
@@ -97,11 +97,11 @@ export function buildCity(scene, park) {
     for (let i = 0; i < s.steps - 1; i++) { const z = s.lip + i * step, h = (s.steps - 1 - i) * s.height / s.steps; P.box(x0, x1, 0, h, z, z + step, c, [.3, 0, 0], 's'); P.box(x0 - .001, x1 + .001, h - .03, h + .0015, z + step - .05, z + step + .001, col(0x8d8274), [.2, 0, .4]); } }
   // quarter pipes: the same arc the wheels follow, coping, deck, painted sides
   for (const q of park.quarters) {
-    const x0 = q.x - q.width / 2, x1 = q.x + q.width / 2, n = 36, d = q.dir, pt = i => { const a = q.angle * i / n; return { z: q.toe + d * q.radius * Math.sin(a), y: q.radius * (1 - Math.cos(a)), n: [0, Math.cos(a), -d * Math.sin(a)] }; }, c = col(0xb4b0a8), e = pt(n), dk = 1.15;
+    const x0 = q.x - q.width / 2, x1 = q.x + q.width / 2, n = 36, d = q.dir, pt = i => { const a = q.angle * i / n; return { z: q.toe + d * q.radius * Math.sin(a), y: q.radius * (1 - Math.cos(a)), n: [0, Math.cos(a), -d * Math.sin(a)] }; }, c = col(0x9b9a97), e = pt(n), dk = 1.15;
     for (let i = 0; i < n; i++) { const a = pt(i), z = pt(i + 1), w = .55; for (let k = 0; k < 3; k++) { const l = x0 + (x1 - x0) * k / 3, r = x0 + (x1 - x0) * (k + 1) / 3; P.quad([[l, a.y, a.z], [r, a.y, a.z], [r, z.y, z.z], [l, z.y, z.z]], [0, 1, -d], c, [w, 0, i > 5 && i < 28 ? .16 : 0], [a.n, a.n, z.n, z.n]); }
-      for (const [x, s] of [[x0, -1], [x1, 1]]) P.quad([[x, 0, a.z], [x, 0, z.z], [x, z.y, z.z], [x, a.y, a.z]], [s, 0, 0], col(d > 0 ? 0x4b3560 : 0x23586a), [.2, 0, 0]); }
+      for (const [x, s] of [[x0, -1], [x1, 1]]) P.quad([[x, 0, a.z], [x, 0, z.z], [x, z.y, z.z], [x, a.y, a.z]], [s, 0, 0], col(d > 0 ? 0x8a5aa0 : 0x3f8c9e), [.2, 0, 0]); }
     for (let k = 1; k < 3; k++) { const x = x0 + (x1 - x0) * k / 3; for (let i = 0; i < n; i++) { const a = pt(i), z = pt(i + 1), o = .0012; P.quad([[x - .004, a.y + a.n[1] * o, a.z + a.n[2] * o], [x + .004, a.y + a.n[1] * o, a.z + a.n[2] * o], [x + .004, z.y + z.n[1] * o, z.z + z.n[2] * o], [x - .004, z.y + z.n[1] * o, z.z + z.n[2] * o]], [0, 1, -d], dark, [0, 0, 0]); } }
-    const zb = e.z + d * dk, lo = Math.min(e.z, zb), hi = Math.max(e.z, zb); P.box(x0, x1, 0, e.y, lo, hi, col(d > 0 ? 0x4b3560 : 0x23586a), [.2, 0, 0], d > 0 ? 's' : 'n'); P.box(x0 - .02, x1 + .02, e.y - .06, e.y + .002, lo + (d > 0 ? .02 : 0), hi - (d > 0 ? 0 : .02), light, [.3, 0, 0]);
+    const zb = e.z + d * dk, lo = Math.min(e.z, zb), hi = Math.max(e.z, zb); P.box(x0, x1, 0, e.y, lo, hi, col(d > 0 ? 0x8a5aa0 : 0x3f8c9e), [.2, 0, 0], d > 0 ? 's' : 'n'); P.box(x0 - .02, x1 + .02, e.y - .06, e.y + .002, lo + (d > 0 ? .02 : 0), hi - (d > 0 ? 0 : .02), light, [.3, 0, 0]);
     tube.push(painted(bar([x0 - .03, e.y - .012, e.z], [x1 + .03, e.y - .012, e.z], .031, 18), col(0xc3c7c9), [1, 0, 0]));
     const yr = e.y + 1.02, zr = zb - d * .07; for (let x = x0 + .06; x <= x1; x += (q.width - .12) / 5) tube.push(painted(bar([x, e.y, zr], [x, yr, zr], .02), col(0x2b3036), [.5, 0, 0])); for (const y of [yr, e.y + .55]) tube.push(painted(bar([x0 + .06, y, zr], [x1 - .06, y, zr], .022), col(0x2b3036), [.5, 0, 0]));
   }
@@ -199,7 +199,7 @@ function river(scene) {
     void main(){vec3 v=normalize(vW-cameraPosition);float d=length(vW-cameraPosition);vec2 p=vW.xz;
       vec2 a=texture2D(tNoise,p*.05+uTime*vec2(.012,.006)).ra,b=texture2D(tNoise,p*.17-uTime*vec2(.016,-.02)).ra,c=texture2D(tNoise,p*.61+uTime*vec2(.03,.05)).ga;
       vec2 n=((a-.5)*.9+(b-.5)*.7+(c-.5)*.35)*mix(.34,.1,smoothstep(20.,240.,d));vec3 N=normalize(vec3(n.x,1.,n.y));
-      vec3 r=reflect(v,N);r.y=abs(r.y)+.01;r=normalize(r);float fr=.03+.97*pow(1.-max(dot(-v,N),0.),5.);
+      vec3 r=reflect(v,N);r.y=abs(r.y)+.01;r=normalize(r);float fr=.03+.97*pow(clamp(1.-dot(-v,N),0.,1.),5.);
       vec3 sk=skyBase(r);vec4 cl=clouds(r);sk=mix(sk,cl.rgb,cl.a*.7);
       // the far bank's lights stand on their heads in the water
       float az=atan(r.z,-r.x)*60.,col=texture2D(tNoise,vec2(az*.043,.5)).g,on=smoothstep(.56,.75,col+.16*n.x);float low=smoothstep(.3,.02,r.y);

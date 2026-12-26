@@ -22,18 +22,18 @@ const follow = (o) => Object.assign((cam, dt, I, cut, view) => { const d = o.d |
 export const shots = {
   // the skate-video lens: a hand's width off the ground, a board's length away
   fish: (d, side) => follow({ d, side, back: -.75, out: 1.32, h: .20, eye: .50, ahead: .12, fov: 84, fish: .62, stiff: 14, aim: 13, ride: .85, roll: .03 }),
-  feet: (d, side) => follow({ d, side, back: -.10, out: 1.02, h: .13, eye: .16, ahead: .05, fov: 66, fish: .4, stiff: 17, aim: 16, ride: .92, rise: .95, rush: .3 }),
+  feet: (d, side) => follow({ d, side, back: -.12, out: 1.16, h: .13, eye: .27, ahead: .04, fov: 70, fish: .4, stiff: 17, aim: 16, ride: .92, rise: .95, rush: .3 }),
   tail: (d, side) => follow({ d, side, back: -2.35, out: .55, h: .42, eye: .55, ahead: .8, fov: 66, fish: .3, ride: .7 }),
   lead: (d, side) => follow({ d, side, back: 2.5, out: .95, h: .30, eye: .56, ahead: -.1, fov: 58, fish: .2, stiff: 12, ride: .8 }),
   dolly: (d, side) => follow({ d, side, back: .15, out: 4.1, h: .62, eye: .62, ahead: .55, fov: 36, ride: .45, hand: .5, aper: .55, rush: .4, stiff: 8 }),
   long: (d, side) => follow({ d, side, back: 1.2, out: 6.6, h: 1.05, eye: .7, ahead: .7, fov: 27, ride: .3, hand: .5, aper: .8, rush: .3, stiff: 6 }),
-  chase: (d, side) => follow({ d, side, back: -4.3, out: 1.1, h: 1.35, eye: .7, ahead: 2.2, fov: 52, ride: .7, hand: .7, stiff: 7 }),
-  drone: (d, side) => follow({ d, side, back: -5.2, out: 2.2, h: 5.4, eye: .2, ahead: 2.6, fov: 48, ride: .4, hand: .35, stiff: 4, aim: 5 }),
-  over: (d, side) => follow({ d, side, back: -.4, out: .5, h: 6.6, eye: 0, ahead: .9, fov: 42, ride: .3, hand: .3, stiff: 5, aim: 7 }),
+  chase: (d, side) => follow({ d, side, back: -3.1, out: .95, h: 1.0, eye: .72, ahead: 1.5, fov: 50, ride: .7, hand: .7, stiff: 7 }),
+  drone: (d, side) => follow({ d, side, back: -4.0, out: 1.9, h: 4.1, eye: .3, ahead: 1.8, fov: 44, ride: .4, hand: .35, stiff: 4, aim: 5 }),
+  over: (d, side) => follow({ d, side, back: -.4, out: .5, h: 5.2, eye: 0, ahead: .7, fov: 38, ride: .3, hand: .3, stiff: 5, aim: 7 }),
   // left standing while he goes past: place and height, zooming to keep him about the same size
   stand: (x, y, z, o = {}) => Object.assign((cam, dt, I, cut, view) => { const p = V(x, y, z), dist = p.distanceTo(I.pos), size = o.size || 2.5, fov = clamp(2 * Math.atan(size / 2 / dist) * 180 / Math.PI, o.min || 14, o.max || 74), look = I.pos.clone().addScaledVector(I.vel, o.lead ?? .06); look.y = I.pos.y * .8 + (o.eye ?? .55); if (o.push) p.addScaledVector(look.clone().sub(p).setY(0).normalize(), st.t * o.push); settle(cam, dt, cut, p, look, fov, view, { follow: 20, aim: o.aim || 8, hand: o.hand ?? .7, fish: o.fish || 0, aper: dist > 3.4 ? o.aper ?? .6 : 0, floor: o.floor, on: I.pos }); }, { where: () => [x, y, z], still: true }),
   // a slow look at where we are
-  drift: (a, b, la, lb, secs, fov = 46) => (cam, dt, I, cut, view) => { const t = st.t, u = clamp(t / secs, 0, 1), e = u * u * (3 - 2 * u) * .35 + u * .65; settle(cam, dt, cut, V(...a).lerp(V(...b), e), V(...la).lerp(V(...lb), e), fov, view, { follow: 60, aim: 60, hand: .25, aper: 0 }); if (cut) st.t = 0; }
+  drift: (a, b, la, lb, secs, fov = 46) => (cam, dt, I, cut, view) => { const t = st.t, u = clamp(t / secs, 0, 1), e = u * u * (3 - 2 * u) * .35 + u * .65; settle(cam, dt, cut, V(...a).lerp(V(...b), e), V(...la).lerp(V(...lb), e), fov, view, { follow: 60, aim: 60, hand: .25, aper: 0 }); }
 };
 
 // Could a camera there see him there? Walks the line between, over everything solid.
