@@ -18,17 +18,20 @@ export const LOOK = {
 
 // ------------------------------------------------------------- the ground
 const PH = (1 + Math.sqrt(5)) / 2, ICO = [[-1, PH, 0], [1, PH, 0], [-1, -PH, 0], [1, -PH, 0], [0, -1, PH], [0, 1, PH], [0, -1, -PH], [0, 1, -PH], [PH, 0, -1], [PH, 0, 1], [-PH, 0, -1], [-PH, 0, 1]], FACE = [0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1];
-function globe(P, o) {
+// (a generator, so the next planet can be made a little at a time while he skates this one)
+function* globe(P, o) {
   const R = P.radius, X = [], Y = [], Z = [], H = [], K = [], G = [], M = [], info = {}, d = V(); let n = 0;
   const vert = (x, y, z) => { const l = 1 / Math.hypot(x, y, z); d.set(x * l, y * l, z * l); const h = W.heightAt(P, d, info); X[n] = d.x; Y[n] = d.y; Z[n] = d.z; H[n] = h; M[n] = info.mask; const k = info.kind; K[n] = k === 'ground' ? 0 : k === 'pad' ? 1 : k === 'ramp' ? (info.gyre ? 4 : 3) : 2; G[n] = info.dig; return n++; };
   for (const v of ICO) vert(...v); const mids = new Map(), cut = new Map();
   // an edge decides for itself whether to split, so neighbours always agree
   const mid = (a, b) => { const k = a < b ? a * 4194304 + b : b * 4194304 + a; let m = mids.get(k); if (m === undefined) { m = vert(X[a] + X[b], Y[a] + Y[b], Z[a] + Z[b]); mids.set(k, m); } return m; };
   const splits = (a, b) => { const k = a < b ? a * 4194304 + b : b * 4194304 + a; let s = cut.get(k); if (s !== undefined) return s; const L = R * Math.hypot(X[a] - X[b], Y[a] - Y[b], Z[a] - Z[b]); if (L > o.max) s = true; else if (L < (o.fine && (K[a] >= 3 || K[b] >= 3) ? .065 : o.min)) s = false; else { const built = Math.max(M[a], M[b]) > .05; if (built && L > o.park) s = true; else { const m = mid(a, b), sag = Math.abs(H[m] - (H[a] + H[b]) / 2 * 1) - L * L / (8 * R) * .9; s = sag > o.tol || (K[a] !== K[b] && L > o.min * 2.2) || (K[m] > 1 && K[a] < 2 && K[b] < 2 && L > o.min * 2); } } cut.set(k, s); return s; };
-  const idx = []; const go = (a, b, c, dep) => { if (dep > 17) { idx.push(a, b, c); return; } const ab = splits(a, b), bc = splits(b, c), ca = splits(c, a), k = ab + bc + ca; if (!k) { idx.push(a, b, c); return; } if (k === 3) { const p = mid(a, b), q = mid(b, c), r = mid(c, a); go(a, p, r, dep + 1); go(p, b, q, dep + 1); go(r, q, c, dep + 1); go(p, q, r, dep + 1); return; }
+  const idx = []; let work = 0; const go = (a, b, c, dep) => { if (dep > 17) { idx.push(a, b, c); return; } const ab = splits(a, b), bc = splits(b, c), ca = splits(c, a), k = ab + bc + ca; if (!k) { idx.push(a, b, c); return; } if (k === 3) { const p = mid(a, b), q = mid(b, c), r = mid(c, a); go(a, p, r, dep + 1); go(p, b, q, dep + 1); go(r, q, c, dep + 1); go(p, q, r, dep + 1); return; }
     if (k === 1) { if (ab) { const p = mid(a, b); go(a, p, c, dep + 1); go(p, b, c, dep + 1); } else if (bc) go(b, c, a, dep); else go(c, a, b, dep); return; } if (!ca) { const p = mid(a, b), q = mid(b, c); go(p, b, q, dep + 1); go(a, p, q, dep + 1); go(a, q, c, dep + 1); } else if (!ab) go(b, c, a, dep); else go(c, a, b, dep); };
-  for (let i = 0; i < 60; i += 3) go(FACE[i], FACE[i + 1], FACE[i + 2], 0);
-  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), kk = new Float32Array(n * 4), a = V(), nn = V(); for (let i = 0; i < n; i++) { pos[i * 3] = X[i] * H[i]; pos[i * 3 + 1] = Y[i] * H[i]; pos[i * 3 + 2] = Z[i] * H[i]; if (o.fine) { a.set(X[i], Y[i], Z[i]); soft(P, a, nn, M[i] > .3 ? .1 : .3); nor[i * 3] = nn.x; nor[i * 3 + 1] = nn.y; nor[i * 3 + 2] = nn.z; } kk[i * 4] = K[i]; kk[i * 4 + 1] = clamp(-G[i] / 5, 0, 1); kk[i * 4 + 2] = M[i]; kk[i * 4 + 3] = H[i] - R; }
+  // the twenty faces, each cut in 64 before the fine work, so that one bite is never large
+  let list = []; for (let i = 0; i < 60; i += 3) list.push([FACE[i], FACE[i + 1], FACE[i + 2]]); if (o.fine) for (let k = 0; k < 3; k++) list = list.flatMap(([a, b, c]) => { const p = mid(a, b), q = mid(b, c), r = mid(c, a); return [[a, p, r], [p, b, q], [r, q, c], [p, q, r]]; });
+  for (const [a, b, c] of list) { go(a, b, c, 0); if (o.fine) yield; }
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), kk = new Float32Array(n * 4), a = V(), nn = V(); for (let i = 0; i < n; i++) { if (o.fine && i % 300 === 0) yield; pos[i * 3] = X[i] * H[i]; pos[i * 3 + 1] = Y[i] * H[i]; pos[i * 3 + 2] = Z[i] * H[i]; if (o.fine) { a.set(X[i], Y[i], Z[i]); soft(P, a, nn, M[i] > .3 ? .1 : .3); nor[i * 3] = nn.x; nor[i * 3 + 1] = nn.y; nor[i * 3 + 2] = nn.z; } kk[i * 4] = K[i]; kk[i * 4 + 1] = clamp(-G[i] / 5, 0, 1); kk[i * 4 + 2] = M[i]; kk[i * 4 + 3] = H[i] - R; }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('aK', new T.BufferAttribute(kk, 4)); g.setIndex(idx); if (o.fine) g.setAttribute('normal', new T.BufferAttribute(nor, 3)); else g.computeVertexNormals(); return g;
 }
 const e1 = V(), e2 = V(), q = V(), a1 = V(), a2 = V(), b1 = V(), b2 = V();
@@ -56,7 +59,7 @@ export function skin(id, P) {
        float sc=smoothstep(.62,.8,vn(vec3(p.x*.55+p.z*.2,p.y*2.6,p.z*.55-p.x*.2)*1.7))*smoothstep(.0,.5,D+.35)*aBuilt;bu*=1.-.20*sc*aNear;
        aGlow=vec3(0.);aRough=mix(.93,${L.rough.toFixed(2)}+.22*fb(p*2.2)+.2*stain-.05,aBuilt);
        float beat=.65+.35*sin(uT*.9-h*1.4);
-       if(k>1.5&&k<2.5){float u=h/.62,w=fwidth(u)*1.1+.018;float ln=1.-smoothstep(w*.4,w,abs(fract(u)-.5));ln*=smoothstep(.02,.35,D)*(1.-smoothstep(.9,1.,D)*.4);aGlow+=cL*ln*(.55+1.3*D)*beat;}
+       if(k>1.5&&k<2.5){float u=h/.62,w=fwidth(u)*1.1+.018;float ln=1.-smoothstep(w*.4,w,abs(fract(u)-.5));ln*=smoothstep(.10,.28,flatn)*smoothstep(.02,.35,D)*(1.-smoothstep(.9,1.,D)*.4);aGlow+=cL*ln*(.55+1.3*D)*beat;}
        if(k<1.5&&vK.z>.55){float rho=acos(clamp(abs(up.y),0.,1.))*uR,u=rho/2.4,w=fwidth(u)*1.1+.006;float ln=(1.-smoothstep(w*.4,w,abs(fract(u)-.5)))*step(rho,17.)*smoothstep(.6,.95,vK.z);aGlow+=cL*ln*.35;bu*=1.-.35*ln;}
        if(k>2.5){aGlow+=cL*(k>3.5?.5:.0)*smoothstep(.3,1.,fract(length(p.xz)*.0+h*.8-uT*.8))*.8;}
        float vc=abs(vn(p*${[.5, .42, .34, .55, .3][L.style]}+.3*fb(p*1.3))-.5),ve=1.-smoothstep(.0,${[.012, .016, .02, .028, .014][L.style]},vc);ve*=(1.-aBuilt)*smoothstep(.38,.6,fb(p*.16+4.));float px=length(fwidth(p));aGlow+=cV*mix(ve*uVk*(.6+.4*sin(uT*.7+n*20.)),(1.-aBuilt)*uVk*.045*smoothstep(.38,.6,fb(p*.05+4.)),smoothstep(.12,.7,px));ve*=1.-smoothstep(.12,.7,px);gr=mix(gr,cV*.25,ve*.4);
@@ -84,9 +87,14 @@ function pine(R) { const parts = [], N = 9, H = 6.5; parts.push(sweep([V(0, -.4,
 // ------------------------------------------------------------- a whole planet
 export const at = (P, d, lift = 0) => { const v = V(d.x, d.y, d.z).normalize(); return v.multiplyScalar(W.heightAt(P, v) + lift); };
 const loc = (P, f, x, y, lift = 0) => at(P, W.localToDir(f, P.radius, x, y, V()), lift);
-export function far(P) { const m = new T.Mesh(globe(P, { max: P.radius * .09, park: P.radius * .06, min: P.radius * .04, tol: .4, fine: false }), skin(P.id, P)); m.frustumCulled = true; return m; }
+const whole = g => { let r; do r = g.next(); while (!r.done); return r.value; };
+const made = new Map(), making = new Map(), fine = P => { const big = P.radius > 90, ring = P.id === 'prism'; return globe(P, { max: big ? 3.6 : 1.9, park: ring ? .7 : .6, min: ring ? .22 : .14, tol: big ? .02 : .014, fine: true }); };
+// spend up to ms on a planet he will need later; true when it is ready
+export function prepare(P, ms) { if (made.has(P.id)) return true; let g = making.get(P.id); if (!g) making.set(P.id, g = fine(P)); const t = Date.now(); do { const r = g.next(); if (r.done) { made.set(P.id, r.value); making.delete(P.id); return true; } } while (Date.now() - t < ms); return false; }
+const landOf = P => { while (!prepare(P, 1e9)); const s = made.get(P.id), g = new T.BufferGeometry(); for (const k in s.attributes) g.setAttribute(k, new T.BufferAttribute(s.attributes[k].array, s.attributes[k].itemSize)); g.setIndex(new T.BufferAttribute(s.index.array, 1)); return g; };
+export function far(P) { const m = new T.Mesh(whole(globe(P, { max: P.radius * .09, park: P.radius * .06, min: P.radius * .04, tol: .4, fine: false })), skin(P.id, P)); m.frustumCulled = true; return m; }
 export function near(P, lanes) {
-  const things = [], L = LOOK[P.id], g = new T.Group(); g.userData.things = things; const R = rng(P.seed * 77 + 5), big = P.radius > 90, ring = P.id === 'prism'; const land = new T.Mesh(globe(P, { max: big ? 3.4 : 1.8, park: ring ? .62 : .55, min: ring ? .2 : .13, tol: .012, fine: true }), skin(P.id, P)); land.castShadow = land.receiveShadow = true; g.add(land); g.userData.tris = land.geometry.index.count / 3;
+  const things = [], L = LOOK[P.id], g = new T.Group(); g.userData.things = things; const R = rng(P.seed * 77 + 5), big = P.radius > 90, ring = P.id === 'prism'; const land = new T.Mesh(landOf(P), skin(P.id, P)); land.castShadow = land.receiveShadow = true; g.add(land); g.userData.tris = land.geometry.index.count / 3;
   const steel = new T.MeshStandardMaterial({ color: 0xc8ccd4, roughness: .24, metalness: 1 }), dark = new T.MeshStandardMaterial({ color: 0x2a2630, roughness: .5, metalness: .8 }), glow = (h, k) => new T.MeshBasicMaterial({ color: C(h).multiplyScalar(k) }), edge = glow(L.line, 2.6), put = (geo, m, sh = true) => { const o = new T.Mesh(geo, m); o.castShadow = sh; o.receiveShadow = sh; g.add(o); return o; };
   // rails and coping: the grind line runs along the top of the steel
   for (const r of P.rails) { const cop = r.kind === 'coping', rad = cop ? .036 : .03, pts = r.pts.map(p => { const u = V(p.x, p.y, p.z).normalize(); return V(p.x, p.y, p.z).addScaledVector(u, -rad * (cop ? .4 : 1)); }); const cv = new T.CatmullRomCurve3(pts, r.closed), n = Math.min(2400, Math.round(r.total * (cop ? 4 : 1.5))) || 40, line = cv.getPoints(Math.max(12, n)); put(sweep(line, () => rad, 12), steel);
