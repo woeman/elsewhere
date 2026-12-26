@@ -5,6 +5,7 @@
 // window.addEventListener("wander:leaving", ...) to stop music or save first.
 // A world that uses M itself can pick another key: <script src="../wander/wander-return.js" data-key="Backquote"></script>
 (function () {
+  if (window.Watch) return;   // watch me play: no back key, no hint
   var me = document.currentScript;
   var menu = new URL("index.html#cards", me ? me.src : location.href).href;
   var key = (me && me.dataset.key) || "KeyM";
