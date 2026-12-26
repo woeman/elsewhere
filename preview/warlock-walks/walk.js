@@ -31,13 +31,15 @@
   if (watching) try { window.AudioContext = window.webkitAudioContext = undefined; } catch (e) { /* the TV mode already silences it */ }
 
   // How much finer than the screen a realm draws (for the ones with no edge smoothing). &fine=1 turns it down.
-  K.fine = function (n) { var f = parseFloat(q.get('fine')); return f > 0 ? f : n; };
+  // K.lean goes below 1 by itself when the picture is running slowly (see steady).
+  K.lean = 1;
+  K.fine = function (n) { var f = parseFloat(q.get('fine')); return (f > 0 ? f : n) * K.lean; };
 
   // The others draw at the screen's own pixel ratio: smooth their edges on a plain screen, and don't
   // draw four times the picture on a very fine one.
   if (watching) try {
     var ratio = K.fine(clamp(window.devicePixelRatio || 1, 1.35, innerWidth < 1000 ? 2 : 1.5));
-    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: function () { return ratio; } });
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: function () { return ratio * K.lean; } });
   } catch (e) { /* its own ratio, then */ }
 
   // A soft brush for realms that paint their textures with little squares: ctx.fillRect's arguments.
@@ -297,11 +299,23 @@
   };
   K.cutCam = function () { snapCam = true; };
 
+  // A slow computer gets a slightly softer picture instead of a jerky one: three steps down at most.
+  var seen = 0, laggy = 0, calm = 0;
+  function steady() {
+    var now = Date.now(), gap = now - seen; seen = now;
+    if (gap > 400 || ++calm < 120) return;               // loading, hidden or paused: says nothing
+    laggy = Math.max(0, laggy + (gap > 27 ? 1 : -1));
+    if (laggy < 60 || K.lean < 0.55) return;
+    laggy = 0; calm = 0; K.lean *= 0.8;
+    if (R.renderer.getPixelRatio() !== 1) R.renderer.setPixelRatio(window.devicePixelRatio);
+    window.dispatchEvent(new Event('resize'));
+  }
+
   // --------------------------------------------- just before the realm draws
   K.draw = function (dt) {
     if (!R) return null;
     if (dt === undefined) dt = watching ? W.dt : 1 / 60;
-    frames++; K.time += dt;
+    frames++; K.time += dt; if (watching) steady();
     K.sync();
     if (R.origin) {                                    // a world that is itself moving: carry the camera with it
       R.origin(t1); if (origin) { t2.copy(t1).sub(origin); if (t2.length() < 40) { [eye, aim, last, was].forEach(function (p) { p.add(t2); }); } } else origin = V();

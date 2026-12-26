@@ -5193,7 +5193,7 @@
           look: { lift: 0.22, rim: 1.1, rimColour: 0xff9a3c, env: 0.55, tint: 0xffe2c4 }
         });
         // full, soft resolution in place of the pixel and dither pass
-        STATE.pixelPresets[STATE.pixelIdx] = { label: 'Clear', scale: Walk.fine(window.innerWidth < 1000 ? 1.5 : 1.25), dither: 0, periphBlock: 1 };
+        STATE.pixelPresets[STATE.pixelIdx] = { label: 'Clear', get scale() { return Walk.fine(window.innerWidth < 1000 ? 1.5 : 1.25); }, dither: 0, periphBlock: 1 };
         rebuildPixelRenderTarget();
       }
 
