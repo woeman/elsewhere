@@ -157,7 +157,7 @@ export function dress(g) {
     fragmentShader: DEPTH + `uniform sampler2D uScene,uCloud,uShaft; uniform vec2 uPix; uniform vec3 uSunCol; uniform float uShaftK; varying vec2 vUv;
     void main(){ float z=zAt(vUv); vec4 c=vec4(0.); float w=0.; vec2 b=(floor(vUv/uPix)+.5)*uPix;
       for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 q=b+vec2(float(x),float(y))*uPix; vec2 o=(vUv-q)/uPix; float k=exp(-dot(o,o)*.85); float zz=zAt(q); k*=1./(1.+abs(log(zz/z))*220.); c+=texture2D(uCloud,q)*k; w+=k; }
-      c/=max(w,1e-5); vec3 s=texture2D(uScene,vUv).rgb; float h=texture2D(uShaft,vUv).r;
+      c/=max(w,1e-5); vec3 s=texture2D(uScene,vUv).rgb; s=(s.r+s.g+s.b<1e5)?clamp(s,0.,40.):vec3(0.); /* one broken or blinding pixel would bloom into a flash */ float h=texture2D(uShaft,vUv).r;
       gl_FragColor=vec4(s*c.a+c.rgb+uSunCol*h*uShaftK,1.); }` });
   const joinPass = { enabled: true, needsSwap: true, clear: false, renderToScreen: false, dispose() {}, setSize() {},
     render(r, write, read) { joinMat.uniforms.uScene.value = read.texture; pass(joinMat, this.renderToScreen ? null : write); } };
