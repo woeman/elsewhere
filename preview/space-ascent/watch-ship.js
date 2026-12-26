@@ -4,7 +4,7 @@
 export function refit(g) {
   const T = g.THREE, V = T.Vector3, root = g.ship.root, body = root.children[0], fx = root.children[1], env = g.envMap, { sin, cos, PI, pow, abs, min, max, hypot } = Math, lerp = (a, b, t) => a + (b - a) * t, C = h => new T.Color(h);
   const keep = new Set(); g.ship.pilot && g.ship.pilot.root.traverse(o => keep.add(o));
-  for (const o of body.children) if (!keep.has(o)) o.visible = false;
+  const plain = body.children.filter(o => !keep.has(o)).map(o => [o, o.visible]); for (const [o] of plain) o.visible = false;
   const legs0 = body.children.find(o => o.isGroup && !keep.has(o)); // the folding legs keep their motion, not their looks
   let seed = 4711; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   // ---------------------------------------------------------------- painted, worn plating
@@ -64,6 +64,9 @@ export function refit(g) {
   for (const o of fx.children) if (o.geometry && o.geometry.type === 'ConeGeometry') o.visible = false;
   const lamps = [-1, 1].map(s => { const l = new T.PointLight(0x9fd0ff, 0, 30, 1.6); l.position.set(s * 2.5, -.3, -7.2); root.add(l); return l; });
   root.traverse(o => { o.frustumCulled = false; if (o.isMesh && !o.material.transparent && !o.material.isMeshBasicMaterial) o.castShadow = o.receiveShadow = true; o.layers.enable(1); });
-  return { body: B, step(dt, t, dim = 1) { const S = g.S, p = S.state === 'parked' ? 0 : S.thrust, thin = min(1, max(0, (g.altitudeOf(S.pos) - 6000) / 14000)); flameU.uT.value = t; flameU.uP.value = p * dim; flameU.uB.value = S.boost; flameU.uThin.value = thin; const L = 1.2 + p * 5.2 + S.boost * 6.5; for (const f of flames) { const w = (.86 + p * .24) * f.userData.k * (1 + thin * .8); f.scale.set(w, w, L * (f.userData.k < 1 ? .62 : 1) * (1 + .03 * sin(t * 53 + f.position.x))); } for (const h of hots) h.material.color.setRGB(.30 + p * .55, .16 + p * .75, .10 + p * 1.0).multiplyScalar(dim); for (const l of lamps) l.intensity = p * dim * 40 * (1 + S.boost); } };
+  // The game shows its own hull again every frame, and its own cabin from the pilot's seat: this suit steps aside for the seat.
+  let inside = false;
+  const wear = seat => { for (const [o, was] of plain) if (o !== legs0) { if (!seat) o.visible = false; else if (!inside && !g.ship.shell.includes(o)) o.visible = was; } inside = seat; B.visible = !seat; };
+  return { body: B, wear, step(dt, t, dim = 1) { const S = g.S, p = S.state === 'parked' ? 0 : S.thrust, thin = min(1, max(0, (g.altitudeOf(S.pos) - 6000) / 14000)); flameU.uT.value = t; flameU.uP.value = p * dim; flameU.uB.value = S.boost; flameU.uThin.value = thin; const L = 1.2 + p * 5.2 + S.boost * 6.5; for (const f of flames) { const w = (.86 + p * .24) * f.userData.k * (1 + thin * .8); f.scale.set(w, w, L * (f.userData.k < 1 ? .62 : 1) * (1 + .03 * sin(t * 53 + f.position.x))); } for (const h of hots) h.material.color.setRGB(.30 + p * .55, .16 + p * .75, .10 + p * 1.0).multiplyScalar(dim); for (const l of lamps) l.intensity = p * dim * 40 * (1 + S.boost); } };
 }
 const hots = [];

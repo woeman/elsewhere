@@ -5,7 +5,10 @@ import { dressSky } from './watch-sky.js';
 import { refit } from './watch-ship.js';
 import { cloudCov } from './noise.js';
 
-if (window.Watch) {
+// Out at the deep sights (watch.js) she wears the same close-up hull, except from the seat, which has its own cabin.
+if (window.Watch && !window.WATCH_PLANET && Watch.styleId !== 'cockpit') { const g = Watch.g, suit = refit(g), key = new g.THREE.PointLight(0xdfe6ff, 520, 70, 1.6); key.position.set(9, 13, -13); g.ship.root.add(key); /* a soft key light, so she reads against the dark */ Watch.air = (dt, t) => { suit.wear(g.inside); suit.step(dt, t, 1); }; }
+
+if (window.Watch && window.WATCH_PLANET) {
   const W = Watch, g = W.g, T = g.THREE, V = T.Vector3, S = g.S, { sin, cos, PI, abs, min, max, hypot, atan2, asin, sqrt } = Math, clamp = W.clamp, lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   W.css('.hud,#radio,#meter,#title,#help{display:none!important}');
   let lean = 1; const phone = min(innerWidth, innerHeight) < 500, size = () => { const p = lean * min(devicePixelRatio || 1, phone ? 1.5 : sqrt(3.4e6 / (innerWidth * innerHeight)), 2); g.renderer.setPixelRatio(p); g.composer.setPixelRatio(p); g.resize(); g.U.uPix.value = (g.camera.fov * PI / 180) / (innerHeight * p); };
@@ -13,7 +16,7 @@ if (window.Watch) {
   const ship = refit(g), look = dressSky(g); if (phone) look.cloudScale = 0.4;
   const solids = () => g.scene.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && !o.material.transparent && (o.material.isMeshStandardMaterial || o.material.isMeshBasicMaterial || o.geometry.type === 'PlaneGeometry' && o.geometry.attributes.color)) o.layers.enable(1); }); solids(); g.scene.traverse(o => { if (o.isMesh && o.material.isMeshStandardMaterial) o.receiveShadow = true; });
   let slow = 0, prev = 0; const steady = () => { const n = Date.now(), d = n - prev; prev = n; if (d > 400 || W.redraw !== undefined) return; if (d > (look.cloudScale > 0.34 ? 21 : 27)) slow++; else slow = max(0, slow - 0.5); if (slow > 45) { slow = 0; if (look.cloudScale > 0.24) { look.cloudScale -= 0.08; look.resize(); } else if (lean > 0.6) { lean -= 0.18; size(); } } };
-  W.air = (dt, t) => { if (W.redraw) g.freshEnv(); ship.step(dt, t, expose > 1.4 ? 0.42 : 1); g.ozoneU.uFlash.value *= 0.35; g.fx.uniforms.uFlash.value *= 0.4; look.step(dt, t); if (expose) g.renderer.toneMappingExposure *= expose; steady(); };
+  W.air = (dt, t) => { if (W.redraw) g.freshEnv(); ship.wear(false); ship.step(dt, t, expose > 1.4 ? 0.42 : 1); g.ozoneU.uFlash.value *= 0.35; g.fx.uniforms.uFlash.value *= 0.4; look.step(dt, t); if (expose) g.renderer.toneMappingExposure *= expose; steady(); };
   let expose = 1;
 
   // ------------------------------------------------------------------ the pilot
@@ -109,8 +112,8 @@ if (window.Watch) {
 
   W.plays('space-ascent', { styles: {
     voyage: { title: 'Out and home again', chapters: () => [P.pad(), P.sea(), P.deck(), P.gold(), P.veil(), P.world(), P.relay(), P.giant(), P.night(), P.nebula(), P.down(), P.home()] },
-    burn: { title: 'Straight up', chapters: () => [P.pad(), P.veil(), P.world(), P.down()] },
-    drift: { title: 'Quiet orbit', chapters: () => [P.giant(), P.night(), P.nebula(), P.relay()] },
+    climb: { title: 'Straight up', chapters: () => [P.pad(), P.veil(), P.world(), P.down()] },
+    orbit: { title: 'Quiet orbit', chapters: () => [P.giant(), P.night(), P.nebula(), P.relay()] },
   } });
   window.__pilot = { pilot, S, get shot() { return cur && cur.k; }, get alt() { return Math.round(g.altitudeOf(S.pos)); } };
   W.begin();
