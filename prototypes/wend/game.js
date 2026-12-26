@@ -974,7 +974,7 @@ function boot(data = {}) {
     seaMesh.visible = farSea.visible = sky.visible = moons.visible = false;
     TV.init(scene, renderer, { sun, hemi }); for (const o of [shipObj, board, warlock]) TV.shadows(o); for (const b of birds) TV.shadows(b);
     draw = TV.makeRenderer(renderer, scene, camera);
-    W.expose({ THREE, TV, ART, ship, surfer, shipObj, board, warlock, seafarer, birds, pixies, sea, world, camera, encounter, startEncounter, stepEncounter, hopOff, hopAboard, floatShip, combo, SCULPT,
+    W.expose({ THREE, TV, ART, ship, surfer, shipObj, board, warlock, seafarer, birds, pixies, sea, world, camera, encounter, renderer, startEncounter, stepEncounter, hopOff, hopAboard, floatShip, combo, SCULPT,
       get mode() { return mode; }, get clock() { return clock; }, hush() { if (encounter.live) { encounter.live.t = 1e9; stepEncounter(0, 0); } encounter.next = 1e9; }, applySea,
       shadeWorld() { for (const c of world.chunks.values()) if (!c.shaded) { c.shaded = true; TV.shadows(c.group); for (const w of c.whirls) w.fx.visible = false; } } });
     window.__watchReady = true; dispatchEvent(new Event('wend:ready'));

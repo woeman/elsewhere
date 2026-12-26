@@ -218,7 +218,7 @@ void main(){
   // Rim of sky on the far slopes.
   float fr = pow(1.-max(dot(n,V),0.),4.); c += skyTint(reflect(-V,n))*fr*.16*(1.-steep*.5)*(.35+.65*sh);
   // Aurora washes over the snow.
-  c += alb*uAir[6].w*vec3(.05,.34,.26)*(.6+.4*sin(vW.x*.006+vW.z*.004+uAir[4].x*.3))*ao*.55;
+  c += alb*uAir[6].w*vec3(.05,.34,.26)*(.6+.4*sin(vW.x*.006+vW.z*.004+uAir[4].x*.3))*ao*.26;
   // Sparkle.
   float tw = 0.;
   if (dist < 70.) for (int o=0;o<2;o++){ float sc = o==0 ? 11. : 4.6; vec2 g = floor(vW.xz*sc); float r = hsh2(g);
@@ -297,7 +297,7 @@ void main(){
     c += sun*(pow(max(dot(N,H),0.),240.)*7.+pow(max(dot(N,H),0.),36.)*.25)*(cave ? .35 : sh);
     float cap = cave ? 0. : smoothstep(.62,.85,normalize(vN).y + (n2(vW.xz*2.)-.5)*.25);
     c = mix(c, vec3(.86,.89,.96)*(sun*max(N.y*.3+dot(N,L)*.7,0.)*sh + amb*ao), cap*.9);
-    c += uAir[6].w*vec3(.03,.28,.22)*(.4+fres);
+    c += uAir[6].w*vec3(.03,.28,.22)*(.10+fres*.6);
     al = mix(1., clamp(.30+fres*.8+crack*.4+cap,0.,1.), uSee);
   }
   c = mix(c, airTint(-V), airMuch(cameraPosition, vW));
@@ -348,7 +348,14 @@ export const makeFrozen = wrap(D.makeFrozen);
 export const makeBridge = wrap(D.makeBridge);
 export const makeKickerFlags = wrap(D.makeKickerFlags);
 export const makeQuarters = wrap(D.makeQuarters);
-export const makeTurnMarker = wrap(D.makeTurnMarker);
+// The Turn's light: a soft shaft, not a solid pole, and it thins as you ride into it.
+const shaftMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.FrontSide, uniforms: { uAir },
+  vertexShader: 'varying vec3 vW, vN, vL; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vL=position; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*w; }',
+  fragmentShader: NOISE + AIR_GLSL + 'varying vec3 vW, vN, vL; void main(){ vec3 V=cameraPosition-vW; float D=length(V.xz); float f=pow(max(dot(normalize(vN.xz),normalize(V.xz)),0.),3.); float n=.7+.6*n3(vec3(vL.x*.35,vL.y*.03-uAir[4].x*.35,vL.z*.35)); gl_FragColor=vec4(vec3(1.,.90,.70)*f*n*smoothstep(3.,45.,D)*(1.-airMuch(cameraPosition,vW)*.6)*exp(-(vL.y+300.)/260.)*1.1,1.); }' });
+export function makeTurnMarker(x, y, z) {
+  const src = D.makeTurnMarker(0, 0, 0), col = src.children.find((c) => c.material.isMeshBasicMaterial); src.remove(col); const w = new THREE.Group(); src.position.set(x, y, z); w.add(src);
+  const g = bake(w), shaft = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 600, 40, 1, true), shaftMat); shaft.position.set(x, y + 296, z); shaft.renderOrder = 55; g.add(shaft); return g;
+}
 export function makeTunnel(f) {
   // The same tube the rider feels (radius R), drawn as a carved ice cave: scalloped walls,
   // a broken outer shell with snow on its back, and icicles round each mouth.
@@ -427,7 +434,7 @@ export const MOODS = {
   gold: { fog: rgb(0xb783a8, .75), gd: .0030, glow: rgb(0xff8a3c, 1.1), ad: .00018, sun: [-8, 9], H: 28, zen: rgb(0x232468, .7), bank: 11, pow: 4, sunC: rgb(0xff9348, 2.7), stars: .1, amb: rgb(0x7480da, .50), aur: 0, hor: rgb(0xffa070, 1.0), cloud: 1, exp: .98, flakes: .2 },
   rose: { fog: rgb(0x9a7cb6, .72), gd: .0034, glow: rgb(0xff7f8e, .62), ad: .00019, sun: [10, 9], H: 32, zen: rgb(0x26246e, .75), bank: 12, pow: 4, sunC: rgb(0xff9a90, 2.3), stars: .4, amb: rgb(0x6472dc, .50), aur: .10, hor: rgb(0xf59ab4, .85), cloud: .8, exp: 1.0, flakes: .3 },
   storm: { fog: rgb(0x6d6c98, .7), gd: .0050, glow: rgb(0xd8b8ff, .4), ad: .0009, sun: [24, 24], H: 70, zen: rgb(0x2b2d58, .8), bank: 20, pow: 2.6, sunC: rgb(0xd6cfff, 1.5), stars: 0, amb: rgb(0x7377b8, .6), aur: 0, hor: rgb(0x807fae, .8), cloud: .9, exp: 1.04, flakes: 1 },
-  aurora: { fog: rgb(0x1d2f66, .55), gd: .0026, glow: rgb(0x9fc4ff, .2), ad: .00010, sun: [-16, 30], H: 28, zen: rgb(0x060a2c, .7), bank: 9, pow: 5, sunC: rgb(0x9fbcff, .62), stars: 1, amb: rgb(0x2a46a4, .26), aur: 1, hor: rgb(0x1d3f78, .55), cloud: .15, exp: 1.25, flakes: .2 },
+  aurora: { fog: rgb(0x1d2f66, .55), gd: .0026, glow: rgb(0x9fc4ff, .2), ad: .00010, sun: [-16, 30], H: 28, zen: rgb(0x060a2c, .7), bank: 9, pow: 5, sunC: rgb(0x9fbcff, .62), stars: 1, amb: rgb(0x2a46a4, .26), aur: 1, hor: rgb(0x1d3f78, .55), cloud: .15, exp: 1.12, flakes: .2 },
 };
 const now = {}, FL = [];
 const flat = (m) => [...m.fog, m.gd, ...m.glow, m.ad, ...sunAt(...m.sun), m.H, ...m.zen, 0, 0, m.bank, m.pow, 0, ...m.sunC, m.stars, ...m.amb, m.aur, ...m.hor, m.cloud];

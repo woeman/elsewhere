@@ -114,6 +114,7 @@ void main(){ vec2 p = position.xz+uC; float r = length(position.xz), far = 1.-sm
 uniform sampler2D uWake; varying vec3 vW; varying vec3 vB;
 float lace(vec2 p){ float a = n2(p), b = n2(p*2.1+a*1.7); return pow(1.-abs(2.*b-1.),3.)*.7+.3*n2(p*5.3); }
 void main(){
+  { vec2 d = vW.xz-uShip.xy; if (length(vec2((d.x*uShip.w-d.y*uShip.z)/2.75,dot(d,uShip.zw)/11.4)) < .86) discard; }        // no sea inside the hull
   vec3 tc = cameraPosition-vW; float D = length(tc); vec3 V = tc/D, L = uAir[2].xyz; float t = uT, A = uAir[7].w; vec2 p = vW.xz;
   float e = .28+D*.006, far = vB.z; float h0 = seaH(p,far), hx = seaH(p+vec2(e,0.),far), hz = seaH(p+vec2(0.,e),far); vec2 g = vec2(hx-h0,hz-h0)/e*(1.-smoothstep(600.,1500.,D));
   // Ripples on the swell, three sizes, drifting.

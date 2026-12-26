@@ -95,7 +95,7 @@ function run(W, g) {
           if (kf && kf.zk + kf.len - p.z < s * .05 && this.style.tricks > 0) pop = true;
           if ((this.hop -= dt) < 0 && !kf && (!T || T.z - p.z > 65) && s > 15 && this.landT > 1.5 && Math.abs(lx) < .5 && this.clear(k, l, p.z, s)) { pop = true; this.hop = this.style.hops * (.7 + W.rnd() * .7); }
           if (pop && S.t - (this.popT || 0) > .4) { W.tap(B.A, .06); this.popT = S.t; }
-          this.stuck = s < 2.2 ? this.stuck + dt : 0; if (this.stuck > 3.5) { this.stuck = 0; tuck = 1; g.reset(); }
+          this.stuck = s < 2.6 ? this.stuck + dt * (rider.c.kind === 'ice' ? 2.2 : 1) : 0; if (this.stuck > 3.5) { this.stuck = 0; tuck = 1; g.reset(); }
         } else if (rider.mode === 'rail') { if (rider.railT > .93 && S.t - (this.popT || 0) > .4) { W.tap(B.A, .06); this.popT = S.t; } }
       }
       W.stick(lx * sgn, ly); W.press(B.RT, tuck); W.press(B.LT, brake); W.press(B.RB, grab);
@@ -187,7 +187,7 @@ function run(W, g) {
     wide: (o = {}) => (cam, dt, t) => { const d = way(dt, .5), r = rightOf(d), q = o.side || 1; aim(cam, dt, body((o.up || 9) + t * .5).addScaledVector(r, q * (o.out || 13)).addScaledVector(d, o.lead === undefined ? -16 : o.lead), body(0).addScaledVector(d, o.aim === undefined ? 20 : o.aim), { fov: o.fov || 46, rate: 2.4, lookRate: 3 }); },
     // A tripod in the snow down the line: he comes, he goes by.
     stand: (o = {}) => { let P = null, z0 = 0; return (cam, dt) => { if (!P) { const { k, l } = frame(rider.pos), far = o.far || clamp(rider.speed * 2.3, 34, 75), z = rider.pos.z + far, tl = brain.line(k, z) + (o.side || 1) * (o.off || 5); P = at(k, tl, z, o.up || .9); z0 = z; C.fresh = true; } const d = rider.pos.distanceTo(P); aim(cam, dt, P.clone(), body(1 + Math.min(2.2, d * .05)), { fov: clamp(58 - d * .42, 24, 62), rate: 40, lookRate: 14, still: true }); return rider.pos.z > z0 + 34; }; },
-    tube: (o = {}) => (cam, dt) => { const f = rider.c.tunnel, ax = V(...f.dir), a = V(...f.a), s0 = rider.pos.clone().sub(a).dot(ax), back = o.front ? 5.4 : -4.4, s = s0 + back, on = a.clone().addScaledVector(ax, s), rad = rider.pos.clone().sub(a.clone().addScaledVector(ax, s0)); aim(cam, dt, on.addScaledVector(rad, .38), rider.pos.clone().addScaledVector(rider.n, 1.1).addScaledVector(ax, o.front ? 0 : 2), { tube: true, fov: 68, rate: 10, up: UP.clone().lerp(rider.n, o.level ? .12 : .5).normalize() }); },
+    tube: (o = {}) => (cam, dt) => { const f = director.tf, ax = V(...f.dir), a = V(...f.a), s0 = rider.pos.clone().sub(a).dot(ax), back = o.front ? 5.4 : -4.4, s = s0 + back, on = a.clone().addScaledVector(ax, s), rad = rider.pos.clone().sub(a.clone().addScaledVector(ax, s0)); if (rad.length() > f.R - .2) rad.setLength(f.R - .2); aim(cam, dt, on.addScaledVector(rad, .38), rider.pos.clone().addScaledVector(rider.n, 1.1).addScaledVector(ax, o.front ? 0 : 2), { tube: true, fov: 68, rate: 10, up: UP.clone().lerp(rider.n, o.level ? .12 : .5).normalize() }); },
     nose: () => (cam, dt) => { const d = way(dt, 5); aim(cam, dt, body(.55).addScaledVector(d, 2.1).addScaledVector(rightOf(d), .5), body(1.25), { fov: 72, rate: 22, lookRate: 18, low: .25 }); },
   };
   // The director: changes angle with purpose, stays long enough to enjoy it.
@@ -196,7 +196,9 @@ function run(W, g) {
     next() { this.i = (this.i + 1) % this.list.length; const x = this.list[this.i]; this.cur = x[0](); this.hold = x[1]; this.t = 0; cut(); slowTo = 1; },
     shot(cam, dt, real) {
       this.t += dt;
-      const inTube = rider.inTube && rider.c.tunnel && rider.mode === 'ground';
+      // Stay in the cave with him till he's properly out of it, even if he leaves the wall early.
+      const pa = [rider.pos.x, rider.pos.y + .5, rider.pos.z], hole = L.tunnelsNear(rider.pos.x, rider.pos.z).find((f) => { const q = L.tunnelLocal(f, pa); return q.s > .5 && q.s < f.len && q.d < f.R + .2; });
+      let inTube = !!hole; if (inTube) this.tf = hole; else if (this.tubeOn && this.tf) { const q = L.tunnelLocal(this.tf, [rider.pos.x, rider.pos.y, rider.pos.z]); inTube = q.s > -3 && q.s < this.tf.len + (this.tubeN % 3 === 2 ? 0 : 7) && q.d < (q.s > this.tf.len ? this.tf.R + 6 : this.tf.R + .3); }
       if (inTube) { if (!this.tubeOn) { this.tubeOn = true; this.tubeN = (this.tubeN || 0) + 1; this.tube = shots.tube({ front: this.tubeN % 3 === 2, level: this.tubeN % 3 === 0 }); cut(); slowTo = this.o.tubeSlow || .55; } this.tube(cam, dt, this.t); return; }
       if (this.tubeOn) { this.tubeOn = false; slowTo = 1; this.next(); }
       if (g.jumped) { g.jumped = false; cut(); }
@@ -306,7 +308,7 @@ function run(W, g) {
   W.plays('pale-ski', { styles: {
     long: { title: 'The whole mountain', chapters: () => [quartersCh, P.seaOfFog(), P.dropIn(), P.firstDescent(), P.quiet(), P.kickers(), P.caves(), P.caves2(), P.falls(), P.gaps(), P.avalanche(), P.walker(), P.turn(), P.aurora(), P.pickup(), P.away()] },
     freeride: { title: 'Fast and loose', chapters: () => [
-      P.kickers({ secs: 48, shots: quick, at: [14, slot(2, 0), 0], mood: ['gold'], say: 'fast and loose', gear: 'ski', style: { amp: 2.5, wave: 170, speed: 38, hops: 5 } }),
+      P.kickers({ secs: 48, shots: quick, at: [14, slot(2, 2.2), 0], mood: ['gold'], say: 'fast and loose', gear: 'ski', style: { amp: 2.5, wave: 170, speed: 38, hops: 5 } }),
       P.gaps({ secs: 44, shots: quick, gear: 'board', at: [-4, slot(2, 0), 0], mood: ['clear'], style: { amp: 2.5, wave: 170, speed: 38, hops: 5, falls: 20 } }),
       P.caves({ secs: 40, say: '', shots: quick, at: [6, slot(4, 13), 0], mood: ['rose'], style: { amp: 3, speed: 34, hops: 6 } }),
       P.avalanche({ secs: 44 }) ] },
