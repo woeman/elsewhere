@@ -147,9 +147,10 @@ export function crowdMaterial(hip) {
       .replace('#include <color_vertex>', 'vColor = color;\n#ifdef USE_INSTANCING_COLOR\n vColor = mix(color, color * instanceColor, aTint);\n#endif')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vWP = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(instanceMatrix) * nn);');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uSunD, uRim; varying vec3 vWN, vWP;')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.specularF90 = 0.06; material.specularColor *= 0.4;') // cloth and hide, not wax: no mirror glare against a low sun
       // light catching the edges when the sun is behind them, and darker toward the feet
       .replace('#include <opaque_fragment>', `vec3 tV = normalize(cameraPosition - vWP); vec3 wn = normalize(vWN) * (gl_FrontFacing ? 1.0 : -1.0); float edge = pow(1.0 - abs(dot(tV, wn)), 2.6); float back = 0.25 + 0.75 * pow(max(0.0, dot(-tV, uSunD)), 2.0);
-        outgoingLight += uRim * edge * back * (0.35 + diffuseColor.rgb);\n#include <opaque_fragment>`);
+        outgoingLight += uRim * edge * back * (1.0 - 0.88 * smoothstep(14.0, 60.0, distance(cameraPosition, vWP))) * (0.35 + diffuseColor.rgb);\n#include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'watchcrowd' + horse;
   return m;

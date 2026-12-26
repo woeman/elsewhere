@@ -174,14 +174,14 @@ const CLEAR = ({ G }) => { for (const o of G.world.root.children) if (o.isInstan
 const northlights = {
   title: 'Up the valley', say: 'Home, by the scenic route', key: 'valley', place: 'pass', secs: 62, tweak: (f) => { f.warmup = 0.2; f.hosts[1].regiments = line('rider', 3, 44, mx(560) - 28, mx(560) + 28, 548, 0, 11, { hold: true }); f.hosts[0].regiments = f.hosts[0].regiments.slice(0, 4); f.hosts[1].reserves = []; }, at: [mx(580), 580, 0], build: CLEAR, mood: ['aurora', 'aurora'], light: { az: 0.9 }, reach: 80,
   shots: () => [S(6, move({ a: () => [X() + 4, 1.3, Z() + 12], b: () => [X() + 3, 1.5, Z() + 9], la: () => [X(), 2.4, Z()], fov: 36 }))],
-  *act() { const pack = of(1, RIDER); yield* wait(5); go([600, 640, 680, 720, 760, 790].map((z, i) => [mx(z), z, i ? 'canter' : 'trot', 8])); yield* wait(1.5); follow(pack, { back: 7, gap: 26, boost: 1 }); shots([S(7, lead(15, 1.6, 36, -3)), S(6, rel({ from: [6, 1.1, 8], to: [4, 1.3, 5], look: [0, 3, 0], fov: 50 })), S(6, flank(13, 1.2, 44, [5, -4])), S(4, hoof()), S(16, move({ a: () => [X() + 6, 1.8, Z() + 16], b: () => [X() + 10, 7, Z() + 34], la: () => [X(), 4, Z()], lb: () => [X(), 60, Z() - 130], fov: [48, 62] }))]); yield* wait(26); go([[mx(796), 796, 'walk']]); yield* wait(16); },
+  *act() { const pack = of(1, RIDER); yield* wait(5); go([600, 640, 680, 720, 760, 790].map((z, i) => [mx(z), z, i ? 'canter' : 'trot', 8])); yield* wait(1.5); follow(pack, { back: 7, gap: 26, boost: 1 }); shots([S(7, lead(15, 1.6, 36, -3)), S(6, rel({ from: [6, 1.1, 8], to: [4, 1.3, 5], look: [0, 3, 0], fov: 50 })), S(6, flank(13, 1.2, 44, [5, -4])), S(4, hoof()), S(24, move({ a: () => [X() + 6, 1.8, Z() + 16], b: () => [X() + 10, 7, Z() + 34], la: () => [X(), 4, Z()], lb: () => [X(), 60, Z() - 130], fov: [48, 62] }))]); yield* wait(26); go([[mx(796), 796, 'walk']]); yield* wait(16); },
 };
 
 // ================================================================== home by the sea
 const home = {
-  title: 'Home for breakfast', say: 'Home in time for breakfast', key: 'home', place: 'home', secs: 60, at: [-372, -9, 1.57], mood: ['pink', 'dawn'], light: { az: 1.1, end: { az: 1.0, mist: 0.3 } }, tweak: () => {}, build: smoke([[-10, -36, 0.4, 'fire']]),
+  title: 'Home for breakfast', say: 'Home in time for breakfast', key: 'home', place: 'home', secs: 60, at: [-372, -9, 1.57], mood: ['pink', 'dawn'], light: { az: 1.1, shafts: 0.35, mist: 0.15, end: { az: 1.0, shafts: 0.3, mist: 0.1, dens: 0.0009 } }, tweak: () => {}, build: smoke([[-10, -36, 0.4, 'fire']]),
   shots: () => [S(7, move({ a: [-335, 1.0, 1], b: [-332, 1.2, -1], la: () => [X(), 2.2, Z()], fov: 28 })), S(6, flank(-14, 1.6, 34, [6, -5])), S(6, lead(11, 1.7, 32, -2)), S(4, hoof(-1.8)), S(7, chase(12, 3.2, 44)), S(8, flank(-11, 1.3, 36, [5, -4])), S(20, move({ a: () => [X() - 7, 2, Z() - 11], b: () => [X() - 20, 11, Z() - 34], la: () => [X() + 1, 2.4, Z()], lb: () => [X() + 8, 5, Z() + 20], fov: [38, 48] }))],
-  *act() { yield* wait(1); go([[-320, -7, 'canter'], [-260, -5, 'canter'], [-200, -6, 'canter'], [-160, -8, 'trot'], [-130, -9, 'walk'], [-104, -9, 'walk']]); yield* wait(57); },
+  *act() { yield* wait(1); go([[-320, -7, 'canter'], [-260, -5, 'canter'], [-200, -6, 'canter'], [-160, -8, 'trot'], [-130, -9, 'walk'], [-104, -9, 'walk']]); yield* wait(47); },
 };
 
 // the same places met again in the long version keep their own words

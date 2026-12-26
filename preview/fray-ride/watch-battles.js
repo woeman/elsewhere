@@ -8,7 +8,7 @@ import { soldierGeometry, cloth } from './watch-hosts.js';
 import { clamp, lerp, smooth } from './noise.js';
 import { RUNS } from './watch-battle-runs.js';
 
-const W = window.Watch, B = W.B, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const W = window.Watch, B = W?.B, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), ease = (c, t, r, dt) => c + (t - c) * (1 - Math.exp(-r * dt));
 let G = null, kitIn = null, show = null, slow = 1, slowTo = 1, slowFor = 0, quake = 0;
 

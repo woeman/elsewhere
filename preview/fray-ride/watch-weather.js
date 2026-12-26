@@ -127,7 +127,7 @@ export function makeShow(G) {
     fires = []; W = { id, world, field, crowd, fx, army: null };
     world.sky.material.dispose(); world.sky.material = skyMat; if (world.wMesh) world.wMesh.visible = false; dustC.set({ ford: '#a59a80', longbow: '#8a7a62', steppe: '#d2b888', pass: '#9a96a4', home: '#b8a888' }[id]);
     fill = scene.children.find((o) => o.isDirectionalLight && o !== sun);
-    if (crowd) { crowd.fireArrows.material.color.set('#ff8a30').multiplyScalar(4); crowd.torches.material.color.set('#ff9440').multiplyScalar(2); }
+    if (crowd) { crowd.fireArrows.material.color.set('#ff8a30').multiplyScalar(4); crowd.torches.material.color.set('#ff9440').multiplyScalar(1.15); }
   }
 
   // ------------------------------------------------------------------ the battle's own weather
