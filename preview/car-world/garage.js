@@ -410,7 +410,7 @@ function build(scene, renderer, sound) {
     }
   }
 
-  return { scene, camera, update, current, driveOut, enter, selectBay, state, bays, swapCar };
+  return { scene, camera, update, current, driveOut, enter, selectBay, state, bays, swapCar, refit() { bays.forEach((b) => { b.swap = null; b.lift.position.y = 0; placeCar(b); }); } };
 }
 
 function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2; }

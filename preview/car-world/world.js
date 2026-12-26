@@ -242,6 +242,7 @@ function buildGrid() {
     const x = -HALF + i * STEP, z = -HALF + j * STEP;
     H[j * (N + 1) + i] = rawHeight(x, z);
   }
+  if (window.Watch) window.Watch.g.soften(H, N); // the watched drive has weathered mountains
   // Danger-sign crests and other road shaping (extra height on the road profile)
   for (const c of CRESTS) {
     const r = roads.find(q => q.id === c.road);
@@ -402,7 +403,7 @@ export function collidersNear(x, z, out) {
 // Rendering: terrain material with season uniforms
 // ---------------------------------------------------------------------------------------------
 const C = (hex) => new THREE.Color(hex);
-const seasonUniforms = {
+export const seasonUniforms = {
   uGrass: { value: C('#000') }, uGrass2: { value: C('#000') }, uMoor: { value: C('#000') }, uHeather: { value: C('#000') },
   uForest: { value: C('#000') }, uRock: { value: C('#000') }, uChalk: { value: C('#000') }, uSand: { value: C('#000') },
   uVerge: { value: C('#000') }, uFlowers: { value: C('#000') }, uFlowerAmt: { value: 0 },

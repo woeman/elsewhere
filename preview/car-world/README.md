@@ -94,3 +94,12 @@ code like the Pale and the Orrery (runtime scene "Braes"):
 Unity is left-handed, so the same numbers draw the world mirrored; only input-to-rotation signs flip, so
 nothing is inverted (A / stick left turns left, L looks right, I looks up). Compile-checked with
 tools/unity-typecheck; not yet run in the editor, so the shaders and look are untested.
+
+## Watch me play (`?watch=1`)
+The drives in `watch-run.js` play themselves through a virtual controller (see `../shared/watch.js`), with the game's own
+handling: a driver that reads the bends and brows ahead, brakes for them, and steers down the road. `&style=`
+`long` (A Sunday drive: garage, moor, pass, loch and castle, forest stage, ice, snow, white cliffs, after dark),
+`sideways`, `cruise` or `flatout`; `&chapter=n` plays one part. `watch-look.js` is the richer picture used only there: leafy trees
+and firs with a baked far version, grass and flowers along the roads, weathered mountains, a cloud sky, stars and northern lights,
+sky on the paintwork, clear glass with the Commuter at the wheel, headlights, dust, spray and rubber marks, bloom and colour.
+Ordinary play is unchanged. The night drive exists only in the watched version.
