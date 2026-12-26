@@ -179,7 +179,7 @@ function buildRoads() {
     }
   }
   // when filming: a road that crosses the ring does it on the level, not over a step
-  if (FILM) for (const r of roads) if (!r.closed) {
+  if (window.Watch) for (const r of roads) if (!r.closed) {
     const host = roads.find((q) => q.closed), src = r.ys.slice(); let best = 1e9, at = -1, y = 0; const join = [];
     for (let i = 60; i < r.n - 60; i++) { const h = nearestOnRoad(host, r.xs[i], r.zs[i]); if (h.d < 9) { if (h.d < best) { best = h.d; at = i; y = h.y; } } else if (at >= 0) { join.push([at, y]); best = 1e9; at = -1; } }
     for (const [i0, y0] of join) for (let k = -80; k <= 80; k++) { // come down to the ring over 160 m, then lie flush with it
