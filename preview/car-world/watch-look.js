@@ -366,12 +366,12 @@ export class Look {
     this.lamps = [-1, 1].map((s) => { const l = new THREE.SpotLight('#fff0d0', 0, 150, 0.52, 0.65, 1.15); l.castShadow = false; scene.add(l, l.target); l.userData.s = s; return l; });
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(6, 0.6, 130, 16, 1, true).translate(0, 65, 0).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fff2c8', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); beam.position.set(850, groundRaw(850, 838) + 23, 838); scene.add(beam); this.beam = beam;
     this.cones = [-1, 1].map((s) => { const m = new THREE.Mesh(new THREE.ConeGeometry(2.6, 13, 20, 1, true).translate(0, -6.5, 0).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uA: { value: 0 } }, vertexShader: 'varying float vZ, vR; void main(){ vZ = position.z / 13.0; vec3 cn = normalMatrix * normal, cv = (modelViewMatrix * vec4(position, 1.0)).xyz; vR = abs(dot(cn, cv)) / max(length(cn) * length(cv), 0.001); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform float uA; varying float vZ, vR; void main(){ float k = 1.0 - clamp(vZ, 0.0, 1.0); gl_FragColor = vec4(vec3(1.0, 0.92, 0.75), uA * k * k * vR * vR * vR * 0.12); }' })); m.userData.s = s; m.visible = false; scene.add(m); return m; });
-    this.pm = new THREE.PMREMGenerator(renderer); this.v = new V3(); this.v2 = new V3(); this.mood = { exp: 1.0, sat: 1.12, tint: [1, 1, 1] }; this.dir = new V3(0, 1, 0);
+    this.v = new V3(); this.v2 = new V3(); this.mood = { exp: 1.0, sat: 1.12, tint: [1, 1, 1] }; this.dir = new V3(0, 1, 0);
   }
   // black ice under blown snow, with white cracks; ripples that sharpen close to the camera
   water(group) {
     group.traverse((o) => { const m = o.isMesh && o.material; if (!m || !m.uniforms || !m.uniforms.uLoch) return;
-      m.fragmentShader = m.fragmentShader.replace('void main(){', NOISE + '\nvoid main(){').replace(/vec3 iceC = [^;]+;/, `
+      m.fragmentShader = m.fragmentShader.replace('-0.5)*0.06, ice)', '-0.5)*0.0, ice)').replace('void main(){', NOISE + '\nvoid main(){').replace(/vec3 iceC = [^;]+;/, `
         vec2 q2 = p + 3.0 * vec2(wn(p * 0.09), wn(p * 0.09 + 7.0)); float far = length(cameraPosition - vW), fr = wf(p * 0.022), dr = wf(vec2(p.x * 0.05 + p.y * 0.03, p.y * 0.012));
         float c1 = smoothstep(0.016, 0.0, abs(wf(q2 * 0.045) - 0.5)), c2 = smoothstep(0.022, 0.0, abs(wf(q2 * 0.13 + 9.0) - 0.5)) * (1.0 - smoothstep(25.0, 110.0, far));
         vec3 iceC = mix(vec3(0.10, 0.22, 0.30), vec3(0.24, 0.42, 0.50), fr) * (0.8 + 0.4 * wf(p * 0.5)); iceC = mix(iceC, vec3(0.62, 0.76, 0.82), clamp(c1 * 0.75 + c2 * 0.45, 0.0, 0.85));
@@ -382,8 +382,15 @@ export class Look {
   }
   enter(o, g) { this.o = o; this.fresh = 2; this.skids.clear(); this.air.n = 0; this.spark.n = 0; }
   // the sky on the paintwork
-  shine(car) { const s = new THREE.Scene(), m = this.sky.clone(); m.position.set(0, 0, 0); m.scale.setScalar(0.002); s.add(m); const gr = new THREE.Mesh(new THREE.CircleGeometry(9, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: seasonUniforms.uGrass.value.clone().multiplyScalar(this.o.night ? 0.03 : 0.5) })); gr.position.y = -0.6; s.add(gr); const t = this.pm.fromScene(s, 0.02, 0.05, 40).texture; if (this.env) this.env.dispose(); this.env = t; gr.geometry.dispose();
-    car.model.group.traverse((q) => { if (q.isMesh && q.material.isMeshStandardMaterial && !(this.g.driver && isIn(q, this.g.driver.root))) { q.material.envMap = t; q.material.envMapIntensity = this.o.night ? 2.6 : 1.35; q.material.needsUpdate = true; if (q.material.clearcoat && q.material.roughness > 0.2) q.material.roughness = 0.24; } }); }
+  // sky, far hills and road mirrored in the paint, worked out in the shader so it is the same in every chapter
+  shine(car) { const D = this.g.driver, G = this.gloss ||= { uSkT: { value: C('#fff') }, uSkH: { value: C('#fff') }, uGr: { value: C('#333') }, uGl: { value: 1 } };
+    car.model.group.traverse((q) => { const m = q.material; if (!q.isMesh || !m.isMeshStandardMaterial || (D && isIn(q, D.root))) return; if (m.clearcoat && m.roughness > 0.2) m.roughness = 0.24; if (m.userData.gloss) return; m.userData.gloss = 1; const old = m.onBeforeCompile, key = m.customProgramCacheKey();
+      m.onBeforeCompile = (s, r) => { old.call(m, s, r); Object.assign(s.uniforms, G); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uSkT, uSkH, uGr; uniform float uGl;').replace('#include <opaque_fragment>', `
+        vec3 vG = normalize(vViewPosition), rG = inverseTransformDirection(reflect(-vG, normal), viewMatrix); float upG = rG.y, bump = 0.05 + 0.035 * sin(atan(rG.x, rG.z) * 7.0) + 0.02 * sin(atan(rG.x, rG.z) * 17.0);
+        vec3 evG = mix(uGr, mix(uSkH * 0.45, mix(uSkH, uSkT, smoothstep(0.05, 0.7, upG)), smoothstep(bump, bump + 0.04, upG)), smoothstep(-0.04, 0.02, upG));
+        outgoingLight += evG * (0.05 + 0.3 * pow(1.0 - clamp(dot(normal, vG), 0.0, 1.0), 3.5)) * pow(1.0 - roughnessFactor, 1.5) * uGl;
+        #include <opaque_fragment>`); };
+      m.customProgramCacheKey = () => key + 'gloss'; m.needsUpdate = true; }); }
   // tinted glass: a cabin that reads as solid, with the driver just visible
   glaze(car) { const cab = car.model.group.children[1]; if (!cab || !cab.isMesh) return; const m = cab.material; m.transparent = true; cab.renderOrder = 2;
     const D = this.g.driver, seat = car.model.driverSeat; if (D && seat) { const h = cab.userData.roof - 0.05 - seat.position.y; D.root.scale.setScalar(h * 1.02); }
@@ -408,6 +415,7 @@ export class Look {
   draw(scene, camera, dt, indoor) {
     if (indoor) { this.fin.draw(scene, camera, { exp: 1.15, sat: 1.08, tint: [1, 1, 1] }, new V3(0, -1, 0), W.time, 0); return; }
     const c = this.g.car; if (!c) return; shared.uTime.value = W.time % 3600; this.light(); if (this.fresh && --this.fresh === 0) { this.glaze(c); this.shine(c); }
+    if (this.gloss) { const G = this.gloss, u = this.sky.material.uniforms; G.uSkT.value.copy(u.uTop.value); G.uSkH.value.copy(u.uHor.value); G.uGr.value.set('#26282b').lerp(seasonUniforms.uVerge.value, 0.3).multiplyScalar(this.o.night ? 0.15 : 1); G.uGl.value = this.o.night ? 3 : 1; }
     const { A, B, f } = W.g.blend(W.g.state.seasonT); shared.uLeafy.value = lerp(A.trees.leaf, B.trees.leaf, f);
     this.grass.uCam.value.copy(camera.position); this.grass.uCar.value.copy(c.model.group.position); this.woods(camera.position); this.fx(dt); this.air.update(dt); this.spark.update(dt);
     // the shadow map covers what is in frame, on whole texels

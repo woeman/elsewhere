@@ -101,5 +101,5 @@ handling: a driver that reads the bends and brows ahead, brakes for them, and st
 `long` (A Sunday drive: garage, moor, pass, loch and castle, evening moor, forest stage, ice, snow, white cliffs, after dark),
 `sideways`, `cruise` or `flatout`; `&chapter=n` plays one part. `watch-look.js` is the richer picture used only there: leafy trees
 and firs with a baked far version, grass and flowers along the roads, weathered mountains, a cloud sky, stars and northern lights,
-sky on the paintwork, clear glass with the Commuter at the wheel, headlights, dust, spray and rubber marks, bloom and colour.
+sky on the paintwork, tinted glass with the Commuter at the wheel, headlights, dust, spray and rubber marks, bloom and colour.
 Ordinary play is unchanged. The night drive exists only in the watched version.

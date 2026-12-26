@@ -175,7 +175,7 @@ export class Crowd {
     gr.addColorStop(0, 'rgba(255,240,200,1)'); gr.addColorStop(0.25, 'rgba(255,160,60,0.8)'); gr.addColorStop(1, 'rgba(255,90,20,0)');
     x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
     const tex = new THREE.CanvasTexture(c);
-    this.torches = new THREE.Points(geo, new THREE.PointsMaterial({ size: 1.6, map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: FX.torch, toneMapped: false }));
+    this.torches = new THREE.Points(geo, new THREE.PointsMaterial({ size: window.Watch ? 1.05 : 1.6, map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: FX.torch, toneMapped: false }));
     this.torches.frustumCulled = false; this.torchMax = n;
     this.root.add(this.torches);
   }
