@@ -17,6 +17,7 @@ function interp(keys, u) {
 }
 
 const K = 9; // points per rounded corner
+const FINE = !!window.Watch?.ride; // the watched drive gets crisper paint lines: more points down the doors and along the body
 
 // Half cross-section (right side, x >= 0) from bottom centre to top centre.
 function halfSection(hw, yb, yt, rTop, rBot, tumble) {
@@ -30,6 +31,7 @@ function halfSection(hw, yb, yt, rTop, rBot, tumble) {
     const cx = hw - rBot, cy = yb + rBot;
     pts.push([cx + Math.cos(a) * rBot, cy + Math.sin(a) * rBot]);
   }
+  if (FINE) { const m = 2 * K + 4, y0 = yb + rBot, y1 = yt - rTop, x0 = hw, x1 = sideX(y1); pts.forEach((q, i) => { q[2] = i / (m - 1); }); for (let k = 1; k < 14; k++) { const t = k / 14; pts.push([x0 + (sideX(y0 + (y1 - y0) * t) - x0) * 1, y0 + (y1 - y0) * t, (K + 1 + t) / (m - 1)]); } }
   for (let k = 0; k <= K; k++) { // top corner
     const a = (k / K) * Math.PI / 2;
     const top = yt - rTop;
@@ -37,6 +39,7 @@ function halfSection(hw, yb, yt, rTop, rBot, tumble) {
     pts.push([cx + Math.cos(a) * rTop, top + Math.sin(a) * rTop]);
   }
   pts.push([0, yt]);
+  if (FINE) { const m = 2 * K + 4, n = pts.length; for (let i = n - K - 2; i < n; i++) pts[i][2] = (m - (n - i)) / (m - 1); }
   return pts;
 }
 
@@ -52,7 +55,7 @@ function loft(sections, colorFn) {
     for (let k = m - 2; k >= 1; k--) pts.push([-s.half[k][0], s.half[k][1], k]);
     for (const [x, y, k] of pts) {
       pos.push(x, y, s.z);
-      colorFn(c, s.u, x, y, k / (m - 1), s);
+      colorFn(c, s.u, x, y, s.half[k][2] ?? k / (m - 1), s);
       col.push(c.r, c.g, c.b);
     }
   });
@@ -113,7 +116,7 @@ export function buildCar(id) {
   };
 
   // --- Body ---
-  const STN = 72;
+  const STN = FINE ? 150 : 72;
   const bodySecs = [];
   for (let s = 0; s <= STN; s++) {
     const u = s / STN;
@@ -156,7 +159,7 @@ export function buildCar(id) {
   // --- Cabin (glasshouse) ---
   const C = A.cabin;
   const cabSecs = [];
-  const CST = 40;
+  const CST = FINE ? 80 : 40;
   for (let s = 0; s <= CST; s++) {
     const u = C.u0 + (C.u1 - C.u0) * (s / CST);
     const belt = topAt(u) - 0.03;
@@ -180,6 +183,12 @@ export function buildCar(id) {
   };
   const glassMat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.5, clearcoat: 1, clearcoatRoughness: 0.03 });
   const cabin = new THREE.Mesh(loft(cabSecs, cabColor), glassMat);
+  if (FINE) { // which parts of the glasshouse are glass: windows clear, roof and pillars painted (watch-look.js uses it)
+    const m = cabSecs[0].half.length, ring = m * 2 - 2, col2 = cabin.geometry.attributes.color, gl = new Float32Array(col2.count).fill(1), mid = (C.r0 + C.r1) / 2 - 0.02;
+    cabSecs.forEach((q, si) => { for (let i = 0; i < ring; i++) { const k = i < m ? i : ring - i, h = q.half[k], f = h[2] ?? k / (m - 1), y01 = (h[1] - q.yb) / Math.max(0.01, q.yt - q.yb), roof = q.rise > 0.985, top = f > 0.6;
+      const solid = (roof && f > 0.66) || (!roof && f > 0.6 && f < 0.8) || y01 < 0.07 || (!top && Math.abs(q.u - mid) < 0.011) || q.rise < 0.05; const v = si * ring + i; gl[v] = solid ? 1 : 0; if (solid && !(roof && A.glassRoof)) { const cc = liv === 'rally' && roof ? col.accent : liv === 'stripes' && roof && Math.abs(h[0]) / q.hw > 0.07 && Math.abs(h[0]) / q.hw < 0.24 ? col.stripe : col.body; col2.setXYZ(v, cc.r, cc.g, cc.b); } } });
+    cabin.geometry.setAttribute('aGl', new THREE.BufferAttribute(gl, 1)); cabin.userData.roof = C.roof;
+  }
   group.add(cabin);
 
   const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.5, ...o });

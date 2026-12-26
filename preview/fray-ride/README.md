@@ -97,3 +97,9 @@ Hoofstone), `magic` (Storm on horseback), `calm` (Far from the noise) or `hosts`
 `watch-look.js` is the richer picture used only there: a proper Brannoch with mane, tail and tack, the Commuter in the saddle, armoured
 soldiers, leafy trees and firs, long grass and heather, camps, weathered mountains, new skies (northern lights over the pass),
 river water, wet ground, soft shadows under the far ranks, bloom and sun shafts. The hosts are larger too. Ordinary play is unchanged.
+
+The big battles are further styles of the same run: `saga` (The long day: sixteen chapters, about sixteen minutes, one day and
+night of war from sunrise charge to breakfast), `charge` (massed charges at the ford, the wood, the wagons and the wall),
+`meddle` (the warlock joins in) and `stroll` (the warlock reads the paper through all of it). `watch-battle-runs.js` holds the
+chapters, `watch-battles.js` the riding, orders and cameras, `watch-weather.js` the changing sky, storms, snow, smoke and
+lightning, `watch-hosts.js` the soldiers and horses. `main.js` and `crowd.js` only read these when `?watch=1` is on.

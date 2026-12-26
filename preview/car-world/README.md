@@ -102,3 +102,8 @@ tools/unity-typecheck; not yet run in the editor, so the shaders and look are un
 - `watch-runs.js`: what gets driven. Add a chapter here.
 - `watch-run.js`: the driver and the cameras.
 - `watch-show.js`, `watch-trees.js`, `watch-glass.js`: light, weather, smoke, trees, and the mirror on the loch.
+
+A second set of drives lives in `watch-drive.js`, with its own picture in `watch-look.js`: `&style=long` (A Sunday drive: garage, moor,
+pass, loch and castle, evening moor, forest stage, ice, snow, white cliffs, after dark), `sideways`, `cruise` or `flatout`. It has
+painted rally and sports cars, the Commuter at the wheel, leafy trees, grass and flowers along the roads and weathered mountains.
+`index.html` picks the set from the style (`Watch.ride`); with no style, either can come up.

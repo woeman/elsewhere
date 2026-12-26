@@ -9,6 +9,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;600&display=swap">
 <!-- Watch me play (?watch=1): does nothing without it in the address. -->
 <script src="../shared/watch.js"></script>
+<script>
+// Two sets of drives: watch-run.js (grand, hoon, sunday) and watch-drive.js (long, sideways, cruise, flatout). No style picks any.
+if (window.Watch) Watch.ride = /^(long|sideways|cruise|flatout)$/.test(Watch.styleId || '') || (!/^(grand|hoon|sunday)$/.test(Watch.styleId || '') && Math.random() < 0.5);
+</script>
 <!-- The Commuter, Elsewhere's warlock (shared with every world: ../shared/commuter.js). -->
 <script src="commuter.js"></script>
 <script type="importmap">
@@ -156,6 +160,7 @@ html.watching #hud,html.watching #title,html.watching #gui,html.watching #bigmap
 
 <div id="flash"></div>
 <script type="module" src="./main.js"></script>
+<script type="module" src="./watch-drive.js"></script>
 <!-- Wander launcher back key (M, or hold Start). Lives in preview/wander/ once the launcher branch is merged. -->
 <script src="../wander/wander-return.js"></script>
 </body>
