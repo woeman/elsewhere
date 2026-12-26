@@ -98,7 +98,7 @@ function drive(dt, t) {
     goal *= D.side;
   } else {
     const spare = Math.sqrt(Math.max(0, 1 - lat * lat)), most = clamp((spare * 0.85 + 0.12) * cap * 0.5 * sp.mass / (car.Fmax * Math.max(0.5, sp.drive)), 0.08, 1); // no more throttle than the back tyres have left
-    thr = e0 > 0 ? Math.min(most, clamp(0.25 + e0 * 0.3, 0, 1)) : 0; brk = e0 < -0.8 ? clamp(-e0 * 0.16, 0, 0.9) * (0.35 + 0.65 * spare) : 0; if (Math.abs(slip) > 0.2) { thr *= 0.2; brk *= 0.5; }
+    thr = e0 > 0 ? (1 - 0.7 * smooth(0.04, 0.14, Math.abs(slip))) * Math.min(most, clamp(0.25 + e0 * 0.3, 0, 1)) : 0; brk = e0 < -0.8 ? clamp(-e0 * 0.16, 0, 0.9) * (0.35 + 0.65 * spare) : 0; if (Math.abs(slip) > 0.2) { thr *= 0.2; brk *= 0.5; }
   }
   // front wheels: where the front of the car is going, plus the bite needed to swing it as wanted
   const loose = smooth(0.1, 0.22, Math.abs(slip)), wantYaw = turn + (goal + (goal ? 0 : -0) - slip) * (D.slide ? TP.pull : 2.2 * loose);
@@ -194,7 +194,7 @@ function winterOf() { return clamp(G.world.isFrozen() ? 1 : 0, 0, 1); }
 function startLeg(ch, n) {
   const leg = { ...ch, ...ch.legs[n] }; const id = leg.car; const old = G.car, sameCar = old && old.spec.id === id && !leg.fresh; run = { ch, n, leg, t: 0, path: null, moved: false };
   if (!sameCar) { G.startDrive(id); old?.model.group.traverse((o) => { if (o.isMesh) for (const m of [].concat(o.material)) { m.map?.dispose(); m.dispose(); } }); }
-  if (leg.drift) G.car.spec = { ...byId[id], lock: 0.95, lockMin: 0.18, hold: 0.8 };
+  G.car.spec = { ...byId[id], ...(leg.drift ? { lock: 0.95, lockMin: 0.18, hold: 0.8 } : { lock: 0.7, lockMin: 0.12, hold: 0.8 }) };
   show.polish(G.car);
   const T = leg.season ?? 1.2; G.state.seasonT = T; G.state.seasonTarget = null; G.world.applySeason(T);
   const car = G.car, path = run.path = makePath(leg, byId[id], winterOf()); const s = leg.start || 3, h = Math.atan2(path.x[s + 2] - path.x[s], path.z[s + 2] - path.z[s]);
