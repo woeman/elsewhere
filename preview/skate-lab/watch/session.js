@@ -50,7 +50,7 @@ export function makeStyles(W, film, shots, cs, sees) {
   function best(name, d, z0, z1, m) {
     const seg = run.path.filter(p => (p[2] - z0) * d >= 0 && (p[2] - z1) * d <= 0 || (Math.abs(z1) > 90 && (p[2] - z0) * d >= 0)), f = m && (F[m.grind || m.gap]), r = W.range, c = [], first = R() < .66 ? 1 : -1;
     if (name === 'stand') { if (f) { const end = d > 0 ? f.b : f.a, mid = (f.a + f.b) / 2; for (const sx of W.shuffle([1, -1])) { c.push(shots.stand(f.x + sx * r(.95, 1.5), .22, end + d * r(1.8, 2.8), { size: 2.3, max: 78, aper: .4 }), shots.stand(f.x + sx * r(2.6, 3.8), r(.3, .7), mid + d * r(0, 1.4), { size: 2.5 }), shots.stand(f.x + sx * r(1.5, 2.2), .24, end + d * r(3.5, 5), { size: 2.5, max: 70 })); } W.shuffle(c); } else { const zm = (z0 + z1) / 2, p = seg.reduce((a, b) => Math.abs(b[2] - zm) < Math.abs(a[2] - zm) ? b : a, seg[0] || [0, 0, zm]); for (const sx of W.shuffle([1, -1])) c.push(shots.stand(p[0] + sx * r(1.2, 2), .2, zm + d * r(1, 2.5), { size: 2.4, max: 80 }), shots.stand(p[0] + sx * r(3, 4.5), r(.3, .9), zm, { size: 2.7 })); } }
-    else if (name === 'wall') { const q = park.quarters[d > 0 ? 1 : 0], lip = q.toe + d * 3.19; for (const sx of W.shuffle([1, -1])) c.push(shots.stand(sx * r(3.5, 4), r(2.9, 3.3), lip + d * r(-.2, .5), { size: 2.6, max: 70, floor: .2, fish: .12 }), shots.stand(sx * r(1.6, 2.8), .28, q.toe - d * r(.4, 1.6), { size: 3.1, max: 78, fish: .2, aper: 0 }), shots.stand(sx * r(4.6, 6), r(1.1, 2), q.toe + d * r(0, 1.6), { size: 3.1 }), shots.stand(sx * r(.5, 2.6), 3.15, lip + d * .16, { size: 2.7, max: 76, floor: .3, fish: .25, aper: 0 })); W.shuffle(c); }
+    else if (name === 'wall') { const q = park.quarters[d > 0 ? 1 : 0], lip = q.toe + d * 3.19; for (const sx of W.shuffle([1, -1])) c.push(shots.stand(sx * r(3.5, 4), r(2.9, 3.3), lip + d * r(-.2, .5), { size: 2.6, max: 70, floor: .2, fish: .12 }), shots.stand(sx * r(1.6, 2.8), .28, q.toe - d * r(.4, 1.6), { size: 3.1, max: 78, fish: .2, aper: 0 }), shots.stand(sx * r(4.6, 6), r(1.1, 2), q.toe + d * r(0, 1.6), { size: 3.1 }), shots.stand(sx * r(.5, 2.6), 3.15, lip + d * .16, { size: 2.7, max: 76, floor: .3, fish: .25, aper: 0 })); if (R() < .5) c.push(shots.fish(d, first), shots.tail(d, first)); W.shuffle(c); }
     else if (name === 'vista') { for (const p of [[-12.6, 1.7, 9], [-12.4, 1.2, 22], [12.6, 1.6, -4], [12.4, 1.3, 18], [-2.7, 3.7, 30], [2.7, 3.7, -7.7], [7.2, .5, 27], [-7.2, .4, -6]]) c.push(shots.stand(p[0], p[1], p[2], { size: r(5, 7.5), min: 22, max: 62, aper: 0, eye: 1.1, aim: 4, hand: .4, push: .1 })); W.shuffle(c); }
     else for (const sd of [first, -first]) c.push(shots[name](d, sd));
     let b = null, bs = -1; for (const fn of c) { const v = sees(fn, seg); if (v > bs + .06) { bs = v; b = fn; } if (v > .93) break; } return { fn: b, v: bs };
@@ -62,7 +62,7 @@ export function makeStyles(W, film, shots, cs, sees) {
     const go = (z, z1, m) => { let done = null; for (let k = 0; k < 5; k++) { const n = newer(lens, 's'); mark(n, 's'); const b = best(n, d, z, z1, m); if (!done || b.v > done.v) done = { n, ...b }; if (b.v > .88) break; } at(z, done.n, done.fn); };
     const hot = r.moves.filter(m => m.grind || m.gap), first = d > 0 ? -3.4 : 25.6, split = d > 0 ? 13.8 : 14.2, endz = q.toe - d * .4;
     if (r.moves.length < 2) go(first, endz, hot[0]); else { const [m0, m1] = r.moves.slice(-2); go(first, split, m0.flat ? null : m0); go(split, endz, m1.flat ? null : m1); }
-    if (r.wall || R() < .6) { const b = best('wall', d, endz, 99); if (b.v > .7) at(endz, 'wall', b.fn); }
+    { const b = best('wall', d, endz, 99); if (b.v > .55) at(endz, 'wall', b.fn); }
     queue = list;
   }
 
@@ -114,7 +114,7 @@ export function makeStyles(W, film, shots, cs, sees) {
       chapter('Quarter pipes', 'dusk', { ...south, v: 8.3 }, { secs: 82, say: 'Last light', open: O.sun, air: .85, hard: .45, zone1: ['flat', 'flat', 'short', 'flat', 'ledge'], zone2: ['flat', 'flat', 'bank', 'stairs'], lens: ['vista', 'fish', 'chase', 'stand', 'lead', 'drone', 'long'], walls: ['Ollie', 'Kickflip', 'Heelflip', 'Tre flip', 'Ollie', 'Hardflip', 'Laser flip'], replays: 30 }),
       chapter('Night lines', 'night', south, { secs: 110, open: O.deck, hard: .6, air: .4, lens: MIX, slow: .2, replays: 28 })
     ] },
-    line: { title: 'One line', chapters: () => [chapter('One line', W.pick(['dusk', 'gold', 'night']), south, { secs: 105, say: 'One line', hard: .65, air: .5, slow: .16, lens: ['fish', 'chase', 'dolly', 'fish', 'lead', 'drone', 'tail', 'stand', 'over'] })] },
+    line: { title: 'One line', chapters: () => [chapter('One line', W.pick(['dusk', 'gold', 'night']), south, { secs: 105, say: 'One line', hard: .65, air: .5, slow: .16, lens: ['fish', 'chase', 'dolly', 'fish', 'lead', 'stand', 'tail', 'long', 'fish', 'stand', 'over'] })] },
     close: { title: 'Close', chapters: [
       chapter('Close', 'gold', south, { secs: 62, hard: .6, lens: LOW, replays: 9, air: .5 }), chapter('Close, wet', 'night', south, { secs: 62, hard: .6, lens: LOW, replays: 9, air: .5 })] },
     cruise: { title: 'The morning paper', chapters: [

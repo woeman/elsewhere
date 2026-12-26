@@ -14,8 +14,8 @@ export const MOODS = {
     haze: .0014, hazeLow: .3, lit: .05, lamps: 0, stars: 0, wet: 0, mirror: .16, planet: .13, exposure: 1.12, tint: 0xfffaf0, sat: 1.08, contrast: 1.09, flood: 0, rays: .2, bloom: .32, disc: 60 },
   dawn: { sun: dir(-28, 9), key: 0xffc0a0, keyI: 5, zen: 0x5b84a8, mid: 0xb4bccd, hor: 0xffdcc4, glow: 0xffb48a, glowI: 1.05, cloudLit: 0xffdccb, cloudDark: 0xa593ac, cloud: .56, amb: 1.3, env: 1.25,
     haze: .0044, hazeLow: .85, lit: .3, lamps: .45, stars: 0, wet: .34, mirror: .7, planet: .16, exposure: 1.48, tint: 0xfff0f0, sat: 1.04, contrast: 1.08, flood: 0, rays: 1.0, bloom: .5, disc: 40 },
-  dusk: { sun: dir(12, 3.2), key: 0xff9670, keyI: 3.2, zen: 0x232a68, mid: 0x5f5aa6, hor: 0xffa586, glow: 0xff6a48, glowI: 1.1, cloudLit: 0xff8d84, cloudDark: 0x4a3c74, cloud: .55, amb: 1.3, env: 1.4,
-    haze: .0026, hazeLow: .7, lit: .62, lamps: 1, stars: .25, wet: .22, mirror: .8, planet: .32, exposure: 1.62, tint: 0xf3eeff, sat: 0.98, contrast: 1.04, flood: .5, rays: .6, bloom: .75, disc: 34 },
+  dusk: { sun: dir(12, 3.2), key: 0xffa27a, keyI: 3.2, zen: 0x232a68, mid: 0x5666a8, hor: 0xffa586, glow: 0xff6a48, glowI: 1.1, cloudLit: 0xff8d84, cloudDark: 0x4a3c74, cloud: .55, amb: 1.3, env: 1.4,
+    haze: .0026, hazeLow: .7, lit: .62, lamps: 1, stars: .25, wet: .22, mirror: .8, planet: .32, exposure: 1.62, tint: 0xf3eeff, sat: 0.98, contrast: 1.04, flood: .22, rays: .6, bloom: .75, disc: 34 },
   night: { sun: dir(-146, 47), key: 0xd4e2ff, keyI: 3.0, zen: 0x070b24, mid: 0x151a47, hor: 0x40306e, glow: 0x3a4a9a, glowI: .12, cloudLit: 0x54508e, cloudDark: 0x14163a, cloud: .42, amb: 1.2, env: 1.4,
     haze: .003, hazeLow: .9, lit: .78, lamps: 1.35, stars: 1, wet: .62, mirror: 1, planet: .75, exposure: 1.9, tint: 0xeef2ff, sat: 1.08, contrast: 1.06, flood: 1, rays: 0, bloom: 1.0, disc: 0 }
 };
