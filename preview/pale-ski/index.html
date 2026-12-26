@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="../shared/watch.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A drop on the Pale</title>
 <meta name="claude:search" content="A playable 3D prototype: fly a small flying saucer over an endless, foggy glacial mountain range, drop out anywhere and ski or snowboard down. Loop ice tunnels, jump crevasses, grind frozen waterfalls and outrun avalanches, while the music swaps between liquid drum and bass and progressive metal. Low-poly, psychedelic dark fantasy look; also called a schuss on the Rime or a shred on the Hoar.">
@@ -104,6 +105,7 @@ body[data-mode=title] .hud{display:none}
   // Show the page's first words before the 3D starts.
   import('./game.js').catch((e) => { document.getElementById('hint').textContent = 'Could not start: ' + e.message; console.error(e); });
 </script>
+<script type="module" src="watch-run.js"></script>
 <!-- The Wander launcher's back key (M, or hold Start). Harmless if the launcher isn't beside this page. -->
 <script src="../wander/wander-return.js"></script>
 </body>
