@@ -109,11 +109,16 @@ function loadChronicle() { try { return JSON.parse(localStorage.getItem('fray-ch
 function saveChronicle() { try { localStorage.setItem('fray-chronicle', JSON.stringify(chronicle.slice(-30))); } catch (e) { /* private mode */ } }
 
 // ------------------------------------------------------------------ places
+// A watched ride changes places for hours: let go of every picture the old place used (shared ones load again when next seen).
+function clearPictures(root) {
+  root?.traverse((o) => { for (const m of [o.material].flat()) if (m) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); for (const u of Object.values(m.uniforms || {})) if (u?.value?.isTexture) u.value.dispose(); } });
+}
 async function loadPlace(id) {
   travelling = true;
   $('fade').classList.add('on'); $('loading').textContent = id === 'home' ? 'Riding home…' : `Riding to ${FIELDS[id].place}…`;
   if (!WATCH) await new Promise((r) => setTimeout(r, 650)); // a watched ride travels behind its own fade
   closeVisit();
+  if (WATCH) [world?.root, crowd?.root, fx?.root, portal?.group].forEach(clearPictures);
   if (world) world.dispose(); if (crowd) crowd.dispose(); if (fx) fx.dispose(); if (portal) { scene.remove(portal.group); portal.group.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); }
   army = null; crowd = null;
   place = id; look = LOOKS[id]; field = makeField(id, WATCH ? WATCH.g.men(id) : quality); if (WATCH) WATCH.g.muster(field);
