@@ -1,7 +1,7 @@
 // The Leviathan: something the size of a country, made of stars, swimming a slow ring through the dark.
 import * as THREE from 'three';
 import { KM, V, rng, uni, HEAD, halo } from './kit.js';
-import { LOGV, LOGF } from '../shaders.js';
+import { LOGV, LOGF } from '../../shaders.js';
 
 const L = 62 * KM, ORB = 78 * KM;
 const PROF = [[0, 0], [0.0053, 0.16], [0.013, 0.31], [0.05, 0.5], [0.085, 0.74], [0.115, 0.78], [0.15, 0.66], [0.2, 0.74], [0.29, 1], [0.4, 0.93], [0.54, 0.68], [0.7, 0.42], [0.84, 0.22], [0.95, 0.09], [1, 0.02]];

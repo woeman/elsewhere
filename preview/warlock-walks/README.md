@@ -40,3 +40,6 @@ The tour and each realm page take the same address options as the other watch pa
 - `tour.js` runs the tour.
 
 While he is being watched, the realms draw at full resolution with no dithering or square pixels. Their colours are left alone.
+
+The untouched Gemini pages that `build.mjs` reads (`realms/original/gemini/`) are on the branch `claude/project-thread-2mwcn9`,
+not here yet: they are only needed to rebuild these pages.

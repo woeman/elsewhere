@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { KM, V, rng, stone, uni, HEAD, halo, motes, ball, geo, fbmC } from './kit.js';
 import { U, C as PC, R as PR, toWorld, upAt } from '../world.js';
-import { ATMO, LOGV, LOGF } from '../shaders.js';
+import { ATMO, LOGV, LOGF } from '../../shaders.js';
 
 const waiting = [];
 export const carved = Promise.all.bind(Promise, waiting);

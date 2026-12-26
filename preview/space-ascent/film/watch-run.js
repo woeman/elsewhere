@@ -3,7 +3,7 @@
 // closer, watch-sky.js gives her real clouds. This file is the pilot and the cameras.
 import { dressSky } from './watch-sky.js';
 import { refit } from './watch-ship.js';
-import { cloudCov } from './noise.js';
+import { cloudCov } from '../noise.js';
 
 // Out at the deep sights (watch.js) she wears the same close-up hull, except from the seat, which has its own cabin.
 if (window.Watch && !window.WATCH_PLANET && Watch.styleId !== 'cockpit') { const g = Watch.g, suit = refit(g), key = new g.THREE.PointLight(0xdfe6ff, 520, 70, 1.6); key.position.set(9, 13, -13); g.ship.root.add(key); /* a soft key light, so she reads against the dark */ Watch.air = (dt, t) => { suit.wear(g.inside); suit.step(dt, t, 1); }; }

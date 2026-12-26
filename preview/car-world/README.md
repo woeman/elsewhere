@@ -95,11 +95,15 @@ Unity is left-handed, so the same numbers draw the world mirrored; only input-to
 nothing is inverted (A / stick left turns left, L looks right, I looks up). Compile-checked with
 tools/unity-typecheck; not yet run in the editor, so the shaders and look are untested.
 
-## Watch me play (`?watch=1`)
-The drives in `watch-run.js` play themselves through a virtual controller (see `../shared/watch.js`), with the game's own
-handling: a driver that reads the bends and brows ahead, brakes for them, and steers down the road. `&style=`
-`long` (A Sunday drive: garage, moor, pass, loch and castle, evening moor, forest stage, ice, snow, white cliffs, after dark),
-`sideways`, `cruise` or `flatout`; `&chapter=n` plays one part. `watch-look.js` is the richer picture used only there: leafy trees
-and firs with a baked far version, grass and flowers along the roads, weathered mountains, a cloud sky, stars and northern lights,
-sky on the paintwork, tinted glass with the Commuter at the wheel, headlights, dust, spray and rubber marks, bloom and colour.
-Ordinary play is unchanged. The night drive exists only in the watched version.
+## Watch me play
+
+`index.html?watch=1` drives itself. `&style=hoon` (4½ minutes, drifts and jumps), `&style=sunday` (3½ minutes, slow roads) or `&style=grand` (17 minutes, fourteen chapters); `&chapter=2` plays one chapter alone. The driver uses the real controls and physics with a drift set-up on the car (more steering lock, tyres that let go more gently). None of it loads in normal play.
+
+- `watch-runs.js`: what gets driven. Add a chapter here.
+- `watch-run.js`: the driver and the cameras.
+- `watch-show.js`, `watch-trees.js`, `watch-glass.js`: light, weather, smoke, trees, and the mirror on the loch.
+
+A second set of drives lives in `watch-drive.js`, with its own picture in `watch-look.js`: `&style=long` (A Sunday drive: garage, moor,
+pass, loch and castle, evening moor, forest stage, ice, snow, white cliffs, after dark), `sideways`, `cruise` or `flatout`. It has
+painted rally and sports cars, the Commuter at the wheel, leafy trees, grass and flowers along the roads and weathered mountains.
+`index.html` picks the set from the style (`Watch.ride`); with no style, either can come up.

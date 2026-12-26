@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { KM, V, rng, stone, uni, HEAD, halo, ball, geo, fbmC } from './kit.js';
-import { LOGV } from '../shaders.js';
+import { LOGV } from '../../shaders.js';
 import { SPACE } from '../cosmos.js';
 
 export const TUNNEL = { r: 2100, len: 70 * KM };

@@ -1,7 +1,7 @@
 // The Broken Moon: a shell blown apart round a molten heart, with a river of its own rubble in orbit.
 import * as THREE from 'three';
 import { KM, V, rng, ball, geo, rock, stone, halo, motes, uni, HEAD, fbmC, n3 } from './kit.js';
-import { LOGV } from '../shaders.js';
+import { LOGV } from '../../shaders.js';
 
 const LAVA = `vec3 lava(float h){ return vec3(1.0, 0.16, 0.02) * smoothstep(0.0, 0.55, h) * 0.75 + vec3(1.0, 0.4, 0.05) * smoothstep(0.42, 0.85, h) * 1.5 + vec3(1.0, 0.72, 0.3) * smoothstep(0.78, 1.05, h) * 2.6; }`;
 

@@ -47,12 +47,12 @@ export class Crowd {
     this.renderer = renderer; this.scene = scene; this.army = army;
     this.root = new THREE.Group(); scene.add(this.root);
     this.geos = KIND_NAMES.map((window.Watch && window.Watch.g.soldier) || ((k) => soldierGeometry(k)));
-    this.vary = !!(window.Watch && window.Watch.g.soldier); // watched rides: no two men quite alike
+    this.make = window.Watch?.g.cloth || crowdMaterial; this.nearDist = window.Watch?.g.nearDist || NEAR; this.vary = !!(window.Watch && window.Watch.g.soldier); // watched rides: no two men quite alike
     this.hips = [0.9, 0.9, 0.9, 1.08, 1.08];
     this.near = []; this.anim = [];
     const max = army.max;
     for (let k = 0; k < KINDS; k++) {
-      const mesh = new THREE.InstancedMesh(this.geos[k], crowdMaterial(this.hips[k]), max);
+      const mesh = new THREE.InstancedMesh(this.geos[k], this.make(this.hips[k]), max); if (this.make.depth) mesh.customDepthMaterial = this.make.depth(this.hips[k]);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3); mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
       const aAnim = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); aAnim.setUsage(THREE.DynamicDrawUsage);
@@ -87,7 +87,7 @@ export class Crowd {
     for (let k = 0; k < KINDS; k++) {
       const size = k >= 3 ? 3.6 : 3.0; this.cellSize.push(size);
       for (let s = 0; s < 2; s++) for (let f = 0; f < IMPOSTOR.frames; f++) {
-        const mesh = new THREE.InstancedMesh(this.geos[k], crowdMaterial(this.hips[k]), 1);
+        const mesh = new THREE.InstancedMesh(this.geos[k], this.make(this.hips[k]), 1);
         mesh.setMatrixAt(0, new THREE.Matrix4());
         mesh.setColorAt(0, new THREE.Color(liveries[s][0]));
         const a = new THREE.InstancedBufferAttribute(new Float32Array([f / IMPOSTOR.frames * Math.PI * 2, 1, 0, 0]), 4);
@@ -208,7 +208,7 @@ export class Crowd {
         const s = A.face[i], fl2 = Math.sin(time * 13 + i) * 0.05;
         this.torchPos[ti * 3] = x + Math.cos(s) * 0.35; this.torchPos[ti * 3 + 1] = y + 2.25 + fl2; this.torchPos[ti * 3 + 2] = z - Math.sin(s) * 0.35; ti++;
       }
-      if (d < NEAR || st !== ST.ALIVE) {
+      if (d < this.nearDist || st !== ST.ALIVE) {
         const n = counts[k]++;
         let pitch = 0, roll = 0;
         if (st === ST.DEAD) { if (k >= 3) roll = A.fall[i] * 1.45; else pitch = -A.fall[i] * 1.5; }

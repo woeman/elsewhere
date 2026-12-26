@@ -2,7 +2,7 @@
 // far side of the disc arches over the top and the stars behind smear into rings.
 import * as THREE from 'three';
 import { KM, V, uni } from './kit.js';
-import { HASH, LOGV, LOGF } from '../shaders.js';
+import { HASH, LOGV, LOGF } from '../../shaders.js';
 import { SPACE } from '../cosmos.js';
 
 export function theWell(at) {

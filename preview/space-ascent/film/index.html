@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A burn through the Veil</title>
+<script src="../../shared/watch.js"></script>
+<script>if (!window.Watch) location.replace('../index.html' + location.search + location.hash); /* only for the runs */</script>
+<script>/* Watch me play has two crews: watch-run.js stays by the planet, watch.js goes out to the deep sights. */
+if (window.Watch) window.WATCH_PLANET = Watch.styleId ? /^(voyage|climb|orbit)$/.test(Watch.styleId) : Math.random() < 0.4;</script>
+<meta name="claude:search" content="A playable 3D space flight: lift a rusty courier spaceship off a launch pad on an island at golden hour, skim the sea and the clouds, or climb through the cloud deck and the glowing ozone layer to orbit, and look back at the whole planet with its sunlit sea, storms, city lights, auroras, nebulas and a ringed giant. Controller or keyboard. Includes a crackly cockpit radio with tunable lo-fi stations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f3ead8;--dim:#c9bba3;--glow:#ffb46a;--teal:#6fe3d2;--wood:#2a1a12;--brass:#c79a5a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#05060a;color:var(--ink);font:16px/1.45 "Instrument Sans",system-ui,sans-serif;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh}
+.hud{position:fixed;pointer-events:none;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+#flight{left:22px;top:18px;display:grid;gap:2px}
+#layer{font:italic 26px/1.1 "Instrument Serif",Georgia,serif;color:var(--ink)}
+#nums{display:flex;gap:18px;font-size:15px;color:var(--dim);font-variant-numeric:tabular-nums}
+#nums b{color:var(--ink);font-weight:600}
+#meter{position:fixed;left:22px;top:92px;width:3px;height:min(40vh,320px);background:rgba(255,255,255,.14);border-radius:2px;pointer-events:none;--a:0}
+#meter::after{content:"";position:absolute;left:-3px;width:9px;height:9px;border-radius:50%;background:var(--glow);box-shadow:0 0 12px var(--glow);bottom:calc(var(--a) * 100% - 4px)}
+#meter span{position:absolute;left:12px;font-size:12px;color:var(--dim);white-space:nowrap;transform:translateY(50%)}
+#cap{left:50%;bottom:24vh;transform:translate(-50%,8px);font:italic clamp(24px,3.4vw,40px)/1.1 "Instrument Serif",Georgia,serif;opacity:0;transition:opacity .9s,transform .9s;text-align:center;max-width:90vw}
+#cap.on{opacity:1;transform:translate(-50%,0)}
+#hint{left:50%;bottom:16vh;transform:translateX(-50%);font-size:15px;color:var(--dim)}
+#radio{position:fixed;left:18px;bottom:18px;width:min(360px,calc(100vw - 36px));padding:12px 14px 12px;border-radius:14px;
+  background:linear-gradient(160deg,#3a2418,#1d120c 70%);border:1px solid #5b3d26;box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,220,170,.12);pointer-events:none}
+#dial{position:relative;height:34px;border-radius:7px;background:linear-gradient(#f2dfb8,#d9bf8e);box-shadow:inset 0 0 14px rgba(120,60,10,.45);overflow:hidden}
+#radio.locked #dial{box-shadow:inset 0 0 18px rgba(255,140,40,.8),0 0 18px rgba(255,150,60,.35)}
+#dial i{position:absolute;top:4px;width:2px;height:9px;background:#7a4b22;transform:translateX(-1px)}
+#dial b{position:absolute;bottom:3px;font:600 11px/1 "Instrument Sans",sans-serif;color:#5a3516;transform:translateX(-50%)}
+#needle{position:absolute;top:0;bottom:0;width:2px;background:#d2401a;box-shadow:0 0 6px #ff6a2a;transform:translateX(-1px);transition:left .08s linear}
+#rrow{display:flex;justify-content:space-between;align-items:baseline;margin-top:9px;gap:10px}
+#rname{font:italic 20px/1.1 "Instrument Serif",Georgia,serif;color:#ffe3bd}
+#rfreq{font-size:13px;color:var(--brass);font-variant-numeric:tabular-nums}
+#rgenre{font-size:13px;color:#c8ad8a;margin-top:2px}
+#sigw{height:3px;margin-top:8px;background:rgba(255,200,140,.12);border-radius:2px;overflow:hidden}
+#sig{height:100%;width:0;background:var(--glow)}
+#title{position:fixed;inset:0;display:grid;place-items:end start;padding:clamp(22px,6vw,70px);background:linear-gradient(180deg,rgba(5,6,10,0) 35%,rgba(5,6,10,.72));transition:opacity 1.2s}
+#title.gone{opacity:0;pointer-events:none}
+#title h1{font:italic clamp(44px,7vw,84px)/1 "Instrument Serif",Georgia,serif;margin:0 0 6px;font-weight:400}
+#title p{margin:0 0 18px;max-width:52ch;color:var(--dim);font-size:17px}
+#go{font:600 17px "Instrument Sans",sans-serif;color:#1b0f08;background:var(--glow);border:0;border-radius:999px;padding:14px 26px;cursor:pointer;min-height:48px;box-shadow:0 0 30px rgba(255,170,90,.4)}
+#go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#padhint{margin-top:12px;font-size:14px;color:var(--dim)}
+#help{position:fixed;right:18px;top:18px;width:min(420px,calc(100vw - 36px));max-height:calc(100vh - 36px);overflow:auto;padding:16px 18px;border-radius:14px;background:rgba(10,10,16,.86);border:1px solid rgba(255,255,255,.1);display:none;font-size:14px}
+#help.show{display:block}
+#help h2{font:italic 22px "Instrument Serif",serif;margin:0 0 8px;font-weight:400}
+#help table{width:100%;border-collapse:collapse}
+#help td{padding:3px 0;vertical-align:top;color:var(--dim)}
+#help td:first-child{color:var(--ink);width:44%}
+#help label{display:inline-block;margin-top:10px;color:var(--teal);cursor:pointer;text-decoration:underline}
+#help input{display:none}
+#helpkey{right:18px;top:18px;font-size:13px;color:var(--dim)}
+body.photo .hud,body.photo #radio,body.photo #meter,body.pre .hud,body.pre #radio,body.pre #meter{opacity:0}
+.hud,#radio,#meter{transition:opacity 1s}
+body.drop::after{content:"Drop Rebethan.glb to fly the real ship, or audio files to add radio stations";position:fixed;inset:12px;border:2px dashed var(--glow);border-radius:16px;display:grid;place-items:center;font:italic 26px "Instrument Serif",serif;background:rgba(5,6,10,.6);text-align:center;padding:20px}
+@media (max-width:600px){#layer{font-size:21px}#radio{bottom:10px;left:10px}#meter{display:none}}
+@media (prefers-reduced-motion:reduce){#cap{transition:none}}
+#hint{white-space:nowrap;line-height:1.3;padding:7px 14px;border-radius:20px;bottom:18vh;color:var(--ink)}
+#hint.lit{background:rgba(11,13,21,.68);border:1px solid #f5d6ae40}
+#cap{bottom:calc(18vh + 48px);text-shadow:0 2px 12px #000,0 1px 4px #000b;width:max-content}
+#radio{width:min(300px,calc(100vw - 36px));box-shadow:0 8px 26px #0007,inset 0 1px 0 #ffeacf52;background:linear-gradient(175deg,#42281c,#21120dfa 91%);padding:11px 13px;border-color:#a06e44}
+#dial{height:28px}#rname{font-size:19px}#rrow{margin-top:6px}#rgenre{font-variant-numeric:tabular-nums;color:#e3c7a9;letter-spacing:.015em;font-size:12px}#sig{background:#ffbd66;box-shadow:0 0 9px #ffb53a}
+#listen{position:absolute;bottom:calc(100% + 6px);left:0;border:1px solid #ffc88370;padding:5px 11px;background:#1e1614eb;color:#ffcf86;letter-spacing:.05em;font-size:13px;border-radius:6px;white-space:nowrap}
+#radio.faint #dial::after{position:absolute;content:'';top:0;left:56.5%;height:10px;width:5px;border-radius:50%;background:#ffe8a5;box-shadow:0 0 8px 3px #f78626;animation:pulse 1.45s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.25}to{opacity:1}}
+#bearing{position:fixed;pointer-events:none;color:#ffe6b8;text-shadow:0 1px 5px black;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+#bearing::before{content:'';position:absolute;left:-15px;top:-15px;width:28px;height:28px;border:1px solid #ffd197b0;border-left-color:transparent;border-right-color:transparent;border-radius:50%}
+#bearing.edge::before{width:10px;height:10px;left:-6px;top:-6px;border-radius:0;border:solid #ffd090;border-width:2px 2px 0 0;transform:rotate(calc(var(--angle) + 45deg))}
+#range{position:absolute;top:-37px;transform:translateX(-50%);white-space:nowrap}
+#help{z-index:3}
+@media(max-width:850px),(max-height:640px){
+  #hint{bottom:150px;font-size:13px}#cap{bottom:194px;font-size:27px}#meter{display:none}
+}
+@media(max-height:470px){#cap{bottom:auto;top:19%}#hint{bottom:auto;top:32%}}
+@media(prefers-reduced-motion:reduce){#radio.faint #dial::after{animation:none}}
+</style>
+</head>
+<body class="pre">
+<canvas id="c"></canvas>
+
+<div id="flight" class="hud"><div id="layer">The launch pad, by the quarters</div>
+  <div id="nums"><span>Altitude <b id="alt">0 m</b></span><span>Speed <b id="spd">0 km/h</b></span></div></div>
+<div id="meter"><span style="bottom:calc(0.61*100%)">Clouds</span><span style="bottom:calc(0.735*100%)">Ozone</span><span style="bottom:calc(0.81*100%)">The Veil</span></div>
+<div id="cap" class="hud"></div>
+<div id="hint" class="hud"></div>
+<div id="bearing" class="hud" hidden><span id="range"></span></div>
+<div id="helpkey" class="hud">H: controls</div>
+
+<div id="radio">
+  <div id="listen" hidden></div>
+  <div id="dial"><div id="needle"></div></div>
+  <div id="rrow"><div id="rname">Lamplight 90.1</div><div id="rfreq">90.1</div></div>
+  <div id="rgenre">Lo-fi elevated jazz</div>
+  <div id="sigw"><div id="sig"></div></div>
+</div>
+
+<div id="help">
+  <h2>Flying the Rebethan</h2>
+  <table>
+    <tr><td>Lift off, thrust</td><td>RT · Space</td></tr>
+    <tr><td>Boost</td><td>A · Shift</td></tr>
+    <tr><td>Brake</td><td>LT · X</td></tr>
+    <tr><td>Pitch and turn</td><td>Left stick · W A S D or arrows. Up raises the nose (V for flight-style)</td></tr>
+    <tr><td>Roll</td><td>LB / RB · Q / E</td></tr>
+    <tr><td>Camera</td><td>Right stick · I J K L</td></tr>
+    <tr><td>Look back at the world</td><td>Hold B · hold B key</td></tr>
+    <tr><td>Chase or cockpit view</td><td>X button · C</td></tr>
+    <tr><td>Time of day</td><td>L3 · T</td></tr>
+    <tr><td>Radio: tune</td><td>D-pad left / right · , and . (hold to sweep)</td></tr>
+    <tr><td>Radio: next station</td><td>D-pad up / down · [ and ]</td></tr>
+    <tr><td>Radio: on or off, volume</td><td>Y · N, and - / =</td></tr>
+    <tr><td>Back to the pad</td><td>Back / View · R</td></tr>
+    <tr><td>Hide the HUD (photos)</td><td>R3 · P</td></tr>
+    <tr><td>Low Orbit Bossa</td><td>99.3 FM · from 90.1 press D-pad down or ] twice</td></tr>
+    <tr><td>Back to Wander</td><td>Hold Start · M</td></tr>
+  </table>
+  <label>Load Rebethan.glb (the real ship)<input id="loadglb" type="file" accept=".glb,.gltf"></label>
+  <p style="color:var(--dim);margin:10px 0 0">You can also drop the .glb, or audio files for new radio stations, anywhere on the page.</p>
+</div>
+
+<div id="title">
+  <div>
+    <h1>A burn through the Veil</h1>
+    <p>The Rebethan waits on the pad by the quarters. Skim the evening sea, ride the top of the cloud deck, or climb through the ozone layer into the dark and look back at the world you left.</p>
+    <button id="go">Board the Rebethan</button>
+    <div id="padhint">Plug in a controller and press any button, or use the keyboard. H shows the controls.</div>
+  </div>
+</div>
+
+<!-- Watch me play: does nothing without ?watch in the address (see ../shared/watch.js and watch.js here). -->
+<script src="watch.js"></script>
+<!-- The Commuter, Elsewhere's warlock (shared with every world: ../shared/commuter.js). -->
+<script src="../commuter.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="./main.js"></script>
+<script type="module" src="watch-run.js"></script>
+<script src="../../wander/wander-return.js"></script>
+</body>
+</html>

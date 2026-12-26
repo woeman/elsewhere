@@ -1,7 +1,7 @@
 // The Veil's sky, dressed for television. Watch mode only: real volumetric clouds in the
 // same coverage field as the game's cloud deck (the flat slices and puffs step aside),
 // shafts of sunlight, shadows on the ship and a gentle film finish.
-import { ATMO, CLOUDS } from './shaders.js';
+import { ATMO, CLOUDS } from '../shaders.js';
 export function dressSky(g) {
   const T = g.THREE, { scene, camera, renderer, U, R, C } = g, look = { cloudScale: 0.5, shafts: 1 };
   const small = o => Object.assign({ depthBuffer: false, stencilBuffer: false, generateMipmaps: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter }, o);

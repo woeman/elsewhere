@@ -5,7 +5,6 @@ import * as THREE from 'three';
 import { ART } from './art.js';
 import { ATMO, HASH, CLOUDS, BEND, LOGV, LOGF } from './shaders.js';
 import { noiseTex, sample, CLOUD, cloudCov, slabDensity } from './noise.js';
-import { COSMOS_U, SPACE } from './cosmos.js';
 
 export const R = ART.planetRadius;
 export const C = new THREE.Vector3(0, -R, 0); // planet centre
@@ -21,7 +20,6 @@ export const U = {
   uWind: { value: new THREE.Vector4(CLOUD.windA[0], CLOUD.windA[1], CLOUD.windB[0], CLOUD.windB[1]) },
   uPix: { value: 0.001 },
   uCamAlt: { value: 0 },
-  ...COSMOS_U,
 };
 
 const f = (n) => n.toFixed(1);
@@ -168,6 +166,22 @@ function buildIsland(isl) {
 }
 
 // ---------- Sky ----------
+function nebulaGLSL() {
+  return ART.nebulas.map((n, i) => `
+    { vec3 nd = normalize(${glslV3(n.dir)}); float a = acos(clamp(dot(d, nd), -1.0, 1.0)) / ${n.size.toFixed(3)};
+      float m = exp(-a * a * 1.6);
+      if (m > 0.002) {
+        float w = fbm3(d * 5.0 + ${i * 7}.0);
+        float s = fbm3(d * 3.2 + w * 1.6 + ${i * 3}.0);
+        float fil = pow(max(0.0, 1.0 - abs(fbm3(d * 9.0 + w * 2.0) - 0.5) * 5.0), 3.0);
+        vec3 nc = ${glslV3(n.col)};
+        col += nc * m * (smoothstep(0.42, 0.8, s + m * 0.25) * 0.09 + fil * 0.05 * m);
+        col += mix(nc, vec3(1.0), 0.5) * m * m * smoothstep(0.62, 0.9, s) * 0.06;
+        col *= 1.0 - m * smoothstep(0.55, 0.75, fbm3(d * 14.0 + ${i}.0)) * 0.6; // dark dust
+      }
+    }`).join('\n');
+}
+
 const skyMat = mat({
   side: THREE.BackSide, depthWrite: false, depthTest: false,
   vertexShader: `#include <common>\n${LOGV}
@@ -177,11 +191,33 @@ const skyMat = mat({
       #include <logdepthbuf_vertex>
     }`,
   fragmentShader: `#include <common>\n${LOGF}\n${ATMO}\n${HASH}
-    uniform float uPix; uniform float uSpaceK; uniform float uCamAlt;
+    uniform float uPix;
     varying vec3 vW;
-    ${SPACE}
-    vec3 meteors(vec3 d) {
+    vec3 stars(vec3 d, float sc, float thr, float gain) {
+      vec3 p = d * sc; vec3 i = floor(p); vec3 f = fract(p) - 0.5;
+      float h = h13(i);
+      if (h < thr) return vec3(0.0);
+      vec3 o = vec3(h13(i + 7.1), h13(i + 3.3), h13(i + 1.7)) - 0.5;
+      float dist = length(f - o * 0.8) / sc;
+      float b = pow(h13(i + 11.0), 10.0) * 7.0 + 0.12;
+      vec3 c = mix(vec3(1.0, 0.7, 0.5), vec3(0.6, 0.78, 1.0), h13(i + 5.0));
+      float tw = 1.0 + 0.5 * sin(uTime * (3.0 + h * 9.0) + h * 40.0) * (1.0 - smoothstep(4000.0, 15000.0, length(cameraPosition - uPC) - PR));
+      return c * b * gain * tw * exp(-pow(dist / uPix, 2.0) * 1.4);
+    }
+    vec3 space(vec3 d) {
       vec3 col = vec3(0.0);
+      // Milky Way band.
+      vec3 gn = normalize(vec3(0.3, 0.45, -0.84));
+      float g = dot(d, gn);
+      float band = exp(-g * g * 14.0);
+      float core = pow(max(0.0, dot(d, normalize(vec3(0.85, 0.1, 0.5)))), 3.0);
+      float mw = fbm3(d * 4.0) * 0.75 + fbm3(d * 11.0) * 0.35;
+      float dust = smoothstep(0.45, 0.75, fbm3(d * 7.0 + 3.0)) * exp(-g * g * 60.0);
+      col += band * (0.012 + 0.06 * core) * mw * mix(vec3(0.55, 0.62, 0.9), vec3(1.0, 0.82, 0.6), core) * (1.0 - dust * 0.85);
+      ${nebulaGLSL()}
+      col += stars(d, 220.0, 0.962 - band * 0.05, 0.8);
+      col += stars(d, 520.0, 0.985 - band * 0.05, 0.5);
+      col += stars(d, 80.0, 0.975, 1.6);
       // Shooting stars.
       for (int k = 0; k < 3; k++) {
         float tt = uTime / 5.5 + float(k) * 0.37; float id = floor(tt) + float(k) * 17.0; float ph = fract(tt);
@@ -205,13 +241,9 @@ const skyMat = mat({
       float open = hp.x > 0.0 ? 0.0 : 1.0;
       float mu = dot(rd, uSunDir);
       vec3 col = L;
-      col += T * open * uSunI * mix(vec3(1.0, 0.96, 0.9), vec3(1.0, 0.82, 0.6), uSpaceK) * (smoothstep(0.99988, 0.99993, mu) * mix(6.0, 0.7, smoothstep(300.0, 6000.0, uCamAlt)) + pow(max(mu, 0.0), 900.0) * mix(0.16, 0.03, smoothstep(300.0, 6000.0, uCamAlt))
-        + uSpaceK * (0.05 / (1.0 + (1.0 - mu) * 9000.0) + 0.0012 * pow(max(mu, 0.0), 24.0)));
+      col += T * open * uSunI * vec3(1.0, 0.96, 0.9) * (smoothstep(0.99988, 0.99993, mu) * 14.0 + pow(max(mu, 0.0), 900.0) * 0.25);
       float lum = dot(L, vec3(0.3, 0.55, 0.15));
-      if (open > 0.0 && lum < 0.06) {
-        float tw = 1.0 + 0.35 * sin(uTime * 5.0 + h13(floor(rd * 150.0)) * 40.0) * (1.0 - smoothstep(4000.0, 15000.0, length(ro) - PR));
-        col += T * (space(rd) * tw + meteors(rd)) / (1.0 + lum * 260.0);
-      }
+      if (open > 0.0 && lum < 0.06) col += T * space(rd) / (1.0 + lum * 260.0);
       gl_FragColor = vec4(col, 1.0);
     }`,
 });
@@ -285,7 +317,7 @@ const planetMat = mat({
       float spk = tri(P, w, 1.0 / 2200.0, 3);
       vec3 cityC = ${glslV3(ART.cityLights)};
       vec3 lights = cityC * spk * land * smoothstep(0.73, 0.8, landV) * night * 2.2;
-      float veins = 1.0 - smoothstep(0.0, 0.055, abs(tri(P, w, 1.0 / 5200.0, 2) - 0.5)); lights = lights * 1.6 + cityC * land * night * smoothstep(0.71, 0.8, landV) * (veins * 0.34 + pow(det, 4.0) * 0.5);
+      lights += cityC * 0.25 * land * night * smoothstep(0.75, 0.9, landV) * det;
       col += lights * (1.0 - cl * 0.85);
       vec3 cE = E * (0.75 + 0.25 * det);
       vec3 cloudC = vec3(0.95) * (cE / PI * 1.15 + skyAmbient(N * PR, N) * 0.8);
@@ -571,7 +603,7 @@ export function makeGiant() {
   body.position.copy(centre);
   group.add(body);
   const ring = new THREE.Mesh(new THREE.RingGeometry(G.radius * 1.35, G.radius * 2.35, 256, 1), mat({
-    uniforms: bodyU, transparent: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: bodyU, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     vertexShader: `#include <common>\n${LOGV}\n${ATMO}
       varying vec3 vW; varying vec3 vL; varying vec3 vT;
       void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz;
@@ -599,7 +631,6 @@ export function makeGiant() {
   ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), axis);
   group.add(ring);
   group.traverse((o) => (o.frustumCulled = false));
-  body.renderOrder = -96; ring.renderOrder = -95; // far behind every sight, so clouds and the Well cover it
   return group;
 }
 

@@ -3,7 +3,7 @@
 // star, and draws the ship's trail and the dust streaming by. Each sight lives in its own file in sights/.
 import * as THREE from 'three';
 import { U, C as PC, R as PR } from './world.js';
-import { LOGV, LOGF } from './shaders.js';
+import { LOGV, LOGF } from '../shaders.js';
 import { KM, V, rng, uni } from './sights/kit.js';
 import { brokenMoon } from './sights/moon.js';
 import { theWell } from './sights/well.js';

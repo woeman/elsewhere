@@ -2,7 +2,7 @@
 // ship. One picture is shared; only the most important cloud in view is drawn.
 import * as THREE from 'three';
 import { KM, V, uni } from './kit.js';
-import { HASH } from '../shaders.js';
+import { HASH } from '../../shaders.js';
 
 const FIELDS = {
   // A canyon torn through a great cloud: tall curtains either side of a river of light.

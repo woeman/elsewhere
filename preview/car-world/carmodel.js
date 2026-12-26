@@ -17,7 +17,7 @@ function interp(keys, u) {
 }
 
 const K = 9; // points per rounded corner
-const FINE = !!window.Watch; // the watched drive gets crisper paint lines: more points down the doors and along the body
+const FINE = !!window.Watch?.ride; // the watched drive gets crisper paint lines: more points down the doors and along the body
 
 // Half cross-section (right side, x >= 0) from bottom centre to top centre.
 function halfSection(hw, yb, yt, rTop, rBot, tumble) {

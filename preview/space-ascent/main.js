@@ -15,17 +15,13 @@ import { makeShip } from './ship.js';
 import {
   U, R, C, toWorld, altitudeOf, upAt, planOf, groundHeight, PAD,
   makeSky, makePlanet, makeSea, makeClouds, makeOzone, makeAurora, makeGiant, makePuffs, makeIslands, makeQuarters,
-  cloudAt, ozoneU, QUARTERS, ISLANDS,
+  cloudAt, ozoneU,
 } from './world.js';
-import { paintCosmos, cosmosReady } from './cosmos.js';
-import { makeSights } from './sights.js';
 
 const $ = (id) => document.getElementById(id);
 const smooth = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
 const params = new URLSearchParams(location.search);
-
-const WATCH = window.Watch || null; // the game playing itself, see watch.js
 
 // ---------- Renderer ----------
 const canvas = $('c');
@@ -47,7 +43,8 @@ const envMap = cubeRT.texture;
 const sky = makeSky(); scene.add(sky);
 scene.add(makePlanet());
 const sea = makeSea(); sea.uniforms.uEnv.value = envMap; scene.add(sea.mesh);
-const islands = makeIslands(), quarters = makeQuarters(envMap); scene.add(islands, quarters);
+scene.add(makeIslands());
+scene.add(makeQuarters(envMap));
 const clouds = makeClouds(); clouds.forEach((c) => scene.add(c));
 const ozone = makeOzone(); scene.add(ozone);
 scene.add(makeAurora());
@@ -57,11 +54,6 @@ const puffs = makePuffs(); scene.add(puffs.mesh);
 const sunLight = new THREE.DirectionalLight(0xffffff, 3);
 const hemi = new THREE.HemisphereLight(0x8fb4ff, 0x203040, 0.6);
 scene.add(sunLight, sunLight.target, hemi);
-
-// The sights beyond the Veil, and the light they throw on the ship.
-const sights = makeSights(scene, renderer, camera);
-const sightLight = new THREE.DirectionalLight(0xffffff, 0);
-scene.add(sightLight, sightLight.target);
 
 const ship = makeShip(envMap, renderer);
 scene.add(ship.root);
@@ -100,17 +92,8 @@ let sprayIdx = 0;
 
 // ---------- Post: bloom, heat shimmer, whiteout, grain ----------
 const composer = new EffectComposer(renderer);
-composer.renderTarget2.samples = 4; // smooth edges: only the picture itself is multisampled, not the effects after it
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.55, 1.6);
-// The stock blur stops dead at one sigma, so anything very bright glows as a square. Tighten the bell so it glows
-// round, keep its strength, and cap how much a sun can pour in once the air is gone.
-bloom.separableBlurMaterials.forEach((m) => {
-  const c = m.uniforms.gaussianCoefficients.value, n = c.length, sum = (a) => a.reduce((x, y, i) => x + (i ? 2 : 1) * y, 0), was = sum(c), g = c.map((_, i) => Math.exp(-0.5 * Math.pow(i / (n / 2.5), 2))), k = was / sum(g);
-  for (let i = 0; i < n; i++) c[i] = g[i] * k;
-});
-const bright = bloom.materialHighPassFilter; bright.uniforms.uMax = { value: 60 };
-bright.fragmentShader = bright.fragmentShader.replace('uniform float smoothWidth;', 'uniform float smoothWidth; uniform float uMax;').replace('float v = dot(', 'if (isnan(texel.r + texel.g + texel.b) || isinf(texel.r + texel.g + texel.b)) texel = vec4(0.0); texel.rgb *= min(1.0, uMax / max(max(texel.r, max(texel.g, texel.b)), 1e-4)); float v = dot(');
 composer.addPass(bloom);
 const fx = new ShaderPass({
   uniforms: {
@@ -126,7 +109,7 @@ const fx = new ShaderPass({
       float n2 = sin(uv.y * 27.0 - uTime * 14.0 + uv.x * 11.0) * sin(uv.x * 63.0 + uTime * 23.0);
       uv += vec2(n1, n2) * 0.0028 * uHeat * (0.4 + 0.6 * smoothstep(0.9, 0.2, uv.y));
       vec2 c = uv - 0.5; float ab = uAber * dot(c, c);
-      vec3 col = vec3(texture2D(tDiffuse, uv - c * ab).r, texture2D(tDiffuse, uv).g, texture2D(tDiffuse, uv + c * ab).b); if (isnan(col.r + col.g + col.b)) col = vec3(0.0);
+      vec3 col = vec3(texture2D(tDiffuse, uv - c * ab).r, texture2D(tDiffuse, uv).g, texture2D(tDiffuse, uv + c * ab).b);
       col = mix(col, uWhiteCol, uWhite);
       col += uFlashCol * uFlash;
       col *= 1.0 - dot(c, c) * 0.5;
@@ -136,17 +119,6 @@ const fx = new ShaderPass({
 });
 composer.addPass(fx);
 composer.addPass(new OutputPass());
-
-// If a machine can't keep up, draw a little smaller rather than stutter (and put it back if that didn't help).
-const pr0 = Math.min(devicePixelRatio, 1.75), easeOff = { k: 1, n: 0, t: 0, before: 0, done: params.has('sky') };
-function pace(ms) {
-  if (easeOff.done || ms > 250 || document.hidden) return;
-  easeOff.t += ms; if (++easeOff.n < 100) return;
-  const avg = easeOff.t / easeOff.n; easeOff.n = easeOff.t = 0;
-  if (easeOff.before) { if (avg > easeOff.before * 0.94) { easeOff.k /= 0.84; easeOff.done = true; easeOff.before = 0; setPR(); return; } easeOff.before = 0; }
-  if (avg > 23 && easeOff.k > 0.55) { easeOff.before = avg; easeOff.k *= 0.84; setPR(); }
-}
-function setPR() { renderer.setPixelRatio(pr0 * easeOff.k); composer.setPixelRatio(pr0 * easeOff.k); sights.ease(easeOff.k); resize(); }
 
 function resize() {
   const w = innerWidth, h = innerHeight;
@@ -158,7 +130,6 @@ function resize() {
 addEventListener('resize', resize); resize();
 
 // ---------- Sun ----------
-let sunHold = null; // watch.js may ask for its own light
 let timeIdx = 0, sunEl = ART.times[0].elev, sunAz = ART.times[0].azim;
 const sunDir = U.uSunDir.value;
 function sunFromAngles(el, az) {
@@ -202,7 +173,7 @@ function toPad() {
   passLookSign = 0;
   quiet = false;
 }
-const shown = new Set(), met = new Set();
+const shown = new Set();
 toPad();
 
 // ---------- Input ----------
@@ -234,7 +205,6 @@ const btn = (i) => (pad && pad.buttons[i] ? pad.buttons[i].value : 0);
 const axis = (i) => (pad && pad.axes[i] !== undefined ? dz(pad.axes[i]) : 0);
 
 let camMode = 0; // 0 chase, 1 cockpit
-const cabinS = { speed: 0, thrust: 0, boost: 0, alt: 0, av: null };
 let hudOff = false;
 function onPress(code) {
   started || (code !== 'pad9' && code !== 'KeyM' && code !== 'Escape' && start());
@@ -260,7 +230,7 @@ function start() {
   if (started) return;
   started = true;
   $('title').classList.add('gone'); document.body.classList.remove('pre');
-  if (!(window.Watch && Watch.tv)) try {
+  try {
     actx = new (window.AudioContext || window.webkitAudioContext)();
     const master = actx.createGain(); master.gain.value = 0.9; master.connect(actx.destination);
     radio = new Radio(actx, master);
@@ -323,7 +293,7 @@ fetch('models/Rebethan.glb').then((r) => (r.ok ? r.arrayBuffer() : null)).then((
 
 // ---------- Captions ----------
 let capT = 0;
-function caption(text,duration=4.5) { if (WATCH) return; $('cap').textContent = text; $('cap').classList.add('on'); capT = duration; }
+function caption(text,duration=4.5) { $('cap').textContent = text; $('cap').classList.add('on'); capT = duration; }
 
 // ---------- Simulation ----------
 const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), up = new THREE.Vector3(), fwd = new THREE.Vector3();
@@ -341,7 +311,7 @@ function step(dt) {
   readPad();
 
   // Sun eases toward the chosen time of day.
-  const tgt = sunHold || ART.times[timeIdx];
+  const tgt = ART.times[timeIdx];
   sunEl += (tgt.elev - sunEl) * Math.min(1, dt * 0.8);
   sunAz += (tgt.azim - sunAz) * Math.min(1, dt * 0.8);
   sunFromAngles(sunEl, sunAz);
@@ -416,10 +386,8 @@ function step(dt) {
     S.speed -= 9.8 * fwd.dot(up) * dt * (1 - space) * 0.5;
     S.speed = Math.max(S.speed, space > 0.5 ? 0 : lerp(20, 0, space * 2));
     tmp.copy(fwd).multiplyScalar(S.speed);
-    // Slow ships answer sooner, so she can be flown close in among the sights.
-    S.vel.lerp(tmp, 1 - Math.exp(-dt * lerp(3.5, lerp(1.8, 0.5, smooth(S.speed, 250, 1300)), space)));
+    S.vel.lerp(tmp, 1 - Math.exp(-dt * lerp(3.5, 0.5, space)));
     S.pos.addScaledVector(S.vel, dt);
-    if (sights.bump(S.pos, S.vel)) { S.speed *= 1 - Math.min(0.6, dt * 1.2); S.rattleHit = 1; }
   }
 
   // Ground and sea.
@@ -478,8 +446,6 @@ function step(dt) {
   ship.setHeat(S.heat, t);
   ship.setLegs(S.state === 'parked' || (S.state === 'lifting' && S.liftT < 1.2), dt);
   ship.tick(t);
-  cabinS.speed = S.speed; cabinS.thrust = S.thrust; cabinS.boost = S.boost; cabinS.alt = alt; cabinS.av = S.av;
-  ship.setCabin(camMode === 1, cabinS, t, dt);
 
   // Camera. The only changes are to the chase view. The pilot owns all flight inputs.
   const manual = Math.abs(camX) + Math.abs(camY) > 0.05;
@@ -548,8 +514,6 @@ function step(dt) {
   camera.fov = 62 + (9 + (camera.aspect<1.3?7:0))*passView.weight*(1-smooth(relay.distance,235,520)) + S.boost * 8 * (1 - space * 0.5) + Math.min(S.speed, 400) * 0.006;
   camera.updateProjectionMatrix();
 
-  if (WATCH) WATCH.shoot(camera, dt); // the run's own camera, before everything that follows it
-
   // Sky follows the camera; the near-planet discs follow the point under the camera.
   sky.position.copy(camera.position);
   const camUp = upAt(camera.position, tmp);
@@ -558,10 +522,6 @@ function step(dt) {
   for (const m of [sea.mesh, ozone, ...clouds]) { m.position.copy(foot); m.quaternion.copy(qa); }
   const camAlt = altitudeOf(camera.position);
   U.uCamAlt.value = camAlt;
-  U.uSpaceK.value = smooth(camAlt, 9000, 24000);
-  // Nothing that hugs the planet is drawn from far off.
-  sea.mesh.visible = camAlt < 26500; islands.visible = camAlt < 160000; quarters.visible = camAlt < 26000; ozone.visible = camAlt < 16000;
-  const deck = camAlt < 40500; for (const m of clouds) m.visible = deck;
   // Draw cloud layers back to front.
   const below = camAlt < (ART.cloudBase + ART.cloudTop) / 2;
   clouds.forEach((m, i) => (m.renderOrder = 2 + (below ? clouds.length - i : i)));
@@ -579,11 +539,6 @@ function step(dt) {
   puffs.mesh.material.uniforms.uPuffAmb.value.setRGB(0.25, 0.3, 0.42).multiplyScalar(lerp(0.08, 1.4, day));
   spray.material.uniforms.uLight.value.copy(sunCol).multiplyScalar(1.6 * day).add(new THREE.Color(0.15, 0.18, 0.22).multiplyScalar(0.3 + day));
 
-  sights.update(t, dt, S, S.thrust + S.boost * 0.8);
-  sightLight.position.copy(S.pos).addScaledVector(sights.light.dir, 100); sightLight.target.position.copy(S.pos);
-  sightLight.color.copy(sights.light.col); sightLight.intensity = 4.5 * sights.light.k;
-  { const k = U.uSpaceK.value; hemi.color.r += 0.34 * k; hemi.color.g += 0.4 * k; hemi.color.b += 0.75 * k; hemi.groundColor.r += 0.42 * k; hemi.groundColor.g += 0.16 * k; hemi.groundColor.b += 0.36 * k; } // starlight and cloudlight, so she never goes quite black
-
   // Post.
   fx.uniforms.uTime.value = t;
   fx.uniforms.uHeat.value = Math.min(1, S.heat * 1.2 + S.shim * 0.7 + (S.state === 'lifting' ? 0.5 : 0) + S.boost * density * 0.4);
@@ -591,17 +546,14 @@ function step(dt) {
   fx.uniforms.uWhite.value = white;
   fx.uniforms.uWhiteCol.value.copy(puffSun).multiplyScalar(lerp(0.3, 2.0, day)).add(new THREE.Color(0.22, 0.25, 0.3).multiplyScalar(0.15 + day));
   fx.uniforms.uFlash.value = ozFlash * 0.25;
-  fx.uniforms.uAber.value = 0.004 + S.boost * lerp(0.02, 0.007, space) + S.heat * 0.03;
-  bloom.strength = 0.4 + space * 0.2; bright.uniforms.uMax.value = lerp(60, 7, space);
+  fx.uniforms.uAber.value = 0.004 + S.boost * 0.02 + S.heat * 0.03;
+  bloom.strength = 0.4 + space * 0.2;
   // A camera's auto-exposure: stop down in the glare of orbit.
   const sunUp = up.dot(sunDir);
   renderer.toneMappingExposure = lerp(0.72, 0.4, smooth(camAlt, 8000, 40000)) * lerp(1, 0.6, smooth(sunUp, 0.1, 0.8) * (1 - space)) * lerp(1, 2.2, smooth(-sunUp, 0.05, 0.4) * (1 - space));
 
-  if (window.Watch && Watch.air) Watch.air(dt, t);
   if (sfx) sfx.update(S.state === 'parked' ? 0 : S.thrust, S.boost, S.speed, density, S.rattle, white, space);
   if (radio) radio.update(dt);
-  if (WATCH) return;
-  if (sights.current && !met.has(sights.current.key)) { met.add(sights.current.key); caption(sights.current.name, 5); }
   guide=relay.guide(S,camera,alt,tuned);
   hud(alt, dt, white, brake);
 }
@@ -684,27 +636,23 @@ $('dial').insertAdjacentHTML('beforeend', STATIONS.map((s) => `<i style="left:${
 // ---------- Loop ----------
 let last = performance.now(), frame = 0;
 function render() {
-  if (cosmosReady()) sights.build(1); else paintCosmos(renderer);
-  if (frame % (U.uSpaceK.value > 0.99 ? 24 : 3) === 0) {
+  if (frame % 3 === 0) {
     cubeCam.position.copy(camera.position);
     cubeCam.update(renderer, skyScene);
     envMap.needsPMREMUpdate = true;
   }
   frame++;
-  sights.paint();
   composer.render();
 }
 function loop(now) {
-  if (frame > 150) pace(now - last);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (!window.__pause) { step(dt); render(); }
-  if (WATCH && !window.WATCH_PLANET && !WATCH.begun && cosmosReady() && sights.ready && frame > 30) WATCH.begin();
   requestAnimationFrame(loop);
 }
 
 // Test hooks (used by the headless check; harmless otherwise).
 window.__dbg = {
-  S, start, toPad, cloudAt, toWorld, camera, sights, renderer, scene, U, ART, ship,
+  S, start, toPad, cloudAt, toWorld,
   place(alt, pitchDeg = 0, yawDeg = 0, speed = 200) {
     started = true; $('title').classList.add('gone'); document.body.classList.remove('pre');
     S.state = 'flying'; S.speed = speed;
@@ -719,28 +667,6 @@ window.__dbg = {
   frames(n, dt = 1 / 30) { for (let i = 0; i < n; i++) { step(dt); } render(); },
   keys,
 };
-
-// Watch me play: hand the flight over to the run in watch.js.
-if (WATCH && !window.WATCH_PLANET) {
-  started = true; document.body.classList.remove('pre'); document.body.classList.add('photo'); $('title').classList.add('gone');
-  WATCH.expose({
-    THREE, S, camera, sights, ship, envMap, ART, R, C, PAD, altitudeOf, upAt, toWorld, groundHeight, toPad, cloudAt, relay,
-    get sunDir() { return sunDir; }, get t() { return t; }, get inside() { return camMode === 1; },
-    // Set the scene, in the dark between fades.
-    put(pos, dir, upv, speed) {
-      const z = tmp.copy(dir).normalize(), x = tmp2.crossVectors(upv, z).normalize(), y = new THREE.Vector3().crossVectors(z, x);
-      S.state = 'flying'; S.pos.copy(pos); S.q.setFromRotationMatrix(climbM.makeBasis(x, y, z)); S.vel.copy(z).multiplyScalar(speed); S.speed = speed; S.av.p = S.av.y = S.av.r = 0; S.thrust = 0.6; S.heat = S.shim = 0;
-      camQ.copy(S.q); camYaw = camPitch = 0; climbW = 0; lastAlt = altitudeOf(pos); ART.layers.forEach((l) => shown.add(l.alt)); sights.trailReset(pos); ozFlash = 0;
-    },
-    sun(el, az, now) { sunHold = el === null ? null : { elev: el, azim: az }; if (now && el !== null) { sunEl = el; sunAz = az; } },
-    time(i) { sunHold = null; timeIdx = i; sunEl = ART.times[i].elev; sunAz = ART.times[i].azim; },
-    view(mode) { camMode = mode; },
-  });
-}
-// Watch me play (watch-run.js): hand over the world, then the run flies it with the virtual controller.
-if (WATCH && window.WATCH_PLANET) WATCH.expose({ THREE, S, U, R, C, ART, PAD, QUARTERS, ISLANDS, scene, camera, renderer, composer, bloom, fx, ship, relay, sky, sea, clouds, puffs, ozone, ozoneU, spray, sunDir, sunLight, hemi, envMap, sunColor, toWorld, altitudeOf, upAt, planOf, groundHeight, cloudAt, padQuat, toPad, start, resize,
-  setTime(i) { timeIdx = i; sunEl = ART.times[i].elev; sunAz = ART.times[i].azim; sunFromAngles(sunEl, sunAz); }, setSun(el, az) { ART.times[timeIdx].elev = sunEl = el; ART.times[timeIdx].azim = sunAz = az; sunFromAngles(el, az); },
-  settle() { camQ.copy(S.q); lastAlt = altitudeOf(S.pos); ozFlash = 0; climbW = 0; S.av.p = S.av.y = S.av.r = 0; sprayLife.fill(0); }, freshEnv() { cubeCam.position.copy(camera.position); cubeCam.update(renderer, skyScene); envMap.needsPMREMUpdate = true; }, get t() { return t; } });
 
 // Keep the flight across a page update.
 const hot = window.claude?.hot;

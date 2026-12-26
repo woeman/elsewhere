@@ -10,6 +10,8 @@ export const LOW = params.get('q') === 'low';
 export const N = LOW ? 400 : 640; // grid cells per side
 export const STEP = SIZE / N;
 export const SEA = 0;
+const FILM = window.Watch && !window.Watch.ride, RIDE = window.Watch && window.Watch.ride; // two sets of watched drives: watch-run.js, watch-drive.js
+const SHOULDER = FILM ? 7.5 : 1.5; // level ground beside the road: wider when filming, so no slope pokes through the tarmac
 export const LOCH = { x: -40, z: -150, rx: 380, rz: 115, level: 32, rot: 0.12 };
 export const ISLAND = { x: 150, z: -165, r: 42 };
 
@@ -176,6 +178,16 @@ function buildRoads() {
       }
     }
   }
+  // when filming: a road that crosses the ring does it on the level, not over a step
+  if (FILM) for (const r of roads) if (!r.closed) {
+    const host = roads.find((q) => q.closed), src = r.ys.slice(); let best = 1e9, at = -1, y = 0; const join = [];
+    for (let i = 60; i < r.n - 60; i++) { const h = nearestOnRoad(host, r.xs[i], r.zs[i]); if (h.d < 9) { if (h.d < best) { best = h.d; at = i; y = h.y; } } else if (at >= 0) { join.push([at, y]); best = 1e9; at = -1; } }
+    for (const [i0, y0] of join) for (let k = -80; k <= 80; k++) { // come down to the ring over 160 m, then lie flush with it
+      const i = i0 + k, a = Math.abs(k); if (i < 0 || i >= r.n) continue;
+      r.ys[i] += (y0 - src[i0]) * (1 - smooth(8, 80, a));
+      const flush = 1 - smooth(5, 34, a); if (flush > 0) r.ys[i] = lerp(r.ys[i], nearestOnRoad(host, r.xs[i], r.zs[i]).y, flush);
+    }
+  }
   // hash
   roads.forEach((r, ri) => {
     for (let i = 0; i < r.n; i++) {
@@ -242,7 +254,7 @@ function buildGrid() {
     const x = -HALF + i * STEP, z = -HALF + j * STEP;
     H[j * (N + 1) + i] = rawHeight(x, z);
   }
-  if (window.Watch) window.Watch.g.soften(H, N); // the watched drive has weathered mountains
+  if (RIDE) window.Watch.g.soften(H, N); // the watched drive has weathered mountains
   // Danger-sign crests and other road shaping (extra height on the road profile)
   for (const c of CRESTS) {
     const r = roads.find(q => q.id === c.road);
@@ -264,7 +276,7 @@ function buildGrid() {
     const q = roadAt(x, z, 40);
     if (!q.road) continue;
     const half = q.road.half;
-    const w = 1 - smooth(half + 1.5, half + 30, q.d);
+    const w = 1 - smooth(half + SHOULDER, half + 30, q.d);
     if (w <= 0) continue;
     const k = j * (N + 1) + i;
     H[k] = lerp(H[k], q.y - 0.12, w);
@@ -1021,7 +1033,7 @@ function buildActivityProps(group) {
 // ---------------------------------------------------------------------------------------------
 // Sky, sun, clouds, weather
 // ---------------------------------------------------------------------------------------------
-const skyUniforms = { uTop: { value: C('#58f') }, uHor: { value: C('#cde') }, uGlow: { value: C('#fff') }, uSun: { value: new THREE.Vector3(0, 1, 0) } };
+export const skyUniforms = { uTop: { value: C('#58f') }, uHor: { value: C('#cde') }, uGlow: { value: C('#fff') }, uSun: { value: new THREE.Vector3(0, 1, 0) } };
 function buildSky(scene) {
   const m = new THREE.ShaderMaterial({
     uniforms: skyUniforms, side: THREE.BackSide, depthWrite: false, fog: false,
@@ -1077,7 +1089,7 @@ function buildWeather(scene, R) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
   const m = new THREE.ShaderMaterial({
-    uniforms: { uTime: waterUniforms.uTime, uCam: { value: new THREE.Vector3() }, uColor: { value: C('#fff') }, uColor2: { value: C('#fff') }, uFall: { value: 1 }, uSize: { value: 3 }, uAmt: { value: 0 }, uMax: { value: window.Watch ? 15 : 999 }, uPx: window.Watch ? (window.Watch.g.px ||= { value: 1 }) : { value: 1 } },
+    uniforms: { uTime: waterUniforms.uTime, uCam: { value: new THREE.Vector3() }, uColor: { value: C('#fff') }, uColor2: { value: C('#fff') }, uFall: { value: 1 }, uSize: { value: 3 }, uAmt: { value: 0 }, uMax: { value: RIDE ? 15 : 999 }, uPx: RIDE ? (window.Watch.g.px ||= { value: 1 }) : { value: 1 } },
     transparent: true, depthWrite: false,
     vertexShader: `attribute float aSeed; uniform float uTime, uFall, uSize, uAmt, uPx, uMax; uniform vec3 uCam; varying float vS;
       void main(){ vec3 p = position; p.y = mod(p.y - uTime*uFall*(0.6+aSeed), 40.0);

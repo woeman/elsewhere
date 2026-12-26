@@ -3,7 +3,7 @@
 // Baking makes a far richer sky cheaper to draw than the old one. Also makes the 3D noise that every
 // sight's surface shares.
 import * as THREE from 'three';
-import { ART } from './art.js';
+import { ART } from '../art.js';
 
 // ---------- A small tiling 3D noise. R soft billows, G cells, B fine grain, A ridges ----------
 const N3 = 64;

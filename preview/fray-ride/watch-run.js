@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { hazeEverywhere, shape, groom, dress, trunks, camp, soldier, muster, MEN, Finish, shared } from './watch-look.js';
 import { LIVERIES } from './art.js';
+import { battles } from './watch-battles.js';
 import { angDiff, clamp, lerp, smooth } from './noise.js';
 
 if (window.Watch) start(window.Watch);
@@ -247,6 +248,7 @@ function start(W) {
       calm(night1, 'Snowlight', '', 70, [[20, 560, 2], [36, 500, 2], [30, 440, 2], [10, 380, 3], [-6, 330, 2], [10, 290, 1], [24, 270, 1]], [['side', 10], ['sky', 10], ['orbit', 11], ['epic', 10]]),
     ].map(ride) },
     hosts: { title: 'The hosts', chapters: () => [[ford1, 55], [wood2, 50], [grass2, 55], [night1, 60]].map(([o, secs], i) => ({ ...o, arrive: 0, leave: 0, stay: 1, secs, say: ['The Clash at the Ford', 'The Mud and the Longbows', 'The Ring of Wagons', 'The Night of Ladders'][i], magic: [], shots: [], path: () => o.path().slice(3, 12), pool: ['fight', 'sweep', 'volley', 'lines', 'fight', 'epic', 'side'].concat(o.at === 'pass' ? ['wall', 'ladders'] : []) })).map(ride) },
+    ...battles({ g, tack, dress, shape, small }), // the big set pieces: watch-battles.js
   } });
   W.begin();
 }

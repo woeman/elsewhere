@@ -1,7 +1,7 @@
 // Shared pieces for the sights: smooth sphere meshes, CPU noise, the stone material, halos, soft dust.
 import * as THREE from 'three';
 import { U } from '../world.js';
-import { HASH, LOGV, LOGF } from '../shaders.js';
+import { HASH, LOGV, LOGF } from '../../shaders.js';
 import { noise3 } from '../cosmos.js';
 
 export const KM = 1000;

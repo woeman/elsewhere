@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { KM, V, rng, stone, uni, HEAD, halo, motes, n3, rock } from './kit.js';
-import { LOGV, LOGF } from '../shaders.js';
+import { LOGV, LOGF } from '../../shaders.js';
 
 const PI = Math.PI;
 // A pointed arch as an outline: w wide, straight to ys, then two arcs meeting.

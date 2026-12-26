@@ -1,7 +1,7 @@
 // The Long Comet: an old iron heart in ice, and a tail that curls for a hundred and fifty kilometres. Fly inside it.
 import * as THREE from 'three';
 import { KM, V, rng, stone, uni, HEAD, halo, ball, geo, fbmC } from './kit.js';
-import { LOGV, LOGF } from '../shaders.js';
+import { LOGV, LOGF } from '../../shaders.js';
 
 export const tailAt = (u, out) => { const a = u * 2.7, r = 48 * KM * (1 + u * 0.55); return out.set(r * (1 - Math.cos(a)) - u * 12 * KM, 11 * KM * Math.sin(a * 1.55) + u * 8 * KM, r * Math.sin(a)); };
 export const tailR = (u) => 1500 + 14500 * Math.pow(u, 0.8);
