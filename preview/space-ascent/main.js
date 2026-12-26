@@ -15,7 +15,7 @@ import { makeShip } from './ship.js';
 import {
   U, R, C, toWorld, altitudeOf, upAt, planOf, groundHeight, PAD,
   makeSky, makePlanet, makeSea, makeClouds, makeOzone, makeAurora, makeGiant, makePuffs, makeIslands, makeQuarters,
-  cloudAt, ozoneU,
+  cloudAt, ozoneU, QUARTERS, ISLANDS,
 } from './world.js';
 
 const $ = (id) => document.getElementById(id);
@@ -230,7 +230,7 @@ function start() {
   if (started) return;
   started = true;
   $('title').classList.add('gone'); document.body.classList.remove('pre');
-  try {
+  if (!(window.Watch && Watch.tv)) try {
     actx = new (window.AudioContext || window.webkitAudioContext)();
     const master = actx.createGain(); master.gain.value = 0.9; master.connect(actx.destination);
     radio = new Radio(actx, master);
@@ -514,6 +514,8 @@ function step(dt) {
   camera.fov = 62 + (9 + (camera.aspect<1.3?7:0))*passView.weight*(1-smooth(relay.distance,235,520)) + S.boost * 8 * (1 - space * 0.5) + Math.min(S.speed, 400) * 0.006;
   camera.updateProjectionMatrix();
 
+  if (window.Watch) Watch.shoot(camera, dt); // the run's own camera, before everything that follows it
+
   // Sky follows the camera; the near-planet discs follow the point under the camera.
   sky.position.copy(camera.position);
   const camUp = upAt(camera.position, tmp);
@@ -552,6 +554,7 @@ function step(dt) {
   const sunUp = up.dot(sunDir);
   renderer.toneMappingExposure = lerp(0.72, 0.4, smooth(camAlt, 8000, 40000)) * lerp(1, 0.6, smooth(sunUp, 0.1, 0.8) * (1 - space)) * lerp(1, 2.2, smooth(-sunUp, 0.05, 0.4) * (1 - space));
 
+  if (window.Watch && Watch.air) Watch.air(dt, t);
   if (sfx) sfx.update(S.state === 'parked' ? 0 : S.thrust, S.boost, S.speed, density, S.rattle, white, space);
   if (radio) radio.update(dt);
   guide=relay.guide(S,camera,alt,tuned);
@@ -667,6 +670,11 @@ window.__dbg = {
   frames(n, dt = 1 / 30) { for (let i = 0; i < n; i++) { step(dt); } render(); },
   keys,
 };
+
+// Watch me play (watch-run.js): hand over the world, then the run flies it with the virtual controller.
+if (window.Watch) Watch.expose({ THREE, S, U, R, C, ART, PAD, QUARTERS, ISLANDS, scene, camera, renderer, composer, bloom, fx, ship, relay, sky, sea, clouds, puffs, ozone, ozoneU, spray, sunDir, sunLight, hemi, envMap, sunColor, toWorld, altitudeOf, upAt, planOf, groundHeight, cloudAt, padQuat, toPad, start, resize,
+  setTime(i) { timeIdx = i; sunEl = ART.times[i].elev; sunAz = ART.times[i].azim; sunFromAngles(sunEl, sunAz); }, setSun(el, az) { ART.times[timeIdx].elev = sunEl = el; ART.times[timeIdx].azim = sunAz = az; sunFromAngles(el, az); },
+  settle() { camQ.copy(S.q); lastAlt = altitudeOf(S.pos); ozFlash = 0; climbW = 0; S.av.p = S.av.y = S.av.r = 0; sprayLife.fill(0); }, freshEnv() { cubeCam.position.copy(camera.position); cubeCam.update(renderer, skyScene); envMap.needsPMREMUpdate = true; }, get t() { return t; } });
 
 // Keep the flight across a page update.
 const hot = window.claude?.hot;

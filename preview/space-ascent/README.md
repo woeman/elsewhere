@@ -56,6 +56,14 @@ looping, through the radio sound. Put the files in `radio/` and list them, for e
 placeholder generator. Audio files dropped on the page become new stations straight away (for trying
 tracks before they are committed).
 
+## Watch me play
+
+`?watch=1` flies itself with a virtual controller (`../shared/watch.js`), using the game's own flight.
+Styles (`&style=`): `voyage` (about 15 minutes, 12 chapters), `burn` (straight up and down again) and `drift` (quiet orbit).
+`&chapter=n` plays one. Watch mode only: `watch-sky.js` (ray-marched clouds in the same coverage field, light shafts,
+richer nebulas and isles), `watch-ship.js` (the stand-in Rebethan with a plated hull, framed cockpit and lit engines),
+`watch-run.js` (the pilot, the cameras and the chapters).
+
 ## Tested
 
 Headless Chrome with software WebGL (no GPU): every shader compiles; screenshots checked at the pad,
