@@ -637,7 +637,7 @@ export function dress(g, id, small) {
   const ring = world.root.children.find((o) => o.geometry && o.geometry.type === 'RingGeometry'); if (ring) { world.root.remove(ring); ring.geometry.dispose(); ring.material.dispose(); world.root.add(farRange(world, look, mood)); }
   plant(world, look, id); meadow(world, look, mood, small); river(world, mood); motes(world, id);
   rainSoft(world, id);
-  if (crowd) { ranks(crowd, world, mood); crowd.fireArrows.geometry.dispose(); crowd.fireArrows.geometry = new THREE.BoxGeometry(0.035, 0.035, 0.9); }
+  if (crowd) { ranks(crowd, world, mood); crowd.fireArrows.geometry.dispose(); crowd.fireArrows.geometry = new THREE.BoxGeometry(0.035, 0.035, 0.9); crowd.arrows.geometry.dispose(); crowd.arrows.geometry = new THREE.BoxGeometry(0.034, 0.034, 1.25); crowd.arrows.material.color.set(id === 'longbow' ? '#241a12' : '#3a2c1e'); }
   world.root.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial && o.material.color.getHexString() === '5d5a62' && !o.userData.done) { o.userData.done = 1; detail(o.material, 'stone'); } });
   g.portal.group.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial && o.material.color.getHexString() === '6e6a66') detail(o.material, 'rock'); });
   return mood;

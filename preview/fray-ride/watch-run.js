@@ -95,7 +95,7 @@ function start(W) {
   const mid = () => { const a = g.army.hostCentre(0), b = g.army.hostCentre(1); return new V3((a.x + b.x) / 2, gy((a.x + b.x) / 2, (a.z + b.z) / 2), (a.z + b.z) / 2); };
   // where two regiments are actually at blows
   function clash() { let b = null, bs = -1; for (const r of g.army.regs) { if (r.gone || r.alive < 30 || !r.target || r.kind > 2 || r.onWall || r.target.onWall) continue; if (r.tDist > 45) continue; const s = r.alive + r.target.alive + W.rnd() * 120; if (s > bs) { bs = s; b = r; } } if (!b) return null; const x = (b.cx + b.target.cx) / 2, z = (b.cz + b.target.cz) / 2; return { p: new V3(x, b.onWall || b.target.onWall ? g.field.wall.top : gy(x, z), z), yaw: Math.atan2(b.target.cx - b.cx, b.target.cz - b.cz), r: b }; }
-  const archers = () => { const L = g.army.regs.filter((r) => !r.gone && (r.kind === 1) && r.alive > 25 && !r.onWall); return L.length ? W.pick(L) : null; };
+  const archers = () => { let b = null; for (const r of g.army.regs) if (!r.gone && r.kind === 1 && r.alive > 25 && !r.onWall && r.target && r.tDist < 185 && (!b || r.volleyT < b.volleyT)) b = r; return b && b.volleyT < 3 ? b : null; }; // whoever is about to loose
   const S = {
     // each: begin(o) keeps what it needs in o; frame(o,t,k) writes cam and look, returns the lens
     chase: { b(o) { o.s = W.range(-1.6, 1.6); }, f(o, t, k) { cam.copy(F(subYaw, -7.4 - P.speed * 0.12, o.s, 2.7)); look.copy(F(subYaw, 7, 0, 1.6)); return 52; } },
@@ -111,7 +111,7 @@ function start(W) {
     // the hosts, without him
     fight: { b(o) { const c = clash(); if (!c) return false; o.c = c; o.w = W.rnd() < 0.5 ? 1 : -1; o.h = W.range(1.9, 3.6); }, f(o, t, k) { const y = o.c.yaw + Math.PI / 2 * o.w; cam.copy(F(y, -15 + t * 0.7, lerp(-5, 5, k), o.h, o.c.p)); look.copy(o.c.p); look.y += 1.3; return 40; } },
     sweep: { b(o) { const m = mid(); o.m = m; o.a = W.range(0, 6.28); o.w = W.rnd() < 0.5 ? 1 : -1; o.r = W.range(50, 74); if (g.place !== 'steppe') { const c = clash(); if (c) o.m = c.p; else { let b = null; for (const r of g.army.regs) if (!r.gone && !r.onWall && (!b || r.alive > b.alive)) b = r; if (b) o.m = new V3(b.cx, gy(b.cx, b.cz), b.cz); } } else o.r = W.range(66, 90); if (g.place === 'pass') { o.a = W.range(-0.5, 0.5); o.r = 66; o.m = new V3(0, gy(0, 40) + 4, 30); } }, f(o, t, k) { const a = o.a + o.w * t * 0.035; cam.set(o.m.x + Math.sin(a) * o.r, 0, o.m.z + Math.cos(a) * o.r); cam.y = Math.max(gy(cam.x, cam.z), o.m.y) + lerp(24, 11, k); look.copy(o.m); return 44; } },
-    volley: { b(o) { const r = archers(); if (!r) return false; o.r = r; o.s = W.range(-10, 10); }, f(o, t, k) { const c = new V3(o.r.cx, gy(o.r.cx, o.r.cz), o.r.cz); cam.copy(F(o.r.face, -21 + t * 0.6, o.s, 4.2, c)); look.copy(F(o.r.face, 40, 0, 10, c)); return 52; } },
+    volley: { b(o) { const r = archers(); if (!r) return false; o.r = r; o.s = W.range(-10, 10); }, f(o, t, k) { const c = new V3(o.r.cx, gy(o.r.cx, o.r.cz), o.r.cz); cam.copy(F(o.r.face, -13 + t * 0.5, o.s * 0.6, 2.7, c)); look.copy(F(o.r.face, 40, 0, lerp(7, 15, smooth(0.05, 0.5, k)), c)); return 54; } },
     lines: { b(o) { const L = g.army.regs.filter((r) => !r.gone && r.alive > 40 && r.mode !== 'rout' && !r.onWall); if (!L.length) return false; o.r = W.pick(L); o.w = W.rnd() < 0.5 ? 1 : -1; }, f(o, t, k) { const c = new V3(o.r.cx, gy(o.r.cx, o.r.cz), o.r.cz); cam.copy(F(o.r.face, 11, o.w * (15 - t * 1.5), 1.7, c)); look.copy(F(o.r.face, -4, o.w * (6 - t * 1.5), 1.6, c)); return 42; } },
     wall: { b(o) { o.x = W.range(-40, 10); }, f(o, t, k) { const L = g.field.wall; cam.set(o.x + t * 1.6, L.top + 2.6, L.z - 1.2); look.set(o.x + t * 1.6 + 16, L.top - 2, L.z + 22); return 54; } },
     ladders: { b(o) { o.x = W.pick([-40, 34, -82]); }, f(o, t, k) { const L = g.field.wall; cam.set(o.x + 12 - t * 0.7, gy(o.x, L.z + 26) + 2.2, L.z + 25); look.set(o.x, L.base + 8 + k * 3, L.z + 3); return 52; } },
@@ -127,14 +127,14 @@ function start(W) {
   const noRider = { fight: 1, sweep: 1, volley: 1, lines: 1, wall: 1, ladders: 1 };
   function choose() {
     for (let tries = 0; tries < 14; tries++) {
-      let n, secs; if (next) { n = next.n; secs = next.secs; next = null; } else if (li < list.length) { [n, secs] = list[li++]; } else { do n = W.pick(pool); while (n === last && pool.length > 1); secs = W.range(6, 10); }
+      let n, secs; if (next) { n = next.n; secs = next.secs; next = null; } else if (li < list.length) { [n, secs] = list[li++]; } else { { let q = 0; do n = W.pick(pool); while (recent.includes(n) && q++ < 12); recent.push(n); if (recent.length > Math.min(4, new Set(pool).size - 1)) recent.shift(); } secs = W.range(6, 10); }
       secs ||= 8; const s = S[n], o = { n, secs, t: 0 }; if (s.b(o) === false) continue;
       s.f(o, 0, 0); clampCam(); if (solid(cam) || (!noRider[n] && hidden())) { if (tries < 13) continue; }
       if (!noRider[n]) { s.f(o, secs * 0.0 + 0.01, 0.01); } last = n; blind = 0; return o;
     }
     const o = { n: 'chase', secs: 5, t: 0 }; S.chase.b(o); last = 'chase'; blind = 0; return o;
   }
-  let last = '';
+  let last = ''; const recent = [];
   function clampCam() {
     let f = Math.max(gy(cam.x, cam.z), gy(cam.x + 1.5, cam.z), gy(cam.x - 1.5, cam.z), gy(cam.x, cam.z + 1.5), gy(cam.x, cam.z - 1.5)) + 0.5; if (g.field.water != null) f = Math.max(f, g.field.water + 0.45);
     const L = g.field.wall; if (L && cam.x > L.x0 - 2 && cam.x < L.x1 + 2 && Math.abs(cam.z - L.z) < L.thick / 2 + 4) f = Math.max(f, L.top + 1.7);
@@ -174,19 +174,19 @@ function start(W) {
   };
 
   // ---------------------------------------------------------------- chapters
-  let leaving = false, through = false; g.throughPortal = () => { if (leaving) through = true; };
+  let leaving = false, through = false, homeward = false; g.throughPortal = () => { if (leaving) through = true; };
   function ride(o) {
     return {
       title: o.title, say: o.say, secs: o.secs,
       enter() {
-        goTo(o.at); list = o.shots || []; li = 0; pool = o.pool || ['chase', 'low', 'side', 'front', 'pass', 'crane', 'orbit', 'epic', 'fight', 'sweep']; book = (o.magic || []).map((m) => ({ ...m })); cast = null; aimAt = null; through = false; leaving = !!o.leave; next = null; last = '';
+        goTo(o.at); list = o.shots || []; li = 0; pool = o.pool || ['chase', 'low', 'side', 'front', 'pass', 'crane', 'orbit', 'epic', 'fight', 'sweep']; book = (o.magic || []).map((m) => ({ ...m })); cast = null; aimAt = null; through = false; homeward = false; leaving = !!o.leave; next = null; last = '';
         const pts = clear(o.path());
         if (o.arrive) { const y = home.yaw; put(home.px - Math.sin(y) * 7, home.pz - Math.cos(y) * 7, y, 1.5); } else { const a = pts[0], b = pts[1]; put(a[0], a[1], Math.atan2(b[0] - a[0], b[1] - a[1]), [0, 1.5, 4, 8, 13][Math.min(4, a[2] || 3)]); }
         route(pts, o);
       },
       step(dt, t) {
         before(); const off = hands(dt); magic(t, dt, off);
-        if (leaving) { const d = Math.hypot(P.pos.x - home.px, P.pos.z - home.pz); white = path && at > path.n * 0.6 ? smooth(15, 3.5, d) : 0; }
+        if (leaving) { const d = Math.hypot(P.pos.x - home.px, P.pos.z - home.pz); const going = path && at > path.n * 0.75; white = going ? smooth(13, 3.5, d) : 0; if (going && d < 42 && !homeward) { homeward = true; force('chase', 12); } }
         return through || (path && path.done && !o.stay && t > 8);
       },
       shot: film,
@@ -213,8 +213,8 @@ function start(W) {
   const grass1 = { at: 'steppe', title: 'The Sea of Grass', say: 'The Sea of Grass', secs: 150, arrive: 1,
     path: () => [[...out(-6), 1], [...out(14), 2], [...out(40), 3], [-300, -120, 4], [-330, -40, 4], [-300, 50, 4], [-230, 110, 4], ...circle(172, -1.1, 3.4, 22, 4), [-60, -260, 3], [-180, -300, 3], [-320, -330, 3], [-430, -260, 2]],
     shots: [['front', 9], ['crane', 12], ['sky', 8], ['side', 9], ['epic', 9], ['low', 8], ['pass', 7], ['sweep', 9]], pool: ['side', 'low', 'pass', 'front', 'sky', 'epic', 'sweep', 'lines', 'crane', 'chase', 'orbit'] };
-  const grass2 = { at: 'steppe', title: 'The ring of wagons', secs: 145, leave: 1,
-    path: () => { const n = 1.18, ux = Math.sin(n), uz = Math.cos(n), c = (d) => [ux * 37 - uz * d, uz * 37 + ux * d]; const h = Math.sqrt(52 * 52 - 37 * 37); return [[...c(-210), 4], [...c(-140), 4], [...c(-90), 4], [...c(-h - 1), 4, 'cart'], [...c(-10), 4], [...c(14), 4], [...c(h - 1), 4, 'cart'], [...c(80), 4], [...c(130), 4], [120, 210, 4], [230, 262, 3], [330, 250, 3], [392, 200, 3], [360, 120, 4], [240, 40, 4], [190, -60, 4], [130, -160, 4], [20, -210, 4], [-90, -230, 4], [-190, -190, 4], ...back()]; },
+  const grass2 = {  at: 'steppe', title: 'The ring of wagons', secs: 145, leave: 1,
+    path: () => { const n = 1.18, ux = Math.sin(n), uz = Math.cos(n), c = (d) => [ux * 37 - uz * d, uz * 37 + ux * d]; const h = Math.sqrt(52 * 52 - 37 * 37); return [[...c(-210), 4], [...c(-140), 4], [...c(-90), 4], [...c(-h - 1), 4, 'cart'], [...c(-10), 4], [...c(14), 4], [...c(h - 1), 4, 'cart'], [...c(80), 4], [...c(130), 4], [120, 210, 4], [230, 262, 3], [330, 250, 3], [392, 200, 3], [330, 110, 4], [240, 60, 4], ...circle(186, 1.45, 3.75, 13, 4), [-170, -220, 4], ...back()]; },
     shots: [['chase', 6], ['low', 4.5], ['front', 7], ['sweep', 8], ['pass', 7], ['side', 8], ['orbit', 8]], pool: ['side', 'low', 'pass', 'front', 'sky', 'epic', 'fight', 'lines', 'sweep', 'chase'],
     magic: [{ t: 27, s: 'fire', max: 150 }, { t: 78, s: ['fire', 'thunder'], max: 150 }, { t: 98, s: 'gale', max: 120 }] };
   const night1 = { at: 'pass', title: 'The night of ladders', say: 'Skarnhold Pass', secs: 140, arrive: 1,
