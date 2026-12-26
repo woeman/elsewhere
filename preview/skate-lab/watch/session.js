@@ -48,7 +48,7 @@ export function makeStyles(W, film, shots, cs, sees) {
   // Every idea is checked against the path he is about to take: a camera that would be staring
   // at the side of a ledge is no use.
   function best(name, d, z0, z1, m) {
-    const seg = run.path.filter(p => (p[2] - z0) * d >= 0 && (p[2] - z1) * d <= 0 || (Math.abs(z1) > 90 && (p[2] - z0) * d >= 0)), f = m && (F[m.grind || m.gap]), r = W.range, c = [], first = R() < .66 ? 1 : -1;
+    const seg = run.path.filter(p => (p[2] - z0) * d >= 0 && (p[2] - z1) * d <= 0 || (Math.abs(z1) > 90 && (p[2] - z0) * d >= 0)), f = m && (F[m.grind || m.gap]), r = W.range, c = [], first = R() < (cfg.paper ? .9 : .66) ? 1 : -1;
     if (name === 'stand') { if (f) { const end = d > 0 ? f.b : f.a, mid = (f.a + f.b) / 2; for (const sx of W.shuffle([1, -1])) { c.push(shots.stand(f.x + sx * r(.95, 1.5), .22, end + d * r(1.8, 2.8), { size: 2.3, max: 78, aper: .4 }), shots.stand(f.x + sx * r(2.6, 3.8), r(.3, .7), mid + d * r(0, 1.4), { size: 2.5 }), shots.stand(f.x + sx * r(1.5, 2.2), .24, end + d * r(3.5, 5), { size: 2.5, max: 70 })); } W.shuffle(c); } else { const zm = (z0 + z1) / 2, p = seg.reduce((a, b) => Math.abs(b[2] - zm) < Math.abs(a[2] - zm) ? b : a, seg[0] || [0, 0, zm]); for (const sx of W.shuffle([1, -1])) c.push(shots.stand(p[0] + sx * r(1.2, 2), .2, zm + d * r(1, 2.5), { size: 2.4, max: 80 }), shots.stand(p[0] + sx * r(3, 4.5), r(.3, .9), zm, { size: 2.7 })); } }
     else if (name === 'wall') { const q = park.quarters[d > 0 ? 1 : 0], lip = q.toe + d * 3.19; for (const sx of W.shuffle([1, -1])) c.push(shots.stand(sx * r(3.5, 4), r(2.9, 3.3), lip + d * r(-.2, .5), { size: 2.6, max: 70, floor: .2, fish: .12 }), shots.stand(sx * r(1.6, 2.8), .28, q.toe - d * r(.4, 1.6), { size: 3.1, max: 78, fish: .2, aper: 0 }), shots.stand(sx * r(4.6, 6), r(1.1, 2), q.toe + d * r(0, 1.6), { size: 3.1 }), shots.stand(sx * r(.5, 2.6), 3.15, lip + d * .16, { size: 2.7, max: 76, floor: .3, fish: .25, aper: 0 })); if (R() < .5) c.push(shots.fish(d, first), shots.tail(d, first)); W.shuffle(c); }
     else if (name === 'vista') { for (const p of [[-12.6, 1.7, 9], [-12.4, 1.2, 22], [12.6, 1.6, -4], [12.4, 1.3, 18], [-2.7, 3.7, 30], [2.7, 3.7, -7.7], [7.2, .5, 27], [-7.2, .4, -6]]) c.push(shots.stand(p[0], p[1], p[2], { size: r(5, 7.5), min: 22, max: 62, aper: 0, eye: 1.1, aim: 4, hand: .4, push: .1 })); W.shuffle(c); }
@@ -118,8 +118,8 @@ export function makeStyles(W, film, shots, cs, sees) {
     close: { title: 'Close', chapters: [
       chapter('Close', 'gold', south, { secs: 62, hard: .6, lens: LOW, replays: 9, air: .5 }), chapter('Close, wet', 'night', south, { secs: 62, hard: .6, lens: LOW, replays: 9, air: .5 })] },
     cruise: { title: 'The morning paper', chapters: [
-      chapter('Morning edition', 'dawn', { ...south, v: 4.4 }, { secs: 48, say: 'The morning paper', open: O.high, paper: 40, cruise: .0, lens: ['vista', 'long', 'over', 'dolly', 'vista', 'drone'] }),
-      chapter('Afternoon', 'day', { ...north, v: 5 }, { secs: 44, open: O.deck, cruise: .5, lens: ['vista', 'long', 'chase', 'over', 'dolly', 'drone'] }),
-      chapter('Evening', 'dusk', { ...south, v: 5 }, { secs: 50, open: O.sun, paper: 14, cruise: .4, lens: ['vista', 'long', 'drone', 'dolly', 'vista', 'over'] })] }
+      chapter('Morning edition', 'dawn', { ...south, v: 4.4 }, { secs: 48, say: 'The morning paper', open: O.high, paper: 40, cruise: .0, lens: ['lead', 'long', 'vista', 'dolly', 'fish', 'stand'] }),
+      chapter('Afternoon', 'day', { ...north, v: 5 }, { secs: 44, open: O.deck, cruise: .5, lens: ['vista', 'long', 'chase', 'lead', 'dolly', 'drone'] }),
+      chapter('Evening', 'dusk', { ...south, v: 5 }, { secs: 50, open: O.sun, paper: 14, cruise: .4, lens: ['dolly', 'vista', 'long', 'lead', 'stand', 'over'] })] }
   };
 }

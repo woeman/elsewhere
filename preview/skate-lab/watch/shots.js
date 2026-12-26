@@ -40,6 +40,6 @@ export const shots = {
 const solid = (x, z) => { const P = window.SkatePark; for (const q of P.quarters) { const d = (z - q.toe) * q.dir - C.quarterLength(q); if (Math.abs(x - q.x) < q.width / 2 && d > 0 && d < 1.15) return C.quarterProfile(q, 9).h; } if (Math.abs(x) < 9.3 && z > 33) return 4.4; return C.surface(P, x, z); };
 export function sees(fn, path) {
   if (!path.length) return 1; let ok = 0;
-  for (const [x, y, z] of path) { const [cx, cy, cz] = fn.where(x, y, z); let clear = cy > solid(cx, cz) + .02 && cz < 33 && Math.abs(cx) < 13 ? 1 : 0; for (let i = 1; i < 14 && clear; i++) { const u = i / 14, h = solid(cx + (x - cx) * u, cz + (z - cz) * u); if (h > cy + (y + .22 - cy) * u) clear = 0; } if (clear && fn.still) { const r = Math.hypot(cx - x, cz - z); if (r > 13) clear = 0; if (r < 1.15) clear = -1.5; } ok += clear; }
+  for (const [x, y, z] of path) { const [cx, cy, cz] = fn.where(x, y, z); let clear = cy > solid(cx, cz) + .02 && cz < 33 && Math.abs(cx) < 13 ? 1 : 0; for (let i = 1; i < 14 && clear; i++) { const u = i / 14, h = solid(cx + (x - cx) * u, cz + (z - cz) * u); if (h > cy + (y + .22 - cy) * u) clear = 0; } for (const r of window.SkatePark.rails) if (clear > 0 && Math.abs(cx - r.x) < .5 && cz > r.start - .5 && cz < r.end + .5 && cy < r.height + .35) clear = .2; if (clear && fn.still) { const r = Math.hypot(cx - x, cz - z); if (r > 13) clear = 0; if (r < 1.15) clear = -1.5; } ok += clear; }
   return ok / path.length;
 }
