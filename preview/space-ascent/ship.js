@@ -205,7 +205,7 @@ export function makeShip(envMap, renderer) {
 
   let model = null, legsOut = 1;
   const api = {
-    root, cockpit: new THREE.Vector3(...E), lengthM: 11.3,
+    root, cockpit: new THREE.Vector3(...E), lengthM: 11.3, shell: [hull, canopy, nose], // the parts setCabin looks after
     // Draw the cabin (from the pilot's eye) or the outside. st carries speed, altitude, throttle and turn rates.
     setCabin(on, st, t, dt) {
       cabin.visible = on; canopy.visible = hull.visible = !on; nose.visible = on; if (!on) return;

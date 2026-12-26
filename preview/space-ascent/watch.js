@@ -153,7 +153,7 @@
         title: 'Through the broken moon', secs: 40,
         set: function () { var g = gap(), m = sight('moon'), a = m.at.clone().add(g.a); var p0 = a.clone().addScaledVector(g.d, -m.R * 4.2), n = V(0, 1, 0).addScaledVector(g.d, -g.d.y).normalize(); begin(p0, a, n, 1900, [18, 210]); route([p0, a.clone().addScaledVector(g.d, -m.R * 2), a, a.clone().addScaledVector(g.d, m.R * 2), a.clone().addScaledVector(g.d, m.R * 5).addScaledVector(n, m.R)]); },
         fly: function (dt, t) { follow(t < 14 ? 2300 : t < 27 ? 1700 : 3400, dt, { boost: t > 28 }); },
-        shots: function () { var m = sight('moon'); return [[9, against(m.at, { d: 70, side: 0.25, h: 0.22, f: 46, grow: -0.05 })], [8, chase({ d: 26, el: 0.1, f: 66 })], [8, chase({ d: 34, el: 0.3, az: 0.9, az1: 0.09, f: 60, lz: 0 })], [5, nose({ f: 74 })], [10, against(m.at, { d: -46, side: 0.3, h: 0.2, f: 58 })]]; }
+        shots: function () { var m = sight('moon'); return [[9, against(m.at, { d: 70, side: 0.25, h: 0.22, f: 46, grow: -0.05 })], [8, chase({ d: 26, el: 0.1, f: 66 })], [8, chase({ d: 34, el: 0.3, az: 0.9, az1: 0.09, f: 60, lz: 0 })], [5, nose({ f: 70, y: 2.15, z: -3.2, ly: -4 })], [10, against(m.at, { d: -46, side: 0.3, h: 0.2, f: 58 })]]; }
       });
     },
     canyonRun: function () {

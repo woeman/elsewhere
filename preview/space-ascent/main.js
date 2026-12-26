@@ -725,7 +725,7 @@ if (WATCH && !window.WATCH_PLANET) {
   started = true; document.body.classList.remove('pre'); document.body.classList.add('photo'); $('title').classList.add('gone');
   WATCH.expose({
     THREE, S, camera, sights, ship, envMap, ART, R, C, PAD, altitudeOf, upAt, toWorld, groundHeight, toPad, cloudAt, relay,
-    get sunDir() { return sunDir; }, get t() { return t; },
+    get sunDir() { return sunDir; }, get t() { return t; }, get inside() { return camMode === 1; },
     // Set the scene, in the dark between fades.
     put(pos, dir, upv, speed) {
       const z = tmp.copy(dir).normalize(), x = tmp2.crossVectors(upv, z).normalize(), y = new THREE.Vector3().crossVectors(z, x);
