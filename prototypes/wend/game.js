@@ -12,6 +12,9 @@ import { World } from './world.js';
 import { Sound, MUSIC } from './audio.js';
 import * as M from './models.js';
 
+const W = window.Watch || null;                       // watch me play (preview/shared/watch.js); null in normal play
+const TV = W ? await import('./tv.js') : null;         // its picture: real water, moonlight, mist
+
 // ---------------------------------------------------------------- feel (gameplay tuning)
 const FEEL = {
   ship: { cruise: 16, gale: 28, accel: 4, steerSlow: 0.16, steerFast: 0.55 },
@@ -128,6 +131,7 @@ const cDeep = new THREE.Color(), cShal = new THREE.Color(), cCrest = new THREE.C
 const cMagic = [new THREE.Color(ART.magic.ramp), new THREE.Color(ART.magic.bowl), new THREE.Color(ART.magic.roller), new THREE.Color(ART.magic.bowl)];
 
 function drawSea(fx, fz, t) {
+  if (TV) return;                                      // the graphics chip draws it (tv.js)
   const cx = Math.round(fx / CELL) * CELL, cz = Math.round(fz / CELL) * CELL;
   seaMesh.position.set(cx, 0, cz);
   const pos = seaGeo.attributes.position.array, col = seaGeo.attributes.color.array;
@@ -187,6 +191,7 @@ scene.add(particles);
 let pNext = 0;
 const tmpC = new THREE.Color();
 function emit(x, y, z, vx, vy, vz, color, life = 1) {
+  if (TV && color === seaDef.foam) return;            // spray is tv.js's job
   const i = pNext; pNext = (pNext + 1) % PN;
   pPos[i * 3] = x; pPos[i * 3 + 1] = y; pPos[i * 3 + 2] = z;
   pVel[i * 3] = vx; pVel[i * 3 + 1] = vy; pVel[i * 3 + 2] = vz;
@@ -194,6 +199,7 @@ function emit(x, y, z, vx, vy, vz, color, life = 1) {
   pLife[i] = life; pMax[i] = life;
 }
 function burst(x, y, z, n, speed, color, up = 1, life = 1.2) {
+  if (TV && (color === ART.seas[0].foam || color === ART.seas[seaIndex].foam || (Array.isArray(color) && color[0] === ART.seas[0].foam))) { TV.splash(x, y, z, n, speed, up, life); return; }
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, s = speed * (0.3 + Math.random() * 0.7);
     emit(x, y, z, Math.cos(a) * s, (0.4 + Math.random()) * speed * up, Math.sin(a) * s, Array.isArray(color) ? pick(color) : color, life * (0.6 + Math.random() * 0.6));
@@ -286,6 +292,7 @@ function startEncounter(fx, fz, fwdx, fwdz, speed = 0) {
   const side = Math.random() < 0.5 ? -1 : 1, px = -fwdz * side, pz = fwdx * side;
   const e = { kind, t: 0, group: new THREE.Group() };
   scene.add(e.group);
+  if (TV) setTimeout(() => TV.shadows(e.group), 0);
   if (kind === 'serpent') {
     const s = M.buildSerpent(30); e.group.add(s); e.obj = s;
     e.bx = fx + fwdx * 75 + px * 55; e.bz = fz + fwdz * 75 + pz * 55;
@@ -372,7 +379,7 @@ function stepEncounter(dt, t) {
   if (e.t > e.life) {
     scene.remove(e.group);
     e.group.traverse(o => { if (o.geometry && !o.isSprite) o.geometry.dispose(); });
-    encounter.live = null; encounter.next = 45 + Math.random() * 35;
+    encounter.live = null; encounter.next = W ? 1e9 : 45 + Math.random() * 35;
   }
 }
 
@@ -464,7 +471,7 @@ function applySea(i) {
   moon1.material.color.set(S.moon); moon2.material.color.set(S.moon2); m1g.material.color.set(S.moon); m2g.material.color.set(S.moon2);
   sea.setSwell(S.swell, S.windYaw);
   $('seaName').textContent = S.name.replace(/^the /, 'The ');
-  world.reset(1 + seaIndex * 1000 + Math.floor(Math.random() * 999));
+  world.reset(W ? W.g.nextSeed || 1 : 1 + seaIndex * 1000 + Math.floor(Math.random() * 999));
   try { localStorage.setItem('wend.sea', String(seaIndex)); } catch (e) {}
 }
 
@@ -848,9 +855,11 @@ function stepCamera(dt, titleUp) {
 let camYawHold = 0;
 
 // ---------------------------------------------------------------- the loop
+let draw = null;
 let started = false, last = performance.now(), clock = 0, isleBarkAt = 0, bottlesRead = 0, drunk = 0;
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  let dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (W && W.g.slow !== undefined) dt *= W.g.slow;     // slow motion, for the picture only
   if (warlock.userData.commuter) warlock.userData.commuter.update(dt, { pose: 'ride' });
   clock += dt;
   sea.update(clock);
@@ -929,7 +938,12 @@ function frame(now) {
   stepCamera(dt, !started);
   skyMat.uniforms.time.value = clock;
   if (frameCount++ % 3 === 0) drawMap(fx, fz, mode === 'ship' ? ship.yaw : headingOfTravel());
-  renderer.render(scene, camera);
+  if (TV) {
+    W.shoot(camera, dt);
+    const p = mode === 'ship' ? ship : surfer;
+    TV.update(dt, clock, { sea, world, ship, surfer, mode, cam: camera.position, focus: W.g.focus || p, steer: a.x, h: canvas.height, fov: camera.fov });
+    draw(clock);
+  } else renderer.render(scene, camera);
   pressed.clear(); released.clear();
   if (!window.__wendManual) requestAnimationFrame(frame);
 }
@@ -954,6 +968,17 @@ function boot(data = {}) {
     feed(fill('{verb} on {sea}'), seaDef.blurb);
   });
   window.claude?.hot?.snapshot?.(() => ({ seaIndex, best }));
+  if (W) {
+    // The run (watch-run.js) starts here instead of the title card.
+    started = true; $('title').classList.add('gone'); encounter.next = 1e9;
+    seaMesh.visible = farSea.visible = sky.visible = moons.visible = false;
+    TV.init(scene, renderer, { sun, hemi }); for (const o of [shipObj, board, warlock]) TV.shadows(o); for (const b of birds) TV.shadows(b);
+    draw = TV.makeRenderer(renderer, scene, camera);
+    W.expose({ THREE, TV, ART, ship, surfer, shipObj, board, warlock, seafarer, birds, pixies, sea, world, camera, encounter, startEncounter, stepEncounter, hopOff, hopAboard, floatShip, combo, SCULPT,
+      get mode() { return mode; }, get clock() { return clock; }, hush() { if (encounter.live) { encounter.live.t = 1e9; stepEncounter(0, 0); } encounter.next = 1e9; }, applySea,
+      shadeWorld() { for (const c of world.chunks.values()) if (!c.shaded) { c.shaded = true; TV.shadows(c.group); for (const w of c.whirls) w.fx.visible = false; } } });
+    window.__watchReady = true; dispatchEvent(new Event('wend:ready'));
+  }
   floatShip();
   requestAnimationFrame((t) => { last = t; frame(t); });
 }
