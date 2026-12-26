@@ -51,6 +51,15 @@ R return, Esc pause, V invert pitch, Q quality, H hide the HUD. Touch: drag on t
 - `setStems({sea, cloud, above, edge})`: AudioBuffers crossfaded by zone. The pause menu can load test files
   (one track, or files named with the zone).
 
+## Watch me play
+`?watch=1` flies itself with a virtual controller (`../shared/watch.js`), so the game's own flight does the work.
+Styles (`&style=`): `wander` (about 20 minutes, 14 chapters), `playful`, `dusk` and `heights` (4 to 7 minutes each). `&chapter=n` plays one.
+Watch mode also dresses the world; normal play is untouched:
+- `watch-look.js`: ray-marched clouds in the same weather, a deeper sea, high cirrus, light shafts, shadows, ribbons and spray.
+- `watch-isle.js`: Haven Isle in stone, woods and lanterns, the harbour, sea stacks, an arch, boats, gulls, whales, cloud rays with real bodies.
+- `watch-dragon.js`: one continuous scaled hide over the same skeleton, a carved head and jaw, legs, blinking eyes.
+- `watch-run.js`: the pilot, the cameras and the chapters.
+
 ## Tested vs assumed
 Earlier build tested in headless Chrome (software GL): the page builds with no script errors; screenshots from sea level, under the
 deck, inside cloud, above the Fleece, 1,500 m and 2,600 m, in all three lights; a scripted flight with the keyboard

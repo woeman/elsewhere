@@ -119,5 +119,5 @@ export function grow(g, look) {
     const st = life.stand; for (const L of legs) { const sw = sin(g.simT * 1.3 + L.hind * 2 + L.s) * .04; L.hip.rotation.set(lerp(L.hind ? 1.22 : 1.0, L.hind ? -.5 : .30, st) + sw * (1 - st), 0, lerp(L.s * .10, L.s * .16, st)); L.knee.rotation.x = lerp(L.hind ? .28 : .75, L.hind ? .98 : -.52, st) + sw; L.ankle.rotation.x = lerp(L.hind ? .55 : .5, L.hind ? -.48 : .22, st); for (const t of L.toes) t.rotation.x = lerp(.35, 0, st); }
     drape();
   };
-  life.head = head; life.jawG = jaw; life.body = body; return life;
+  life.head = head; life.legs = legs; life.jawG = jaw; life.body = body; return life;
 }

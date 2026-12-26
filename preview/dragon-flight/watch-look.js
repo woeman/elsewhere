@@ -9,7 +9,8 @@
 // =====================================================================
 export function dress(g) {
   const T = g.THREE, { scene, camera, renderer, U, W, skyU } = g, { GLSL_NOISE, GLSL_FOG, GLSL_CURVE, GLSL_GLORY, rng } = g.noise;
-  const look = { shafts: 1, cloudScale: 0.5, grade: 1, extraFog: 0 };
+  const THIN = { value: 1 };
+  const look = { shafts: 1, thin: THIN, cloudScale: 0.5, grade: 1, extraFog: 0 };
   const gl2 = renderer.capabilities.isWebGL2;
 
   // ----------------------------------------------------------- 3D noise, packed in a flat picture
@@ -56,16 +57,16 @@ export function dress(g) {
   const VS = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }';
   const pass = (mat, to) => { const old = renderer.getRenderTarget(), ac = renderer.autoClear; renderer.autoClear = true; quad.material = mat; renderer.setRenderTarget(to); renderer.render(quadScene, quadCam); renderer.setRenderTarget(old); renderer.autoClear = ac; };
   const towers = Array.from({ length: NT }, () => new T.Vector4(1e7, 1e7, 1, 0));
-  const mapMat = new T.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: VS, uniforms: { uMid: { value: new T.Vector2() }, uTowers: { value: towers } },
-    fragmentShader: GLSL_NOISE + `uniform vec2 uMid; uniform vec4 uTowers[${NT}]; varying vec2 vUv;
-    void main(){ vec2 p=uMid+(vUv-.5)*${SPAN.toFixed(1)}; float c=cover(p), b=2., h=0.; float lobe=1.+(fbm(p/210.+5.)-.47)*1.15;
+  const mapMat = new T.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: VS, uniforms: { uMid: { value: new T.Vector2() }, uTowers: { value: towers }, uThin: THIN },
+    fragmentShader: GLSL_NOISE + `uniform float uThin; uniform vec2 uMid; uniform vec4 uTowers[${NT}]; varying vec2 vUv;
+    void main(){ vec2 p=uMid+(vUv-.5)*${SPAN.toFixed(1)}; float c=cover(p)*mix(uThin,1.,smoothstep(1800.,5200.,distance(p,uMid))), b=2., h=0.; float lobe=1.+(fbm(p/210.+5.)-.47)*1.15;
       for(int i=0;i<${NT};i++){ float d=distance(p,uTowers[i].xy)/uTowers[i].z*lobe; if(d<b){ b=d; h=uTowers[i].w; } }
       float r=length(p); float s=smoothstep(.56,.74,fbm(p/520.+41.3))*smoothstep(560.,900.,r);
       gl_FragColor=vec4(c,b*.5,h/2600.,s); }` });
   const MAPU = { uMap: { value: mapRT.texture }, uMid: { value: mapMat.uniforms.uMid.value } };
   let mapAt = '';
   function weather() {
-    const s = SPAN / MAP * 32, x = Math.round(camera.position.x / s) * s, z = Math.round(camera.position.z / s) * s, key = x + ',' + z; if (key === mapAt && !Watch.redraw) return; mapAt = key;
+    const s = SPAN / MAP * 32, x = Math.round(camera.position.x / s) * s, z = Math.round(camera.position.z / s) * s, key = x + ',' + z + ',' + THIN.value; if (key === mapAt && !Watch.redraw) return; mapAt = key;
     mapMat.uniforms.uMid.value.set(x, z);
     // the same towers the game keeps (same seed), a little further out
     const C = g.noise.TCELL, ci = Math.floor(x / C), cj = Math.floor(z / C); const found = [];
@@ -131,9 +132,9 @@ export function dress(g) {
             shape(p); float hh=clamp((hgt-292.)/210.,0.,1.);
             float beer=exp(-o*.030)*.80+exp(-o*.006)*.20, powder=1.-.45*exp(-d*7.);
             vec3 amb=mix(mix(uCloudUnder,uCloudShade,smoothstep(.0,.5,hh)),mix(uCloudShade,uZen,.18)*1.12,hh);
-            vec3 L=uCloudLit*(.45+.55*uSunCol)*beer*powder*ph*1.16*uBright+amb*(.30+.34*hh)*(1.-.35*d);
+            vec3 L=uCloudLit*(.45+.55*uSunCol)*beer*powder*ph*1.30*uBright+amb*(.24+.27*hh)*(1.-.35*d);
             vec3 V=rd; if(uGlory>.01&&hgt<620.&&uCam.y>hgt){ L+=glory(p,V)*.9*(1.-smoothstep(1500.,3000.,t)); L*=1.-dragonShadow(p)*.55; }
-            float fg=1.-exp(-t*uFogDensity*uHazeK*1.35); L=mix(L,uHaze,clamp(fg,0.,.96));
+            float fg=1.-exp(-t*uFogDensity*uHazeK*.95); L=mix(L,uHaze,clamp(fg,0.,.96));
             float al=1.-exp(-d*ds*.034); al*=1.-smoothstep(8600.,11300.,t);
             C+=Tr*al*L; Tr*=1.-al; ds*=mix(1.,.72,d);
           } else if(s<=.02){ // clear air: a longer stride, as far as is safe
@@ -163,7 +164,7 @@ export function dress(g) {
   // Finish: a soft vignette, a trace of grain and a warm-cool lean, after the tone curve.
   const lastMat = new T.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: VS, uniforms: { uScene: { value: null }, uT: { value: 0 } },
     fragmentShader: `uniform sampler2D uScene; uniform float uT; varying vec2 vUv; void main(){ vec3 c=texture2D(uScene,vUv).rgb; vec2 q=vUv-.5; float v=1.-dot(q,q)*.62; float l=dot(c,vec3(.3,.59,.11));
-      c=mix(vec3(l),c,1.1); c=mix(c,c*c*(3.-2.*c),.22); c*=mix(vec3(.965,.99,1.04),vec3(1.025,1.,.965),smoothstep(.1,.8,l)); c*=v; c+=(fract(sin(dot(gl_FragCoord.xy+uT,vec2(12.9898,78.233)))*43758.5)-.5)*.012; gl_FragColor=vec4(c,1.); }` });
+      c=mix(vec3(l),c,1.16); c=mix(c,c*c*(3.-2.*c),.40); c*=mix(vec3(.965,.99,1.04),vec3(1.025,1.,.965),smoothstep(.1,.8,l)); c*=v; c+=(fract(sin(dot(gl_FragCoord.xy+uT,vec2(12.9898,78.233)))*43758.5)-.5)*.012; gl_FragColor=vec4(c,1.); }` });
   const lastPass = { enabled: true, needsSwap: true, clear: false, renderToScreen: false, dispose() {}, setSize() {}, render(r, write, read) { lastMat.uniforms.uScene.value = read.texture; pass(lastMat, this.renderToScreen ? null : write); } };
 
   // ------------------------------------------------------------------------ the sun's shadows
@@ -211,21 +212,21 @@ export function dress(g) {
     float sv=clamp(`)
     .replace('col+=vec3(.55,.5,.7)*band(d)*.12*sv*(.6+.4*fbm(vec2(atan(d.z,d.x)*8.,d.y*20.)));', `
     { float bd=band(d); vec3 q=d*4.; float n1=fbm(q.xy*1.3+q.z), n2=fbm(q.yz*2.4+7.+n1), n3=fbm(q.zx*5.1+n2*2.); float dust=smoothstep(.35,.75,n3);
-      col+=(vec3(.32,.36,.85)*n1+vec3(.95,.38,.62)*n2*n2*1.3+vec3(.95,.8,.62)*pow(bd,4.)*.7)*bd*sv*.42*(1.-dust*.75);
+      col+=(vec3(.32,.36,.85)*n1+vec3(.95,.38,.62)*n2*n2*1.3+vec3(.95,.8,.62)*pow(bd,1.6)*(.25+.75*n2)*.45)*bd*sv*.42*(1.-dust*.75);
       col+=vec3(.1,.3,.45)*pow(max(n2-.35,0.),1.5)*sv*.5; }`)
     .replace('col=mix(col,vec3(.86,.82,.78)*(.15+l)*1.2,moonVis', `float bn=q.y*.94-q.x*.34; vec3 mc=mix(vec3(.93,.84,.72),vec3(.62,.5,.5),.5+.5*sin(bn*230.+fbm(q*90.)*5.)); mc=mix(mc,vec3(.95,.9,.86),smoothstep(.4,.8,fbm(vec2(bn*60.,q.x*14.)))*.6); col=mix(col,mc*(.04+l*1.15)*1.25,moonVis`)
-    .replace('float ring=smoothstep(.074,.07,rr)*smoothstep(.058,.062,rr)', 'float ring=smoothstep(.098,.095,rr)*smoothstep(.056,.059,rr)*(.35+.65*smoothstep(.2,.6,vnoise(vec2(rr*900.,1.))))*(1.-.85*smoothstep(.0016,.0006,abs(rr-.0805)))');
+    .replace('float ring=smoothstep(.074,.07,rr)*smoothstep(.058,.062,rr)', 'float ring=smoothstep(.098,.095,rr)*smoothstep(.056,.059,rr)*(.35+.65*smoothstep(.2,.6,vnoise(vec2(rr*330.,1.))))*(1.-.85*smoothstep(.0016,.0006,abs(rr-.0805)))');
   skyU.uMoon.value.set(-0.62, 0.30, 0.72).normalize();
   sm.needsUpdate = true;
 
   // --------------------------------------------------------------------------------------- sea
-  const sea = g.sea.material; Object.assign(sea.uniforms, { uZenS: { value: cloudU.uZen.value }, uHorS: { value: new T.Color() }, uGlowS: skyU.uGlow, uUnderK: { value: 0 }, uDragon: U.uDragon });
+  const sea = g.sea.material; Object.assign(sea.uniforms, { uZenS: { value: cloudU.uZen.value }, uHorS: { value: new T.Color() }, uGlowS: skyU.uGlow, uUnderK: { value: 0 }, uDragon: U.uDragon, uThin: THIN });
   const WAVES = [[1, .3, .034, .72, .62], [-.4, 1, .058, .95, .40], [.7, -.6, .093, 1.25, .25], [-.9, -.2, .17, 1.7, .14], [.2, .95, .29, 2.3, .078], [.95, .55, .47, 2.9, .046], [-.65, .75, .83, 3.8, .024]].map(([x, z, f, s, a]) => { const l = Math.hypot(x, z); return { d: `vec2(${(x / l).toFixed(4)},${(z / l).toFixed(4)})`, f: f.toFixed(3), s: s.toFixed(2), a: a.toFixed(3) }; });
   const GLSL_SWELL = `vec2 warp(vec2 p){ return p+vec2(vnoise(p*.011+uTime*.02),vnoise(p*.011+31.-uTime*.02))*26.; }`;
   sea.vertexShader = GLSL_NOISE + GLSL_CURVE + 'uniform float uTime; varying vec3 vW;' + GLSL_SWELL + `void main(){ vec3 w=(modelMatrix*vec4(position,1.)).xyz; vec2 p=warp(w.xz); float fd=exp(-distance(w.xz,cameraPosition.xz)/420.);
     ${WAVES.slice(0, 5).map(w => `w.y+=sin(dot(p,${w.d})*${w.f}+uTime*${w.s})*${w.a}*fd;`).join('')} w=curve(w); vW=w; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`;
   sea.fragmentShader = GLSL_NOISE + GLSL_FOG + `
-  uniform vec3 uSun,uSunCol,uDeep,uSkyRefl,uZenS,uHorS,uGlowS,uDragon; uniform float uTime,uOvercast,uUnderK; varying vec3 vW;` + GLSL_SWELL + `
+  uniform vec3 uSun,uSunCol,uDeep,uSkyRefl,uZenS,uHorS,uGlowS,uDragon; uniform float uTime,uOvercast,uUnderK,uThin; varying vec3 vW;` + GLSL_SWELL + `
   float isle(vec2 p){ float r=length(p)/300.; if(r>1.3) return -20.; float b=max(0.,1.-r*r); return 78.*pow(b,1.25)+(vnoise(p/40.)-.5)*14.*b-6.-14.*max(r-1.,0.); }
   void main(){
     vec2 p0=vW.xz, p=warp(p0); float dist=distance(cameraPosition,vW); vec3 V=normalize(cameraPosition-vW); float graze=max(V.y,.02);
@@ -237,7 +238,7 @@ export function dress(g) {
     float gust=fbm(p0/310.+uTime*.006); 
     vec3 n=normalize(vec3(-g.x,1.,-g.y));
     float fres=.02+.98*pow(1.-max(dot(n,V),0.),5.); fres*=mix(.55,1.,exp(-dist/2600.));
-    vec2 sp=p0+uSun.xz/max(uSun.y,.08)*385.; float lit=1.-smoothstep(.25,.6,cover(sp))*.88;
+    vec2 sp=p0+uSun.xz/max(uSun.y,.08)*385.; float lit=1.-smoothstep(.25,.6,cover(sp)*uThin)*.88;
     float shore=isle(p0), sh=smoothstep(470.,285.,length(p0)+vnoise(p0/55.)*60.);
     vec3 deep=uDeep*mix(uOvercast,1.,lit)*(.55+.45*max(uSun.y,.25)); deep*=.82+.4*gust;
     vec3 teal=mix(uDeep*1.7,vec3(.055,.40,.40),.62)*mix(uOvercast,1.,lit)*(.4+.6*smoothstep(-.02,.5,uSun.y)+.25*uSun.y);
@@ -249,7 +250,7 @@ export function dress(g) {
     float tight=mix(900.,140.,smoothstep(50.,2600.,dist)); float glit=pow(rs,tight)*mix(22.,5.,smoothstep(50.,2600.,dist))+pow(rs,46.)*.3; col+=uSunCol*glit*lit*(.55+.9*gust);
     // foam: broken crests, and the wash round the isle
     float fn=fbm(p0*.45+vec2(uTime*.16,0.)), ff=vnoise(p0*2.3-uTime*.3);
-    float cap=smoothstep(.72,1.18,H+gust*.55)*smoothstep(.46,.66,fn)*(.4+.6*ff)*exp(-dist/1500.);
+    float cap=smoothstep(.72,1.18,H+gust*.55)*smoothstep(.46,.66,fn)*(.4+.6*ff)*exp(-dist/1500.)*.62;
     float wash=0.; if(shore>-19.){ float w=vnoise(p0/17.)*2.6; float band=.5+.5*sin((shore+w)*1.5-uTime*.75); wash=smoothstep(-6.6,-1.,shore)*(.35+.65*band)*smoothstep(.34,.62,fn+.12*band)+smoothstep(-1.6,.2,shore)*.7; }
     float foam=clamp(cap+wash,0.,1.); vec3 fc=(uSunCol*max(uSun.y+.25,.3)*.55*lit+uSkyRefl*.55); col=mix(col,fc,foam*.86);
     // the dragon's own shadow, small and soft when it is low
@@ -291,11 +292,11 @@ export function dress(g) {
 
   // ------------------------------------------------------------------------------------- spray
   g.spray.visible = false;
-  const NS = 1400, sPos = new Float32Array(NS * 3), sVel = new Float32Array(NS * 3), sA = new Float32Array(NS * 2); let sNext = 0;
+  const NS = 2600, sPos = new Float32Array(NS * 3), sVel = new Float32Array(NS * 3), sA = new Float32Array(NS * 2); let sNext = 0;
   const sGeo = new T.BufferGeometry(); sGeo.setAttribute('position', new T.BufferAttribute(sPos, 3).setUsage(T.DynamicDrawUsage)); sGeo.setAttribute('a', new T.BufferAttribute(sA, 2).setUsage(T.DynamicDrawUsage));
   const sMat = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uCol: { value: new T.Color() }, uH: { value: 540 } },
-    vertexShader: 'attribute vec2 a; uniform float uH; varying float vA; void main(){ vA=a.x; vec4 m=viewMatrix*vec4(position,1.); gl_Position=projectionMatrix*m; gl_PointSize=min(a.y*uH*projectionMatrix[1][1]/max(-m.z,.1),160.); if(a.x<=0.) gl_Position=vec4(0.,0.,9.,1.); }',
-    fragmentShader: 'uniform vec3 uCol; varying float vA; void main(){ vec2 q=gl_PointCoord*2.-1.; float r=dot(q,q); if(r>1.) discard; float e=1.-r; gl_FragColor=vec4(uCol,e*e*vA);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
+    vertexShader: 'attribute vec2 a; uniform float uH; varying float vA; varying float vN; void main(){ vA=a.x; vN=fract(a.y*37.7)*50.; vec4 m=viewMatrix*vec4(position,1.); gl_Position=projectionMatrix*m; gl_PointSize=min(a.y*uH*projectionMatrix[1][1]/max(-m.z,.1),160.); if(a.x<=0.) gl_Position=vec4(0.,0.,9.,1.); }',
+    fragmentShader: GLSL_NOISE + 'uniform vec3 uCol; varying float vA; varying float vN; void main(){ vec2 q=gl_PointCoord*2.-1.; float r=dot(q,q); if(r>1.) discard; float n=vnoise(gl_PointCoord*7.+vN)*.6+vnoise(gl_PointCoord*17.+vN*3.)*.4; float e=(1.-r)*smoothstep(.28,.72,n+.34*(1.-r)); gl_FragColor=vec4(uCol,e*min(vA,1.)*.8);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
   const drops = new T.Points(sGeo, sMat); drops.frustumCulled = false; drops.renderOrder = 4; scene.add(drops);
   look.splash = (x, y, z, vx, vy, vz, size, life) => { const i = sNext++ % NS; sPos[i * 3] = x; sPos[i * 3 + 1] = y; sPos[i * 3 + 2] = z; sVel[i * 3] = vx; sVel[i * 3 + 1] = vy; sVel[i * 3 + 2] = vz; sA[i * 2] = life; sA[i * 2 + 1] = size; };
   const rr = () => Math.random() - 0.5;
@@ -319,19 +320,19 @@ export function dress(g) {
     const vap = Math.max(g.noise.smooth(46, 72, F.v) * 0.42, F.fold * g.noise.smooth(36, 60, F.v) * 0.5, g.noise.smooth(0.05, 0.4, g.inCloud) * 0.5, Math.abs(F.bank) * 0.3 * g.noise.smooth(30, 45, F.v));
     for (let i = 0; i < 2; i++) { vapour[i].step(tipAt[i], vap, dt, col, 1.1);
       const low = tipAt[i].y; const hit = wet && !Watch.perched && low < 1.6 ? 1 : 0; mid.set(tipAt[i].x, 0.32, tipAt[i].z); wake[i].step(mid, hit * 0.9, dt, col, 1);
-      if (hit) for (let n = 0; n < 5; n++) look.splash(tipAt[i].x + rr() * .8, .3 + Math.random() * .3, tipAt[i].z + rr() * .8, rr() * 3 + fwd.x * F.v * .32, 3 + Math.random() * 6, rr() * 3 + fwd.z * F.v * .32, .22 + Math.random() * .5, .55 + Math.random() * .5); }
+      if (hit) for (let n = 0; n < 9; n++) look.splash(tipAt[i].x + rr() * .8, .3 + Math.random() * .3, tipAt[i].z + rr() * .8, rr() * 3 + fwd.x * F.v * .32, 3 + Math.random() * 6, rr() * 3 + fwd.z * F.v * .32, .16 + Math.random() * .4, .5 + Math.random() * .5); }
     const belly = wet && !Watch.perched ? 1 - g.noise.smooth(3, 8, F.pos.y) : 0; mid.set(F.pos.x, 0.3, F.pos.z); wake[2].step(mid, belly * 0.75, dt, col, 1.2);
-    if (belly > 0) for (let n = 0; n < 7 * belly; n++) look.splash(F.pos.x + rr() * 5, .4, F.pos.z + rr() * 5, rr() * 7 + fwd.x * F.v * .35, 1.5 + Math.random() * 5 * belly, rr() * 7 + fwd.z * F.v * .35, .3 + Math.random() * 1.1, .35 + Math.random() * .5);
-    for (let i = 0; i < NS; i++) { if (sA[i * 2] <= 0) continue; sA[i * 2] -= dt * .75; sVel[i * 3 + 1] -= 9.8 * dt; sPos[i * 3] += sVel[i * 3] * dt; sPos[i * 3 + 1] += sVel[i * 3 + 1] * dt; sPos[i * 3 + 2] += sVel[i * 3 + 2] * dt; sVel[i * 3] *= 1 - dt * .9; sVel[i * 3 + 2] *= 1 - dt * .9; sA[i * 2 + 1] += dt * .5; if (sPos[i * 3 + 1] < 0) sA[i * 2] = 0; }
+    if (belly > 0) for (let n = 0; n < 14 * belly; n++) look.splash(F.pos.x + rr() * 5, .4, F.pos.z + rr() * 5, rr() * 7 + fwd.x * F.v * .35, 1.5 + Math.random() * 5 * belly, rr() * 7 + fwd.z * F.v * .35, .18 + Math.random() * .7, .35 + Math.random() * .5);
+    for (let i = 0; i < NS; i++) { if (sA[i * 2] <= 0) continue; sA[i * 2] -= dt * .75; sVel[i * 3 + 1] -= 9.8 * dt; sPos[i * 3] += sVel[i * 3] * dt; sPos[i * 3 + 1] += sVel[i * 3 + 1] * dt; sPos[i * 3 + 2] += sVel[i * 3 + 2] * dt; sVel[i * 3] *= 1 - dt * .9; sVel[i * 3 + 2] *= 1 - dt * .9; sA[i * 2 + 1] += dt * .9; if (sPos[i * 3 + 1] < 0) sA[i * 2] = 0; }
     sGeo.attributes.position.needsUpdate = sGeo.attributes.a.needsUpdate = true; sMat.uniforms.uCol.value.copy(col).multiplyScalar(1.1); sMat.uniforms.uH.value = renderer.domElement.height * 0.5;
     shadows(); if (look.extra) look.extra(dt, time);
     // ready the clouds and the shafts for this frame's picture
     sizes(); weather(); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
-    cloudU.uCam.value.copy(camera.position); cloudU.uInv.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); camera.getWorldDirection(cloudU.uFwd.value);
+    cloudU.uBright.value = g.L.sunElev > 20 ? 0.80 : 1.02; cloudU.uCam.value.copy(camera.position); cloudU.uInv.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); camera.getWorldDirection(cloudU.uFwd.value);
     for (const m of [cloudMat, shaftMat, joinMat]) { m.uniforms.uNear.value = camera.near; m.uniforms.uFarZ.value = camera.far; }
     sunP.copy(camera.position).addScaledVector(U.uSun.value, 9000).project(camera); const facing = cloudU.uFwd.value.dot(U.uSun.value);
     shaftMat.uniforms.uSunPos.value.set(sunP.x * .5 + .5, sunP.y * .5 + .5); shaftMat.uniforms.uAspect.value = camera.aspect; shaftMat.uniforms.uOn.value = g.noise.smooth(0.25, 0.7, facing) * look.shafts * (1 - ts * 0.75);
-    joinMat.uniforms.uShaftK.value = 0.36; lastMat.uniforms.uT.value = (time * 60) % 997;
+    joinMat.uniforms.uShaftK.value = 0.27; lastMat.uniforms.uT.value = (time * 60) % 997;
     if (look.skip) return;
     depthPass(); pass(cloudMat, cloudRT); pass(shaftMat, shaftRT);
   };
