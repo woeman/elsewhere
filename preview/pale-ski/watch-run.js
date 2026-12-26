@@ -226,7 +226,7 @@ function run(W, g) {
   });
   // ---- The saucer's brain: a lazy pilot who likes ridges ----------------------------------------------------------
   const pilot = {
-    on: false, tx: 0, set(o) { this.o = { k: 0, weave: 0.5, len: 900, th: .8, boost: 0, alt: 46, phase: 0, ...o }; this.on = true; this.tx = 0; },
+    on: false, tx: 0, set(o) { this.o = { k: 0, weave: 0.5, len: 900, th: .8, boost: 0, alt: 46, phase: 0, ...o }; this.on = true; this.tx = 0; this.z0 = saucer.pos.z; },
     put(k, l, z, alt = 46) { const x = vx(k, l, z); saucer.pos.set(x, hAt(x, z) + alt, z); saucer.hoverAlt = alt; saucer.yaw = Math.atan2(bend(k, l, z), 1); saucer.vel.set(0, 0, 34); saucer.bank = 0; riderModel.visible = false; saucerModel.userData.pilot.visible = true; riderModel.scale.setScalar(1); walker.on = false; walker.next = 1e9; walker.t = 0; S.av = null; brain.on = false; g.setMode('ufo'); this.z0 = z; settle(saucer.pos); },
     step(dt, t) {
       if (!this.on || S.mode !== 'ufo') return; const o = this.o, p = saucer.pos, a = 85, z = p.z + a;
