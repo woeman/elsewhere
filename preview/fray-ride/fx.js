@@ -205,5 +205,5 @@ export class Effects {
     }
   }
 
-  dispose() { this.scene.remove(this.root); }
+  dispose() { this.scene.remove(this.root); this.root.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); }
 }

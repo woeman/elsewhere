@@ -234,6 +234,7 @@ export class Crowd {
     }
     this.imp.count = ni; this.imp.instanceMatrix.needsUpdate = true; this.impAttr.needsUpdate = true;
     this.torches.geometry.setDrawRange(0, ti); this.torches.geometry.attributes.position.needsUpdate = true;
+    if (this.shade) this.shade.count = ni; // watch me play: soft shadows under the far ranks
     this.updateArrows();
     this.updateBanners(time, groundY);
     this.stats = { near: counts.reduce((a, b) => a + b, 0), far: ni };
@@ -278,7 +279,7 @@ export class Crowd {
 
   dispose() {
     this.scene.remove(this.root);
-    this.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose?.(); });
+    this.root.traverse((o) => { if (o.isInstancedMesh) o.dispose(); if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose?.(); });
     this.atlas.dispose();
   }
 }
