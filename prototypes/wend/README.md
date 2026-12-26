@@ -81,3 +81,9 @@ combo, multiplied by its length.
   `Resources/Wend/` and `Resources/ElsewhereWendLit.shader`. Expect a first compile to turn up small
   fixes.
 - The seafarer, longship and creatures are code-built placeholders. No Meshy credits were used.
+
+## Watch me play
+
+`?watch=1` plays itself for the TV channel (`preview/shared/watch.js`). Styles: `long` (three seas, 13 chapters,
+about 14 min), `surf`, `dusk`, `deep`. `watch-run.js` is the helmsman, the surfer and the cameras; they press the
+game's own keys. `tv.js` is the picture (real water, moons, mist, spray, film finish). Normal play loads neither.

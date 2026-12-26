@@ -246,7 +246,7 @@ function run(W, g) {
   };
   const fly = (o) => ({
     title: o.title, say: o.say, secs: o.secs, join: o.join,
-    enter() { slowTo = g.slow = 1; if (o.mood) ART.mood(...o.mood); if (!o.join) { upright(); pilot.put(o.at[0], o.at[2] || 0, o.at[1], (o.fly || {}).alt); } brain.on = false; pilot.set({ k: o.at ? o.at[0] : 0, ...(o.fly || {}) }); if (o.gear) g.gear(o.gear); director.set(o.shots, {}); this.dropped = false; if (o.enter) o.enter(); },
+    enter() { slowTo = g.slow = 1; if (o.mood) ART.mood(...o.mood); if (o.join && S.mode !== 'ufo' && o.mood) ART.mood(o.mood[0], 0, o.mood[2]); if (!o.join || S.mode !== 'ufo') { upright(); pilot.put(o.at[0], o.at[2] || 0, o.at[1], (o.fly || {}).alt); } brain.on = false; pilot.set({ k: o.at ? o.at[0] : 0, ...(o.fly || {}) }); if (o.gear) g.gear(o.gear); director.set(o.shots, {}); this.dropped = false; if (o.enter) o.enter(); },
     step(dt, t) {
       loop(); if (o.drop && t > o.drop && S.mode === 'ufo') { W.stick(0, 0); W.tap(B.A, .08); return false; }
       if (S.mode === 'ride' && !this.dropped) { this.dropped = true; pilot.on = false; brain.set(o.style || {}); W.release(); director.set([[() => fallShot(), 30]], { slowmo: .6 }); }
@@ -298,7 +298,7 @@ function run(W, g) {
     pickup: () => ({ ...ride({ title: 'Home', secs: 26, gear: 'board', at: [8, slot(4, 20), 0], v: 14, mood: ['aurora'], style: { amp: 9, hops: 60, tricks: 0, speed: 16, skip: ['tunnel', 'falls', 'kicker'] }, shots: [[() => s.lead({ up: .6, fov: 58 }), 60]] }),
       step(dt, t) { loop(); if (S.mode === 'ride') { brain.step(dt); if (t > 6 && rider.mode === 'ground') { W.release(); W.tap(B.B, .1); } } else if (S.mode === 'ufo') { this.gone = (this.gone || 0) + dt; return this.gone > .4; } return false; },
       shot(cam, dt, t) { if (S.mode === 'ride') { director.shot(cam, dt, t); this.c = false; return; } if (!this.c) { this.c = true; cut(); this.d = C.dir.clone(); this.a = 0; } this.a += dt; const d = this.d, r = rightOf(d), a = .5 + this.a * .12; aim(cam, dt, rider.pos.clone().add(V(0, 1.1, 0)).addScaledVector(d, Math.cos(a) * 15).addScaledVector(r, Math.sin(a) * 15), rider.pos.clone().add(V(0, 4.6, 0)), { fov: 56, rate: 5 }); }, leave() { this.gone = 0; } }),
-    away: () => fly({ title: 'Away', join: true, secs: 48, mood: ['aurora', 10, { gd: .005, H: 36, bank: 16 }], fly: { k: 8, weave: .5, len: 1700, alt: 90, th: .8, boost: 1 }, shots: [[() => sky.chase({ back: 13, up: 2 }), 9], [() => sky.lead({ up: -2 }), 10], [() => sky.far({ up: 10 }), 14], [() => sky.side({ side: -1, up: -3 }), 10], [() => sky.far({ side: -1, up: 6 }), 14]] }),
+    away: () => fly({ title: 'Away', join: true, secs: 48, at: [8, slot(4, 22)], mood: ['aurora', 10, { gd: .005, H: 36, bank: 16 }], fly: { k: 8, weave: .5, len: 1700, alt: 90, th: .8, boost: 1 }, shots: [[() => sky.chase({ back: 13, up: 2 }), 9], [() => sky.lead({ up: -2 }), 10], [() => sky.far({ up: 10 }), 14], [() => sky.side({ side: -1, up: -3 }), 10], [() => sky.far({ side: -1, up: 6 }), 14]] }),
   };
   // Looking past him at the thing in the fog.
   const giant = (o = {}) => (cam, dt, t) => { const d = way(dt, .8), r = rightOf(d), m = V(vx(5, 66, walker.z), 0, walker.z); m.y = hAt(m.x, m.z) + 36; const to = m.clone().sub(rider.pos).setY(0).normalize(); aim(cam, dt, body(o.up || 1.6).addScaledVector(to, -(o.close ? 6 : 9)).addScaledVector(d, -2 + t * .2), body(1).lerp(m, o.close ? .34 : .26), { fov: o.close ? 72 : 64, rate: 3, lookRate: 4 }); };

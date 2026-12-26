@@ -118,3 +118,10 @@ the world matches the web version; the rider runs 2.4 km down a valley by autopi
 the synth renders 60 s per style with no NaNs or clipping and switches metal and DnB every 16 bars.
 Not tested: anything in the real Unity editor (Will's Mac was offline), so the look, lighting,
 transparent ice, particles and audio levels there are unseen.
+
+## Watch me play
+
+`?watch=1` plays itself for the TV channel (`../shared/watch.js`). Styles: `long` (the whole mountain, 16 chapters,
+about 14 min), `freeride`, `drift` (saucer only), `carve`. `watch-run.js` is the skier's brain, the pilot and the
+cameras; they hold the game's own controller. `art/pale-tv.js` is the picture (mountain shadows, a sea of fog, ski
+tracks, powder, ice, aurora, film finish). Normal play loads neither.
