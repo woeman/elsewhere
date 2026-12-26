@@ -44,10 +44,11 @@ export function makeCinema(THREE, renderer, opts = {}) {
       c += (texture2D(t, vUv + px*vec2(-1.,0.)).rgb + texture2D(t, vUv + px*vec2(1.,0.)).rgb + texture2D(t, vUv + px*vec2(0.,1.)).rgb + texture2D(t, vUv + px*vec2(0.,-1.)).rgb) * 2.0;
       c += texture2D(t, vUv + px).rgb + texture2D(t, vUv - px).rgb + texture2D(t, vUv + px*vec2(-1.,1.)).rgb + texture2D(t, vUv + px*vec2(1.,-1.)).rgb;
       gl_FragColor = vec4(c / 16.0 * 0.85, 1.0); }`, { t: { value: null }, px: { value: new THREE.Vector2() } }, { transparent: true, blending: THREE.AdditiveBlending });
-  const mRay = pass(`uniform sampler2D t; uniform vec2 at; uniform float reach; varying vec2 vUv;
+  const mRay = pass(`uniform sampler2D t; uniform vec2 at; uniform float reach, gate; varying vec2 vUv;
     void main(){ vec2 d = (at - vUv) * reach / 14.0; vec2 p = vUv; vec3 c = vec3(0.0); float k = 1.0, n = 0.0;
-      for (int i = 0; i < 14; i++) { c += texture2D(t, p).rgb * k; n += k; k *= 0.93; p += d; }
-      gl_FragColor = vec4(c / n, 1.0); }`, { t: { value: null }, at: { value: new THREE.Vector2() }, reach: { value: 0.8 } });
+      for (int i = 0; i < 14; i++) { c += texture2D(t, p).rgb * k * mix(1.0, smoothstep(0.42, 0.10, length((p - at) * vec2(1.7, 1.0))), gate); n += k; // only light from near the sun: a glint on a car roof throws no beam
+      k *= 0.93; p += d; }
+      gl_FragColor = vec4(c / n, 1.0); }`, { t: { value: null }, at: { value: new THREE.Vector2() }, reach: { value: 0.8 }, gate: { value: 1 } });
   const mOut = pass(`uniform sampler2D t, glow, rays; uniform float exposure, contrast, saturation, warmth, kGlow, kRays, vignette, grain, rush, fringe, flash, time, aspect;
     uniform vec3 shadows, lights, rayTint; varying vec2 vUv;
     float hash(vec2 p){ p = fract(p * vec2(443.897, 441.423)); p += dot(p, p.yx + 19.19); return fract((p.x + p.y) * p.x); }
@@ -122,8 +123,8 @@ export function makeCinema(THREE, renderer, opts = {}) {
     const kRays = look.shafts * near;
     if (kRays > 0.004) {
       mRay.uniforms.at.value.set(v.x * 0.5 + 0.5, v.y * 0.5 + 0.5);
-      mRay.uniforms.t.value = chain[0].texture; mRay.uniforms.reach.value = 0.9; blit(mRay, ray[0]);
-      mRay.uniforms.t.value = ray[0].texture; mRay.uniforms.reach.value = 0.3; blit(mRay, ray[1]);
+      mRay.uniforms.t.value = chain[0].texture; mRay.uniforms.reach.value = 0.9; mRay.uniforms.gate.value = 1; blit(mRay, ray[0]);
+      mRay.uniforms.t.value = ray[0].texture; mRay.uniforms.reach.value = 0.3; mRay.uniforms.gate.value = 0; blit(mRay, ray[1]);
     }
     for (let i = 1; i < chain.length; i++) { mDown.uniforms.t.value = chain[i - 1].texture; mDown.uniforms.px.value.set(1 / chain[i - 1].width, 1 / chain[i - 1].height); blit(mDown, chain[i]); }
     for (let i = chain.length - 1; i > 0; i--) { mUp.uniforms.t.value = chain[i].texture; mUp.uniforms.px.value.set(1 / chain[i].width, 1 / chain[i].height); blit(mUp, chain[i - 1], false); }
