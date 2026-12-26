@@ -11,6 +11,7 @@ import { makeGarage } from './garage.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 
 const $ = id => document.getElementById(id);
+const WATCH = window.Watch || null; // watch me play: ../shared/watch.js and watch-run.js
 const SEASON_LEN = 2400; // metres of driving per season
 
 // ---------------------------------------------------------------------------------------------
@@ -86,8 +87,9 @@ async function boot() {
   console.log('world built in', Math.round(performance.now() - t0), 'ms');
   drawMap($('mapimg'));
   $('loading').classList.add('done');
-  $('title').classList.add('show');
+  if (!WATCH) $('title').classList.add('show');
   mode = 'title';
+  if (WATCH) WATCH.g.ready(); // no title: watch-run.js chooses where to go
   requestAnimationFrame(loop);
   window.__braes = { get car() { return car; }, get mode() { return mode; }, state, world, garage, input, startDrive, enterGarage, sim(seconds, inp) { // test hook: step physics at a fixed 60 Hz without the render loop
       const I = { steer: 0, throttle: 0, brake: 0, handbrake: false, analog: true, ...inp };
@@ -445,9 +447,10 @@ function loop(now) {
   } else if (mode === 'garage' || mode === 'leaving') {
     if (mode === 'garage' && input.pressed('ok')) goDrive();
     garage.update(dt, input);
+    if (WATCH) WATCH.shoot(garage.camera, dt);
     if (driver) { standDriverInGarage(); driver.root.visible = driver.ready && mode === 'garage'; driver.update(dt, { speed: 0 }); }
     sound.update(null, dt, false);
-    renderer.render(garage.scene, garage.camera);
+    if (WATCH) WATCH.g.draw(garage.scene, garage.camera, dt); else renderer.render(garage.scene, garage.camera);
   } else if (mode === 'drive' || mode === 'pause') {
     if (driver && car && driver.root.parent === car.model.driverSeat) {
       const c = CAMS[state.camMode]; driver.root.visible = driver.ready && !c.hood && !c.bumper;
@@ -492,10 +495,10 @@ function loop(now) {
     try { localStorage.setItem('braes.season', JSON.stringify(state.seasonT)); } catch { /* */ }
     car.model.setHeadlights(state.lights ? 1 : 0);
     driveCamera(dt);
+    if (WATCH) WATCH.shoot(camera, dt); // before the weather and the shadows, which follow this camera
     world.update(dt, car.pos, camera);
     sound.update(car, dt, mode === 'drive');
-    hud();
-    renderer.render(scene, camera);
+    if (WATCH) { WATCH.g.draw(scene, camera, dt); } else { hud(); renderer.render(scene, camera); }
   }
   input.endFrame();
   requestAnimationFrame(loop);
@@ -505,5 +508,11 @@ function winterness() { const { A, B, f } = seasonBlend(state.seasonT); return (
 let anyKey = false;
 addEventListener('keydown', () => { anyKey = true; sound.start(); }, { capture: true });
 addEventListener('pointerdown', () => { anyKey = true; sound.start(); });
+
+// Watch me play: hand the run what it needs to see, steer and aim.
+if (WATCH) WATCH.expose({
+  ready() {}, soften() {}, draw: (s, c) => renderer.render(s, c), renderer, scene, camera, state, startDrive, enterGarage, driver, CAMS,
+  get car() { return car; }, get world() { return world; }, get garage() { return garage; }, get mode() { return mode; },
+});
 
 boot().catch(e => { console.error(e); say('Something went wrong building the world: ' + e.message); });

@@ -242,6 +242,7 @@ function buildGrid() {
     const x = -HALF + i * STEP, z = -HALF + j * STEP;
     H[j * (N + 1) + i] = rawHeight(x, z);
   }
+  if (window.Watch) window.Watch.g.soften(H, N); // the watched drive has weathered mountains
   // Danger-sign crests and other road shaping (extra height on the road profile)
   for (const c of CRESTS) {
     const r = roads.find(q => q.id === c.road);
@@ -402,7 +403,7 @@ export function collidersNear(x, z, out) {
 // Rendering: terrain material with season uniforms
 // ---------------------------------------------------------------------------------------------
 const C = (hex) => new THREE.Color(hex);
-const seasonUniforms = {
+export const seasonUniforms = {
   uGrass: { value: C('#000') }, uGrass2: { value: C('#000') }, uMoor: { value: C('#000') }, uHeather: { value: C('#000') },
   uForest: { value: C('#000') }, uRock: { value: C('#000') }, uChalk: { value: C('#000') }, uSand: { value: C('#000') },
   uVerge: { value: C('#000') }, uFlowers: { value: C('#000') }, uFlowerAmt: { value: 0 },
@@ -1076,15 +1077,15 @@ function buildWeather(scene, R) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
   const m = new THREE.ShaderMaterial({
-    uniforms: { uTime: waterUniforms.uTime, uCam: { value: new THREE.Vector3() }, uColor: { value: C('#fff') }, uColor2: { value: C('#fff') }, uFall: { value: 1 }, uSize: { value: 3 }, uAmt: { value: 0 } },
+    uniforms: { uTime: waterUniforms.uTime, uCam: { value: new THREE.Vector3() }, uColor: { value: C('#fff') }, uColor2: { value: C('#fff') }, uFall: { value: 1 }, uSize: { value: 3 }, uAmt: { value: 0 }, uMax: { value: window.Watch ? 15 : 999 }, uPx: window.Watch ? (window.Watch.g.px ||= { value: 1 }) : { value: 1 } },
     transparent: true, depthWrite: false,
-    vertexShader: `attribute float aSeed; uniform float uTime, uFall, uSize, uAmt; uniform vec3 uCam; varying float vS;
+    vertexShader: `attribute float aSeed; uniform float uTime, uFall, uSize, uAmt, uPx, uMax; uniform vec3 uCam; varying float vS;
       void main(){ vec3 p = position; p.y = mod(p.y - uTime*uFall*(0.6+aSeed), 40.0);
         p.x += sin(uTime*(0.7+aSeed) + aSeed*20.0) * 1.5 * (2.0 - uFall);
         p.z += cos(uTime*(0.5+aSeed) + aSeed*13.0) * 1.2 * (2.0 - uFall);
         vec3 w = vec3(uCam.x + mod(p.x - uCam.x + 45.0, 90.0) - 45.0, uCam.y - 12.0 + p.y, uCam.z + mod(p.z - uCam.z + 45.0, 90.0) - 45.0);
         vS = aSeed; vec4 mv = viewMatrix * vec4(w, 1.0); gl_Position = projectionMatrix * mv;
-        gl_PointSize = step(aSeed, uAmt) * uSize * 34.0 / max(-mv.z, 1.0); }`,
+        gl_PointSize = step(aSeed, uAmt) * min(uPx * uSize * 34.0 / max(-mv.z, 1.0), uMax); }`,
     fragmentShader: `uniform vec3 uColor, uColor2; varying float vS; void main(){ vec2 c = gl_PointCoord - 0.5; if (dot(c,c) > 0.25) discard; gl_FragColor = vec4(mix(uColor, uColor2, fract(vS*7.0)), 0.9); }`,
   });
   const pts = new THREE.Points(g, m); pts.frustumCulled = false; scene.add(pts);

@@ -15,7 +15,7 @@ import { makeShip } from './ship.js';
 import {
   U, R, C, toWorld, altitudeOf, upAt, planOf, groundHeight, PAD,
   makeSky, makePlanet, makeSea, makeClouds, makeOzone, makeAurora, makeGiant, makePuffs, makeIslands, makeQuarters,
-  cloudAt, ozoneU,
+  cloudAt, ozoneU, QUARTERS, ISLANDS,
 } from './world.js';
 import { paintCosmos, cosmosReady } from './cosmos.js';
 import { makeSights } from './sights.js';
@@ -260,7 +260,7 @@ function start() {
   if (started) return;
   started = true;
   $('title').classList.add('gone'); document.body.classList.remove('pre');
-  try {
+  if (!(window.Watch && Watch.tv)) try {
     actx = new (window.AudioContext || window.webkitAudioContext)();
     const master = actx.createGain(); master.gain.value = 0.9; master.connect(actx.destination);
     radio = new Radio(actx, master);
@@ -548,7 +548,7 @@ function step(dt) {
   camera.fov = 62 + (9 + (camera.aspect<1.3?7:0))*passView.weight*(1-smooth(relay.distance,235,520)) + S.boost * 8 * (1 - space * 0.5) + Math.min(S.speed, 400) * 0.006;
   camera.updateProjectionMatrix();
 
-  if (WATCH) WATCH.shoot(camera, dt); else if (window.__dbg.shot) window.__dbg.shot(camera);
+  if (WATCH) WATCH.shoot(camera, dt); // the run's own camera, before everything that follows it
 
   // Sky follows the camera; the near-planet discs follow the point under the camera.
   sky.position.copy(camera.position);
@@ -597,6 +597,7 @@ function step(dt) {
   const sunUp = up.dot(sunDir);
   renderer.toneMappingExposure = lerp(0.72, 0.4, smooth(camAlt, 8000, 40000)) * lerp(1, 0.6, smooth(sunUp, 0.1, 0.8) * (1 - space)) * lerp(1, 2.2, smooth(-sunUp, 0.05, 0.4) * (1 - space));
 
+  if (window.Watch && Watch.air) Watch.air(dt, t);
   if (sfx) sfx.update(S.state === 'parked' ? 0 : S.thrust, S.boost, S.speed, density, S.rattle, white, space);
   if (radio) radio.update(dt);
   if (WATCH) return;
@@ -697,7 +698,7 @@ function loop(now) {
   if (frame > 150) pace(now - last);
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (!window.__pause) { step(dt); render(); }
-  if (WATCH && !WATCH.begun && cosmosReady() && sights.ready && frame > 30) WATCH.begin();
+  if (WATCH && !window.WATCH_PLANET && !WATCH.begun && cosmosReady() && sights.ready && frame > 30) WATCH.begin();
   requestAnimationFrame(loop);
 }
 
@@ -720,10 +721,10 @@ window.__dbg = {
 };
 
 // Watch me play: hand the flight over to the run in watch.js.
-if (WATCH) {
+if (WATCH && !window.WATCH_PLANET) {
   started = true; document.body.classList.remove('pre'); document.body.classList.add('photo'); $('title').classList.add('gone');
   WATCH.expose({
-    THREE, S, camera, sights, ship, ART, R, C, PAD, altitudeOf, upAt, toWorld, groundHeight, toPad, cloudAt, relay,
+    THREE, S, camera, sights, ship, envMap, ART, R, C, PAD, altitudeOf, upAt, toWorld, groundHeight, toPad, cloudAt, relay,
     get sunDir() { return sunDir; }, get t() { return t; },
     // Set the scene, in the dark between fades.
     put(pos, dir, upv, speed) {
@@ -736,6 +737,10 @@ if (WATCH) {
     view(mode) { camMode = mode; },
   });
 }
+// Watch me play (watch-run.js): hand over the world, then the run flies it with the virtual controller.
+if (WATCH && window.WATCH_PLANET) WATCH.expose({ THREE, S, U, R, C, ART, PAD, QUARTERS, ISLANDS, scene, camera, renderer, composer, bloom, fx, ship, relay, sky, sea, clouds, puffs, ozone, ozoneU, spray, sunDir, sunLight, hemi, envMap, sunColor, toWorld, altitudeOf, upAt, planOf, groundHeight, cloudAt, padQuat, toPad, start, resize,
+  setTime(i) { timeIdx = i; sunEl = ART.times[i].elev; sunAz = ART.times[i].azim; sunFromAngles(sunEl, sunAz); }, setSun(el, az) { ART.times[timeIdx].elev = sunEl = el; ART.times[timeIdx].azim = sunAz = az; sunFromAngles(el, az); },
+  settle() { camQ.copy(S.q); lastAlt = altitudeOf(S.pos); ozFlash = 0; climbW = 0; S.av.p = S.av.y = S.av.r = 0; sprayLife.fill(0); }, freshEnv() { cubeCam.position.copy(camera.position); cubeCam.update(renderer, skyScene); envMap.needsPMREMUpdate = true; }, get t() { return t; } });
 
 // Keep the flight across a page update.
 const hot = window.claude?.hot;

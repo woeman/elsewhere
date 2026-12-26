@@ -14,7 +14,8 @@ import {
 } from './world.js';
 
 const params = new URLSearchParams(location.search);
-const ART = await import(`./art/${(params.get('art') || 'pale-default').replace(/[^a-z0-9-]/gi, '')}.js`);
+const TV = window.Watch || null;            // watch me play (../shared/watch.js); null in normal play
+const ART = await import(`./art/${(params.get('art') || (TV ? 'pale-tv' : 'pale-default')).replace(/[^a-z0-9-]/gi, '')}.js`);
 
 // ---- Names (Will: rotate between the three) -----------------------------------------
 const NAMES = [
@@ -35,7 +36,9 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(70, 1, 0.3, 1400);
 const atmos = ART.makeAtmosphere(scene);
-const terrain = new Terrain(scene, ART);
+const terrain = new (ART.Terrain || Terrain)(scene, ART);
+if (TV) { camera.far = 5200; if (ART.powder) ART.powder.init(scene); }
+const draw = TV && ART.makeRenderer ? ART.makeRenderer(renderer, scene, camera) : () => renderer.render(scene, camera);
 
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
@@ -83,7 +86,8 @@ const walker = { on: false, t: 0, next: 50 + Math.random() * 40, side: 1 };
 window.__paleWalker = walker;
 function hoarwalker(dt) {
   if (!colossus) return;
-  const focus = S.mode === 'ride' ? rider.pos : saucer.pos;
+  if (TV) TV.shoot(camera, dt);
+  const focus = TV && TV.g.focus ? TV.g.focus : S.mode === 'ride' ? rider.pos : saucer.pos;
   walker.t += dt;
   if (!walker.on && walker.t > walker.next && (S.mode === 'ride' || S.mode === 'ufo')) {
     walker.on = true; walker.t = 0; walker.side = Math.random() < 0.5 ? -1 : 1;
@@ -94,7 +98,7 @@ function hoarwalker(dt) {
   // It keeps pace beside you, about 120 m off, then turns away into the white.
   walker.z += Math.max(6, (S.mode === 'ride' ? rider.vel.z : saucer.vel.z) * 0.92) * dt;
   const { k } = valleyFrame(focus.x, walker.z);
-  const off = 125 + Math.max(0, walker.t - 22) * 14;
+  const off = (walker.off || 125) + Math.max(0, walker.t - 22) * 14;
   const x = valleyX(k, walker.side * off, walker.z);
   colossus.position.set(x, height(x, walker.z) - 2, walker.z);
   colossus.rotation.y = walker.side * -0.3;
@@ -133,6 +137,7 @@ for (let i = 0; i < 110; i++) {
 ava.pts.visible = false;
 
 function emitSpray(p, v, count, spread, up) {
+  if (TV && ART.powder) return ART.powder.burst(p, v, count, spread, up);
   for (let c = 0; c < count; c++) {
     const i = sprayNext; sprayNext = (sprayNext + 1) % 500;
     spray.pos[i * 3] = p.x + (Math.random() - 0.5) * 0.6;
@@ -364,7 +369,8 @@ function ride(dt, inp) {
   placeShadow();
 
   // Spray from carving edges.
-  if (rider.mode === 'ground' && rider.surfaceKind === 'snow' && rider.speed > 4) {
+  if (TV && ART.powder) { ART.powder.ride(rider, dt); if (TV.g.pose) TV.g.pose(riderModel, rider, inp, dt); }
+  else if (rider.mode === 'ground' && rider.surfaceKind === 'snow' && rider.speed > 4) {
     const n = Math.floor(rider.carve * Math.min(1, rider.speed / 15) * 6 + Math.random());
     if (n > 0) emitSpray(rider.pos, rider.vel, n, 3, 2.2);
   }
@@ -544,6 +550,7 @@ function avalanche(dt) {
     award('Outran the avalanche', 2500, 'big'); music.sfx('big');
     S.av = null; ava.pts.visible = false; return;
   }
+  if (TV && ART.powder) return;
   // Draw the powder wall: puffs roll forward and boil upward.
   for (let i = 0; i < ava.puffs.length; i++) {
     const s = avaSeed[i];
@@ -653,6 +660,7 @@ function tick(dt) {
   if (inp.mute) { music.setEnabled(!music.enabled); pop(music.enabled ? 'Music on' : 'Music off'); }
   if (S.mode === 'title' && (inp.skip)) { begin(); return; }
   if (S.paused) { renderer.render(scene, camera); return; }
+  if (TV) dt *= TV.g.slow === undefined ? 1 : TV.g.slow;       // slow motion, for the picture only
   S.t += dt; S.modeT += dt;
   S.hype = Math.max(0, (S.hype || 0) - dt * 0.15);
 
@@ -670,7 +678,8 @@ function tick(dt) {
   terrain.update(focus);
   ART.update(S.t);
   atmos.update(S.t, camera.position, S.flipAngle / Math.PI, music.pulse || 0);
-  updateParticles(dt);
+  if (TV && ART.powder) { ART.powder.avalanche(S.av, S.t, 0, valleyX); ART.powder.step(dt, camera, canvas.height); }
+  else updateParticles(dt);
   updateHud();
   // Music director.
   music.setScene({ mode: S.mode === 'ride' ? 'ride' : S.mode === 'title' ? 'title' : 'ufo', speed: rider.speed, air: rider.mode === 'air' && rider.airTime > 0.35, avalanche: !!S.av, hype: S.hype || 0 });
@@ -680,7 +689,7 @@ function tick(dt) {
     rumble: S.av ? Math.max(0, 1 - (rider.pos.z - S.av.front) / 150) : 0,
     hum: S.mode === 'ufo' || S.mode === 'intro' || S.mode === 'pickup' ? 1 : 0.2,
   });
-  renderer.render(scene, camera);
+  draw(S.t);
 }
 
 function titleCam(dt) {
@@ -743,4 +752,16 @@ window.__paleRender = () => renderer.render(scene, camera);
 addEventListener('wander:leaving', () => music.setEnabled(false));
 
 setText(hud.place, nameNow().title);
+if (TV) {
+  // The run (watch-run.js) starts here instead of the title screen.
+  snow.pts.visible = spray.pts.visible = false; ava.pts.visible = false; ava.pts.removeFromParent();
+  $('title').hidden = true;
+  TV.expose({
+    THREE, S, ART, rider, riderModel, saucer, saucerModel, quarters, terrain, camera, scene, renderer, atmos, walker, Q, pad: { padTop, door, parked },
+    setMode, begin, flipSign,
+    gear(k) { chosenGear = k; rider.setGear(k); riderModel.userData.setGear(k); },
+  });
+  (window.__watchReady || (window.__watchReady = {})).go = true;
+  dispatchEvent(new Event('pale:ready'));
+}
 requestAnimationFrame(frame);

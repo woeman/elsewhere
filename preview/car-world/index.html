@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Watch me play (?watch=1). Without ?watch it does nothing. -->
+<script src="../shared/watch.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A hoon on the Braes</title>
 <meta name="claude:search" content="A playable open-world driving prototype for the Elsewhere game: pick a car from a four-bay garage by the water, drive out through a portal and roam Highland roads, a loch with a castle, and white chalk sea cliffs while the seasons turn as you drive. Controller-first, with speed traps, danger-sign jumps and drift zones, in the spirit of a festival-style open-world racer.">
@@ -153,6 +155,7 @@ body[data-mode=pause] #pause{display:grid}
 
 <div id="flash"></div>
 <script type="module" src="./main.js"></script>
+<script type="module" src="./watch-run.js"></script>
 <!-- Wander launcher back key (M, or hold Start). Lives in preview/wander/ once the launcher branch is merged. -->
 <script src="../wander/wander-return.js"></script>
 </body>

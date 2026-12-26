@@ -3,7 +3,7 @@
    physics. The film crew (the shots) only ever moves the camera. */
 (function () {
   'use strict';
-  var W = window.Watch; if (!W) return;
+  var W = window.Watch; if (!W || window.WATCH_PLANET) return;
   var G = W.g, B = W.B, K = 1000, T, v = [], tmpQ, up, fwd, loc, aim, camP, camL, camF, X, Y, Z;
   W.css('.hud,#radio,#meter,#title,#help,#helpkey,#hint,#bearing,#listen,#cap{display:none!important}');
   function kit() {

@@ -268,7 +268,7 @@ function demoCommand(){
 }
 function update(now){
  requestAnimationFrame(update);if(!last)last=now;
- let dt=Math.min(.18,Math.max(0,(now-last)/1000));last=now;
+ let dt=Math.min(.18,Math.max(0,(now-last)/1000));last=now;const shown=dt;if(film)dt*=film.rate;
  const a=axes();
  if(started&&!paused&&!frozen){
    acc+=dt;
@@ -277,6 +277,7 @@ function update(now){
      const flick=C.sampleStick(g,a.rx,a.ry,s.time,t);
      const cmd=demo?demoCommand():{...a,pop:queued||flick,reset,marker};
      queued='';reset=false;marker=false;C.tick(s,cmd,park,t);
+     if(film)film.tick(s,g,a);
    }
  }else{acc=0;}
  if(s.eventId!==seed){seed=s.eventId;playSound(s.fx);if(s.fx!=='Push')$('#cue').textContent=s.fx;}
@@ -287,7 +288,14 @@ function update(now){
  const speed=s.v.toFixed(1)+' m/s';if($('#speed').textContent!==speed)$('#speed').textContent=speed;
  if($('#line').textContent!==lineText)$('#line').textContent=lineText;
  const input=demo?(demo.done?'DEMO DONE':'DEMO'):(usePad?'GAMEPAD':'KEYBOARD');if($('#inputDevice').textContent!==input)$('#inputDevice').textContent=input;
- paint();
+ if(film)film.paint(shown);else if(!window.Watch)paint();
 }
 requestAnimationFrame(update);
+// Watch me play (?watch): the run hands over a film to draw instead, and may set him down somewhere.
+let film=null;
+if(window.Watch){
+ Watch.css('main>:not(canvas){display:none!important}#view{visibility:hidden}');
+ Watch.expose({get s(){return s},get park(){return park},get tuning(){return t},set film(f){film=f;},
+  place(o){start();panel.hidden=true;frozen=false;s=C.newSession(park);Object.assign(s,o);s.y=C.surface(park,s.x,s.z);s.mark={x:s.x,z:s.z,yaw:s.yaw};g=C.gesture();queued='';acc=0;prior=[];}});
+}
 })();
