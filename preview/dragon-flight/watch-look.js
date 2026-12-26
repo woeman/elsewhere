@@ -51,7 +51,7 @@ export function dress(g) {
   // ------------------------------------------------- the weather from above: a map round the camera
   const MAP = 1024, SPAN = 26000, NT = 49;
   const small = o => Object.assign({ depthBuffer: false, stencilBuffer: false, generateMipmaps: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter }, o);
-  const mapRT = new T.WebGLRenderTarget(MAP, MAP, small({}));
+  const mapRT = new T.WebGLRenderTarget(MAP, MAP, small({ type: T.HalfFloatType })); // (eight bits would show as contour lines on the cloud tops)
   const quadCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), quadGeo = new T.PlaneGeometry(2, 2);
   const quadScene = new T.Scene(), quad = new T.Mesh(quadGeo); quad.frustumCulled = false; quadScene.add(quad);
   const VS = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }';
@@ -101,7 +101,7 @@ export function dress(g) {
     float shape(vec3 p){ // how much cloud there could be here, before the noise eats into it
       vec2 d=p.xz-uCam.xz; float y=p.y+dot(d,d)/(2.*uR); hgt=y;
       vec2 lean=vec2(sin(y*.0041+p.x*.0011),cos(y*.0036+p.z*.0013))*smoothstep(480.,900.,y)*85.; wx=texture2D(uMap,(p.xz+lean-uMid)/${SPAN.toFixed(1)}+.5);
-      float top=mix(368.,505.,wx.r), h=(y-292.)/(top-292.);
+      float top=mix(368.,505.,wx.r); if(y<640.&&y>250.) top+=(vol(vec3(p.x+uTime*1.2,240.,p.z)/1750.).x-.45)*190.*smoothstep(.3,.8,wx.r); float h=(y-292.)/max(top-292.,40.);
       float s=smoothstep(.1,.62,wx.r)*smoothstep(0.,.16,h)*(1.-smoothstep(.5,1.,h))*1.12;
       float H=wx.b*2600., t=(y-330.)/max(H,1.), rr=wx.g*2.;
       if(rr<1.9&&t>0.&&t<1.06){ float q=1.-rr/prof(t,wx.b); s=max(s,smoothstep(0.,.62,q)*smoothstep(0.,.05,t)*(1.-smoothstep(.93,1.06,t))*1.18); }
@@ -178,7 +178,7 @@ export function dress(g) {
   }
 
   // -------------------------------------------------------------------------------------- sizes
-  let sizeKey = '';
+  let sizeKey = '', beat = 0;
   function sizes() {
     const w = Math.max(2, renderer.domElement.width), h = Math.max(2, renderer.domElement.height), key = w + 'x' + h + 'x' + look.cloudScale; if (key === sizeKey) return; sizeKey = key;
     for (const t of [depthRT, cloudRT, shaftRT]) if (t) t.dispose();
@@ -233,7 +233,7 @@ export function dress(g) {
     vec2 g=vec2(0.); float H=0.,k; ${WAVES.map(w => `k=exp(-dist*${w.f}*.011/sqrt(graze)); { float ph=dot(p,${w.d})*${w.f}+uTime*${w.s}; g+=${w.d}*cos(ph)*${w.a}*${w.f}*k*1.35; H+=sin(ph)*${w.a}*k; }`).join('\n    ')}
     // wind ripples: small broken noise, fading out before it can shimmer
     float r1=exp(-dist/150.), r2=exp(-dist/900.); vec2 q=p0*.62+vec2(uTime*.5,uTime*.36), qq=p0*.115-vec2(uTime*.22,uTime*-.16);
-    float a0=vnoise(q); g+=vec2(vnoise(q+vec2(.35,0.))-a0,vnoise(q+vec2(0.,.35))-a0)*.36*r1; float b0=fbm(qq); g+=vec2(fbm(qq+vec2(.3,0.))-b0,fbm(qq+vec2(0.,.3))-b0)*.62*r2;
+    float a0=vnoise(q); g+=vec2(vnoise(q+vec2(.35,0.))-a0,vnoise(q+vec2(0.,.35))-a0)*.55*r1; { float r0=exp(-dist/55.); vec2 q0=p0*1.9-vec2(uTime*.9,uTime*-.7); float c0=vnoise(q0)+.5*vnoise(q0*2.3+7.); g+=vec2(vnoise(q0+vec2(.3,0.))+.5*vnoise(q0*2.3+vec2(7.69,7.))-c0,vnoise(q0+vec2(0.,.3))+.5*vnoise(q0*2.3+vec2(7.,7.69))-c0)*.42*r0; } float b0=fbm(qq); g+=vec2(fbm(qq+vec2(.3,0.))-b0,fbm(qq+vec2(0.,.3))-b0)*.62*r2;
     // cat's-paws: slow patches of ruffled and smooth water you can see from high up
     float gust=fbm(p0/310.+uTime*.006); 
     vec3 n=normalize(vec3(-g.x,1.,-g.y));
@@ -335,6 +335,7 @@ export function dress(g) {
     joinMat.uniforms.uShaftK.value = 0.27; lastMat.uniforms.uT.value = (time * 60) % 997;
     if (look.skip) return;
     depthPass(); pass(cloudMat, cloudRT); pass(shaftMat, shaftRT);
+    renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = shadowNear < 100 || ++beat % 2 === 0 || !!Watch.redraw; // the whole isle's shadows every other frame
   };
   return look;
 }

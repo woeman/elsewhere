@@ -16,15 +16,14 @@ if (window.Watch) {
   // and a fourth, for the lanterns: the last of the dusk, with the stars out
   g.ART.lights.lantern = { ...g.ART.lights.dusk, label: 'lantern night', sunElev: 1.2, sunPower: 1.25, sun: '#ff8f66', zen0: '#0e1338', hor0: '#8a5068', glow: '#d8603c', cloudLit: '#c98a86', cloudShade: '#343460', cloudUnder: '#2c2c50', cloudGrey: '#5a5672', deep: '#0c1c3a', overcast: 0.45, stars: 0.75 };
   g.setQuality('high');
-  const phone = min(innerWidth, innerHeight) < 500;
-  g.renderer.setPixelRatio(min(devicePixelRatio || 1, phone ? 1.5 : sqrt(3.4e6 / (innerWidth * innerHeight)), 2)); g.composer.setPixelRatio(g.renderer.getPixelRatio()); g.composer.setSize(innerWidth, innerHeight); g.renderer.setSize(innerWidth, innerHeight, false);
-  addEventListener('resize', () => { const p = min(devicePixelRatio || 1, phone ? 1.5 : sqrt(3.4e6 / (innerWidth * innerHeight)), 2); g.renderer.setPixelRatio(p); g.renderer.setSize(innerWidth, innerHeight, false); g.composer.setPixelRatio(p); g.composer.setSize(innerWidth, innerHeight); });
+  let lean = 1; const phone = min(innerWidth, innerHeight) < 500, size = () => { const p = lean * min(devicePixelRatio || 1, phone ? 1.5 : sqrt(3.4e6 / (innerWidth * innerHeight)), 2); g.renderer.setPixelRatio(p); g.renderer.setSize(innerWidth, innerHeight, false); g.composer.setPixelRatio(p); g.composer.setSize(innerWidth, innerHeight); };
+  size(); addEventListener('resize', size);
   const look = dress(g), life = grow(g, look), isle = raise(g, look);
   look.extra = isle.step; if (phone) look.cloudScale = 0.4;
 
   // Keep it smooth: if this machine can't draw the clouds in time, draw them smaller.
   let slow = 0, fast = 0, prev = 0;
-  const steady = () => { const n = Date.now(), d = n - prev; prev = n; if (d > 400 || W.redraw !== undefined) return; if (d > 27) slow++; else slow = max(0, slow - 0.5); if (slow > 45 && look.cloudScale > 0.24) { look.cloudScale -= 0.08; look.resize(); slow = 0; } };
+  const steady = () => { const n = Date.now(), d = n - prev; prev = n; if (d > 400 || W.redraw !== undefined) return; if (d > (look.cloudScale > 0.34 ? 21 : 27)) slow++; else slow = max(0, slow - 0.5); if (slow > 45) { slow = 0; if (look.cloudScale > 0.24) { look.cloudScale -= 0.08; look.resize(); } else if (lean > 0.6) { lean -= 0.18; size(); } } };
 
   // ------------------------------------------------------------------ the pilot
   const pilot = { path: null, at: 0, speed: 30, ease: 0.55, lead: 1.5, flap: 0, tuck: 0, lx: 0, ly: 0, target: new V(), vigour: 0.6, aim: null, bank: 0.75 };
