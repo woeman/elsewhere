@@ -146,7 +146,7 @@ function pace(ms) {
   if (easeOff.before) { if (avg > easeOff.before * 0.94) { easeOff.k /= 0.84; easeOff.done = true; easeOff.before = 0; setPR(); return; } easeOff.before = 0; }
   if (avg > 23 && easeOff.k > 0.55) { easeOff.before = avg; easeOff.k *= 0.84; setPR(); }
 }
-function setPR() { renderer.setPixelRatio(pr0 * easeOff.k); composer.setPixelRatio(pr0 * easeOff.k); resize(); }
+function setPR() { renderer.setPixelRatio(pr0 * easeOff.k); composer.setPixelRatio(pr0 * easeOff.k); sights.ease(easeOff.k); resize(); }
 
 function resize() {
   const w = innerWidth, h = innerHeight;

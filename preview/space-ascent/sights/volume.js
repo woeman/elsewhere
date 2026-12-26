@@ -91,6 +91,7 @@ function material(kind) {
   }));
 }
 
+const RAYS = 240000;
 export function makeVolumes(scene) {
   const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false });
   const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
@@ -102,12 +103,14 @@ export function makeVolumes(scene) {
   show.frustumCulled = false; show.renderOrder = -80; show.visible = false; scene.add(show);
   const list = [], size = new THREE.Vector2(), v = V(), UNIT = 10 * KM; let best = null;
   return {
-    list,
+    list, ease: 1,
     add(kind, at, o) { const s = { kind, volume: true, group: null, at, mat: material(kind), light: o.light, power: o.power, name: o.name, reach: o.reach, core: o.core, solids: [], update: o.update || (() => {}), q: o.q || new THREE.Quaternion() }; s.iq = s.q.clone().invert(); list.push(s); return s; },
     pick(s) { best = s; show.visible = !!s; },
     paint(renderer, camera) {
       if (!best) return;
-      renderer.getDrawingBufferSize(size); const w = Math.max(2, Math.round(size.x * 0.5)), h = Math.max(2, Math.round(size.y * 0.5)); if (rt.width !== w || rt.height !== h) rt.setSize(w, h); show.material.uniforms.px.value.set(1 / w, 1 / h);
+      renderer.getDrawingBufferSize(size);
+      // Half size, but never more than a budget of rays: on a big or sharp screen this gas is by far the dearest thing drawn, and soft enough not to show it.
+      const f = Math.min(0.5, Math.sqrt(RAYS / (size.x * size.y)) * this.ease), w = Math.max(2, Math.round(size.x * f)), h = Math.max(2, Math.round(size.y * f)); if (rt.width !== w || rt.height !== h) rt.setSize(w, h); show.material.uniforms.px.value.set(1 / w, 1 / h);
       const u = best.mat.uniforms; u.uRo.value.copy(camera.position).sub(best.at).multiplyScalar(1 / UNIT).applyQuaternion(best.iq);
       camera.matrixWorld.extractBasis(u.uX.value, u.uY.value, u.uZ.value); for (const k of ['uX', 'uY', 'uZ']) u[k].value.applyQuaternion(best.iq);
       u.uTan.value.set(Math.tan(camera.fov * Math.PI / 360) * camera.aspect, Math.tan(camera.fov * Math.PI / 360));

@@ -133,6 +133,7 @@ export function makeSights(scene, renderer, camera, hooks = {}) {
       dustM.uniforms.uCam.value.set(cam.x / 900 % 1, cam.y / 900 % 1, cam.z / 900 % 1); dustM.uniforms.uVel.value.copy(ship.vel); dustM.uniforms.uTint.value.copy(tint); dustM.uniforms.uK.value = k * Math.min(1, ship.vel.length() / 500) * 0.3; dust.visible = k > 0.01 && ship.vel.length() > 30;
     },
     paint() { vols.paint(renderer, camera); },
+    ease(k) { vols.ease = k; },
   };
   return S;
 }
