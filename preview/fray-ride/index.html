@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Watch me play (?watch=1). Without ?watch it does nothing. -->
+<script src="../shared/watch.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A ride on the Fray</title>
 <meta name="claude:search" content="A playable 3D prototype for the Elsewhere game: a warlock rides a horse through vast battles in highland glens, autumn woods, golden steppe and a torchlit mountain pass. Ride around and enjoy the scenery, or meddle with fireballs, lightning, wind and a blessing that turns the tide. Controller first, keyboard with I J K L camera, no mouse needed.">
@@ -94,6 +96,7 @@ body.photo .hud,body.photo #toasts,body.titling .hud{display:none}
 <script src="commuter.js"></script>
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 <script type="module" src="./main.js"></script>
+<script type="module" src="./watch-run.js"></script>
 <!-- Wander launcher back key (M, or hold Start). Lives on the launcher branch in preview/wander/. -->
 <script src="../wander/wander-return.js"></script>
 </body>
