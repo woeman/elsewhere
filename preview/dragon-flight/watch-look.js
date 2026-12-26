@@ -139,7 +139,7 @@ export function dress(g) {
             C+=Tr*al*L; Tr*=1.-al; ds*=mix(1.,.72,d);
           } else if(s<=.02){ // clear air: a longer stride, as far as is safe
             float up=hgt>520.?(hgt-520.)/max(-rd.y,.04)*.7:0.; float side=(wx.g*2.-1.5)*210.; ds=max(ds*1.5,min(up,side)); }
-          t+=ds;
+          t+=ds*(.72+.56*fract(j+float(i)*.618034)); // uneven strides, or every ray lands on the same shelf and the tops show contour lines
         }
       }
       gl_FragColor=vec4(C,Tr);
