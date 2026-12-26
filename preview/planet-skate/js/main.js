@@ -5,6 +5,7 @@
    ===================================================================== */
 (function () {
   'use strict';
+  if (window.Watch) return;   // "watch me play" has its own loop: watch-run.js
   const V3 = THREE.Vector3;
   const W = window.SkateWorld, A = window.SkateArt, SK = window.SkateSkater, IN = window.SkateInput, SND = window.SkateSound, TH = window.SKATE_THEME;
   const $ = (id) => document.getElementById(id);

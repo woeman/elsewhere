@@ -160,6 +160,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#010005;color:var(--in
 </div>
 <div id="fade"></div>
 
+<!-- "Watch me play": does nothing unless the address has ?watch (see ../shared/watch.js) -->
+<script src="../shared/watch.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <!-- GLTFLoader from the same three.js release (r128, MIT), and The Commuter, Elsewhere's warlock
      (shared with every world: ../shared/commuter.js). -->
@@ -173,6 +175,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#010005;color:var(--in
 <script src="js/skate.js"></script>
 <script src="js/vesper.js"></script>
 <script src="js/main.js"></script>
+<script type="module" src="watch-run.js"></script>
 <!-- Wander launcher back key (M / hold Start). Lives in preview/wander/ on the launcher branch. -->
 <script src="../wander/wander-return.js"></script>
 </body>

@@ -42,9 +42,11 @@ export class World {
   update(px, pz, t) {
     const cx = Math.floor(px / CHUNK), cz = Math.floor(pz / CHUNK);
     const want = new Set();
+    let made = 0;
     for (let i = -KEEP; i <= KEEP; i++) for (let j = -KEEP; j <= KEEP; j++) {
       const k = (cx + i) + ',' + (cz + j);
       want.add(k);
+      if (!this.chunks.has(k) && window.Watch && this.chunks.size > 12 && made++ > 0) continue;   // on the TV: one a frame, so nothing stutters
       if (!this.chunks.has(k)) this.chunks.set(k, this.make(cx + i, cz + j));
     }
     for (const [k, c] of this.chunks) if (!want.has(k)) { this.drop(c); this.chunks.delete(k); }
@@ -135,11 +137,12 @@ export class World {
   island(lit, glow, x, z, rad, r) {
     const I = ART.isles;
     const height = rad * (0.35 + r() * 0.55);
-    const geo = new THREE.IcosahedronGeometry(1, rad > 20 ? 3 : 2);
+    const geo = new THREE.IcosahedronGeometry(1, window.Watch ? (rad > 20 ? 13 : 8) : rad > 20 ? 3 : 2);
     const p = geo.attributes.position, seed = Math.floor(r() * 1000);
     for (let i = 0; i < p.count; i++) {
       let vx = p.getX(i), vy = p.getY(i), vz = p.getZ(i);
       const n = 0.72 + 0.5 * hashDir(vx, vy, vz, seed);
+      if (window.Watch) { vy = crag(vx, vy, vz, seed, rad); }
       const top = vy > 0 ? Math.pow(vy, 0.8) : vy * 0.25;
       p.setXYZ(i, x + vx * rad * n, top * height * n - 2.5, z + vz * rad * n);
     }
@@ -224,6 +227,15 @@ function bottleMesh() {
   g.children[0].rotation.z = 1.25;
   const s = glowSprite(B.glow, 4.5, 0.7); g.add(s);
   return g;
+}
+
+// Cliffs and gullies for the big screen: only the height changes, so the rock you can hit is the same.
+function crag(x, y, z, seed, rad) {
+  if (y <= 0) return y;
+  const q = (f, o) => 1 - Math.abs(Math.sin(x * f + o + 1.7 * Math.sin(z * f * 0.8 + o * 2)) * Math.cos(z * f * 1.1 - o + 1.3 * Math.sin(x * f * 0.7)));
+  const r = q(3.2, seed) * 0.55 + q(7.1, seed * 1.3) * 0.3 + q(15, seed * 0.7) * 0.15;
+  const s = y * (0.62 + 0.62 * r * r), step = 0.16, t = s / step, k = Math.floor(t), u = t - k;
+  return (k + u * u * (3 - 2 * u)) * step * 0.6 + s * 0.4;
 }
 
 function hashDir(x, y, z, seed) {

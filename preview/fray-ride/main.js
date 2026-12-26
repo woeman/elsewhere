@@ -13,6 +13,7 @@ import { angDiff, clamp, lerp, smooth } from './noise.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
+const WATCH = window.Watch || null; // watch me play: ../shared/watch.js and watch-run.js
 
 // ------------------------------------------------------------------ renderer
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: params.has('test') });
@@ -91,7 +92,7 @@ const GAIT_SPEED = [0, 1.9, 4.3, 8.2, 13.5, 18.5];
 
 // ------------------------------------------------------------------ state
 let place = null, field = null, world = null, army = null, crowd = null, fx = null, portal = null, look = null;
-let mode = 'title', time = 0, quality = Number(params.get('q')) || 1.3, portalArmed = false, travelling = false;
+let mode = 'title', time = 0, quality = Number(params.get('q')) || (WATCH && innerWidth > 1000 ? 2 : 1.3), portalArmed = false, travelling = false;
 const FOLLOW_RAMP = 0.3; // Seconds to restore automatic camera follow after lateral steering.
 let followElapsed = FOLLOW_RAMP;
 let camYaw = 0, camPitch = 0.2, camIdle = 0, camShake = 0, cinematic = 0, photo = null;
@@ -108,14 +109,19 @@ function loadChronicle() { try { return JSON.parse(localStorage.getItem('fray-ch
 function saveChronicle() { try { localStorage.setItem('fray-chronicle', JSON.stringify(chronicle.slice(-30))); } catch (e) { /* private mode */ } }
 
 // ------------------------------------------------------------------ places
+// A watched ride changes places for hours: let go of every picture the old place used (shared ones load again when next seen).
+function clearPictures(root) {
+  root?.traverse((o) => { for (const m of [o.material].flat()) if (m) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); for (const u of Object.values(m.uniforms || {})) if (u?.value?.isTexture) u.value.dispose(); } });
+}
 async function loadPlace(id) {
   travelling = true;
   $('fade').classList.add('on'); $('loading').textContent = id === 'home' ? 'Riding home…' : `Riding to ${FIELDS[id].place}…`;
-  await new Promise((r) => setTimeout(r, 650));
+  if (!WATCH) await new Promise((r) => setTimeout(r, 650)); // a watched ride travels behind its own fade
   closeVisit();
-  if (world) world.dispose(); if (crowd) crowd.dispose(); if (fx) fx.dispose(); if (portal) scene.remove(portal.group);
+  if (WATCH) [world?.root, crowd?.root, fx?.root, portal?.group].forEach(clearPictures);
+  if (world) world.dispose(); if (crowd) crowd.dispose(); if (fx) fx.dispose(); if (portal) { scene.remove(portal.group); portal.group.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); }
   army = null; crowd = null;
-  place = id; look = LOOKS[id]; field = makeField(id, quality);
+  place = id; look = LOOKS[id]; field = makeField(id, WATCH ? WATCH.g.men(id) : quality); if (WATCH) WATCH.g.muster(field);
   scene.fog.color.set(look.fog.color); scene.fog.density = look.fog.density;
   hemi.color.set(look.light.sky); hemi.groundColor.set(look.light.ground); hemi.intensity = look.light.hemiI;
   sun.color.set(look.light.sun); sun.intensity = look.light.sunI;
@@ -123,7 +129,7 @@ async function loadPlace(id) {
   world = new World(scene, field, look, Math.min(1.2, quality));
   fx = new Effects(scene);
   if (field.hosts) {
-    const max = Math.round(5200 * Math.max(0.6, quality));
+    const max = field.maxMen || Math.round(5200 * Math.max(0.6, quality));
     army = new Army(field, max, { groundY: world.groundY, onEvent, onRegiment: () => {} });
     army.warmup(field.warmup || 15);
     crowd = new Crowd(renderer, scene, army, LIVERIES[id], look);
@@ -226,7 +232,7 @@ function ride(dt) {
   // portal
   const pd = Math.hypot(P.pos.x - portal.group.position.x, P.pos.z - portal.group.position.z);
   if (pd > 16) portalArmed = true;
-  if (portalArmed && pd < 3.4 && !travelling) { portalArmed = false; openMenu('travel'); audio.sfx?.portal(); }
+  if (portalArmed && pd < 3.4 && !travelling) { portalArmed = false; if (WATCH) WATCH.g.throughPortal(); else openMenu('travel'); audio.sfx?.portal(); }
   // dust & splashes
   if (!P.air && P.speed > 4 && Math.random() < P.speed * dt * 0.8) {
     const back = new THREE.Vector3(P.pos.x - fx * 1.2, P.pos.y, P.pos.z - fz * 1.2);
@@ -339,7 +345,7 @@ function computeAim() {
   aim.set(ax, world.groundY(ax, az), az);
   if (field.wall && Math.abs(az - field.wall.z) < field.wall.thick / 2 && ax > field.wall.x0 && ax < field.wall.x1) aim.y = field.wall.top;
   fx.aim.position.set(aim.x, aim.y + 0.25, aim.z); fx.aim.scale.setScalar(aimReg ? 6 + Math.sin(time * 6) * 0.4 : 4);
-  fx.aim.visible = mode === 'ride' && cinematic < 18;
+  fx.aim.visible = mode === 'ride' && cinematic < 18 && !WATCH;
 }
 function handPos() { const p = new THREE.Vector3(); rider.hand.getWorldPosition(p); return p; }
 function credit(hit) { if (visit) { visit.felled[0] += hit[0]; visit.felled[1] += hit[1]; } }
@@ -475,7 +481,7 @@ function startAudio() {
 // ------------------------------------------------------------------ main loop
 let last = performance.now(), slowT = 0, fightT = 0;
 function frame(now) {
-  const dt = params.has('fixed') ? 1 / 30 : Math.min(0.05, (now - last) / 1000); last = now;
+  const dt = params.has('fixed') ? 1 / 30 : Math.min(0.05, (now - last) / 1000) * (WATCH?.g.slow || 1); last = now;
   fpsAvg = lerp(fpsAvg, dt, 0.05);
   time += dt; volleyT -= dt;
   readInput();
@@ -512,6 +518,7 @@ function frame(now) {
       }
     } else if (!army) audio.music.setIntensity(0);
     if (mode !== 'photo') animateHorse(dt);
+    if (WATCH) WATCH.shoot(camera, dt); // before the crowd and the grass, which draw for this camera
     for (let i = burning.length - 1; i >= 0; i--) { const b = burning[i]; b.t -= dt; if (Math.random() < 0.6) fx.fireSmoke(b.p); if (b.t <= 0) burning.splice(i, 1); }
     world.update(dt, camera, time, P.pos);
     const sky = world.sky.material.uniforms.uFlash; sky.value = Math.max(0, sky.value - dt * 3);
@@ -528,7 +535,7 @@ function frame(now) {
     if (fpsAvg > 1 / 38) slowT += dt; else slowT = Math.max(0, slowT - dt);
     if (slowT > 3 && pixelRatio > 0.75) { pixelRatio = Math.max(0.75, pixelRatio - 0.25); renderer.setPixelRatio(pixelRatio); slowT = 0; }
   }
-  renderer.render(scene, camera);
+  if (WATCH) WATCH.g.draw(renderer, scene, camera, dt); else renderer.render(scene, camera);
   if (window.__testHook) window.__testHook({ time, P, army, crowd, place, mode, input });
   requestAnimationFrame(frame);
 }
@@ -540,6 +547,7 @@ $('tagline').textContent = NAMES.tagline;
 $('titleStart').addEventListener('click', () => { startAudio(); openMenu('title'); });
 (async () => {
   place = null;
+  if (WATCH) { requestAnimationFrame(frame); return; } // no title: watch-run.js chooses where to go
   const fieldPreview = makeField('ford', 0.4); look = LOOKS.ford;
   scene.fog.color.set(look.fog.color); scene.fog.density = look.fog.density; hemi.color.set(look.light.sky); hemi.groundColor.set(look.light.ground); hemi.intensity = look.light.hemiI; sun.color.set(look.light.sun); sun.intensity = look.light.sunI;
   const w = new World(scene, fieldPreview, look, 0.5);
@@ -554,3 +562,10 @@ const _load = loadPlace;
 // remove the title backdrop when the first place loads
 loadPlace = async function (id) { if (titleWorld) { titleWorld.dispose(); titleWorld = null; } return _load(id); };
 window.__fray = { go: (id) => go(id), get army() { return army; }, P, get place() { return place; }, get fx() { return fx; }, look(y, p) { camYaw = y; if (p != null) camPitch = p; }, get crowd() { return crowd; }, camera, renderer };
+
+// Watch me play: hand the run the things it needs to see and aim.
+if (WATCH) WATCH.expose({
+  THREE, scene, camera, renderer, P, sun, hemi, horse, rider, load: (id) => loadPlace(id), throughPortal() {}, shape() {}, muster() {}, men: () => quality, soldier: null, draw: (r, s, c) => r.render(s, c),
+  get place() { return place; }, get field() { return field; }, get world() { return world; }, get army() { return army; }, get crowd() { return crowd; },
+  get fx() { return fx; }, get portal() { return portal; }, get look() { return look; }, get camYaw() { return camYaw; }, set camYaw(v) { camYaw = v; }, set camPitch(v) { camPitch = v; },
+});

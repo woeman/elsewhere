@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* Watch me play (?watch=1) has its own copy of the world in film/. Without ?watch this does nothing. */
+if (!/^(0|null)$/.test(new URLSearchParams(location.search).get('watch'))) location.replace('film/index.html' + location.search + location.hash);</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A burn through the Veil</title>
 <meta name="claude:search" content="A playable 3D space flight: lift a rusty courier spaceship off a launch pad on an island at golden hour, skim the sea and the clouds, or climb through the cloud deck and the glowing ozone layer to orbit, and look back at the whole planet with its sunlit sea, storms, city lights, auroras, nebulas and a ringed giant. Controller or keyboard. Includes a crackly cockpit radio with tunable lo-fi stations.">

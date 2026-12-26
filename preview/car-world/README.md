@@ -94,3 +94,16 @@ code like the Pale and the Orrery (runtime scene "Braes"):
 Unity is left-handed, so the same numbers draw the world mirrored; only input-to-rotation signs flip, so
 nothing is inverted (A / stick left turns left, L looks right, I looks up). Compile-checked with
 tools/unity-typecheck; not yet run in the editor, so the shaders and look are untested.
+
+## Watch me play
+
+`index.html?watch=1` drives itself. `&style=hoon` (4½ minutes, drifts and jumps), `&style=sunday` (3½ minutes, slow roads) or `&style=grand` (17 minutes, fourteen chapters); `&chapter=2` plays one chapter alone. The driver uses the real controls and physics with a drift set-up on the car (more steering lock, tyres that let go more gently). None of it loads in normal play.
+
+- `watch-runs.js`: what gets driven. Add a chapter here.
+- `watch-run.js`: the driver and the cameras.
+- `watch-show.js`, `watch-trees.js`, `watch-glass.js`: light, weather, smoke, trees, and the mirror on the loch.
+
+A second set of drives lives in `watch-drive.js`, with its own picture in `watch-look.js`: `&style=long` (A Sunday drive: garage, moor,
+pass, loch and castle, evening moor, forest stage, ice, snow, white cliffs, after dark), `sideways`, `cruise` or `flatout`. It has
+painted rally and sports cars, the Commuter at the wheel, leafy trees, grass and flowers along the roads and weathered mountains.
+`index.html` picks the set from the style (`Watch.ride`); with no style, either can come up.

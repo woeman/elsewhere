@@ -89,3 +89,17 @@ X +4..+20, Z -26..-6, with the Hoofstone at about X +12, Z -30 facing landward, 
 - `FrayTrip`: runtime scene "Fray", the Wander card `horse`, and the Hoofstone on Haven Isle (stones at half size at about X +12, Z -30, a timber stable and a paddock with Brannoch grazing). E / X by the stones opens the battle list.
 - Mirroring: the world keeps the web's numbers and draws mirrored; only the input signs flip, so nothing is inverted (A left, L looks right, I looks up). M and holding Start stay Wander's back key; tap Start or Enter for the menu.
 - Compile-checked only (tools/unity-typecheck). Not yet run in the Unity editor: shaders, frame rate and the look are untested.
+
+## Watch me play (`?watch=1`)
+The rides in `watch-run.js` play themselves through a virtual controller (see `../shared/watch.js`), using the game's own riding,
+jumping and spells. `&style=` `long` (The long ride: two chapters on each of the four battlefields, in and out through the
+Hoofstone), `magic` (Storm on horseback), `calm` (Far from the noise) or `hosts` (the armies themselves); `&chapter=n` plays one part.
+`watch-look.js` is the richer picture used only there: a proper Brannoch with mane, tail and tack, the Commuter in the saddle, armoured
+soldiers, leafy trees and firs, long grass and heather, camps, weathered mountains, new skies (northern lights over the pass),
+river water, wet ground, soft shadows under the far ranks, bloom and sun shafts. The hosts are larger too. Ordinary play is unchanged.
+
+The big battles are further styles of the same run: `saga` (The long day: sixteen chapters, about sixteen minutes, one day and
+night of war from sunrise charge to breakfast), `charge` (massed charges at the ford, the wood, the wagons and the wall),
+`meddle` (the warlock joins in) and `stroll` (the warlock reads the paper through all of it). `watch-battle-runs.js` holds the
+chapters, `watch-battles.js` the riding, orders and cameras, `watch-weather.js` the changing sky, storms, snow, smoke and
+lightning, `watch-hosts.js` the soldiers and horses. `main.js` and `crowd.js` only read these when `?watch=1` is on.

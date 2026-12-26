@@ -83,3 +83,7 @@ rate on a real GPU, and a real Rebethan.glb.
   compared with 9,000 m, which no layer has, so it never fired.
 - Compile-checked only (tools/unity-typecheck). Not run in the Unity editor yet: shaders, look, depth
   precision with the 1e8 m far plane and frame rate are untested.
+
+## Watch me play
+
+`?watch=1` plays the filmed copy in `film/`; see `film/README.md`. Normal play is untouched by it.

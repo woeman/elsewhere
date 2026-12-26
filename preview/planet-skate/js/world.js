@@ -392,7 +392,7 @@
         }
       }
     }
-    const noise = P.hillAmp * fbm(d.x * P.hillFreq + P.seed, d.y * P.hillFreq, d.z * P.hillFreq - P.seed, P.seed);
+    const noise = mask >= 1 ? 0 : P.hillAmp * fbm(d.x * P.hillFreq + P.seed, d.y * P.hillFreq, d.z * P.hillFreq - P.seed, P.seed);
     const h = macro + noise * (1 - mask) + dig + raise;
     if (info) { info.mask = mask; info.kind = kindW ? kind : (mask > 0.5 ? 'pad' : 'ground'); info.gyre = gyre; info.dig = dig; info.raise = raise; }
     return R + h;

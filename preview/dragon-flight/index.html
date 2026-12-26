@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#100e14">
 <title>A soar on the Welkin</title>
+<script src="../shared/watch.js"></script>
 <meta name="claude:search" content="A 3D flying game prototype: ride a green dragon with a warlock on its back up from a gothic island, through a thick cloud layer and out into the thin dark sky at the edge of space. Played with a controller, keyboard or touch. Golden light on a sea of clouds, towering cumulus, stars, a ringed moon and drifting cloud rays.">
 <style>
 :root{color-scheme:dark;--ink:#efe6d6;--dim:#b9ab9c;--gold:#e9c98f}
@@ -1198,7 +1199,7 @@ document.getElementById('invert').onclick = () => toggleInvert();
 document.getElementById('quality').onclick = () => toggleQuality();
 document.getElementById('quality').textContent = 'Quality: ' + quality;
 function begin() {
-  if (started) return; started = true; startAudio(); document.getElementById('title').hidden = true; document.getElementById('hud').style.opacity = 1;
+  if (started) return; started = true; if (!(window.Watch && Watch.tv)) startAudio(); document.getElementById('title').hidden = true; document.getElementById('hud').style.opacity = 1;
   const hint = document.getElementById('hint'); hint.textContent = isTouch ? 'Drag on the left to steer. Hold Flap to climb.' : 'Hold Space or A to flap and climb up into the grey.'; setTimeout(() => hint.style.opacity = 0, 12000);
   showZone(); emitZone(zone, null);
 }
@@ -1209,19 +1210,21 @@ function tick(dt) {
   frame++; simT += dt;
   const inp = started && !paused ? getInput() : (readPad(), { pitch: 0, roll: 0, flap: 0, tuck: 0, camX: 0, camY: 0, back: false });
   if (!started) { inp.flap = 0.5; inp.roll = 0.18; } // title screen: the dragon circles out at sea
-  if (!paused) stepFlight(dt, inp);
+  if (!paused && !(window.Watch && Watch.perched)) stepFlight(dt, inp);
   animateDragon(dt, simT);
   if (rider) rider.update(dt, { pose: 'ride' });
   stepCamera(dt, inp);
+  if (window.Watch) Watch.shoot(camera, dt); // here, not at the draw: the sea, clouds and air all follow the camera
   sky.position.copy(camera.position);
   sea.position.set(Math.round(camera.position.x / 8) * 8, 0, Math.round(camera.position.z / 8) * 8);
   deck.position.set(Math.round(camera.position.x / 50) * 50, W.cloudBase + (W.cloudTop - W.cloudBase) * 0.7, Math.round(camera.position.z / 50) * 50);
   updateCloudGrid(camera.position.x, camera.position.z);
-  if (cloudsDirty || frame % 10 === 0) { sortPuffs(camera.position); cloudsDirty = false; }
+  if (puffs.visible && (cloudsDirty || frame % 10 === 0)) { sortPuffs(camera.position); cloudsDirty = false; }
   camera.updateMatrixWorld();
   const m = camera.matrixWorld.elements; puffMat.uniforms.uRight.value.set(m[0], m[1], m[2]); puffMat.uniforms.uUp.value.set(m[4], m[5], m[6]); puffMat.uniforms.uFwd.value.set(-m[8], -m[9], -m[10]);
   stepAtmosphere(dt, simT);
   refreshEnv(camera.position.y);
+  if (window.Watch && Watch.air) Watch.air(dt, simT);
   // cloud rays drift in a slow circle above the Fleece
   const pa = simT * 0.012; const pc = tmpV.set(podCentre.x + Math.cos(pa) * 2000, podCentre.y, podCentre.z + Math.sin(pa) * 2000);
   for (const r of rays) { r.m.position.copy(pc).add(r.off); r.m.rotation.set(0, -pa + Math.PI, Math.sin(simT * 0.3 + r.off.x) * 0.08); r.m.scale.setScalar(r.s); }
@@ -1270,8 +1273,13 @@ setupPost(); resize();
 document.getElementById('go').disabled = false; document.getElementById('load').textContent = 'Ready.';
 loadRider();
 window.__dragon = { F, tick, applyLight, home, begin, cloudAt, Flight, camera, renderer, set paused(v) { paused = v; } }; // for tests
+// Watch me play (watch-run.js): hand over the world, then the run flies it with the virtual controller.
+if (window.Watch) Watch.expose({ THREE, scene, camera, renderer, F, D, U, W, ART, L, skyU, sky, sea, seaMat, seaU, deck, puffs, puffMat, isle, isleH, rays, rayMat, tslots, sun, hemi, cam, spray, trails, podCentre, dMat,
+  freshEnv() { envKey = ''; }, home, roar, applyLight, noise: { GLSL_NOISE, GLSL_FOG, GLSL_CURVE, GLSL_GLORY, vnoise, fbm, rng, smooth, TCELL }, cloudAt, cover, begin, resize, mergeGeometries, setQuality(q) { quality = q; resize(); }, resetClouds() { sunVis = 1; inCloudSm = cloudAt(camera.position.x, camera.position.y, camera.position.z); wasInCloud = false; for (const tr of trails) tr.pts.length = 0; },
+  get composer() { return composer; }, get bloom() { return bloom; }, get rider() { return rider; }, get simT() { return simT; }, get sunVis() { return sunVis; }, get inCloud() { return inCloudSm; }, get zone() { return zone; } });
 if (!new URLSearchParams(location.search).has('noloop')) loop();
 </script>
+<script type="module" src="watch-run.js"></script>
 <script src="../wander/wander-return.js"></script>
 </body>
 </html>

@@ -9,6 +9,7 @@ export class World {
     this.scene = scene; this.f = field; this.look = look; this.q = quality;
     this.root = new THREE.Group(); scene.add(this.root);
     this.buildHeights();
+    if (window.Watch) window.Watch.g.shape(this); // the watched ride has weathered mountains
     this.buildTerrain();
     this.buildFarRing();
     this.buildSky();
@@ -161,11 +162,11 @@ export class World {
     }
   }
 
-  instanced(geo, list, { shadow = true, mat } = {}) {
+  instanced(geo, list, { shadow = true, mat, tag } = {}) {
     if (!list.length) return null;
     const m = new THREE.InstancedMesh(geo, mat || new THREE.MeshLambertMaterial({ vertexColors: true }), list.length);
     list.forEach((M, i) => m.setMatrixAt(i, M));
-    m.castShadow = shadow; m.receiveShadow = true; this.root.add(m); return m;
+    m.castShadow = shadow; m.receiveShadow = true; if (tag) m.userData = tag; this.root.add(m); return m;
   }
 
   buildScenery() {
@@ -174,15 +175,15 @@ export class World {
     if (kind !== 'none') {
       const variants = [[], [], []];
       this.scatter(Math.round(5000 * q), f.trees, 101, (x, h, z, r) => variants[(r() * 3) | 0].push(M(x, h - 0.3, z, 0.8 + r() * 0.9, r() * 6.28)));
-      variants.forEach((v, i) => this.instanced(ART.treeGeometry(kind, i), v));
+      variants.forEach((v, i) => this.instanced(ART.treeGeometry(kind, i), v, { tag: { kind: 'tree', v: i } }));
     }
     const rocks = [];
     this.scatter(Math.round(1400 * q), f.rocks, 202, (x, h, z, r) => rocks.push(M(x, h - 0.4, z, 0.6 + r() * r() * 5, r() * 6.28, r() * 0.4)));
-    this.instanced(ART.rockGeometry(3), rocks);
+    this.instanced(ART.rockGeometry(3), rocks, { tag: { kind: 'rock' } });
     if (f.bushes) {
       const b = [];
       this.scatter(Math.round(3500 * q), f.bushes, 303, (x, h, z, r) => b.push(M(x, h - 0.1, z, 0.35 + r() * 0.5, r() * 6.28)));
-      this.instanced(ART.bushGeometry(this.look.ground.accent), b, { shadow: false });
+      this.instanced(ART.bushGeometry(this.look.ground.accent), b, { shadow: false, tag: { kind: 'bush' } });
     }
   }
 
@@ -338,8 +339,8 @@ export class World {
   }
 
   dispose() {
-    this.scene.remove(this.root);
-    this.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => { m.map?.dispose(); m.dispose(); }); } });
+    this.scene.remove(this.root); this.wTex?.dispose();
+    this.root.traverse((o) => { if (o.isInstancedMesh) o.dispose(); if (o.geometry) o.geometry.dispose(); if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => { m.map?.dispose(); m.dispose(); }); } });
     this.hTex.dispose();
   }
 }
