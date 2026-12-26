@@ -48,7 +48,7 @@ function start(W) {
     let best = 1e9, bi = at; for (let i = Math.max(0, at - 3); i < Math.min(way.n, at + 26); i++) { const d = (way.xs[i] - p.x) ** 2 + (way.zs[i] - p.z) ** 2; if (d < best) { best = d; bi = i; } }
     at = bi; off = Math.sqrt(best); if (at >= way.n - Math.max(8, Math.round(v * 1.7))) way.done = true;
     // how fast may the bends ahead be taken?
-    const kind = car.wheels[0].surface, winter = g.winter || 0, grip = { tarmac: spec.grip * (1 - 0.22 * winter), gravel: spec.dirtGrip * 0.8, verge: 0.75, grass: 0.66 * spec.dirtGrip, ice: 0.3 * spec.grip }[kind] ?? 0.7;
+    const kind = car.wheels[0].surface, winter = g.winter || 0, grip = { tarmac: spec.grip * (1 - 0.22 * winter), gravel: spec.dirtGrip * 0.8 * (1 - 0.18 * winter), verge: 0.75, grass: 0.66 * spec.dirtGrip, ice: 0.3 * spec.grip }[kind] ?? 0.7;
     const lat = 9.6 * grip * (o.push || 0.8), slow = 6.5 * Math.min(1, grip * 1.05); let vmax = o.top || 30;
     for (let i = at; i < Math.min(way.n, at + 110); i += 2) { const K = Math.abs(way.k[i]), cv = way.lift[i], hop = crests.some((c) => i > c.i - 22 && i < c.i + 16); if (K < 0.002 && cv < 0.002) continue; const vc = Math.min(K < 0.002 ? 99 : Math.sqrt(lat / K), cv < 0.002 ? 99 : hop && o.crests ? (o.leap || 24) : Math.sqrt(9.6 / cv)), d = Math.max(0, (i - at) * 2 - 5); vmax = Math.min(vmax, Math.sqrt(vc * vc + 2 * slow * d)); }
     if (o.lift) for (const L of o.lift) { const d = (L[0] - at) * 2; if (d > -20 && d < 90) vmax = Math.min(vmax, Math.sqrt(L[1] ** 2 + 2 * slow * Math.max(0, d))); }
@@ -64,11 +64,11 @@ function start(W) {
     if (o.slide) {
       const e = Math.min(way.n, at + Math.round(v * 0.42)), K = way.k[e]; flick -= dt;
       const D = car.drift, A = Math.abs(D), dir = Math.sign(K);
-      if (Math.abs(K) > 0.015 && v > 9 && v < 30 && v < vmax + 1.2 && flick < -1.8 && A < 0.2 && off < 1.6 && car.grounded >= 3) flick = 0.3;
-      if (flick > 0 && A > 0.13) flick = 0;
-      if (flick > 0) { hand = 1; brake = 0; gas = 0.35; s += -dir * 0.45; }
+      if (Math.abs(K) > 0.015 && v > 9 && v < 24 && v < vmax + 1.2 && flick < -1.3 && A < 0.2 && off < 1.6 && car.grounded >= 3) flick = 0.28 * Math.min(1, 16 / v);
+      if (flick > 0 && A > 0.11) flick = 0;
+      if (flick > 0) { hand = 1; brake = 0; gas = 0.35; s += -dir * 0.4; }
       else if (A > 0.14 && v > 7) { // hold it there: enough opposite lock, enough power
-        s += clamp((A - 0.3) * 1.7, -0.2, 0.9) * Math.sign(D) + clamp((car.w.y - v * way.k[Math.min(way.n, at + 3)]) * 0.42, -0.7, 0.7); gas = clamp(0.85 - Math.max(0, A - 0.34) * 2.4 - Math.max(0, off - 1.2) * 0.25, 0.08, 0.9); if (v > vmax + 2) gas = Math.min(gas, 0.25); if (v > vmax + 6) brake = 0.25; else brake = off > 3 ? 0.3 : 0; }
+        s += clamp((A - 0.24) * 2.6, -0.2, 1) * Math.sign(D) + clamp((car.w.y - v * way.k[Math.min(way.n, at + 3)]) * 0.95, -1, 1); gas = clamp(0.85 - Math.max(0, A - 0.34) * 2.4 - Math.max(0, off - 1.2) * 0.25, 0.08, 0.9); if (v > vmax + 2) gas = Math.min(gas, 0.25); if (v > vmax + 6) brake = 0.25; else brake = off > 3 ? 0.3 : 0; if (A > 0.62 && v > 12 && !o.loose) { gas = 0; brake = 0; } if (off > 3.2 && !o.loose) { gas = Math.min(gas, 0.12); brake = A > 0.5 ? 0.1 : 0.45; } }
     }
     else if (Math.abs(car.drift) > 0.1 && v > 12) { gas *= clamp(1 - (Math.abs(car.drift) - 0.1) * 5, 0.05, 1); brake *= 0.4; }
     if (kind === 'ice') { gas = Math.min(gas, v < 6 ? 0.45 : Math.abs(car.drift) > 0.2 ? 0.34 : 0.55); brake = Math.min(brake, 0.35); }
@@ -78,13 +78,13 @@ function start(W) {
     pedal(B.RT, brake > 0 ? 0 : gas, dt); pedal(B.LT, brake, dt); W.press(B.A, hand);
     g.tell = { v, off, drift: car.drift, vmax, s, gas, brake, hand, at, n: way.n, K: way.k[ahead(v * 0.5)], surf: kind, a, mistakes, x: p.x, z: p.z, y: p.y, gr: car.grounded, hits: car.hits, up: car.w.y };
     // a rare muddle: quietly back on the road between cuts
-    if ((v < 1 && !(o.stopAt && at * 2 > o.stopAt) && t > 3) || off > (o.loose ? 45 : 14) || car.upsideT > 0.6) { if ((stuck += dt) > 2.2) { stuck = 0; mistakes++; W.cut(() => { set(Math.min(way.n - 2, at + 6), 8); shotNow = null; }); } } else stuck = Math.max(0, stuck - dt);
+    if ((v < (o.loose ? 1.2 : 3.5) && !(o.stopAt && at * 2 > o.stopAt) && t > 3) || off > (o.loose ? 45 : 9) || (off > 5 && v < 8 && !o.loose) || car.upsideT > 0.6) { if ((stuck += dt) > 1.3) { stuck = 0; mistakes++; W.cut(() => { set(Math.min(way.n - 2, at + 6), 8); shotNow = null; }); } } else stuck = Math.max(0, stuck - dt);
   }
   const feet = {}; function pedal(i, to, dt) { feet[i] = W.ease(feet[i] || 0, to, to > (feet[i] || 0) ? 7 : 12, dt); W.press(i, feet[i] < 0.02 ? 0 : feet[i]); }
   function set(i, v = 0) { const c = g.car, h = way.dir[i], x = way.xs[i], z = way.zs[i]; c.place(x, gy(x, z), z, h); c.pos.y = gy(x, z) + c.com.y + 0.02; c.vel.set(Math.sin(h) * v, 0, Math.cos(h) * v); for (const w of c.wheels) w.spinVel = v / w.rest; at = i; g.state.camInit = false; eye.init = false; }
 
   // ---------------------------------------------------------------- the camera crew
-  const cam = new V3(), aim = new V3(), sub = new V3(), eye = { init: false, yaw: 0 }, tmp = new V3(); let shotNow = null, list = [], li = 0, pool = [], last = '', blind = 0, gameFov = 62, saved = false;
+  const cam = new V3(), aim = new V3(), sub = new V3(), eye = { init: false, yaw: 0 }, tmp = new V3(); let cliffs = 0, shotNow = null, list = [], li = 0, pool = [], last = '', blind = 0, gameFov = 62, saved = false;
   const F = (f, s, y, yaw = eye.yaw) => tmp.set(sub.x + Math.sin(yaw) * f + Math.cos(yaw) * s, sub.y + y, sub.z + Math.cos(yaw) * f - Math.sin(yaw) * s).clone(); // s > 0: the car's left
   const side = () => (W.rnd() < 0.5 ? 1 : -1);
   const spot = (i) => { i = clamp(i, 0, way.n); return new V3(way.xs[i], gy(way.xs[i], way.zs[i]), way.zs[i]); }; // where the car will be
@@ -102,7 +102,7 @@ function start(W) {
     heli: { b(o) { o.a = eye.yaw + W.range(1.8, 4.4); o.w = side() * 0.09; o.r = W.range(36, 58); o.h = W.range(8, 15); }, f(o, t, k) { const a = o.a + o.w * t; cam.set(sub.x + Math.sin(a) * o.r, sub.y + o.h, sub.z + Math.cos(a) * o.r); aim.copy(sub); aim.y += 1; return 34; } },
     orbit: { b(o) { o.a = eye.yaw + W.range(0.5, 1) * side() + Math.PI * (W.rnd() < 0.5 ? 0 : 1); o.w = side() * 0.16; }, f(o, t) { const a = o.a + o.w * t; cam.set(sub.x + Math.sin(a) * 6.4, sub.y + 1.25, sub.z + Math.cos(a) * 6.4); aim.copy(sub); aim.y += 0.62; return 42; } },
     // from out over the drop, the coast laid open
-    cliff: { b(o) { if (sub.z < 640) return false; const x = sub.x + Math.sin(eye.yaw) * 60; o.p = new V3(x, 0, coastZ(x) + W.range(70, 120)); o.p.y = W.range(46, 74); o.dx = Math.sin(eye.yaw) * 7; }, f(o, t) { cam.set(o.p.x + o.dx * t, o.p.y, o.p.z); aim.copy(sub); aim.y -= 5; return 34; } },
+    cliff: { b(o) { const cz = coastZ(sub.x) - sub.z; if (sub.z < 640 || (!(o.wide = !(cliffs++ % 2)) && cz > 75)) return false; if (o.wide) { const x = sub.x + Math.sin(eye.yaw) * 70; o.p = new V3(x, sub.y + W.range(2, 12), coastZ(x) + W.range(75, 105)); o.dx = Math.sin(eye.yaw) * 9; return; } const x = sub.x + Math.sin(eye.yaw) * 85; o.p = new V3(x, 0, coastZ(x) + W.range(34, 60)); o.p.y = sub.y + W.range(5, 17); o.dx = Math.sin(eye.yaw) * 9; }, f(o, t) { cam.set(o.p.x + o.dx * t, o.p.y, o.p.z); aim.copy(sub); aim.y -= 2.5; return o.wide ? 26 : clamp(1500 / (cam.distanceTo(sub) + 6), 9, 26); } },
     // planted under a crest, looking up as the car goes over
     crest: { b(o) { const L = o.i ?? (way.o.crest || at + 40), i = Math.min(way.n, L + 13), h = way.dir[i], s = side() * 5.6; o.p = new V3(way.xs[i] + Math.cos(h) * s, 0, way.zs[i] - Math.sin(h) * s); o.p.y = gy(o.p.x, o.p.z) + 0.8; o.see = spot(L); }, f(o, t) { cam.copy(o.p); aim.copy(sub); aim.y += 0.7; return clamp(1100 / (cam.distanceTo(sub) * 1.7 + 9), 16, 60); } },
     far: { b(o) { const e = way.o.view || [ISLAND.x, ISLAND.z]; if (Math.hypot(sub.x - e[0], sub.z - e[1]) > 460) return false; const a = Math.atan2(sub.x - e[0], sub.z - e[1]) + W.range(-0.25, 0.25), i = ahead(g.car.speed * o.secs * 0.5), x = way.xs[i], z = way.zs[i]; o.p = new V3(x + Math.sin(a) * 34, 0, z + Math.cos(a) * 34); o.p.y = Math.max(gy(o.p.x, o.p.z), gy(x, z)) + W.range(4, 8); o.e = new V3(e[0], gy(e[0], e[1]) + 8, e[1]); }, f(o, t) { cam.copy(o.p); aim.copy(sub).lerp(o.e, 0.25); return 40; } },
@@ -175,13 +175,13 @@ function start(W) {
 
   const D = B.RIGHT, U = B.LEFT, SW = B.DOWN, GO = B.A;
   const moor = { title: 'The moor road', say: 'Spring on the moor road', car: 'volta', season: 0.1, turn: 0.75, top: 33, push: 0.85, secs: 105, crests: 1, legs: () => [['ring', 0.985, 1.36]], shots: [['drone', 8], ['track', 7], ['verge', 7], ['game', 7], ['lens', 8], ['wheel', 6], ['heli', 9]] };
-  const pass = { title: 'The pass', say: 'Bealach na Gaoithe', car: 'rosso', season: 1.1, turn: 0.4, top: 43, push: 0.95, slide: 0, secs: 100, legs: () => [['ring', 0.235, 0.66]], v0: 26, shots: [['heli', 9], ['game', 7], ['verge', 6], ['bonnet', 7], ['drone', 8], ['track', 6], ['lens', 7]] };
+  const pass = { title: 'The pass', say: 'Bealach na Gaoithe', car: 'rosso', season: 1.1, turn: 0.4, top: 38, push: 0.86, slide: 0, secs: 100, legs: () => [['ring', 0.235, 0.66]], v0: 26, shots: [['heli', 9], ['game', 7], ['verge', 6], ['bonnet', 7], ['drone', 8], ['track', 6], ['lens', 7]] };
   const loch = { title: 'Loch and castle', say: 'Loch Ruadh', car: 'brackley', season: 1.86, turn: 0.35, top: 19, push: 0.62, secs: 110, taut: 30, legs: () => [['glen', 0.03, 0.97]], v0: 14, shots: [['far', 10], ['track', 9], ['verge', 8], ['orbit', 9], ['drone', 9], ['bonnet', 8], ['far', 9]], pool: ['far', 'verge', 'track', 'orbit', 'heli', 'nose', 'drone'] };
-  const stage = { title: 'The forest stage', say: 'Coille Mhor, autumn', car: 'kestrel', season: 2.15, turn: 0.4, top: 27, push: 0.88, slide: 1, crests: 1, secs: 115, taut: 60, room: 2.0, legs: () => [['stage', 0.01, 0.99]], v0: 14, shots: [['drone', 7], ['verge', 6], ['wheel', 6], ['game', 7], ['nose', 6], ['verge', 6], ['track', 7]], pool: ['verge', 'game', 'wheel', 'drone', 'nose', 'track', 'lens', 'bonnet', 'heli'] };
+  const stage = { title: 'The forest stage', say: 'Coille Mhor, autumn', car: 'kestrel', season: 2.15, turn: 0.4, top: 25, push: 0.82, slide: 1, crests: 1, secs: 115, taut: 60, room: 2.0, legs: () => [['stage', 0.01, 0.99]], v0: 14, shots: [['drone', 7], ['verge', 6], ['wheel', 6], ['game', 7], ['nose', 6], ['verge', 6], ['track', 7]], pool: ['verge', 'game', 'wheel', 'drone', 'nose', 'track', 'lens', 'bonnet', 'heli'] };
   const icePts = () => { const P = [], c = Math.cos(LOCH.rot), s = Math.sin(LOCH.rot), at = (u, v) => [LOCH.x + u * LOCH.rx * c - v * LOCH.rz * s, LOCH.z + u * LOCH.rx * s + v * LOCH.rz * c, 14]; for (const [u, v] of [[-0.84, 0.0], [-0.7, 0.42], [-0.45, 0.6], [-0.18, 0.42], [-0.1, 0.0], [-0.24, -0.45], [-0.5, -0.6], [-0.72, -0.35], [-0.66, 0.15], [-0.42, 0.5], [-0.12, 0.62], [0.16, 0.66], [0.44, 0.68], [0.7, 0.5], [0.84, 0.1], [0.76, -0.4], [0.48, -0.66], [0.16, -0.7], [-0.14, -0.6], [-0.38, -0.25], [-0.36, 0.3], [-0.12, 0.6], [0.2, 0.7]]) P.push(at(u, v)); return P; };
   const ice = { title: 'On the ice', say: 'Winter. The loch is frozen.', car: 'taiga', loose: 1, season: 3.2, turn: 0.3, top: 18, push: 0.9, slide: 1, secs: 95, taut: 0, reach: 0.7, legs: icePts, v0: 10, view: [ISLAND.x, ISLAND.z], shots: [['heli', 9], ['track', 7], ['far', 8], ['orbit', 8], ['drone', 8], ['wheel', 6]], pool: ['heli', 'track', 'far', 'orbit', 'drone', 'game', 'nose', 'wheel'] };
   const snow = { title: 'Snow on the pass', car: 'halden', season: 3.12, turn: 0.2, top: 30, push: 0.8, secs: 85, legs: () => [['ring', 0.6, 0.36]], v0: 18, dusk: 0.5, shots: [['drone', 8], ['lens', 8], ['track', 7], ['heli', 9], ['wheel', 6]] };
-  const coast = { title: 'The white cliffs', say: 'The White Cliffs', car: 'comet', season: 4.12, turn: 0.4, top: 30, push: 0.85, slide: 0.5, crests: 1, secs: 110, legs: () => [['ring', 0.64, 0.95]], v0: 20, view: [850, 838], shots: [['cliff', 10], ['track', 7], ['drone', 8], ['cliff', 10], ['verge', 6], ['game', 7], ['heli', 9]], pool: ['cliff', 'track', 'drone', 'verge', 'game', 'heli', 'lens', 'nose'] };
+  const coast = { title: 'The white cliffs', say: 'The White Cliffs', car: 'corvo', dusk: 0.35, season: 4.12, turn: 0.4, top: 32, push: 0.8, crests: 1, secs: 110, legs: () => [['ring', 0.64, 0.95]], v0: 20, view: [850, 838], shots: [['cliff', 10], ['track', 7], ['drone', 8], ['cliff', 10], ['verge', 6], ['game', 7], ['heli', 9]], pool: ['cliff', 'track', 'drone', 'verge', 'game', 'heli', 'lens', 'nose'] };
   const night = { title: 'Headlights', say: 'After dark', car: 'ardent', season: 5.1, turn: 0.1, night: 1, top: 30, push: 0.8, secs: 95, legs: () => [['glen', 0.97, 0.02]], v0: 16, shots: [['lens', 8], ['drone', 8], ['bonnet', 9], ['track', 8], ['far', 9], ['verge', 7]], pool: ['lens', 'drone', 'bonnet', 'track', 'verge', 'game', 'far', 'nose'] };
   const show = { say: 'The garage', secs: 48, bay: 3, idx: [0, 1, 0, 0], script: [[11, U], [15, SW], [21.5, U], [26, SW], [33, D], [38.5, GO]] };
 
@@ -189,10 +189,10 @@ function start(W) {
   W.plays('car-world', { styles: {
     long: { title: 'A Sunday drive', chapters: () => [garage(show), ...[moor, pass, loch, stage, ice, snow, coast, night].map(run)] },
     sideways: { title: 'Sideways', chapters: () => [
-      cut(stage, { title: 'Forest stage', say: 'Sideways', car: 'taiga', season: 2.3, secs: 60, legs: () => [['stage', 0.01, 0.55]], pool: ['verge', 'wheel', 'game', 'track', 'drone', 'nose'], shots: [['verge', 5], ['wheel', 5]] }),
+      cut(stage, { title: 'Forest stage', say: 'Sideways', car: 'moss', top: 25, push: 0.85, season: 2.3, secs: 60, legs: () => [['stage', 0.01, 0.55]], pool: ['verge', 'wheel', 'game', 'track', 'drone', 'nose'], shots: [['verge', 5], ['wheel', 5]] }),
       cut(ice, { title: 'The loch', car: 'kestrel', secs: 50, shots: [['heli', 7], ['track', 6]] }),
       cut(moor, { title: 'Moor track', car: 'moss', season: 1.2, slide: 1, push: 1.05, top: 30, secs: 40, legs: () => [['moor', 0.02, 0.98]], pool: ['verge', 'wheel', 'drone', 'nose', 'game'], shots: [['drone', 6]] }),
-      cut(pass, { title: 'Pass hairpins', car: 'thunder', season: 2.2, turn: 0.3, slide: 1, top: 34, push: 1.05, secs: 60, legs: () => [['ring', 0.29, 0.46]], pool: ['verge', 'track', 'drone', 'heli', 'game', 'wheel'], shots: [['heli', 7]] }),
+      cut(pass, { title: 'Pass hairpins', car: 'ardent', season: 2.2, turn: 0.3, slide: 1, top: 29, push: 0.9, secs: 60, legs: () => [['ring', 0.29, 0.46]], pool: ['verge', 'track', 'drone', 'heli', 'game', 'wheel'], shots: [['heli', 7]] }),
       cut(stage, { title: 'Forest stage, snow', car: 'kestrel', season: 3.2, turn: 0.2, secs: 55, legs: () => [['stage', 0.98, 0.45]], crests: 0, shots: [['drone', 6]] }),
     ].map(run) },
     cruise: { title: 'The slow way round', chapters: () => [
@@ -202,9 +202,9 @@ function start(W) {
       cut(loch, { title: 'Golden hour', car: 'brackley', season: 2.3, turn: 0.2, secs: 70, legs: () => [['glen', 0.95, 0.3]] }),
     ].map(run) },
     flatout: { title: 'Flat out', chapters: () => [
-      cut(moor, { title: 'Moor mile', say: 'Flat out', car: 'vesper', season: 1.2, turn: 0.2, top: 66, push: 1.1, secs: 45, v0: 30, legs: () => [['ring', 0.93, 1.27]], shots: [['bonnet', 5], ['verge', 5]], pool: ['bonnet', 'verge', 'track', 'game', 'lens', 'nose', 'drone'] }),
-      cut(coast, { title: 'Cliff top', car: 'corvo', season: 0.2, turn: 0.2, top: 66, push: 1.1, slide: 0, secs: 50, v0: 30, legs: () => [['ring', 0.6, 0.95]], shots: [['cliff', 7], ['track', 5]], pool: ['verge', 'cliff', 'track', 'game', 'bonnet', 'lens', 'nose'] }),
-      cut(pass, { title: 'The pass at dusk', car: 'rosso', season: 2.25, turn: 0.2, dusk: 0.6, top: 60, push: 1.1, secs: 50, legs: () => [['ring', 0.24, 0.5]], pool: ['verge', 'heli', 'track', 'game', 'bonnet', 'lens', 'wheel'] }),
+      cut(moor, { title: 'Moor mile', say: 'Flat out', car: 'corvo', season: 1.2, turn: 0.2, top: 50, push: 0.92, secs: 45, v0: 30, legs: () => [['ring', 0.93, 1.27]], shots: [['bonnet', 5], ['verge', 5]], pool: ['bonnet', 'verge', 'track', 'game', 'lens', 'nose', 'drone'] }),
+      cut(coast, { title: 'Cliff top', car: 'vesper', season: 0.2, turn: 0.2, top: 50, push: 0.9, slide: 0, leap: 25, secs: 50, v0: 30, legs: () => [['ring', 0.645, 0.95]], shots: [['cliff', 7], ['track', 5]], pool: ['verge', 'cliff', 'track', 'game', 'bonnet', 'lens', 'nose'] }),
+      cut(pass, { title: 'The pass at dusk', car: 'rosso', season: 2.25, turn: 0.2, dusk: 0.6, top: 38, push: 0.86, secs: 50, legs: () => [['ring', 0.24, 0.5]], pool: ['verge', 'heli', 'track', 'game', 'bonnet', 'lens', 'wheel'] }),
     ].map(run) },
   } });
   g.roads = roads; g.blend = seasonBlend; g.ready = () => { look = new Look(g, small); W.list = null; for (const st of Object.values(W.runs.styles)) { const f = st.chapters; st.chapters = () => f().map((c) => { const e = c.enter; c.enter = () => { e(); if (way && g.mode === 'drive') { findCrests(); way.o.crest = crests[0] && crests[0].i; } }; return c; }); } W.begin(); };

@@ -610,7 +610,7 @@ export class Finish {
   }
   pass(m, to) { this.q.material = m; this.r.setRenderTarget(to); this.r.render(this.sc, this.cam); }
   draw(scene, camera, mood, sunDir, time, white) {
-    const r = this.r, s = r.getDrawingBufferSize(this.size); if (this.main.width !== s.x || this.main.height !== s.y) { this.main.setSize(s.x, s.y); for (let i = 0; i < 4; i++) { const k = 4 << i; this.a[i].setSize(Math.max(2, s.x / k | 0), Math.max(2, s.y / k | 0)); this.b[i].setSize(this.a[i].width, this.a[i].height); } }
+    const r = this.r, s = r.getDrawingBufferSize(this.size); if (window.Watch.g.px) window.Watch.g.px.value = s.y / 400; if (this.main.width !== s.x || this.main.height !== s.y) { this.main.setSize(s.x, s.y); for (let i = 0; i < 4; i++) { const k = 4 << i; this.a[i].setSize(Math.max(2, s.x / k | 0), Math.max(2, s.y / k | 0)); this.b[i].setSize(this.a[i].width, this.a[i].height); } }
     r.setRenderTarget(this.main); r.render(scene, camera);
     const sh = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
     this.bright.uniforms.t.value = this.main.texture; this.bright.uniforms.uE.value = mood.exp; this.pass(this.bright, this.a[0]);
